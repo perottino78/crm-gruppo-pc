@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { assicuraCoprifili } from "@/lib/listini/coprifili-server";
+import { assicuraVeranda } from "@/lib/listini/veranda-server";
 import { tassonomiaListino } from "@/lib/listini/tassonomia";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export async function GET(req: NextRequest) {
   const brandId = req.nextUrl.searchParams.get("brandId");
   if (!brandId) return NextResponse.json({ albero: [] });
   await assicuraCoprifili();
+  await assicuraVeranda();
   const t = await tassonomiaListino(brandId);
   const voci = (l: { value: string; label: string; disabilitato?: string; assiZenith?: { categoria: Asse; modello: Asse }; assiIsomax?: { modello: Asse; apertura: Asse } }[]): VoceLeggera[] =>
     l.filter((x) => !x.disabilitato && !/PLACEHOLDER/.test(x.value)).map((x) => ({
