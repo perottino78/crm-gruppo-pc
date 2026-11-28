@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { casellaAziendale, casellaPersonale, indirizzoDi, spiegaErrore, type Casella } from "./caselle";
 import { capisciErrore, alternative, chiaveTentativo, consiglio, usaSsl } from "./diagnosi";
 import { servizioInvio } from "./servizio";
+import { MITTENTE_AUTOMATICO, conNomeMittente } from "./mittente";
 
 export const APP_URL = process.env.APP_URL || "https://crm-gruppo-pc.vercel.app";
 
@@ -128,8 +129,20 @@ export async function inviaMail(m: MailDaInviare): Promise<EsitoMail> {
     }
     // 2. dalla casella aziendale
     if (!aziendale) return { inviata: false, motivo: "invio automatico non configurato" };
-    await spedisci(aziendale, m, a, m.da || aziendale.mittente, rispondiA);
-    return { inviata: true, da: indirizzoDi(m.da || aziendale.mittente) ?? aziendale.utente };
+    // senza un mittente scelto da chi chiama, le email automatiche arrivano da «P&C ONE <promozionale@…>» (prima potevano comparire
+    // senza mittente). Se il server non permette di spedire con quell'indirizzo, si riprova dalla casella aziendale con il suo nome.
+    const predefinito = conNomeMittente(aziendale.mittente);
+    if (m.da) {
+      await spedisci(aziendale, m, a, m.da, rispondiA);
+      return { inviata: true, da: indirizzoDi(m.da) ?? aziendale.utente };
+    }
+    try {
+      await spedisci(aziendale, m, a, MITTENTE_AUTOMATICO, rispondiA);
+      return { inviata: true, da: indirizzoDi(MITTENTE_AUTOMATICO) ?? aziendale.utente };
+    } catch {
+      await spedisci(aziendale, m, a, predefinito, rispondiA);
+      return { inviata: true, da: indirizzoDi(predefinito) ?? aziendale.utente };
+    }
   } catch (e) {
     return { inviata: false, motivo: `errore SMTP: ${spiegaErrore((e as Error).message)}`.slice(0, 200) };
   }
