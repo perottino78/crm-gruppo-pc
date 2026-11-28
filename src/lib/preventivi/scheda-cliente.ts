@@ -10,6 +10,7 @@ import { PREFISSO_FIDRA, DESCRIZIONE_CLIENTE_FIDRA, CATALOGHI_FIDRA } from "../l
 import { PREFISSO_LUCILLA, DESCRIZIONE_CLIENTE_LUCILLA, CATALOGHI_LUCILLA } from "../listini/lucilla";
 import { PREFISSO_NUVOLA, DESCRIZIONE_CLIENTE_NUVOLA, CATALOGHI_NUVOLA } from "../listini/nuvola";
 import { PREFISSO_PANAREA, DESCRIZIONE_CLIENTE_PANAREA, CATALOGHI_PANAREA } from "../listini/panarea";
+import { PREFISSO_VERANDA, DESCRIZIONE_CLIENTE_VERANDA, CATALOGHI_VERANDA } from "../listini/veranda";
 import { PREFISSO_TEMPRA, DESCRIZIONE_CLIENTE_TEMPRA, CATALOGHI_TEMPRA } from "../listini/tempra";
 import { PREFISSO_PAVGAL, DESCRIZIONE_CLIENTE_PAVGAL, CATALOGHI_PAVGAL } from "../listini/pavimenti-galleggianti";
 import { PREFISSO_PLASMA30, PREFISSO_PLASMA30_TV, DESCRIZIONE_CLIENTE_PLASMA30, DESCRIZIONE_CLIENTE_PLASMA30_TV, CATALOGHI_PLASMA30 } from "../listini/plasma30";
@@ -66,6 +67,11 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   {
     prefisso: PREFISSO_TEMPRA,
     scheda: { chiave: "TEMPRA", nome: CATALOGHI_TEMPRA[0].nome, descrizione: DESCRIZIONE_CLIENTE_TEMPRA, pdf: CATALOGHI_TEMPRA[0].url, pagine: pagine("/cataloghi/tempra", 2) },
+  },
+  // Tende veranda a doppio rullo: una scheda per tutte le versioni (base, TOP, frangivento)
+  {
+    prefisso: PREFISSO_VERANDA,
+    scheda: { chiave: "VERANDA", nome: CATALOGHI_VERANDA[0].nome, descrizione: DESCRIZIONE_CLIENTE_VERANDA, pdf: CATALOGHI_VERANDA[0].url, pagine: pagine("/cataloghi/tende-veranda", 2) },
   },
   // Pavimenti galleggianti in gres da 20 mm (tutte le collezioni: una sola scheda)
   {
