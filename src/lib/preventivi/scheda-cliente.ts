@@ -8,6 +8,7 @@ import { SCHEDE_VETRATE } from "../listini/schede-vetrate";
 import { PREFISSO_ZENITH, DESCRIZIONE_CLIENTE_ZENITH, CATALOGHI_ZENITH } from "../listini/zenith";
 import { PREFISSO_FIDRA, DESCRIZIONE_CLIENTE_FIDRA, CATALOGHI_FIDRA } from "../listini/fidra";
 import { PREFISSO_LUCILLA, DESCRIZIONE_CLIENTE_LUCILLA, CATALOGHI_LUCILLA } from "../listini/lucilla";
+import { PREFISSO_KOPEN, DESCRIZIONE_CLIENTE_KOPEN, CATALOGHI_KOPEN } from "../listini/kopen";
 import { PREFISSO_NUVOLA, DESCRIZIONE_CLIENTE_NUVOLA, CATALOGHI_NUVOLA } from "../listini/nuvola";
 import { PREFISSO_PANAREA, DESCRIZIONE_CLIENTE_PANAREA, CATALOGHI_PANAREA } from "../listini/panarea";
 import { PREFISSO_VERANDA, DESCRIZIONE_CLIENTE_VERANDA, CATALOGHI_VERANDA } from "../listini/veranda";
@@ -67,6 +68,11 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   {
     prefisso: PREFISSO_TEMPRA,
     scheda: { chiave: "TEMPRA", nome: CATALOGHI_TEMPRA[0].nome, descrizione: DESCRIZIONE_CLIENTE_TEMPRA, pdf: CATALOGHI_TEMPRA[0].url, pagine: pagine("/cataloghi/tempra", 2) },
+  },
+  // Portoncini blindati: una scheda per tutte le linee
+  {
+    prefisso: PREFISSO_KOPEN,
+    scheda: { chiave: "KOPEN", nome: CATALOGHI_KOPEN[0].nome, descrizione: DESCRIZIONE_CLIENTE_KOPEN, pdf: CATALOGHI_KOPEN[0].url, pagine: pagine("/cataloghi/kopen", 2) },
   },
   // Tende veranda a doppio rullo: una scheda per tutte le versioni (base, TOP, frangivento)
   {
