@@ -100,6 +100,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .stepper{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:12px}
 .stepper .b3d{font-size:28px;line-height:1;padding:0}
 .stepper .val{text-align:center;font-family:var(--display);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.stepper .val input{width:100%;max-width:4.2em;font:inherit;text-align:center;border:1px solid transparent;border-radius:10px;background:transparent;color:inherit;padding:0;-moz-appearance:textfield}
+.stepper .val input:hover,.stepper .val input:focus{border-color:var(--line);background:var(--surface2);outline:none}
+.stepper .val input::-webkit-inner-spin-button,.stepper .val input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ostOn{background:var(--costSoft)!important;color:var(--cost)!important}
 .stepper .val small{display:block;font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted)}
 
 /* climate zone strip */
@@ -411,7 +415,7 @@ section[hidden]{display:none}
           <div class="lbl">Pannelli <output id="panLbl"></output></div>
           <div class="stepper">
             <button class="b3d" id="pMinus" aria-label="Togli un pannello">−</button>
-            <div class="val"><span id="pVal">12</span><small id="pMax">massimo 30 su questa falda</small></div>
+            <div class="val"><input id="pVal" type="number" inputmode="numeric" min="1" max="999" value="12" aria-label="Numero di pannelli: scrivilo o usa − e +"><small id="pMax">massimo 30 su questa falda</small></div>
             <button class="b3d" id="pPlus" aria-label="Aggiungi un pannello">+</button>
           </div>
           <button class="b3d" id="pAuto">Dimensiona sui consumi</button>
@@ -423,6 +427,8 @@ section[hidden]{display:none}
             <button class="b3d on" type="button" data-orient="V">In verticale</button>
             <button class="b3d" type="button" data-orient="H">In orizzontale</button>
           </div>
+          <button class="b3d" type="button" id="ostacoliBtn" aria-pressed="false">🚫 Segna lucernai, finestre e camini</button>
+          <p class="hint" id="ostacoliTip" hidden>Trascina un rettangolo sopra il lucernaio (o toccalo per un riquadro da 80 × 100 cm). Tocca un ostacolo per toglierlo. I pannelli si spostano da soli intorno. Quando hai finito premi di nuovo il pulsante.</p>
           <div class="seg">
             <button class="b3d" type="button" id="riempiFalda">Riempi la falda</button>
             <button class="b3d" type="button" id="riordinaFalda">Rimetti in ordine</button>
@@ -677,6 +683,12 @@ if(_INIT.catalogo){
 function curBatt(){ return BATTERIES.find(b=>b.id===S.battId)||null; }
 function battModuli(){ const b=curBatt(); return b&&S.batt>0?Math.max(1,Math.ceil(S.batt/b.kwh-1e-9)):0; }
 function battCosto(batt){ const b=curBatt(); if(b&&b.price>0&&batt>0) return Math.max(1,Math.ceil(batt/b.kwh-1e-9))*b.price; return batt*S.cbat; }
+// pannelli del catalogo: potenza in kW e misure in metri sempre valide (prima un pannello senza «kw» dava kWp e risparmio «NaN»)
+PANELS.forEach(p=>{
+  if(!(p.kw>0)) p.kw=p.w>50?p.w/1000:(p.potenzaW>0?p.potenzaW/1000:0.44);
+  if(!(p.w>0.3&&p.w<4)) p.w=1.134;
+  if(!(p.h>0.3&&p.h<4)) p.h=1.762;
+});
 function curPanel(){ return PANELS.find(p=>p.id===S.panelId)||PANELS[0]; }
 function filteredInverters(){
   const isTri = S.categoria !== "MONOFASE";
@@ -929,6 +941,24 @@ function cambiaPannelli(delta){
   }
   S.panels+=delta; clampPanels(); P.voluti=S.panels; rebuildHouse(); refresh();
 }
+/* numero scritto a mano o dai pulsanti «Potenza target»: sulla foto aggiunge o toglie pannelli tenendo quelli già posati */
+function impostaPannelli(n){
+  n=Math.max(1,Math.round(+n||0)); if(!n) return;
+  const lay=layoutAttivo();
+  if(lay){
+    const ord=ordinePosti(lay);
+    let celle=(P.celle||[]).filter(k=>ord.includes(k));
+    if(n>celle.length){ const set=new Set(celle); for(const k of ord){ if(celle.length>=n) break; if(!set.has(k)) celle.push(k); } }
+    else { const tieni=new Set([...ord].filter(k=>celle.includes(k)).slice(0,n)); celle=celle.filter(k=>tieni.has(k)); }
+    P.celle=celle; P.voluti=n; S.panels=celle.length; applyGrid(); drawPhoto();
+    if(n>celle.length) toast(`Sulla falda ci stanno ${celle.length} pannelli (ne hai chiesti ${n}): togli un ostacolo, cambia verso dei pannelli o allarga la falda`);
+    return;
+  }
+  S.panels=n; clampPanels(); P.voluti=S.panels; rebuildHouse(); refresh();
+  if(S.panels!==n) toast(`Su questa falda ne stanno al massimo ${S.panels}`);
+}
+$("#pVal").addEventListener("change",e=>impostaPannelli(e.target.value));
+$("#pVal").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
 $("#pMinus").addEventListener("click",()=>cambiaPannelli(-1));
 $("#pPlus").addEventListener("click",()=>cambiaPannelli(1));
 $("#pAuto").addEventListener("click",()=>{
@@ -1149,7 +1179,7 @@ function cashChart(cf){
   const X=i=>pl+(W-pl-10)*i/25, Y=v=>10+(H-pb-10)*(mx-v)/rng;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Guadagno cumulato in 25 anni">`;
   [mn,0,mx].forEach(v=>{ s+=`<line x1="${pl}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'stroke-width="2"':''}/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${eur(v)}</text>`; });
-  for(let t=0;t<=25;t+=5) s+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${t===0?"oggi":"anno "+t}</text>`;
+  for(let t=0;t<=25;t+=5) s+=`<text x="${X(t)}" y="${H-8}" text-anchor="${t===25?"end":"middle"}" font-size="12" fill="var(--muted)">${t===0?"oggi":"anno "+t}</text>`;
   const area=pts.map((v,i)=>`${X(i)},${Y(v)}`).join(" ");
   s+=`<polygon points="${X(0)},${Y(0)} ${area} ${X(25)},${Y(0)}" fill="var(--save)" opacity=".14"/>`;
   s+=`<polyline points="${area}" fill="none" stroke="var(--save)" stroke-width="4" stroke-linejoin="round"/>`;
@@ -1173,7 +1203,7 @@ function refresh(){
   $("#zoneOut").textContent=c.zone;
   $$("#zones div").forEach(d=>d.classList.toggle("dim",d.dataset.z!==c.zone));
   $("#zinfo").innerHTML=`<strong>${c.n}</strong>: circa ${fmt(c.y)} kWh per ogni kW installato verso sud. ${ZONES[c.zone].t}`;
-  $("#pVal").textContent=S.panels;
+  { const pv=$("#pVal"); if(document.activeElement!==pv) pv.value=S.panels; }
   const r=simulate(S.batt), cf=cashflow(r);
   $("#kKwp").textContent=fmt(r.kwp,2)+" kWp";
   $("#kProd").textContent=fmt(r.prodY)+" kWh";
@@ -1323,9 +1353,10 @@ if(_INIT.preventivoId && _tornaPrevCard && _tornaPrevBtn){
       S.schedeOfferta=schedePerOfferta();
       await salvaOra();
       const foto=await fotoPerOfferta();
+      const grafici=await graficiPerOfferta().catch(()=>[]);
       const p=curPanel(), inv=curInv();
       const r=await fetch(`/api/solaris/progetto/${_PROGETTO_ID}/offerta`,{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({foto,pannello:{nome:p.n,potenzaW:Math.round(p.kw*1000),prezzo:p.price},inverter:{nome:inv.n,prezzo:inv.price}})});
+        body:JSON.stringify({foto,grafici,pannello:{nome:p.n,potenzaW:Math.round(p.kw*1000),prezzo:p.price},inverter:{nome:inv.n,prezzo:inv.price}})});
       const j=await r.json().catch(()=>({}));
       if(r.ok) dove+=`?solaris=${j.righe||0}${j.foto?"&solarisFoto=1":""}`;
       else dove+=`?errore=${encodeURIComponent(j.error||"Righe dello Studio non portate nell’offerta")}`;
@@ -1578,6 +1609,16 @@ $("#satOut").addEventListener("click",()=>satZoom(1.4));
 
 
 /* disegno */
+/* inversa dell'omografia: dal punto sulla foto alla posizione (u,v) sulla falda (0..1) */
+function homogInv(q){
+  const [x0,y0]=q[0],[x1,y1]=q[1],[x2,y2]=q[2],[x3,y3]=q[3];
+  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+  let a,b,c,d,e,f,g,h;
+  if(Math.abs(dx3)<1e-9&&Math.abs(dy3)<1e-9){a=x1-x0;b=x3-x0;c=x0;d=y1-y0;e=y3-y0;f=y0;g=0;h=0;}
+  else{const det=dx1*dy2-dx2*dy1; g=(dx3*dy2-dx2*dy3)/det; h=(dx1*dy3-dx3*dy1)/det; a=x1-x0+g*x1; b=x3-x0+h*x3; c=x0; d=y1-y0+g*y1; e=y3-y0+h*y3; f=y0;}
+  const A=e-f*h, B=c*h-b, C=b*f-c*e, D=f*g-d, E=a-c*g, F=c*d-a*f, G=d*h-e*g, Hh=b*g-a*h, I=a*e-b*d;
+  return (x,y)=>{ const w=G*x+Hh*y+I; return [(A*x+B*y+C)/w,(D*x+E*y+F)/w]; };
+}
 function homog(q){
   const [x0,y0]=q[0],[x1,y1]=q[1],[x2,y2]=q[2],[x3,y3]=q[3];
   const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
@@ -1597,6 +1638,7 @@ function pill(ctx,p,text,u){
   rr(ctx,p[0]-w/2,p[1]-h/2,w,h,h/2); ctx.fillStyle="#F2A71B"; ctx.fill();
   ctx.fillStyle="#3a2400"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(text,p[0],p[1]+u);
 }
+let modoOstacoli=false, ostacoloInCorso=null, inizioOstacolo=null;
 function renderOverlay(ctx,T,u,live,B){
   const cs=P.corners.map(p=>T(p[0],p[1]));
   if(cs.length<4){
@@ -1605,6 +1647,12 @@ function renderOverlay(ctx,T,u,live,B){
   }
   const H=homog(cs), lay=layoutAttivo();
   ctx.fillStyle="rgba(242,167,27,.12)"; poly(ctx,cs); ctx.fill();
+  if(P.w>0&&P.l>0) (P.ostacoli||[]).concat(ostacoloInCorso?[ostacoloInCorso]:[]).forEach(o=>{
+    const q=[H(o.x/P.w,o.y/P.l),H((o.x+o.w)/P.w,o.y/P.l),H((o.x+o.w)/P.w,(o.y+o.h)/P.l),H(o.x/P.w,(o.y+o.h)/P.l)];
+    ctx.fillStyle="rgba(200,85,61,.35)"; poly(ctx,q); ctx.fill();
+    ctx.strokeStyle="#C8553D"; ctx.lineWidth=2*u; ctx.setLineDash(o===ostacoloInCorso?[6*u,4*u]:[]); poly(ctx,q); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(q[0][0],q[0][1]); ctx.lineTo(q[2][0],q[2][1]); ctx.moveTo(q[1][0],q[1][1]); ctx.lineTo(q[3][0],q[3][1]); ctx.stroke();
+  });
   if(lay){
     const scelti=new Set(P.celle||[]);
     lay.posti.forEach(pt=>{
@@ -1677,6 +1725,8 @@ pc.addEventListener("pointerdown",e=>{
   if(P.corners.length<4){ P.corners.push(p); if(P.corners.length===4) fitGrid(); else drawPhoto(); return; }
   let best=-1,bd=34/fit.s;
   P.corners.forEach((c,i)=>{ const d=Math.hypot(c[0]-p[0],c[1]-p[1]); if(d<bd){bd=d;best=i;} });
+  if(modoOstacoli && best<0 && inQuad(p,P.corners) && P.w>0 && P.l>0){
+    inizioOstacolo={p,x:e.clientX,y:e.clientY}; ostacoloInCorso=null; pc.setPointerCapture(e.pointerId); return; }
   if(best<0 && inQuad(p,P.corners)){ best=-2; lastP=p; }
   tocco=best===-2?{x:e.clientX,y:e.clientY,p,angoli:P.corners.map(c=>[...c])}:null;
   dragIdx=best; if(best!==-1) pc.setPointerCapture(e.pointerId);
@@ -1694,42 +1744,69 @@ function toccaPosto(p){
   return true;
 }
 function inQuad(p,q){ let ins=false; for(let i=0,j=q.length-1;i<q.length;j=i++){ const [xi,yi]=q[i],[xj,yj]=q[j]; if(((yi>p[1])!==(yj>p[1]))&&(p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+function suFalda(p){ const [u,v]=homogInv(P.corners)(p[0],p[1]); return [Math.max(0,Math.min(1,u))*P.w, Math.max(0,Math.min(1,v))*P.l]; }
 pc.addEventListener("pointermove",e=>{
+  if(inizioOstacolo){ const a=suFalda(inizioOstacolo.p), b=suFalda(toImg(e));
+    ostacoloInCorso={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])}; drawPhoto(); return; }
   if(dragIdx===-1) return; const p=toImg(e);
   if(dragIdx===-2){ const dx=p[0]-lastP[0], dy=p[1]-lastP[1]; P.corners=P.corners.map(c=>[c[0]+dx,c[1]+dy]); lastP=p; }
   else P.corners[dragIdx]=p;
   drawPhoto();
 });
 pc.addEventListener("pointerup",e=>{
+  if(inizioOstacolo){ const io=inizioOstacolo; inizioOstacolo=null;
+    const o=ostacoloInCorso; ostacoloInCorso=null;
+    P.ostacoli=P.ostacoli||[];
+    if(!o||o.w<0.25||o.h<0.25){ // tocco: toglie l'ostacolo toccato o ne mette uno da 80 × 100 cm
+      const [x,y]=suFalda(io.p), i=P.ostacoli.findIndex(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
+      if(i>=0){ P.ostacoli.splice(i,1); toast("Ostacolo tolto"); }
+      else { P.ostacoli.push({x:Math.max(0,x-0.4),y:Math.max(0,y-0.5),w:0.8,h:1}); toast("Ostacolo segnato: i pannelli si spostano intorno"); }
+    } else { P.ostacoli.push({x:+o.x.toFixed(2),y:+o.y.toFixed(2),w:+o.w.toFixed(2),h:+o.h.toFixed(2)}); toast(`Ostacolo di ${fmt(o.w,1)} × ${fmt(o.h,1)} m: i pannelli si spostano intorno`); }
+    sincCelle(); applyGrid(); drawPhoto(); return; }
   const was=dragIdx!==-1, t=tocco; dragIdx=-1; tocco=null;
   if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<7){ P.corners=t.angoli; if(toccaPosto(t.p)) return; }
   if(was&&P.view==="top") fitGrid(); else if(was) drawPhoto();
 });
-pc.addEventListener("pointercancel",()=>{ dragIdx=-1; });
+pc.addEventListener("pointercancel",()=>{ dragIdx=-1; inizioOstacolo=null; ostacoloInCorso=null; });
+$("#ostacoliBtn").addEventListener("click",e=>{
+  if(!layoutAttivo()&&!modoOstacoli){ toast("Prima segna la falda sulla foto"); return; }
+  modoOstacoli=!modoOstacoli; e.currentTarget.setAttribute("aria-pressed",modoOstacoli); e.currentTarget.classList.toggle("ostOn",modoOstacoli);
+  e.currentTarget.textContent=modoOstacoli?"✓ Fatto con gli ostacoli":"🚫 Segna lucernai, finestre e camini";
+  $("#ostacoliTip").hidden=!modoOstacoli;
+});
 
 /* posa dei pannelli: misure vere del pannello sulla falda, margine dal bordo e fughe tra i moduli */
 
 function dimPannello(){ const p=curPanel(); return P.orient==="H"?{w:p.h,h:p.w}:{w:p.w,h:p.h}; }
+const DISTANZA_OSTACOLO=0.2; // spazio libero intorno a lucernai, finestre e camini (m)
 function postiFalda(){
   if(!(P.w>0&&P.l>0)) return null;
   const d=dimPannello();
   const cols=Math.max(0,Math.floor((P.w-2*MARGINE_FALDA+FUGA)/(d.w+FUGA)+1e-6));
   const rows=Math.max(0,Math.floor((P.l-2*MARGINE_FALDA+FUGA)/(d.h+FUGA)+1e-6));
-  const x0=(P.w-(cols*d.w+(cols-1)*FUGA))/2, posti=[];
-  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) posti.push({k:r+","+c,r,c,x:x0+c*(d.w+FUGA),y:MARGINE_FALDA+r*(d.h+FUGA),w:d.w,h:d.h});
-  return {cols,rows,posti,d};
+  const x0=(P.w-(cols*d.w+(cols-1)*FUGA))/2, posti=[], ost=P.ostacoli||[], m=DISTANZA_OSTACOLO;
+  const libero=(x,y)=>!ost.some(o=>x<o.x+o.w+m&&x+d.w>o.x-m&&y<o.y+o.h+m&&y+d.h>o.y-m);
+  let bloccati=0;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x=x0+c*(d.w+FUGA), y=MARGINE_FALDA+r*(d.h+FUGA);
+    if(libero(x,y)) posti.push({k:r+","+c,r,c,x,y,w:d.w,h:d.h}); else bloccati++; }
+  return {cols,rows,posti,d,bloccati};
 }
 function layoutAttivo(){ if(P.corners.length<4) return null; const L=postiFalda(); return L&&L.posti.length?L:null; }
 /* ordine di posa: dalla grondaia verso il colmo, ogni fila dal centro verso i lati */
 function ordinePosti(L){
   const mid=(L.cols-1)/2, colonne=[...Array(L.cols).keys()].sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid)||a-b), out=[];
-  for(let r=0;r<L.rows;r++) colonne.forEach(c=>out.push(r+","+c));
+  const liberi=new Set(L.posti.map(x=>x.k));
+  for(let r=0;r<L.rows;r++) colonne.forEach(c=>{ const k=r+","+c; if(liberi.has(k)) out.push(k); });
   return out;
 }
 function sincCelle(nuovo){
   const L=layoutAttivo(); if(!L) return;
   const sig=`${L.cols}x${L.rows}|${P.orient||"V"}|${S.panelId}`, validi=new Set(L.posti.map(x=>x.k));
-  if(!nuovo&&P.celleSig===sig&&Array.isArray(P.celle)) P.celle=P.celle.filter(k=>validi.has(k));
+  if(!nuovo&&P.celleSig===sig&&Array.isArray(P.celle)){
+    P.celle=P.celle.filter(k=>validi.has(k));
+    const voluti=P.voluti||S.panels, set=new Set(P.celle);
+    for(const k of ordinePosti(L)){ if(P.celle.length>=voluti) break; if(!set.has(k)) P.celle.push(k); }
+  }
   else {
     const voluti=P.voluti||S.panels;
     P.celle=ordinePosti(L).slice(0,Math.min(Math.max(1,voluti),L.posti.length)); P.celleSig=sig;
@@ -1742,7 +1819,8 @@ function applyGrid(){
   const L=layoutAttivo();
   if(L){ P.cols=L.cols; P.rows=L.rows;
     $("#gridOut").textContent=`${S.panels} di ${L.posti.length}`;
-    $("#gridInfo").textContent=`Sulla falda ci stanno ${L.posti.length} pannelli (${L.cols} × ${L.rows}, ${fmt(L.d.w,2)} × ${fmt(L.d.h,2)} m l’uno). Ne hai messi ${S.panels}: tocca un pannello per toglierlo, tocca un posto vuoto per aggiungerlo.`;
+    const no=(P.ostacoli||[]).length;
+    $("#gridInfo").textContent=`Sulla falda ci stanno ${L.posti.length} pannelli (${fmt(L.d.w,2)} × ${fmt(L.d.h,2)} m l’uno)${no?`, tolti i posti vicino a ${no} ${no===1?"ostacolo":"ostacoli"}`:""}. Ne hai messi ${S.panels}: tocca un pannello per toglierlo, tocca un posto vuoto per aggiungerlo.`;
   } else { $("#gridOut").textContent=""; $("#gridInfo").textContent=P.corners.length<4?"Tocca i 4 angoli della falda: poi i pannelli si dispongono da soli, alla loro misura vera.":"Scrivi le misure della falda: con quelle metto i pannelli alla misura vera."; }
   $$("[data-orient]").forEach(b=>b.classList.toggle("on",b.dataset.orient===(P.orient||"V")));
   clampPanels(); rebuildHouse(); refresh();
@@ -1792,6 +1870,34 @@ async function exportBlob(){
   const c=document.createElement("canvas"); c.width=P.img.width; c.height=P.img.height; const g=c.getContext("2d");
   g.drawImage(P.img,0,0); renderOverlay(g,(x,y)=>[x,y],1/fit.s,false,{w:c.width,h:c.height});
   return await new Promise(r=>c.toBlob(r,"image/jpeg",0.9));
+}
+/* grafici del risparmio (passo 3) come immagini per l'offerta: colori sempre quelli chiari, adatti alla stampa */
+const COLORI_STAMPA={bg:"#EEF3F9",surface:"#FFFFFF",surface2:"#F6F9FD",ink:"#13233D",muted:"#5B6B82",line:"#D5DEEA",sun:"#F2A71B",sunInk:"#7A4A00",sunSoft:"#FDF1D8",panel:"#1D4F91",panelSoft:"#E3ECF8",save:"#1F8A5B",saveSoft:"#DDF2E7",cost:"#C8553D",costSoft:"#F8E3DE"};
+function svgInImmagine(svg,larghezza){
+  return new Promise(res=>{
+    let t=svg.replace(/var\(--([a-zA-Z0-9]+)\)/g,(m,k)=>COLORI_STAMPA[k]||"#5B6B82");
+    const vb=(t.match(/viewBox="([^"]+)"/)||[])[1]; if(!vb){ res(null); return; }
+    const [,,vw,vh]=vb.split(/\s+/).map(Number), alt=Math.round(larghezza*vh/vw);
+    t=t.replace(/<svg([^>]*)>/,(m,a)=>`<svg xmlns="http://www.w3.org/2000/svg"${a.replace(/\s(width|height)="[^"]*"/g,"")} width="${larghezza}" height="${alt}" font-family="Figtree, Arial, sans-serif">`);
+    const im=new Image();
+    im.onload=()=>{ const c=document.createElement("canvas"); c.width=larghezza; c.height=alt; const g=c.getContext("2d");
+      g.fillStyle="#FFFFFF"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/png")); };
+    im.onerror=()=>res(null);
+    im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t);
+  });
+}
+async function graficiPerOfferta(){
+  const r=simulate(S.batt), cf=cashflow(r), out=[];
+  refresh(); // il grafico della giornata e la torta sono già scritti nella pagina
+  const giorno=$("#dayChart2 svg"), torta=$("#donut svg");
+  const voci=[
+    ["Quanto guadagni in 25 anni",cashChart(cf),1200],
+    ["Produzione (giallo) e consumi (blu) mese per mese",monthChart(r.pm,r.cm),1100],
+    ["Una giornata tipo: produzione dal tetto e consumi di casa",giorno&&giorno.outerHTML,1100],
+    [`Da dove arriva l’energia: ${fmt(r.direct)} kWh dal tetto, ${fmt(r.fromBatt)} dalla batteria, ${fmt(r.imp)} dalla rete`,torta&&torta.outerHTML,500],
+  ];
+  for(const [titolo,svg,lar] of voci){ if(!svg) continue; const d=await svgInImmagine(svg,lar); if(d) out.push({titolo,dataUri:d}); }
+  return out;
 }
 /* foto del tetto con i pannelli per la copertina dell'offerta (al massimo 1600 px, JPEG) */
 async function fotoPerOfferta(){
@@ -1881,7 +1987,7 @@ document.getElementById("categoriaSeg").addEventListener("click",e=>{
 });
 document.getElementById("kwpTargetSeg").addEventListener("click",e=>{
   const b=e.target.closest("[data-kwptarget]"); if(!b) return;
-  S.panels=+b.dataset.kwptarget; clampPanels(); rebuildHouse(); refresh();
+  impostaPannelli(+b.dataset.kwptarget);
   toast("Impianto impostato a "+S.panels+" pannelli");
 });
 $("#newCompBtn").addEventListener("click",()=>{ $("#newComp").hidden=!$("#newComp").hidden; });

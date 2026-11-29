@@ -41,8 +41,19 @@ async function main() {
   const res = await fotoGet(new Request("http://x") as never, { params: Promise.resolve({ id: fid }) });
   verifica(res.status === 200 && res.headers.get("content-type") === "image/jpeg" && Buffer.from(await res.arrayBuffer()).toString() === "finta-foto", "la foto si apre dall'indirizzo");
 
+  console.log("1b. Grafici del risparmio portati dallo Studio");
+  const PNG = "data:image/png;base64," + Buffer.from("finto-grafico").toString("base64");
+  const eg = await portaSolarisInOfferta(sp.id, ugo, { ...opz, grafici: [{ titolo: "Quanto guadagni in 25 anni", dataUri: PNG }, { titolo: "Mese per mese", dataUri: PNG }, { titolo: "scartato", dataUri: "javascript:x" }] });
+  const graf = await prisma.solarisFoto.findMany({ where: { progettoId: sp.id, tipo: "GRAFICO" }, orderBy: { createdAt: "asc" } });
+  verifica(eg.ok && graf.length === 2 && graf[0].nome === "Quanto guadagni in 25 anni", "2 grafici salvati, quello non valido scartato", graf.length);
+  const rg = await fotoGet(new Request("http://x") as never, { params: Promise.resolve({ id: graf[0].id }) });
+  verifica(rg.status === 200 && rg.headers.get("content-type") === "image/png", "il grafico si apre dall'indirizzo pubblico dell'offerta");
+  await portaSolarisInOfferta(sp.id, ugo, { ...opz, grafici: [{ titolo: "Solo uno", dataUri: PNG }] });
+  verifica(await prisma.solarisFoto.count({ where: { progettoId: sp.id, tipo: "GRAFICO" } }) === 1, "al nuovo ritorno i grafici si sostituiscono");
+
   console.log("2. Spunta la scheda del pannello e torna di nuovo dallo Studio (20 pannelli)");
-  await prisma.rigaPreventivo.update({ where: { id: pan!.id }, data: { allegaScheda: true } });
+  const panOra = await prisma.rigaPreventivo.findFirstOrThrow({ where: { preventivoId: p.id, testoLibero: { startsWith: "☀️ Pannello" } } });
+  await prisma.rigaPreventivo.update({ where: { id: panOra.id }, data: { allegaScheda: true } });
   await prisma.solarisProgetto.update({ where: { id: sp.id }, data: { numeroPannelli: 20, kwp: 8.8 } });
   const e2 = await portaSolarisInOfferta(sp.id, ugo, opz);
   righe = await prisma.rigaPreventivo.findMany({ where: { preventivoId: p.id } });
