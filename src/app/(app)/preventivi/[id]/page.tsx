@@ -17,7 +17,7 @@ import { listiniOptima, GUIDA_OPTIMA, CATALOGHI_OPTIMA } from "@/lib/listini/opt
 import { listiniZenith, GUIDA_ZENITH, CATALOGHI_ZENITH } from "@/lib/listini/zenith";
 import { tendinaDi } from "@/lib/listini/serramenti-comuni";
 import { assicuraCoprifili } from "@/lib/listini/coprifili-server";
-import { assicuraVeranda } from "@/lib/listini/veranda-server";
+import { assicuraVeranda, assicuraNomePanarea } from "@/lib/listini/veranda-server";
 import { assicuraOptionalSerramenti } from "@/lib/listini/allinea-optional";
 import { assicuraColoriCompsfusi } from "@/lib/listini/compsfusi-server";
 import { listiniPlasma30, GUIDA_PLASMA30, CATALOGHI_PLASMA30, ePlasma30 } from "@/lib/listini/plasma30";
@@ -133,6 +133,7 @@ export default async function PreventivoPage({
   await assicuraOptionalSerramenti();
   await assicuraCoprifili();
   await assicuraVeranda();
+  await assicuraNomePanarea();
   await assicuraColoriCompsfusi();
   const [optionaliDisponibili, prodottiTrovati, tassonomia] = await Promise.all([
     optionalAttiviDelMarchio(preventivo.brandId),
