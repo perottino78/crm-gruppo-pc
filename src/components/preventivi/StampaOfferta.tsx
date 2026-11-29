@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { leggiSchedeSolaris, rigaConSchedaSolaris } from "@/lib/solaris/schede-offerta";
 import SchedeSolaris from "@/components/preventivi/SchedeSolaris";
+import { urlFotoOfferta } from "@/lib/solaris/porta-in-offerta";
 import type { Prisma } from "@prisma/client";
 import { brandInfo } from "@/lib/brands";
 import { unitaMisura, haMisura, labelBreveTipologia, sottogruppoDiTipologia } from "@/lib/prodotti";
@@ -64,12 +65,16 @@ export default async function StampaOfferta({ id, scope }: { id: string; scope: 
       sezioni: { orderBy: [{ ordine: "asc" }, { id: "asc" }] },
       solarisProgetto: {
         include: {
-          fotoTetto: { where: { tipo: { not: "OFFERTA" } }, orderBy: { createdAt: "asc" }, take: 3 },
+          fotoTetto: { where: { tipo: { notIn: ["OFFERTA", "GRAFICO"] } }, orderBy: { createdAt: "asc" }, take: 3 },
         },
       },
     },
   });
   if (!preventivo) notFound();
+  // grafici del risparmio portati da Solaris Studio: solo id e titolo, le immagini arrivano da /api/solaris/foto/<id>
+  const graficiSolaris = preventivo.solarisProgetto
+    ? await prisma.solarisFoto.findMany({ where: { progettoId: preventivo.solarisProgetto.id, tipo: "GRAFICO" }, orderBy: { createdAt: "asc" }, select: { id: true, nome: true } })
+    : [];
   // foto e PDF caricati sulle righe (es. portoncino): foto sotto il prodotto, PDF come «Scegli il modello»
   const fileRighe = await prisma.documento.findMany({
     where: { entita: "RIGA_PREVENTIVO", entitaId: { in: preventivo.righe.map((r) => r.id) } },
@@ -735,6 +740,23 @@ export default async function StampaOfferta({ id, scope }: { id: string; scope: 
             </div>
           </section>
         </>
+      )}
+
+      {/* ===== GRAFICI DEL RISPARMIO (da Solaris Studio, «← Torna al preventivo») ===== */}
+      {graficiSolaris.length > 0 && (
+        <section className="print:break-before-page px-10 pt-6 pb-4 print:p-6">
+          <h2 className="text-base font-bold mb-4" style={{ color: "#16A34A" }}>☀️ Il risparmio del tuo impianto</h2>
+          <div className="grid gap-5">
+            {graficiSolaris.map((g) => (
+              <figure key={g.id} className="no-spezza print:break-inside-avoid border border-neutral-200 rounded-md p-3">
+                <figcaption className="text-xs font-semibold text-neutral-700 mb-2">{g.nome}</figcaption>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={urlFotoOfferta(g.id)} alt={g.nome ?? "Grafico"} className="max-w-full mx-auto" style={{ maxHeight: "300px" }} />
+              </figure>
+            ))}
+          </div>
+          <p className="text-[10px] text-neutral-500 mt-3">Stime calcolate con i consumi indicati, la posizione e l&apos;orientamento del tetto: non sono una garanzia di produzione.</p>
+        </section>
       )}
 
       {/* ===== SCHEDE TECNICHE DEL FOTOVOLTAICO (dallo Studio, righe ☀️ con la spunta «allega la scheda») ===== */}

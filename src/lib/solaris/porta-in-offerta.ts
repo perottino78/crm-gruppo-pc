@@ -81,7 +81,7 @@ type Esito = { ok: true; preventivoId: string; righe: number; foto: boolean } | 
 export async function portaSolarisInOfferta(
   progettoId: string,
   utente: Utente,
-  opz: { pannello?: ComponenteStudio | null; inverter?: ComponenteStudio | null; fotoDataUri?: string | null } = {},
+  opz: { pannello?: ComponenteStudio | null; inverter?: ComponenteStudio | null; fotoDataUri?: string | null; grafici?: { titolo: string; dataUri: string }[] } = {},
 ): Promise<Esito> {
   const progetto = await prisma.solarisProgetto.findUnique({
     where: { id: progettoId },
@@ -134,6 +134,12 @@ export async function portaSolarisInOfferta(
         // la spunta «allega la scheda» messa prima resta sulla riga dello stesso tipo (pannello, inverter, batteria)
         data: righe.map((r, i) => ({ ...r, preventivoId, sezioneId, ordine: ordineBase + i, allegaScheda: spuntate.has(tipoRiga(r.testoLibero)) })),
       });
+    }
+    // grafici del risparmio dello Studio (passo 3): si sostituiscono a ogni ritorno, in stampa nella pagina dell'impianto
+    const grafici = (opz.grafici ?? []).filter((g) => g.titolo && /^data:image\/(png|jpeg|webp);base64,/.test(g.dataUri)).slice(0, 6);
+    if (grafici.length) {
+      await tx.solarisFoto.deleteMany({ where: { progettoId, tipo: "GRAFICO" } });
+      await tx.solarisFoto.createMany({ data: grafici.map((g) => ({ progettoId, dataUri: g.dataUri, nome: g.titolo.slice(0, 200), tipo: "GRAFICO" })) });
     }
     const dataUri = opz.fotoDataUri;
     if (dataUri && /^data:image\/(jpeg|png|webp);base64,/.test(dataUri) && copertinaSostituibile(progetto.preventivo!.immagineCopertinaUrl)) {

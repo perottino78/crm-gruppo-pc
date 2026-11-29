@@ -1,3 +1,4 @@
+import { misurePannello } from "@/lib/solaris/pannelli";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser, getSolarisLivello } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -73,12 +74,15 @@ export async function GET(
   const pannelli = componenti
     .filter((c) => c.categoria === "PANNELLO")
     .map((c) => ({
+      ...((c.misureJson as Record<string, unknown>) ?? {}),
       id: c.id,
       n: c.nome,
-      w: c.potenzaW,
+      // potenza in kW e misure in metri: lo Studio calcola kWp, produzione e posa sulla falda con questi
+      // (prima «w» riceveva i Watt e «kw» mancava: kWp, produzione e risparmio uscivano «NaN»)
+      kw: c.potenzaW / 1000,
+      ...misurePannello(c.misureJson),
       price: livello !== "TECNICO" ? c.prezzoVendita : null,
       cost: mostraCosti ? c.costoAcquisto : null,
-      ...((c.misureJson as Record<string, unknown>) ?? {}),
     }));
 
   const inverter = componenti
