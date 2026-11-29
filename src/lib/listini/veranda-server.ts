@@ -48,3 +48,21 @@ export async function assicuraVeranda() {
     return r;
   } catch (e) { console.error("assicuraVeranda", e); return null; }
 }
+
+/** Pergola Panarea: nelle descrizioni già salvate compariva «Zenith» (nome di un altro prodotto, visibile al cliente). Una volta sola. */
+export async function assicuraNomePanarea() {
+  const CH = "panarea_nome_versione";
+  const c = await prisma.configurazione.findUnique({ where: { chiave: CH }, select: { valore: true } });
+  if (c?.valore === "1") return 0;
+  try {
+    const righe = await prisma.modelloProdotto.findMany({ where: { descrizioneTecnica: { contains: "Zenith" } }, select: { id: true, tipologia: true, descrizioneTecnica: true } });
+    let n = 0;
+    for (const r of righe) {
+      if (!r.tipologia.startsWith("PANAREA_") || !r.descrizioneTecnica) continue;
+      await prisma.modelloProdotto.update({ where: { id: r.id }, data: { descrizioneTecnica: r.descrizioneTecnica.replace(/Tenda a pergola Zenith/g, "Tenda a pergola Panarea") } });
+      n++;
+    }
+    await prisma.configurazione.upsert({ where: { chiave: CH }, create: { chiave: CH, valore: "1" }, update: { valore: "1" } });
+    return n;
+  } catch (e) { console.error("assicuraNomePanarea", e); return 0; }
+}
