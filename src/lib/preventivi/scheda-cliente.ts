@@ -69,7 +69,7 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
     prefisso: PREFISSO_TEMPRA,
     scheda: { chiave: "TEMPRA", nome: CATALOGHI_TEMPRA[0].nome, descrizione: DESCRIZIONE_CLIENTE_TEMPRA, pdf: CATALOGHI_TEMPRA[0].url, pagine: pagine("/cataloghi/tempra", 2) },
   },
-  // Portoncini blindati: una scheda per tutte le linee
+  // Porta d'ingresso Fortis 90: una scheda per tutte le linee
   {
     prefisso: PREFISSO_KOPEN,
     scheda: { chiave: "KOPEN", nome: CATALOGHI_KOPEN[0].nome, descrizione: DESCRIZIONE_CLIENTE_KOPEN, pdf: CATALOGHI_KOPEN[0].url, pagine: pagine("/cataloghi/kopen", 2) },
