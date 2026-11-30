@@ -259,7 +259,7 @@ body:not(.comm) .commOnly{display:none!important}
 .commercial[hidden]{display:none}
 .sig{width:100%;height:170px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);touch-action:none;cursor:crosshair}
 .row{display:flex;gap:12px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--surface);padding:14px 20px;border-radius:14px;font-weight:600;transition:transform .3s;z-index:40}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;pointer-events:none;max-width:min(560px,calc(100vw - 32px));text-align:center;transform:translateX(-50%) translateY(-160px);background:var(--ink);color:var(--surface);padding:14px 20px;border-radius:14px;font-weight:600;transition:transform .3s;z-index:40}
 .toast.show{transform:translateX(-50%) translateY(0)}
 
 section[hidden]{display:none}
@@ -1018,6 +1018,7 @@ function go(step){
   posizionaMappa();
   if(step===1) setTimeout(()=>{ if(mappaPronta()) mappa.invalidateSize(); },60);
   if(step===4){ if(typeof sizeSig==="function") setTimeout(sizeSig,30); snapshotProp(); }
+  if(step>=3) salvaGraficiPresto(1500);
   window.scrollTo({top:0,behavior:"smooth"});
   refresh();
 }
@@ -1647,15 +1648,16 @@ function satDopoFoto(pos,opz,cv){
 }
 $("#satBtn").addEventListener("click",()=>satellite({z:20}));
 $("#satBtn2").addEventListener("click",()=>{ P.sat=null; satellite({z:20}); });
+function scalaPoly(cx,cy,k){ if(Array.isArray(P.poly)&&P.poly.length>=3){ P.poly=P.poly.map(([x,y])=>[cx+(x-cx)*k, cy+(y-cy)*k]); P.polyFirma=firmaAngoli(P.corners); } }
 function satZoom(f){ if(!P.sat) return;
   if(P.sat.fonte==="google"){ const nz=Math.max(17,Math.min(21,P.sat.z+(f<1?1:-1))); if(nz===P.sat.z) return;
     const k=Math.pow(2,nz-P.sat.z), cx=P.img.width/2, cy=P.img.height/2;
-    P.corners=P.corners.map(([x,y])=>[cx+(x-cx)*k, cy+(y-cy)*k]);
+    P.corners=P.corners.map(([x,y])=>[cx+(x-cx)*k, cy+(y-cy)*k]); scalaPoly(cx,cy,k);
     satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},zg:nz,tieniAngoli:true,silenzioso:true}); return; }
   const old=P.sat.lato, lato=Math.max(96,Math.min(768,Math.round(old*f/32)*32));
   if(lato===old) return; const k=old/lato, cx=P.img.width/2, cy=P.img.height/2;
   // gli angoli restano sullo stesso punto del tetto
-  P.corners=P.corners.map(([x,y])=>[cx+(x-cx)*k, cy+(y-cy)*k]);
+  P.corners=P.corners.map(([x,y])=>[cx+(x-cx)*k, cy+(y-cy)*k]); scalaPoly(cx,cy,k);
   satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},fonte:"esri",z:P.sat.z,lato,tieniAngoli:true,silenzioso:true}); }
 $("#satIn").addEventListener("click",()=>satZoom(0.7));
 $("#satOut").addEventListener("click",()=>satZoom(1.4));
@@ -1681,7 +1683,27 @@ function homog(q){
   return (u,v)=>{const w=g*u+h*v+1; return [(a*u+b*v+c)/w,(d*u+e*v+f)/w];};
 }
 /* forma della falda: R rettangolo, T trapezio (lato in alto più corto), TR triangolo (punta in alto) */
-function formaFalda(){ return P.forma==="T"||P.forma==="TR"?P.forma:"R"; }
+function formaFalda(){ if(polyAttivo()) return "R"; return P.forma==="T"||P.forma==="TR"?P.forma:"R"; }
+/* Sulle foto dall'alto la falda è un poligono di punti (P.poly, sulla foto) che si spostano a mano: si aggiungono toccando il «+» a metà
+   di un lato e si tolgono con doppio clic. I conti usano il rettangolo che lo contiene, allineato alla grondaia (lato fra i punti 1 e 2). */
+function firmaAngoli(c){ return c.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(";"); }
+function polyAttivo(){ return P.view==="top"&&P.corners.length===4&&Array.isArray(P.poly)&&P.poly.length>=3; }
+function syncPoly(){
+  if(P.view!=="top"||P.corners.length!==4) return;
+  if(!Array.isArray(P.poly)||P.poly.length<3||P.polyFirma!==firmaAngoli(P.corners)){ P.poly=P.corners.map(c=>[...c]); P.polyFirma=firmaAngoli(P.corners); }
+}
+function angoliDaPoly(){
+  const v=P.poly, a=v[0], b=v[1], L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, e=[(b[0]-a[0])/L,(b[1]-a[1])/L];
+  const cx=v.reduce((s,q)=>s+q[0],0)/v.length, cy=v.reduce((s,q)=>s+q[1],0)/v.length;
+  let n=[-e[1],e[0]]; if((cx-a[0])*n[0]+(cy-a[1])*n[1]<0) n=[e[1],-e[0]];
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  v.forEach(q=>{ const dx=q[0]-a[0], dy=q[1]-a[1], x=dx*e[0]+dy*e[1], y=dx*n[0]+dy*n[1]; x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); });
+  const pt=(x,y)=>[a[0]+e[0]*x+n[0]*y, a[1]+e[1]*x+n[1]*y];
+  P.corners=[pt(x0,y0),pt(x1,y0),pt(x1,y1),pt(x0,y1)]; P.polyFirma=firmaAngoli(P.corners);
+}
+/* il poligono in metri sulla falda (stesse coordinate dei pannelli) */
+function polyInMetri(){ const Hi=homogInv(P.corners); return P.poly.map(q=>{ const [u,v]=Hi(q[0],q[1]); return [u*P.w,v*P.l]; }); }
+function dentroPoligono(p,poly){ return inQuad(p,poly); }
 function latoAlto(){ const f=formaFalda(); if(f==="R"||!(P.w>0)) return P.w; if(f==="TR") return 0; return Math.max(0,Math.min(P.w,P.wTop>=0?P.wTop:P.w*0.6)); }
 /* il trapezio normalizzato (0..1): grondaia intera in basso, lato alto centrato */
 function trapNorm(){ const wt=P.w>0?Math.max(0.02,latoAlto()/P.w):1, o=(1-wt)/2; return [[0,0],[1,0],[1-o,1],[o,1]]; }
@@ -1724,7 +1746,7 @@ function renderOverlay(ctx,T,u,live,B){
     return;
   }
   const H=mappaFalda(cs), lay=layoutAttivo();
-  const bordo=formaFalda()==="R"?cs:trapNorm().map(([u,v])=>H(u,v));
+  const bordo=polyAttivo()?P.poly.map(q=>T(q[0],q[1])):formaFalda()==="R"?cs:trapNorm().map(([u,v])=>H(u,v));
   ctx.fillStyle="rgba(242,167,27,.12)"; poly(ctx,bordo); ctx.fill();
   if(P.w>0&&P.l>0) (P.ostacoli||[]).concat(ostacoloInCorso?[ostacoloInCorso]:[]).forEach(o=>{
     const q=[H(o.x/P.w,o.y/P.l),H((o.x+o.w)/P.w,o.y/P.l),H((o.x+o.w)/P.w,(o.y+o.h)/P.l),H(o.x/P.w,(o.y+o.h)/P.l)];
@@ -1757,7 +1779,14 @@ function renderOverlay(ctx,T,u,live,B){
   ctx.strokeStyle="#F2A71B"; ctx.lineWidth=2.5*u; ctx.setLineDash([8*u,6*u]); poly(ctx,bordo); ctx.stroke(); ctx.setLineDash([]);
   if(P.w){ const p=H(.5,0); pill(ctx,[p[0],p[1]+22*u],fmt(P.w,1)+" m",u); }
   if(P.l){ const p=H(0,.5); pill(ctx,[p[0]-34*u,p[1]],fmt(P.l,1)+" m",u); }
-  if(live) cs.forEach((p,i)=>handle(ctx,p,i+1,u));
+  if(live&&polyAttivo()){
+    const pp=P.poly.map(q=>T(q[0],q[1]));
+    // «+» a metà di ogni lato: toccandolo nasce un punto nuovo
+    pp.forEach((a,i)=>{ const b=pp[(i+1)%pp.length], m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      ctx.beginPath(); ctx.arc(m[0],m[1],10*u,0,7); ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fill(); ctx.lineWidth=2*u; ctx.strokeStyle="#F2A71B"; ctx.stroke();
+      ctx.fillStyle="#B0740A"; ctx.font=`800 ${15*u}px Figtree, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("+",m[0],m[1]+u); });
+    pp.forEach((p,i)=>handle(ctx,p,i+1,u));
+  } else if(live) cs.forEach((p,i)=>handle(ctx,p,i+1,u));
   // scheda con le indicazioni
   if(!P.hideLabels&&!(live&&(modoOstacoli||zoomFalda))){
   const r=simulate(S.batt);
@@ -1783,10 +1812,14 @@ function renderOverlay(ctx,T,u,live,B){
   }
 }
 function drawPhoto(){
-  const r=pc.getBoundingClientRect(); if(!r.width) return;
+  const r0=pc.getBoundingClientRect(); if(!r0.width) return;
+  // lo spazio della barra dei pulsanti in basso resta libero: la foto si adatta sopra
+  const barra=document.getElementById("photobar"), hb=barra&&!barra.hidden?barra.getBoundingClientRect().height+14:0;
+  const r={width:r0.width,height:Math.max(120,r0.height-hb)};
   const dpr=Math.min(2,window.devicePixelRatio||1);
-  if(pc.width!==Math.round(r.width*dpr)||pc.height!==Math.round(r.height*dpr)){ pc.width=Math.round(r.width*dpr); pc.height=Math.round(r.height*dpr); }
-  px.setTransform(dpr,0,0,dpr,0,0); px.clearRect(0,0,r.width,r.height);
+  if(pc.width!==Math.round(r0.width*dpr)||pc.height!==Math.round(r0.height*dpr)){ pc.width=Math.round(r0.width*dpr); pc.height=Math.round(r0.height*dpr); }
+  px.setTransform(dpr,0,0,dpr,0,0); px.clearRect(0,0,r0.width,r0.height);
+  syncPoly();
   if(!P.img) return;
   if(P.corners.length<4) zoomBox=null;
   if(zoomFalda&&P.corners.length===4){
@@ -1814,6 +1847,15 @@ pc.addEventListener("pointerdown",e=>{
   if(!P.img) return; const p=toImg(e);
   if(P.corners.length<4){ P.corners.push(p); if(P.corners.length===4) fitGrid(); else drawPhoto(); return; }
   let best=-1,bd=34/fit.s;
+  if(polyAttivo()&&!(modoOstacoli&&inQuad(p,P.poly))){
+    P.poly.forEach((c,i)=>{ const d=Math.hypot(c[0]-p[0],c[1]-p[1]); if(d<bd){bd=d;best=i;} });
+    if(best<0){ // «+» a metà di un lato: nuovo punto, subito da trascinare
+      for(let i=0;i<P.poly.length;i++){ const a=P.poly[i], b=P.poly[(i+1)%P.poly.length], m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+        if(Math.hypot(m[0]-p[0],m[1]-p[1])<22/fit.s){ P.poly.splice(i+1,0,m); best=i+1; break; } }
+    }
+    if(best>=0&&!modoOstacoli){ dragPoly=best; dragIdx=-3; tocco=null; pc.setPointerCapture(e.pointerId); drawPhoto(); return; }
+    best=-1;
+  } else
   P.corners.forEach((c,i)=>{ const d=Math.hypot(c[0]-p[0],c[1]-p[1]); if(d<bd){bd=d;best=i;} });
   if(modoOstacoli && best<0 && inQuad(p,P.corners) && P.w>0 && P.l>0){
     inizioOstacolo={p,x:e.clientX,y:e.clientY}; ostacoloInCorso=null; pc.setPointerCapture(e.pointerId); return; }
@@ -1821,7 +1863,13 @@ pc.addEventListener("pointerdown",e=>{
   tocco=best===-2?{x:e.clientX,y:e.clientY,p,angoli:P.corners.map(c=>[...c])}:null;
   dragIdx=best; if(best!==-1) pc.setPointerCapture(e.pointerId);
 });
-let lastP=null, tocco=null;
+let lastP=null, tocco=null, dragPoly=-1;
+pc.addEventListener("dblclick",e=>{ // doppio clic su un punto: lo toglie (ne restano almeno 3)
+  if(!polyAttivo()) return; const p=toImg(e);
+  const i=P.poly.findIndex(c=>Math.hypot(c[0]-p[0],c[1]-p[1])<34/fit.s);
+  if(i<0) return; if(P.poly.length<=3){ toast("La falda ha bisogno di almeno 3 punti"); return; }
+  P.poly.splice(i,1); angoliDaPoly(); P.faldaStimata=false; fitGrid(); drawPhoto(); toast("Punto tolto");
+});
 function quadPosto(H,pt){ const u0=pt.x/P.w, u1=(pt.x+pt.w)/P.w, v0=pt.y/P.l, v1=(pt.y+pt.h)/P.l; return [H(u0,v0),H(u1,v0),H(u1,v1),H(u0,v1)]; }
 function toccaPosto(p){
   const lay=layoutAttivo(); if(!lay) return false;
@@ -1839,7 +1887,8 @@ pc.addEventListener("pointermove",e=>{
   if(inizioOstacolo){ const a=suFalda(inizioOstacolo.p), b=suFalda(toImg(e));
     ostacoloInCorso={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])}; drawPhoto(); return; }
   if(dragIdx===-1) return; const p=toImg(e);
-  if(dragIdx===-2){ const dx=p[0]-lastP[0], dy=p[1]-lastP[1]; P.corners=P.corners.map(c=>[c[0]+dx,c[1]+dy]); lastP=p; }
+  if(dragIdx===-3){ P.poly[dragPoly]=p; angoliDaPoly(); drawPhoto(); return; }
+  if(dragIdx===-2){ const dx=p[0]-lastP[0], dy=p[1]-lastP[1]; P.corners=P.corners.map(c=>[c[0]+dx,c[1]+dy]); if(polyAttivo()){ P.poly=P.poly.map(c=>[c[0]+dx,c[1]+dy]); P.polyFirma=firmaAngoli(P.corners); } lastP=p; }
   else P.corners[dragIdx]=p;
   drawPhoto();
 });
@@ -1853,9 +1902,10 @@ pc.addEventListener("pointerup",e=>{
       else { P.ostacoli.push({x:Math.max(0,x-0.4),y:Math.max(0,y-0.5),w:0.8,h:1}); toast("Ostacolo segnato: i pannelli si spostano intorno"); }
     } else { P.ostacoli.push({x:+o.x.toFixed(2),y:+o.y.toFixed(2),w:+o.w.toFixed(2),h:+o.h.toFixed(2)}); toast(`Ostacolo di ${fmt(o.w,1)} × ${fmt(o.h,1)} m: i pannelli si spostano intorno`); }
     sincCelle(); applyGrid(); drawPhoto(); return; }
+  if(dragIdx===-3){ dragIdx=-1; dragPoly=-1; angoliDaPoly(); P.faldaStimata=false; fitGrid(); drawPhoto(); return; }
   const was=dragIdx!==-1, t=tocco; dragIdx=-1; tocco=null;
   if(was&&!(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<7)) P.faldaStimata=false;
-  if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<7){ P.corners=t.angoli; if(toccaPosto(t.p)) return; }
+  if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<7){ P.corners=t.angoli; if(polyAttivo()) P.polyFirma=firmaAngoli(P.corners); if(toccaPosto(t.p)) return; }
   if(was&&P.view==="top") fitGrid(); else if(was) drawPhoto();
 });
 pc.addEventListener("pointercancel",()=>{ dragIdx=-1; inizioOstacolo=null; ostacoloInCorso=null; });
@@ -1880,7 +1930,10 @@ function postiFalda(){
   const rows=Math.max(0,Math.floor((P.l-2*MARGINE_FALDA+FUGA)/(d.h+FUGA)+1e-6));
   const x0=(P.w-(cols*d.w+(cols-1)*FUGA))/2, posti=[], ost=P.ostacoli||[], m=DISTANZA_OSTACOLO;
   const off=(P.w-latoAlto())/2, pend=off/P.l, mLato=MARGINE_FALDA*Math.sqrt(1+pend*pend);
-  const dentro=(x,y)=>{ if(formaFalda()==="R") return true;
+  const polyM=polyAttivo()?polyInMetri():null, mg=MARGINE_FALDA;
+  const dentro=(x,y)=>{ if(polyM){ const r=[[x-mg,y-mg],[x+d.w+mg,y-mg],[x+d.w+mg,y+d.h+mg],[x-mg,y+d.h+mg]];
+      return r.every(q=>dentroPoligono(q,polyM))&&!polyM.some(q=>q[0]>r[0][0]&&q[0]<r[1][0]&&q[1]>r[0][1]&&q[1]<r[2][1]); }
+    if(formaFalda()==="R") return true;
     const sx=Math.max(pend*y,pend*(y+d.h))+mLato; return x>=sx-1e-6&&x+d.w<=P.w-sx+1e-6; };
   const libero=(x,y)=>dentro(x,y)&&!ost.some(o=>x<o.x+o.w+m&&x+d.w>o.x-m&&y<o.y+o.h+m&&y+d.h>o.y-m);
   let bloccati=0;
@@ -1964,11 +2017,20 @@ $$("[data-pv]").forEach(b=>b.addEventListener("click",()=>{
 function scriviLatoAlto(){
   const f=formaFalda(), t=document.getElementById("slopeT"); if(!t) return;
   document.getElementById("topRow").hidden=f!=="T";
+  if(polyAttivo()){ $$("[data-forma]").forEach(b=>b.classList.toggle("on",b.dataset.forma===(P.forma||"R"))); return; }
   if(f==="T"&&document.activeElement!==t) t.value=P.w>0?fmt(latoAlto(),1):"";
   $$("[data-forma]").forEach(b=>b.classList.toggle("on",b.dataset.forma===f));
 }
 $$("[data-forma]").forEach(b=>b.addEventListener("click",()=>{
-  const f=b.dataset.forma; if(formaFalda()===f) return;
+  const f=b.dataset.forma;
+  if(polyAttivo()){ // foto dall'alto: la forma è solo il punto di partenza, poi si spostano i punti
+    P.forma=f; const c=P.corners, m=[(c[2][0]+c[3][0])/2,(c[2][1]+c[3][1])/2], base=[(c[1][0]-c[0][0])/2,(c[1][1]-c[0][1])/2];
+    P.poly=f==="TR"?[c[0],c[1],m]:f==="T"?[c[0],c[1],[m[0]+base[0]*0.6,m[1]+base[1]*0.6],[m[0]-base[0]*0.6,m[1]-base[1]*0.6]]:[c[0],c[1],c[2],c[3]];
+    P.poly=P.poly.map(q=>[...q]); angoliDaPoly(); P.faldaStimata=false; fitGrid(); scriviLatoAlto(); drawPhoto();
+    const L=layoutAttivo(); toast(`Ci stanno ${L?L.posti.length:0} pannelli. Trascina i punti sugli spigoli veri; «+» a metà lato aggiunge un punto, doppio clic lo toglie.`);
+    return;
+  }
+  if(formaFalda()===f) return;
   P.forma=f;
   // sulla foto il lato in alto si stringe intorno al suo centro (poi si spostano gli angoli 3 e 4)
   if(P.corners.length===4){ const c=P.corners, m=[(c[2][0]+c[3][0])/2,(c[2][1]+c[3][1])/2], k=f==="TR"?0.02:f==="T"?0.6:null;
@@ -2019,10 +2081,11 @@ function svgInImmagine(svg,larghezza){
     const vb=(t.match(/viewBox="([^"]+)"/)||[])[1]; if(!vb){ res(null); return; }
     const [,,vw,vh]=vb.split(/\s+/).map(Number), alt=Math.round(larghezza*vh/vw);
     t=t.replace(/<svg([^>]*)>/,(m,a)=>`<svg xmlns="http://www.w3.org/2000/svg"${a.replace(/\s(width|height)="[^"]*"/g,"")} width="${larghezza}" height="${alt}" font-family="Figtree, Arial, sans-serif">`);
-    const im=new Image();
-    im.onload=()=>{ const c=document.createElement("canvas"); c.width=larghezza; c.height=alt; const g=c.getContext("2d");
-      g.fillStyle="#FFFFFF"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/png")); };
-    im.onerror=()=>res(null);
+    const im=new Image(); let fatto=false; const fine=v=>{ if(!fatto){ fatto=true; res(v); } };
+    setTimeout(()=>fine(null),6000); // un grafico che non si disegna non blocca il ritorno all'offerta
+    im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=larghezza; c.height=alt; const g=c.getContext("2d");
+      g.fillStyle="#FFFFFF"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); fine(c.toDataURL("image/png")); }catch(e){ fine(null); } };
+    im.onerror=()=>fine(null);
     im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t);
   });
 }
@@ -2318,8 +2381,24 @@ function _setSaveStatus(t){
   const el=document.getElementById("_saveStatus");
   if(el){ el.textContent=t; el.style.opacity=t?"1":"0"; }
 }
+/* grafici del risparmio salvati da soli (passi 3 e 4): così l'offerta li ha anche con «↓ Importa nel preventivo» */
+var _graficiTimer=null, _graficiFirma="";
+function salvaGraficiPresto(ritardo){
+  if(!_PROGETTO_ID||!_INIT.preventivoId) return;
+  clearTimeout(_graficiTimer);
+  _graficiTimer=setTimeout(async()=>{
+    try{
+      const g=await graficiPerOfferta(); if(!g.length) return;
+      const firma=g.map(x=>x.dataUri.length).join("|")+S.panels+S.batt;
+      if(firma===_graficiFirma) return;
+      const r=await fetch(`${window.SAT_BASE||""}/api/solaris/progetto/${_PROGETTO_ID}/grafici`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({grafici:g})});
+      if(r.ok) _graficiFirma=firma;
+    }catch(e){}
+  },ritardo==null?4000:ritardo);
+}
 function saveToServer(){
   if(!_PROGETTO_ID) return;
+  if(S.step>=3) salvaGraficiPresto();
   clearTimeout(_saveTimer);
   _saveTimer=setTimeout(salvaOra,800);
 }

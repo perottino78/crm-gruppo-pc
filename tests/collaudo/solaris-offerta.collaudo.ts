@@ -2,7 +2,7 @@
 // installazione e la foto del tetto; rifatto non raddoppia le righe e tiene le spunte delle schede; offerta confermata = rifiutato.
 // DATABASE_URL=postgresql://t:t@localhost:5432/crmtest node --require ./tests/collaudo/registra.cjs --import tsx tests/collaudo/solaris-offerta.collaudo.ts
 import { prisma } from "../../src/lib/prisma";
-import { portaSolarisInOfferta } from "../../src/lib/solaris/porta-in-offerta";
+import { portaSolarisInOfferta, salvaGraficiStudio } from "../../src/lib/solaris/porta-in-offerta";
 import { GET as fotoGet } from "../../src/app/api/solaris/foto/[id]/route";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
@@ -50,6 +50,13 @@ async function main() {
   verifica(rg.status === 200 && rg.headers.get("content-type") === "image/png", "il grafico si apre dall'indirizzo pubblico dell'offerta");
   await portaSolarisInOfferta(sp.id, ugo, { ...opz, grafici: [{ titolo: "Solo uno", dataUri: PNG }] });
   verifica(await prisma.solarisFoto.count({ where: { progettoId: sp.id, tipo: "GRAFICO" } }) === 1, "al nuovo ritorno i grafici si sostituiscono");
+  // lo Studio salva da solo i grafici al passo Risparmio (servono anche con «↓ Importa nel preventivo»)
+  const sg = await salvaGraficiStudio(sp.id, ugo, [{ titolo: "A", dataUri: PNG }, { titolo: "B", dataUri: PNG }, { titolo: "C", dataUri: PNG }]);
+  verifica(sg.ok && await prisma.solarisFoto.count({ where: { progettoId: sp.id, tipo: "GRAFICO" } }) === 3, "grafici salvati da soli dallo Studio, senza tornare all'offerta");
+  const sgNo = await salvaGraficiStudio(sp.id, marco, [{ titolo: "X", dataUri: PNG }]);
+  verifica(!sgNo.ok && await prisma.solarisFoto.count({ where: { progettoId: sp.id, tipo: "GRAFICO" } }) === 3, "un collega che non segue l'offerta non li cambia", sgNo);
+  const conImport = await portaSolarisInOfferta(sp.id, ugo, opz);
+  verifica(conImport.ok && await prisma.solarisFoto.count({ where: { progettoId: sp.id, tipo: "GRAFICO" } }) === 3, "«↓ Importa nel preventivo» tiene i grafici già salvati");
 
   console.log("2. Spunta la scheda del pannello e torna di nuovo dallo Studio (20 pannelli)");
   const panOra = await prisma.rigaPreventivo.findFirstOrThrow({ where: { preventivoId: p.id, testoLibero: { startsWith: "☀️ Pannello" } } });
