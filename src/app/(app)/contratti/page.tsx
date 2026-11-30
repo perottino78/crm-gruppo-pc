@@ -253,6 +253,7 @@ function RigaContratto({ c, gestore, conCommerciale, aperto, torna, percentualeA
             {c.fatture.length ? `Fatture: ${c.fatture.join(", ")}` : "Nessuna fattura collegata"}
             {c.href && <> · <Link href={c.href} className="text-blue-800 underline">apri la commessa</Link></>}
             {c.stato ? ` · stato: ${c.stato.replace(/_/g, " ").toLowerCase()}` : ""}
+            {c.ancheInBConsole?.length ? ` · fatturato anche in BConsole (${c.ancheInBConsole.map((b) => `${b.numero}: ${eur(b.imponibile)}`).join(", ")}): contato una volta sola` : ""}
           </p>
         </div>
 

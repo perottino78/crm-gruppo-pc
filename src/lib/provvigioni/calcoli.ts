@@ -37,6 +37,8 @@ export type Contratto = {
   /** quanto deve pagare il cliente (IVA compresa): totale della commessa o fatturato BConsole */
   dovuto: number;
   fatture: string[];
+  /** lo stesso contratto esiste anche in BConsole (pratica fatta in ONE e fatturata lì): una riga sola, con i numeri di là */
+  ancheInBConsole?: { numero: string; imponibile: number }[];
   href?: string | null;
   pagamenti: Pagamento[];
   provvigione: ProvvigioneR | null;
@@ -267,4 +269,51 @@ export function provvigioneDaPagare(c: Pick<Contratto, "dovuto" | "pagamenti" | 
   const m = maturazioneProvvigione(c, fine);
   const giaPagato = cent(p.liquidazioni.reduce((t, l) => t + l.importo, 0));
   return { ...m, giaPagato, daPagare: cent(Math.max(0, m.maturato - giaPagato)) };
+}
+
+
+// ============ stesso contratto in ONE e in BConsole ============
+
+const GIORNI = 86400000;
+const vicini = (a: number, b: number) => Math.abs(a - b) <= 1.01;
+
+/**
+ * Una pratica nata in ONE e poi fatturata in BConsole compare due volte: come commessa del CRM e come contratto BConsole
+ * (fatture con lo stesso cliente, senza essere agganciate alla commessa), e il pagamento del cliente viene contato due volte.
+ * Si riconosce lo stesso contratto quando: stesso cliente (nome in qualsiasi ordine), date vicine (BConsole fino a 30 giorni
+ * prima e 120 dopo la commessa) e almeno un pagamento con lo stesso importo (±1 €).
+ * Il contratto BConsole si fonde in quello del CRM: stesse rate contate una volta (pagata in uno dei due = pagata), le rate
+ * che esistono solo in BConsole si aggiungono, i numeri delle fatture si sommano. Nel database non cambia nulla.
+ */
+export function unisciDoppioni(crm: Contratto[], bc: Contratto[]): Contratto[] {
+  const rimasti: Contratto[] = [];
+  const fusi = new Map<string, Contratto>(crm.map((c) => [c.chiave, { ...c, pagamenti: c.pagamenti.map((p) => ({ ...p })), fatture: [...c.fatture] }]));
+  for (const b of bc) {
+    const candidati = [...fusi.values()].filter((c) => {
+      if (!c.data || !b.data || !stessaPersona(c.clienteNome, b.clienteNome)) return false;
+      const giorni = (b.data.getTime() - c.data.getTime()) / GIORNI;
+      if (giorni < -30 || giorni > 120) return false;
+      return b.pagamenti.some((x) => x.importo > 1 && c.pagamenti.some((y) => vicini(x.importo, y.importo)));
+    }).sort((x, y) => Math.abs(b.data!.getTime() - x.data!.getTime()) - Math.abs(b.data!.getTime() - y.data!.getTime()));
+    const c = candidati[0];
+    if (!c) { rimasti.push(b); continue; }
+    const usate = new Set<string>();
+    for (const x of b.pagamenti) {
+      const y = c.pagamenti.find((q) => !usate.has(q.id) && vicini(x.importo, q.importo));
+      if (y) {
+        usate.add(y.id);
+        const incassato = x.residuo <= 0.004 && x.incassato > 0 ? y.importo : Math.min(y.importo, Math.max(y.incassato, x.incassato)); // pagata là = pagata qui (differenze di centesimi comprese)
+        y.incassato = cent(incassato); y.residuo = cent(Math.max(0, y.importo - incassato));
+        if (x.ultimoIncasso && (!y.ultimoIncasso || x.ultimoIncasso > y.ultimoIncasso)) y.ultimoIncasso = x.ultimoIncasso;
+        if (y.residuo <= 0.004) y.stato = "PAGATA";
+        y.documento = y.documento ?? x.documento;
+      } else c.pagamenti.push(x);
+    }
+    c.fatture = [...new Set([...c.fatture, ...b.fatture])];
+    c.ancheInBConsole = [...(c.ancheInBConsole ?? []), { numero: b.numero, imponibile: b.imponibile }];
+    c.dovuto = cent(Math.max(c.dovuto, c.pagamenti.reduce((t, p) => t + p.importo, 0)));
+    // la provvigione già inserita sul contratto BConsole non si perde
+    if (!c.provvigione && b.provvigione) c.provvigione = b.provvigione;
+  }
+  return [...fusi.values(), ...rimasti];
 }
