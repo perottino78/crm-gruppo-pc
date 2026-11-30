@@ -269,7 +269,7 @@ export default async function AutomazioniPage({ searchParams }: { searchParams: 
   );
 }
 
-/** Servizio di invio (Brevo): campagne ed email automatiche ai clienti; la posta aziendale resta per le email una a una. */
+/** Servizio di invio (Brevo): solo le campagne; la posta aziendale resta per le email una a una. */
 async function ServizioInvio({ ok, errore }: { ok?: string; errore?: string }) {
   const s = await servizioInvio();
   const webhook = `${APP_URL}/api/brevo/eventi?k=${await chiaveWebhook()}`;
@@ -280,7 +280,7 @@ async function ServizioInvio({ ok, errore }: { ok?: string; errore?: string }) {
         <span className={`text-sm px-3 py-1 rounded-full ${s ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>{s ? `✓ collegato: ${s.utente}` : "non collegato: si usa la posta aziendale"}</span>
       </div>
       <p className="text-sm text-neutral-600">
-        Le campagne e le email automatiche ai clienti partono da Brevo, così l&apos;hosting della posta aziendale non le blocca. Le campagne «solo Solaris»
+        Solo le campagne partono da Brevo, così l&apos;hosting della posta aziendale non le blocca. Le campagne «solo Solaris»
         partono da promozionale@solarisfotovoltaico.com, le altre da promozionale@gruppopec.com (devono essere mittenti verificati in Brevo). Offerte, risposte e avvisi
         agli uffici restano sulle caselle aziendali. Dati da Brevo › Impostazioni › <b>SMTP e API</b> › SMTP.
       </p>
