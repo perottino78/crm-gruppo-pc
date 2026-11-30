@@ -4,7 +4,7 @@ import { residuoScadenza } from "@/lib/amministrazione/server";
 import { SIGLE_COMMERCIALI, NOMI_COMMERCIALI } from "@/lib/clienti/bconsole";
 import { puo, visibilitaDi, type ConPermessi } from "@/lib/permessi/catalogo";
 import { importoFuoriProvvigione } from "./servizi";
-import { cent, contrattiDaFatture, incassatoScadenza, sigleDi, type Contratto, type Pagamento, type ProgettoC } from "./calcoli";
+import { cent, contrattiDaFatture, incassatoScadenza, sigleDi, unisciDoppioni, type Contratto, type Pagamento, type ProgettoC } from "./calcoli";
 
 type Persona = { id: string; nome: string; username: string | null };
 
@@ -126,7 +126,7 @@ export async function contrattiDi(persone: Persona[]): Promise<Contratto[]> {
     const p = venditore ? sigla.get(venditore.toUpperCase()) : undefined;
     return { ...c, commercialeId: p?.id ?? null, commercialeNome: p?.nome ?? venditore ?? "", href: null, pagamenti: pagamentiDi.get(c.chiave) ?? [], provvigione: conProvvigione(c.chiave, p?.id ?? null) };
   });
-  return [...daCommesse, ...daBC].sort((a, b) => (b.data?.getTime() ?? 0) - (a.data?.getTime() ?? 0));
+  return unisciDoppioni(daCommesse, daBC).sort((a, b) => (b.data?.getTime() ?? 0) - (a.data?.getTime() ?? 0));
 }
 
 /** Per ogni offerta, l'importo dei servizi e pratiche che non vanno in provvigione (prodotti e optional senza la spunta). */

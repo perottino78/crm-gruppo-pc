@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   incassatoScadenza, riepilogoPagamenti, riepilogoProvvigione, importoProvvigione, contrattiDaFatture, sigleDi,
-  corrisponde, filtra, totali, type Contratto, type FatturaC, type ProgettoC,
+  corrisponde, filtra, totali, unisciDoppioni, type Contratto, type FatturaC, type ProgettoC,
 } from "../../src/lib/provvigioni/calcoli";
 
 const pag = (importo: number, residuo: number, stato = "APERTA", ultimo: Date | null = null) =>
@@ -128,3 +128,39 @@ test("filtri e totali", () => {
   assert.deepEqual([t.contratti, t.venduto, t.incassato, t.daIncassare, t.provvigioni, t.daLiquidare, t.daControllare], [2, 12000, 12200, 2440, 500, 400, 1]);
 });
 
+
+const contr = (x: Partial<Contratto>): Contratto => ({
+  chiave: "C:1", origine: "CRM", numero: "C2026-011", data: new Date("2026-11-09T12:00:00Z"), clienteNome: "Dushku Enkeleda", commercialeId: "u1", commercialeNome: "Roberto",
+  imponibile: 8496.36, dovuto: 9346, fatture: [], pagamenti: [], provvigione: null, ...x,
+});
+
+test("stessa pratica in ONE e in BConsole: una riga sola, il pagamento si conta una volta", () => {
+  const crm = contr({ pagamenti: [pag(4673, 0, "PAGATA"), pag(4673, 4673)] });
+  const bc = contr({ chiave: "BC:773/26", origine: "BCONSOLE", numero: "773/26", clienteNome: "DUSHKU ENKELEDA", data: new Date("2026-11-10T12:00:00Z"), imponibile: 10621.03, dovuto: 4673, fatture: ["553/FE/2026"], pagamenti: [pag(4673, 0, "PAGATA")] });
+  const r = unisciDoppioni([crm], [bc]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].chiave, "C:1");
+  assert.deepEqual(r[0].fatture, ["553/FE/2026"]);
+  assert.deepEqual(r[0].ancheInBConsole, [{ numero: "773/26", imponibile: 10621.03 }]);
+  const t = riepilogoPagamenti(r[0]);
+  assert.equal(t.incassato, 4673); // non 9346: l'acconto non è contato due volte
+  assert.equal(r[0].imponibile, 8496.36); // resta quello della pratica di ONE
+});
+
+test("pagata solo in BConsole: la rata del CRM risulta pagata; le rate che esistono solo in BConsole si aggiungono", () => {
+  const crm = contr({ pagamenti: [pag(3854.35, 3854.35), pag(3854.35, 3854.35)] });
+  const bc = contr({ chiave: "BC:770/26", origine: "BCONSOLE", numero: "770/26", clienteNome: "DI BENEDETTO ALESSANDRO", data: new Date("2026-11-09T12:00:00Z"), pagamenti: [pag(3854, 0, "PAGATA"), pag(500, 500)] });
+  const r = unisciDoppioni([{ ...crm, clienteNome: "Alessandro Di Benedetto" }], [bc]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].pagamenti.length, 3);
+  assert.equal(r[0].pagamenti[0].residuo, 0); assert.equal(r[0].pagamenti[0].stato, "PAGATA");
+});
+
+test("contratti diversi dello stesso cliente o di clienti diversi non si fondono", () => {
+  const crm = contr({ pagamenti: [pag(4673, 0, "PAGATA")] });
+  const altroCliente = contr({ chiave: "BC:1", origine: "BCONSOLE", clienteNome: "ROSSI MARIO", pagamenti: [pag(4673, 0, "PAGATA")] });
+  const troppoDopo = contr({ chiave: "BC:2", origine: "BCONSOLE", data: new Date("2027-06-01T12:00:00Z"), pagamenti: [pag(4673, 0, "PAGATA")] });
+  const altroImporto = contr({ chiave: "BC:3", origine: "BCONSOLE", pagamenti: [pag(1200, 0, "PAGATA")] });
+  const r = unisciDoppioni([crm], [altroCliente, troppoDopo, altroImporto]);
+  assert.equal(r.length, 4);
+});
