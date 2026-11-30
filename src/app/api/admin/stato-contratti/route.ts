@@ -22,11 +22,11 @@ export async function GET(req: NextRequest) {
   const contratti = await contrattiDi(persone);
   const unite = contratti.filter((c) => c.ancheInBConsole?.length).map((c) => ({ crm: c.numero, bconsole: c.ancheInBConsole!.map((b) => b.numero), pagamenti: c.pagamenti.length, incassato: c.pagamenti.reduce((t, p) => t + p.incassato, 0) }));
   const crm = contratti.filter((c) => c.origine === "CRM"), bc = contratti.filter((c) => c.origine === "BCONSOLE");
-  const sospette: { crm: string; bconsole: string; giorni: number }[] = [];
+  const sospette: { crm: string; bconsole: string; giorni: number; importiCrm: number[]; importiBC: number[]; imponibileCrm: number; imponibileBC: number }[] = [];
   for (const b of bc) for (const c of crm) {
     if (!b.data || !c.data || !stessaPersona(b.clienteNome, c.clienteNome)) continue;
     const g = Math.round((b.data.getTime() - c.data.getTime()) / 86400000);
-    if (g >= -30 && g <= 120) sospette.push({ crm: c.numero, bconsole: b.numero, giorni: g });
+    if (g >= -30 && g <= 120) sospette.push({ crm: c.numero, bconsole: b.numero, giorni: g, importiCrm: c.pagamenti.map((p) => p.importo), importiBC: b.pagamenti.map((p) => p.importo), imponibileCrm: c.imponibile, imponibileBC: b.imponibile });
   }
   return NextResponse.json({ contratti: contratti.length, daCrm: crm.length, daBConsole: bc.length, unite: unite.length, esempiUnite: unite.slice(0, 40), sospetteRimaste: sospette.length, esempiSospette: sospette.slice(0, 40) });
 }
