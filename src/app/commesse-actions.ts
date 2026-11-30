@@ -325,6 +325,41 @@ export async function togliRataIntermedia(formData: FormData) {
   revalidatePath(`/commesse/${s.commessaId}`);
 }
 
+/**
+ * Cambia l'importo di una rata dello scadenzario della pratica (Debora 30/11/2026: «avrei bisogno di modificare l'importo in scadenzario»).
+ * Valgono acconto e rate intermedie; il saldo si ricalcola da solo (totale − acconto − rate). Non si scende sotto quanto è già stato pagato.
+ */
+export async function modificaImportoRata(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!puoIncassiOFatturazione(u)) return;
+  const s = await prisma.scadenza.findUnique({ where: { id: str(formData, "id") ?? "" }, include: { abbinamenti: true } });
+  const nuovo = Math.round((flt(formData, "importo") ?? 0) * 100) / 100;
+  if (!s?.commessaId || s.tipo !== "INCASSO" || !(s.origine === "COMMESSA_ACCONTO" || s.origine.startsWith("COMMESSA_RATA_"))) return;
+  const id = s.commessaId;
+  const vai = (msg: string) => redirect(`/commesse/${id}?avvisoRilievo=${encodeURIComponent(msg)}#scadenzario`);
+  if (nuovo <= 0) return vai("L'importo deve essere maggiore di zero.");
+  const pagato = Math.round((s.abbinamenti.reduce((t, a) => t + a.importo, 0) + s.pagatoManuale + s.ritenuta) * 100) / 100;
+  if (nuovo < pagato - 0.004) return vai(`Su questa rata sono già stati pagati ${pagato.toFixed(2)} €: l'importo non può scendere sotto.`);
+  const c = await prisma.commessa.findUnique({ where: { id }, select: { totaleVendita: true, saldoIncassato: true } });
+  if (!c) return;
+  const altre = await prisma.scadenza.findMany({ where: { commessaId: id, tipo: "INCASSO", stato: { not: "ANNULLATA" }, id: { not: s.id }, origine: { not: "COMMESSA_SALDO" } }, select: { importo: true } });
+  const resto = Math.round((c.totaleVendita - nuovo - altre.reduce((t, x) => t + x.importo, 0)) * 100) / 100;
+  if (resto < 0.005 && !c.saldoIncassato) return vai(`Con ${nuovo.toFixed(2)} € il saldo risulterebbe a zero o negativo (totale pratica ${c.totaleVendita.toFixed(2)} €).`);
+  const prima = s.importo;
+  if (s.origine === "COMMESSA_ACCONTO") {
+    const co = await prisma.commessa.findUnique({ where: { id }, select: { accontoIncassato: true, accontoImportoIncassato: true } });
+    await prisma.commessa.update({ where: { id }, data: { accontoImporto: nuovo, ...(co?.accontoImportoIncassato != null ? { accontoImportoIncassato: co.accontoIncassato ? Math.min(co.accontoImportoIncassato, nuovo) : null } : {}) } });
+  }
+  await prisma.scadenza.update({ where: { id: s.id }, data: { importo: nuovo } });
+  const { sincronizzaScadenzeCommesse, ricalcolaScadenza } = await import("@/lib/amministrazione/server");
+  await ricalcolaScadenza(s.id);
+  await sincronizzaScadenzeCommesse(id);
+  await avanzaDopoIncasso(id);
+  await ricalcolaStato(id);
+  await log(id, `Importo della rata «${s.descrizione}» cambiato da ${prima.toFixed(2)} € a ${nuovo.toFixed(2)} € da ${u!.nome}.`);
+  revalidatePath(`/commesse/${id}`);
+}
+
 /** «Ricalcola» dello scadenzario della pratica (Debora 26/11/2026): rifà acconto, rate e saldo dai dati della commessa e riallinea lo stato. */
 export async function ricalcolaScadenzarioPratica(formData: FormData) {
   const u = await getCurrentUser();

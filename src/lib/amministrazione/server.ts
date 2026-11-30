@@ -96,7 +96,10 @@ export async function sincronizzaScadenzeCommesse(soloCommessa?: string): Promis
     const numero = `C${c.anno}-${String(c.numero).padStart(3, "0")}`;
     const annullata = c.stato === "ANNULLATA";
     const conAcconto = c.accontoTipo !== "FINANZIAMENTO" && c.accontoImporto > 0;
-    const acconto = conAcconto ? cent(c.accontoImportoIncassato ?? c.accontoImporto) : 0;
+    // una rata con pagamenti non cambia più importo da sola (si cambia a mano dallo scadenzario): il saldo parte da quello che c'è scritto
+    const rigaAcconto = mappa.get(`${c.id}|COMMESSA_ACCONTO`);
+    const accontoFermo = !!rigaAcconto && (rigaAcconto.abbinamenti.length > 0 || rigaAcconto.pagatoManuale > 0 || rigaAcconto.ritenuta > 0);
+    const acconto = conAcconto ? (accontoFermo ? cent(rigaAcconto!.importo) : cent(c.accontoImportoIncassato ?? c.accontoImporto)) : 0;
     const saldo = cent(Math.max(0, c.totaleVendita - acconto - (rate.get(c.id) ?? 0)));
     const voci = [
       conAcconto && {
