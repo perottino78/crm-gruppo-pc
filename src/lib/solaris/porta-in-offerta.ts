@@ -78,6 +78,34 @@ export const copertinaSostituibile = (url: string | null | undefined) => !url ||
 
 type Esito = { ok: true; preventivoId: string; righe: number; foto: boolean } | { ok: false; errore: string; preventivoId?: string };
 
+/** Grafici del risparmio validi (al massimo 6 immagini PNG/JPEG/WebP). */
+export function graficiValidi(grafici: { titolo: string; dataUri: string }[] | undefined) {
+  return (grafici ?? []).filter((g) => g.titolo && /^data:image\/(png|jpeg|webp);base64,/.test(g.dataUri)).slice(0, 6);
+}
+
+/**
+ * Salva i grafici del risparmio dello Studio (pagina «☀️ Il risparmio del tuo impianto» dell'offerta) anche senza «Torna al preventivo»:
+ * lo Studio li manda da solo quando si apre il passo Risparmio o Proposta, così valgono anche per «↓ Importa nel preventivo».
+ */
+export async function salvaGraficiStudio(progettoId: string, utente: Utente, grafici: { titolo: string; dataUri: string }[]) {
+  const progetto = await prisma.solarisProgetto.findUnique({
+    where: { id: progettoId },
+    select: { commercialeId: true, preventivo: { select: { confermatoIl: true, commercialeId: true } } },
+  });
+  if (!progetto) return { ok: false as const, errore: "Progetto non trovato" };
+  const puo = isAmministratore(utente) || getSolarisLivello(utente) === "TECNICO" ||
+    progetto.commercialeId === utente.id || progetto.preventivo?.commercialeId === utente.id;
+  if (!puo) return { ok: false as const, errore: "Non autorizzato" };
+  if (progetto.preventivo?.confermatoIl) return { ok: false as const, errore: "Offerta già confermata" };
+  const validi = graficiValidi(grafici);
+  if (!validi.length) return { ok: false as const, errore: "Nessun grafico" };
+  await prisma.$transaction([
+    prisma.solarisFoto.deleteMany({ where: { progettoId, tipo: "GRAFICO" } }),
+    prisma.solarisFoto.createMany({ data: validi.map((g) => ({ progettoId, dataUri: g.dataUri, nome: g.titolo.slice(0, 200), tipo: "GRAFICO" })) }),
+  ]);
+  return { ok: true as const, grafici: validi.length };
+}
+
 export async function portaSolarisInOfferta(
   progettoId: string,
   utente: Utente,
@@ -136,7 +164,7 @@ export async function portaSolarisInOfferta(
       });
     }
     // grafici del risparmio dello Studio (passo 3): si sostituiscono a ogni ritorno, in stampa nella pagina dell'impianto
-    const grafici = (opz.grafici ?? []).filter((g) => g.titolo && /^data:image\/(png|jpeg|webp);base64,/.test(g.dataUri)).slice(0, 6);
+    const grafici = graficiValidi(opz.grafici);
     if (grafici.length) {
       await tx.solarisFoto.deleteMany({ where: { progettoId, tipo: "GRAFICO" } });
       await tx.solarisFoto.createMany({ data: grafici.map((g) => ({ progettoId, dataUri: g.dataUri, nome: g.titolo.slice(0, 200), tipo: "GRAFICO" })) });

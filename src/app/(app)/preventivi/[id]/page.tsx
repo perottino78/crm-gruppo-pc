@@ -119,6 +119,10 @@ export default async function PreventivoPage({
       commessa: { select: { id: true, numero: true, anno: true, tasks: { where: { completatoIl: null, stato: { not: "ANNULLATO" } }, orderBy: { createdAt: "desc" }, take: 1, select: { titolo: true, ufficio: true } } } },
     },
   });
+  // pagine del risparmio di Solaris Studio (grafici) già pronte per l'offerta stampata
+  const graficiRisparmio = preventivo?.solarisProgetto
+    ? await prisma.solarisFoto.count({ where: { progettoId: preventivo.solarisProgetto.id, tipo: "GRAFICO" } })
+    : 0;
   if (!preventivo) notFound();
   const bloccata = !!preventivo.confermatoIl;
   // «Il cliente ha firmato?» solo quando l'offerta esiste davvero per il cliente (inviata o già confermata):
@@ -332,6 +336,13 @@ export default async function PreventivoPage({
           <div>
             <p className="text-sm font-semibold text-green-900">☀️ Progetto Solaris Studio collegato</p>
             <p className="text-xs text-green-700 mt-0.5">Importa i componenti (pannelli, inverter, batteria, installazione) come righe nel preventivo.</p>
+            <p className="text-xs mt-1">
+              {graficiRisparmio > 0 ? (
+                <span className="text-green-800">📈 Pagina «Il risparmio del tuo impianto» pronta con {graficiRisparmio} grafici: la vedi in <Link href={`/preventivi/${preventivo.id}/stampa`} className="underline font-semibold">👁️ Guarda anteprima</Link> e nell&apos;offerta che mandi al cliente.</span>
+              ) : (
+                <span className="text-amber-800">📈 I grafici del risparmio non ci sono ancora: apri lo Studio, vai al passo «Risparmio» e torna con «← Torna al preventivo».</span>
+              )}
+            </p>
           </div>
           <div className="flex items-center gap-2 ml-4 shrink-0">
             <Link
