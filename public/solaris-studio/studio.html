@@ -316,12 +316,8 @@ section[hidden]{display:none}
         <div class="field">
           <label for="addr">Indirizzo della casa</label>
           <input type="text" id="addr" placeholder="Es. Via Roma 10, Rosta" autocomplete="off">
-          <div class="linkrow">
-            <a class="b3d" id="gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>
-            <a class="b3d" id="gearth" href="https://earth.google.com/web/" target="_blank" rel="noopener">Google Earth</a>
-          </div>
           <div id="mappaCasa" class="mappaCasa" aria-label="Mappa satellitare: trascina il segnaposto sul tetto"></div>
-          <div class="pinTip warn" id="pinTip">Scrivi l’indirizzo e premi Invio: la mappa va sulla casa. Poi trascina il segnaposto 📍 sul tetto giusto (o tocca il tetto).</div>
+          <div class="pinTip warn" id="pinTip">Scrivi l’indirizzo (via, numero e paese): la mappa va da sola sulla casa. Poi trascina il segnaposto 📍 sul tetto giusto (o tocca il tetto).</div>
         </div>
         <div class="field">
           <div class="lbl">Zona climatica <output id="zoneOut">E</output></div>
@@ -2163,11 +2159,12 @@ function invCheck(r){
 }
 
 /* ======================= TROVA LA CASA ======================= */
+/* l'indirizzo va sulla mappa da solo: dopo una breve pausa mentre si scrive (o con Invio / uscendo dal campo) */
+let attesaIndirizzo=null;
 $("#addr").addEventListener("input",e=>{
-  S.addr=e.target.value.trim(); const q=encodeURIComponent(S.addr);
-  $("#gmaps").href=S.addr?`https://www.google.com/maps/search/?api=1&query=${q}`:"https://www.google.com/maps";
-  $("#gearth").href=S.addr?`https://earth.google.com/web/search/${q}`:"https://earth.google.com/web/";
-  saveToServer();
+  S.addr=e.target.value.trim(); saveToServer();
+  clearTimeout(attesaIndirizzo);
+  if(S.addr.length>=8&&/\d/.test(S.addr)) attesaIndirizzo=setTimeout(()=>cercaIndirizzo(),1200);
 });
 let addrCercato="";
 async function cercaIndirizzo(){
@@ -2376,14 +2373,13 @@ async function salvaOra(){
 /* ======================= AVVIO ======================= */
 function ripristinaCampi(){
   $("#cliente").value=S.cliente||""; $("#addr").value=S.addr||""; addrCercato=S.addr||"";
-  if(S.addr){ const q=encodeURIComponent(S.addr); $("#gmaps").href=`https://www.google.com/maps/search/?api=1&query=${q}`; $("#gearth").href=`https://earth.google.com/web/search/${q}`; }
   $("#city").value=S.city;
   [["billmode","billMode"],["presence","presence"],["ori","ori"],["batt","batt"],["detr","detr"],["pay","pay"],["months","months"]].forEach(([a,k])=>{
     $$("[data-"+a+"]").forEach(x=>x.classList.toggle("on",String(x.dataset[a])===String(S[k]))); onSeg(k==="ori"?"":k);
   });
 }
 ripristinaCampi();
-setTimeout(()=>{ posizionaMappa(); if(S.step===1||!S.step){ if(mappaPronta()) mappa.invalidateSize(); } if(S.addr&&!(S.addrPos&&S.addrPos.lat!=null)) cercaIndirizzo(); },80);
+setTimeout(()=>{ posizionaMappa(); if(S.step===1||!S.step){ if(mappaPronta()) mappa.invalidateSize(); } if(S.addr&&!(S.addrPos&&S.addrPos.lat!=null)){ addrCercato=""; cercaIndirizzo(); } },80);
 fillSelects(); renderKwpTargets(); clampPanels(); updateDial(); refresh();
 if(P.sat&&P.sat.lat!=null){ const c0=P.corners.slice(); satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},fonte:P.sat.fonte||"esri",z:P.sat.z,zg:P.sat.z,lato:P.sat.lato,tieniAngoli:true,silenzioso:true}).then(()=>{ if(c0.length===4){ P.corners=c0; fitGrid(); if(S.mode==="photo") drawPhoto(); } }); }
 if(window.THREE){ initThree(); } else { $("#nowKw").textContent="3D non disponibile"; }
