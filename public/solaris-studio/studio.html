@@ -300,7 +300,7 @@ section[hidden]{display:none}
     <div class="kpi"><span>Impianto</span><strong id="kKwp">–</strong></div>
     <div class="kpi sunk"><span>Produzione annua</span><strong id="kProd">–</strong></div>
     <div class="kpi save"><span>Risparmio il primo anno</span><strong id="kSave">–</strong></div>
-    <div class="kpi"><span>Rientro dell’investimento</span><strong id="kPay">–</strong></div>
+    <div class="kpi"><span id="kPayL">Rientro dell’investimento</span><strong id="kPay">–</strong></div>
   </div>
 </header>
 
@@ -527,7 +527,7 @@ section[hidden]{display:none}
       </div>
       <div class="card span8 chart">
         <h3>25 anni in un colpo d’occhio</h3>
-        <p class="sub">Guadagno cumulato: parte dal costo dell’impianto e sale anno dopo anno.</p>
+        <p class="sub" id="cashSub">Guadagno cumulato: parte dal costo dell’impianto e sale anno dopo anno.</p>
         <div id="cashChart"></div>
         <div class="field" style="margin-top:14px"><label for="infl">Quanto aumenterà l’energia <output id="inflOut"></output></label><input type="range" id="infl" min="0" max="6" step="0.5" value="2"><p class="hint" id="future"></p></div>
         <div class="field"><label for="rid">Prezzo dell’energia venduta alla rete <output id="ridOut"></output></label><input type="range" id="rid" min="0.05" max="0.20" step="0.005" value="0.10"><p class="hint">L’energia che non usi va in rete e il GSE la paga (ritiro dedicato): di solito 0,09–0,12 € al kWh. <span id="ridInfo"></span></p></div>
@@ -785,10 +785,12 @@ function simulate(batt){
   return {kwp,prodY,cons,direct,fromBatt,imp,exp,billToday,billAfter,saving:billToday-billAfter,cost,pm,cm,
     selfShare:(direct+fromBatt)/cons};
 }
+/* con la detrazione il rientro si conta sul costo che resta al cliente (es. 50%): la detrazione è già tolta in partenza */
 function cashflow(r){
-  const pts=[-r.cost]; let cum=-r.cost, pay=null;
+  const netto=r.cost*(1-(S.detr||0));
+  const pts=[-netto]; let cum=-netto, pay=null;
   for(let t=1;t<=25;t++){
-    const s = r.saving*Math.pow(1+S.infl/100,t-1)*Math.pow(0.995,t-1) + (t<=10 ? r.cost*S.detr/10 : 0);
+    const s = r.saving*Math.pow(1+S.infl/100,t-1)*Math.pow(0.995,t-1);
     const prev=cum; cum+=s; pts.push(cum);
     if(pay===null && cum>=0) pay = t-1 + (-prev)/s;
   }
@@ -1260,6 +1262,7 @@ function refresh(){
   $("#kProd").textContent=fmt(r.prodY)+" kWh";
   $("#kSave").textContent=eur(r.saving);
   $("#kPay").textContent=cf.pay===null||cf.pay>25?"oltre 25 anni":fmt(cf.pay,1)+" anni";
+  $("#kPayL").textContent=S.detr?"Rientro (costo dopo la detrazione)":"Rientro dell’investimento";
   $("#effOut").textContent=Math.round(orientFactor()*100)+"%";
 
   // bollette
@@ -1272,6 +1275,7 @@ function refresh(){
     bill("batt",`Con tetto e batteria da ${bCmp} kWh`,rB.billAfter,`<div class="delta">Risparmi ${eur(r.billToday-rB.billAfter)} all’anno</div>`);
   $("#monthChart").innerHTML=monthChart(r.pm,r.cm);
   $("#cashChart").innerHTML=cashChart(cf);
+  $("#cashSub").textContent=S.detr?`Guadagno cumulato: parte dal costo dopo la detrazione del ${Math.round(S.detr*100)}% e sale anno dopo anno.`:"Guadagno cumulato: parte dal costo dell’impianto e sale anno dopo anno.";
   donut(r);
   $("#co2").textContent=fmt(r.prodY*CO2F/1000,1);
   $("#trees").textContent=fmt(r.prodY*CO2F/20);
@@ -1300,7 +1304,7 @@ function refresh(){
   const months=S.months, i=0.069/12, rataM=r.cost*i/(1-Math.pow(1+i,-months)), interessi=rataM*months-r.cost;
   const tile=(l,v)=>`<div>${l}<strong>${v}</strong></div>`;
   if(S.pay==="cash"){
-    $("#payopt").innerHTML=tile("Paghi oggi",eur(r.cost))+tile("Rientro",cf.pay===null||cf.pay>25?"oltre 25 anni":fmt(cf.pay,1)+" anni")+(S.detr&&r.saving>0?tile("Rientro sul costo netto",fmt(r.cost*(1-S.detr)/r.saving,1)+" anni"):"")+tile("Detrazione al mese per 10 anni",S.detr?eur(det/120):"nessuna")+tile("Guadagno in 25 anni",eur(cf.total));
+    $("#payopt").innerHTML=tile("Paghi oggi",eur(r.cost))+tile(S.detr?"Rientro sul costo dopo la detrazione":"Rientro",cf.pay===null||cf.pay>25?"oltre 25 anni":fmt(cf.pay,1)+" anni")+(S.detr?tile("Costo dopo la detrazione",eur(r.cost-det)):"")+tile("Detrazione al mese per 10 anni",S.detr?eur(det/120):"nessuna")+tile("Guadagno in 25 anni",eur(cf.total));
     $("#rataVs").textContent=`La bolletta scende subito di circa ${eur(r.saving/12)} al mese.`;
   } else {
     const net=r.saving/12+det/120-rataM;
