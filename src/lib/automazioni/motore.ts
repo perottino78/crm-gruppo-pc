@@ -289,7 +289,7 @@ export async function eseguiInviiScaduti(opz: { adesso?: () => Date; max?: numbe
         return "FATTO";
       }
       // aperture e clic: solo le email al cliente che ha dato il consenso al marketing
-      const esito = await inviaMail({ a: [a!], oggetto: reg.oggetto, testo: reg.testo, html: reg.categoria === "CLIENTE" && lead.consensoMarketingIl ? conTracciamento(reg.html, APP_URL, `l-${reg.id}`) : reg.html, da: reg.da ?? undefined, intestazioni: { "X-CRM-Invio": `l-${reg.id}` }, servizio: reg.categoria === "CLIENTE" });
+      const esito = await inviaMail({ a: [a!], oggetto: reg.oggetto, testo: reg.testo, html: reg.categoria === "CLIENTE" && lead.consensoMarketingIl ? conTracciamento(reg.html, APP_URL, `l-${reg.id}`) : reg.html, da: reg.da ?? undefined, intestazioni: { "X-CRM-Invio": `l-${reg.id}` }, servizio: false }); // solo le campagne passano da Brevo (Ugo 30/11/2026): le automatiche ai lead partono dalla posta aziendale
       if (esito.inviata) {
         await prisma.emailLead.update({ where: { id: reg.id }, data: { stato: "INVIATA", inviataIl: ora(), motivo: null } });
         await evento(prisma, lead.id, "email.inviata", `${e.oggetto} → ${a}`);

@@ -370,7 +370,7 @@ login nel `matcher` del middleware.
   MailUp incluso nel suo servizio): `src/lib/mail/servizio.ts` (chiavi `servizio_*`, chiave SMTP cifrata, `servizio_webhook` = chiave del webhook), sezione
   «🚀 Servizio di invio» in Impostazioni › Email automatiche (`#servizio`, `salvaServizioInvio` prova subito e non salva se Brevo rifiuta). `inviaMail({ servizio: true })`
   parte da Brevo (trasporto in pool, busta lasciata a Brevo, `X-Mailin-custom` = codice `X-CRM-Invio`) senza ripiegare sulla posta aziendale; lo usano le campagne
-  (blocco fino a 40 secondi per controllo invece di 40 email) e le email automatiche al CLIENTE. Mittente `mittenteCampagna(marchi)`: solo Solaris →
+  (blocco fino a 40 secondi per controllo invece di 40 email) (solo le campagne: Ugo 30/11/2026, le email automatiche ai lead partono dalla posta aziendale). Mittente `mittenteCampagna(marchi)`: solo Solaris →
   promozionale@solarisfotovoltaico.com, altrimenti promozionale@gruppopec.com (domini gruppopec.com e solarisfotovoltaico.com autenticati in Brevo, DNS su
   dominiodioccasione.it/ISPConfig). Webhook `POST /api/brevo/eventi?k=` (`azioneBrevo` puro in `eventi-brevo.ts`): rimbalzi → `applicaRimbalzo`, disiscritti/spam →
   `disiscritto`. Test `tests/mail/eventi-brevo.test.ts`, collaudo `brevo` (18, due SMTP finti e API Brevo finta; «🔗 Crea il webhook in Brevo» = `creaWebhookBrevo` con chiave API non salvata).

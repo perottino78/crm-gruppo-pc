@@ -116,13 +116,13 @@ export async function salvaServizioInvio(fd: FormData) {
   const prima = await servizioInvio();
   if (!chiave && !prima) go({ servizioErrore: "Incolla la chiave SMTP di Brevo." });
   await salvaServizio(utente!, chiave, str(fd, "host"), portaValida(str(fd, "porta")));
-  const esito = await inviaMail({ a: [u.email], oggetto: "Prova del servizio di invio (Brevo) da P&C ONE", testo: `Ciao,\n\nquesta email è partita da Brevo: campagne ed email automatiche ai clienti useranno questo servizio.\n\nP&C ONE`, da: CONTATTI.mittenteClienti, servizio: true });
+  const esito = await inviaMail({ a: [u.email], oggetto: "Prova del servizio di invio (Brevo) da P&C ONE", testo: `Ciao,\n\nquesta email è partita da Brevo: le campagne useranno questo servizio.\n\nP&C ONE`, da: CONTATTI.mittenteClienti, servizio: true });
   if (!esito.inviata) {
     if (!prima) await scollegaServizio(); // non va: si torna come prima, le email non devono fermarsi
     go({ servizioErrore: `Non collegato, Brevo non ha accettato la prova: ${esito.motivo ?? "errore"}. Controlla login e chiave SMTP e che il mittente (${CONTATTI.mittenteClienti}) sia verificato in Brevo.` });
   }
   revalidatePath(dove);
-  go({ servizio: `Brevo collegato: email di prova inviata a ${u.email}. Da adesso campagne ed email automatiche ai clienti partono da Brevo.` });
+  go({ servizio: `Brevo collegato: email di prova inviata a ${u.email}. Da adesso le campagne partono da Brevo.` });
 }
 
 export async function scollegaServizioInvio() {
