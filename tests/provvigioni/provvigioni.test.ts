@@ -164,3 +164,22 @@ test("contratti diversi dello stesso cliente o di clienti diversi non si fondono
   const r = unisciDoppioni([crm], [altroCliente, troppoDopo, altroImporto]);
   assert.equal(r.length, 4);
 });
+
+test("rata di ONE spezzata in due rate nella fattura di BConsole: contata una volta", () => {
+  const crm = contr({ pagamenti: [pag(4673, 0, "PAGATA"), pag(4673, 4673)] });
+  const bc = contr({ chiave: "BC:773/26", origine: "BCONSOLE", numero: "773/26", data: new Date("2026-11-10T12:00:00Z"), imponibile: 10621.03, pagamenti: [pag(4251.66, 0, "PAGATA"), pag(421.34, 0, "PAGATA")] });
+  const r = unisciDoppioni([crm], [bc]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].pagamenti.length, 2);
+  assert.equal(riepilogoPagamenti(r[0]).incassato, 4673);
+});
+
+test("fattura di BConsole senza rate, stesso cliente e stesso giorno: unita alla pratica di ONE", () => {
+  const crm = contr({ pagamenti: [pag(2457.34, 2457.34), pag(2457.35, 2457.35)] });
+  const bc = contr({ chiave: "BC:778/26", origine: "BCONSOLE", numero: "778/26", data: new Date("2026-11-09T12:00:00Z"), pagamenti: [] });
+  const r = unisciDoppioni([crm], [bc]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].pagamenti.length, 2);
+  const lontano = contr({ chiave: "BC:9", origine: "BCONSOLE", data: new Date("2026-12-20T12:00:00Z"), pagamenti: [] });
+  assert.equal(unisciDoppioni([crm], [lontano]).length, 2);
+});
