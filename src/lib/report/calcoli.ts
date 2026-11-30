@@ -215,3 +215,73 @@ export function simula(b: Base, s: Scenario) {
     dsoPrima: dso, dsoDopo: dso === null ? null : Math.max(0, dso - giorniGuadagnati), cassaLiberata: cent(giornaliero * giorniGuadagnati),
   };
 }
+
+// ============ anno su anno e fornitori per anno ============
+
+export type Taglio = { mese: number; giorno: number }; // mese 1-12: «stesso periodo» = dal 1 gennaio a questo giorno, in ogni anno
+
+const annoDi = (d: Date) => d.getUTCFullYear();
+const entro = (d: Date, t?: Taglio) => !t || d.getUTCMonth() + 1 < t.mese || (d.getUTCMonth() + 1 === t.mese && d.getUTCDate() <= t.giorno);
+const chiaveFornitore = (n: string) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\./g, "").replace(/[^A-Z0-9]+/g, " ").trim() || "SENZA NOME";
+
+export type RigaFornitoreAnno = {
+  fornitore: string; perAnno: Record<number, number>; totale: number;
+  /** variazione dell'ultimo anno rispetto a quello prima (€ e %), e che cosa è successo */
+  delta: number; perc: number | null; stato: "nuovo" | "perso" | "cresce" | "cala" | "stabile" | "assente";
+};
+
+/**
+ * Acquisti per fornitore e per anno (imponibile, note di credito in meno). Con `taglio` conta in ogni anno solo
+ * fino a quel giorno: serve a confrontare l'anno in corso con lo stesso periodo degli anni scorsi.
+ * Fornitori con lo stesso nome scritto in modo diverso (maiuscole, accenti, punteggiatura) sono uno solo.
+ */
+export function fornitoriPerAnno(acq: { data: Date; imponibile: number; fornitoreNome: string }[], taglio?: Taglio) {
+  const anniSet = new Set<number>();
+  const m = new Map<string, { nome: string; conta: Map<string, number>; perAnno: Record<number, number> }>();
+  const totali: Record<number, number> = {};
+  for (const a of acq) {
+    if (!entro(a.data, taglio)) continue;
+    const y = annoDi(a.data); anniSet.add(y);
+    const k = chiaveFornitore(a.fornitoreNome || "");
+    const x: { nome: string; conta: Map<string, number>; perAnno: Record<number, number> } = m.get(k) ?? { nome: (a.fornitoreNome || "").trim() || "Senza nome", conta: new Map<string, number>(), perAnno: {} };
+    x.perAnno[y] = (x.perAnno[y] ?? 0) + a.imponibile;
+    x.conta.set(a.fornitoreNome, (x.conta.get(a.fornitoreNome) ?? 0) + 1);
+    m.set(k, x);
+    totali[y] = (totali[y] ?? 0) + a.imponibile;
+  }
+  const anni = [...anniSet].sort((p, q) => p - q);
+  const ultimo = anni[anni.length - 1], prima = ultimo - 1;
+  const righe: RigaFornitoreAnno[] = [...m.values()].map((x) => {
+    const perAnno: Record<number, number> = {};
+    for (const y of anni) if (x.perAnno[y] !== undefined) perAnno[y] = cent(x.perAnno[y]);
+    const a = perAnno[ultimo] ?? 0, b = perAnno[prima] ?? 0;
+    const haA = perAnno[ultimo] !== undefined && Math.abs(a) > 0.004, haB = perAnno[prima] !== undefined && Math.abs(b) > 0.004;
+    const delta = cent(a - b);
+    const perc = haB ? (a - b) / Math.abs(b) : null;
+    const stato: RigaFornitoreAnno["stato"] = !haA && !haB ? "assente" : haA && !haB ? "nuovo" : !haA && haB ? "perso" : perc !== null && Math.abs(perc) < 0.05 ? "stabile" : delta > 0 ? "cresce" : "cala";
+    const nome = [...x.conta.entries()].sort((p, q) => q[1] - p[1])[0]?.[0]?.trim() || x.nome;
+    return { fornitore: nome, perAnno, totale: cent(Object.values(perAnno).reduce((t, v) => t + v, 0)), delta, perc, stato };
+  }).sort((p, q) => q.totale - p.totale);
+  return { anni, righe, totali: Object.fromEntries(anni.map((y) => [y, cent(totali[y] ?? 0)])) as Record<number, number> };
+}
+
+/** Totale per anno e per mese (matrice anno → 12 mesi), per mettere gli anni uno accanto all'altro. */
+export function perAnnoEMese(righe: { data: Date; imponibile: number }[], taglio?: Taglio) {
+  const anni = new Map<number, number[]>();
+  for (const r of righe) {
+    if (!entro(r.data, taglio)) continue;
+    const y = annoDi(r.data);
+    const v = anni.get(y) ?? Array(12).fill(0);
+    v[r.data.getUTCMonth()] += r.imponibile;
+    anni.set(y, v);
+  }
+  const elenco = [...anni.keys()].sort((a, b) => a - b);
+  return {
+    anni: elenco,
+    mesi: Object.fromEntries(elenco.map((y) => [y, anni.get(y)!.map(cent)])) as Record<number, number[]>,
+    totali: Object.fromEntries(elenco.map((y) => [y, cent(anni.get(y)!.reduce((t, v) => t + v, 0))])) as Record<number, number>,
+  };
+}
+
+/** Variazione % tra due totali (null se manca il termine di confronto). */
+export const variazione = (corrente: number, precedente: number): number | null => (Math.abs(precedente) < 0.005 ? null : (corrente - precedente) / Math.abs(precedente));

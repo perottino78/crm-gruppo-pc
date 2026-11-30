@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { somma, primeEAltri, marginiCommesse, marginePer, perMese, anzianita, giorniIncasso, previsioneCassa, bancaDi, simula, type VenditaR } from "../../src/lib/report/calcoli";
+import { somma, primeEAltri, marginiCommesse, marginePer, perMese, anzianita, giorniIncasso, previsioneCassa, bancaDi, simula, fornitoriPerAnno, perAnnoEMese, variazione, type VenditaR } from "../../src/lib/report/calcoli";
 import { categoriaFattura, lineaDaTesto, rigaUtile, descrizioneBreve } from "../../src/lib/report/categorie";
 
 const d = (s: string) => new Date(`${s}T12:00:00Z`);
@@ -127,4 +127,30 @@ test("simulazione: prezzi, costi, volumi e incassi più veloci", () => {
   assert.equal(s.differenzaMargine, 10810);
   assert.deepEqual([s.dsoDopo, s.cassaLiberata], [27, 10000]); // 1.000 €/giorno × 10 giorni
   assert.equal(simula(b, { prezzi: 0, costi: 0, volumi: 0, giorniIncassoMeno: 99 }).dsoDopo, 0); // mai sotto zero
+});
+
+test("fornitori per anno: stesso fornitore scritto in modi diversi, variazioni e stati", () => {
+  const a = (data: string, imponibile: number, fornitoreNome: string) => ({ data: d(data), imponibile, fornitoreNome });
+  const r = fornitoriPerAnno([
+    a("2025-02-01", 1000, "Rossi Srl"), a("2026-02-01", 1500, "ROSSI S.R.L."), a("2026-05-01", 500, "Rossi Srl"),
+    a("2025-03-01", 800, "Bianchi"), a("2026-03-01", 100, "Verdi"), a("2024-01-01", 50, "Bianchi"), a("2026-06-01", -200, "Verdi"),
+  ]);
+  assert.deepEqual(r.anni, [2024, 2025, 2026]);
+  const rossi = r.righe.find((x) => /rossi/i.test(x.fornitore))!;
+  assert.equal(rossi.perAnno[2025], 1000); assert.equal(rossi.perAnno[2026], 2000); // «Rossi Srl» e «ROSSI S.R.L.» sono lo stesso
+  assert.equal(rossi.delta, 1000); assert.equal(rossi.stato, "cresce");
+  assert.equal(r.righe.find((x) => x.fornitore === "Bianchi")!.stato, "perso");
+  const verdi = r.righe.find((x) => x.fornitore === "Verdi")!;
+  assert.equal(verdi.stato, "nuovo"); assert.equal(verdi.perAnno[2026], -100); // la nota di credito scala
+  assert.equal(r.totali[2026], 1900);
+  assert.equal(r.righe[0].fornitore, rossi.fornitore); // dal più grande
+});
+
+test("stesso periodo: ogni anno conta solo fino a quel giorno", () => {
+  const a = (data: string, imponibile: number) => ({ data: d(data), imponibile, fornitoreNome: "X" });
+  const r = fornitoriPerAnno([a("2025-03-10", 100), a("2025-11-10", 900), a("2026-03-10", 120)], { mese: 6, giorno: 30 });
+  assert.equal(r.totali[2025], 100); assert.equal(r.totali[2026], 120);
+  const m = perAnnoEMese([{ data: d("2025-03-10"), imponibile: 100 }, { data: d("2025-11-10"), imponibile: 900 }, { data: d("2026-03-05"), imponibile: 50 }]);
+  assert.equal(m.mesi[2025][2], 100); assert.equal(m.mesi[2025][10], 900); assert.equal(m.totali[2025], 1000);
+  assert.equal(variazione(120, 100), 0.2); assert.equal(variazione(5, 0), null);
 });

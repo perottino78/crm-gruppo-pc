@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { saldoConto, residuoScadenza } from "@/lib/amministrazione/server";
 import { SIGLE_COMMERCIALI, NOMI_COMMERCIALI } from "@/lib/clienti/bconsole";
 import type { Periodo } from "@/lib/amministrazione/analisi";
-import { cent, somma, marginiCommesse, marginePer, perMese, anzianita, giorniIncasso, previsioneCassa, bancaDi, type ScadenzaR, type VenditaR } from "./calcoli";
+import { cent, somma, marginiCommesse, marginePer, perMese, anzianita, giorniIncasso, previsioneCassa, bancaDi, fornitoriPerAnno, perAnnoEMese, type Taglio, type ScadenzaR, type VenditaR } from "./calcoli";
 
 const GIORNO = 86400000;
 const marchioDi = (b: string | null) => (!b ? "P&C" : /pura/i.test(b) ? "Purafonte" : /solaris/i.test(b) ? "Solaris" : b);
@@ -125,3 +125,20 @@ export async function datiReport(periodo: Periodo, brand?: string) {
   };
 }
 export type DatiReport = Awaited<ReturnType<typeof datiReport>>;
+
+/**
+ * Anno su anno: vendite e acquisti per anno e per mese, e acquisti per fornitore e per anno.
+ * `stessoPeriodo`: ogni anno conta solo dal 1 gennaio al giorno di oggi (per confrontare l'anno in corso con gli altri a pari condizioni).
+ * Legge solo data, imponibile e nome del fornitore (poche migliaia di righe leggere).
+ */
+export async function datiAnni(stessoPeriodo: boolean) {
+  const adesso = new Date();
+  const roma = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", month: "numeric", day: "numeric" }).formatToParts(adesso);
+  const taglio: Taglio | undefined = stessoPeriodo ? { mese: Number(roma.find((p) => p.type === "month")!.value), giorno: Number(roma.find((p) => p.type === "day")!.value) } : undefined;
+  const [fa, fv] = await Promise.all([
+    prisma.fatturaAcquisto.findMany({ where: { tipoDocumento: { not: "PROFORMA" }, stato: { not: "SOSTITUITA" } }, select: { data: true, imponibile: true, fornitoreNome: true } }),
+    prisma.fatturaVendita.findMany({ select: { data: true, imponibile: true } }),
+  ]);
+  return { taglio, fornitori: fornitoriPerAnno(fa, taglio), acquisti: perAnnoEMese(fa, taglio), vendite: perAnnoEMese(fv, taglio), annoCorrente: adesso.getUTCFullYear() };
+}
+export type DatiAnni = Awaited<ReturnType<typeof datiAnni>>;

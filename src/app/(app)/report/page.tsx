@@ -4,13 +4,14 @@ import Link from "next/link";
 import { periodoDa } from "@/lib/amministrazione/analisi";
 import { getCurrentUser } from "@/lib/auth";
 import { puo } from "@/lib/permessi/catalogo";
-import { datiReport } from "@/lib/report/server";
-import { primeEAltri, type Voce } from "@/lib/report/calcoli";
+import { datiReport, datiAnni } from "@/lib/report/server";
+import { primeEAltri, variazione, type Voce } from "@/lib/report/calcoli";
 import { Barre, Colonne, Tabella, type VoceBarra } from "@/components/report/Grafici";
 import { COLORI, eur0, perc1 } from "@/lib/report/formato";
 import Simulatore from "@/components/report/Simulatore";
 
-type P = { preset?: string; marchio?: string };
+type P = { preset?: string; marchio?: string; confronto?: string; f?: string; tutti?: string };
+const MESI_BREVI = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
 const MARCHI = ["P&C", "Solaris", "Purafonte"];
 const PERIODI: [string, string][] = [["anno", "Anno in corso"], ["trimestre", "Trimestre"], ["mese", "Mese"], ["mese-scorso", "Mese scorso"], ["12mesi", "Ultimi 12 mesi"]];
 
@@ -45,9 +46,10 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   const p = await searchParams;
   const periodo = periodoDa({ preset: p.preset });
   const marchio = MARCHI.includes(p.marchio ?? "") ? p.marchio : undefined;
-  const d = await datiReport(periodo, marchio);
+  const stessoPeriodo = p.confronto === "stesso";
+  const [d, an] = await Promise.all([datiReport(periodo, marchio), datiAnni(stessoPeriodo)]);
   const k = d.kpi;
-  const qs = (x: Partial<P>) => { const u = new URLSearchParams(); const o = { preset: p.preset, marchio, ...x }; Object.entries(o).forEach(([a, b]) => b && u.set(a, b)); const s = u.toString(); return s ? `?${s}` : "?"; };
+  const qs = (x: Partial<P>) => { const u = new URLSearchParams(); const o = { preset: p.preset, marchio, confronto: p.confronto, f: p.f, tutti: p.tutti, ...x }; Object.entries(o).forEach(([a, b]) => b && u.set(a, b)); const s = u.toString(); return s ? `?${s}` : "?"; };
   const pill = (a: boolean) => `px-3 py-1.5 rounded-full text-xs font-bold border ${a ? "bg-neutral-900 text-white border-neutral-900" : "bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50"}`;
 
   const valutabili = d.margini.filter((m) => m.valutabile);
@@ -189,6 +191,98 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
       <Sezione titolo="🚚 Fornitori" sotto={d.fornitori.length ? `I primi 5 fornitori valgono il ${perc1(top5Fornitori)} degli acquisti${top5Fornitori > 0.5 ? ": dipendenza alta, conviene avere alternative (vedi «fornitore alternativo» negli ordini)." : "."}` : undefined} colore="#ca8a04">
         <Barre colore={COLORI[1]} voci={barre(d.fornitori.slice(0, 12))} />
       </Sezione>
+
+      <Sezione titolo="📅 Anno su anno" sotto={stessoPeriodo ? `Confronto a pari condizioni: ogni anno conta solo dal 1 gennaio al ${an.taglio!.giorno}/${an.taglio!.mese}. Imponibile delle fatture, tutti i marchi.` : "Totale di ogni anno intero (l'anno in corso è ancora a metà). Imponibile delle fatture, tutti i marchi."} colore="#0891b2">
+        <div className="mb-3 flex flex-wrap gap-2">
+          <Link href={qs({ confronto: undefined })} className={pill(!stessoPeriodo)}>Anno intero</Link>
+          <Link href={qs({ confronto: "stesso" })} className={pill(stessoPeriodo)}>Stesso periodo (1 gen → oggi)</Link>
+        </div>
+        {(() => {
+          const ult = an.annoCorrente, pre = ult - 1;
+          const V = an.vendite.totali, A = an.acquisti.totali;
+          const tess = (titolo: string, cur: number, prec: number) => {
+            const v = variazione(cur, prec);
+            return <Tessera titolo={titolo} valore={eur0(cur)} sotto={`${pre}: ${eur0(prec)}${v === null ? "" : ` · ${v >= 0 ? "▲" : "▼"} ${perc1(Math.abs(v))}`}`} />;
+          };
+          const anniV = an.vendite.anni.filter((y, i, a) => i >= a.length - 6);
+          const anniA = an.acquisti.anni.filter((y, i, a) => i >= a.length - 6);
+          const annoColore = (anniTutti: number[], y: number) => COLORI[anniTutti.indexOf(y) % COLORI.length];
+          const tutti = [...new Set([...anniV, ...anniA])].sort((a, b) => a - b);
+          return (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {tess(`Vendite ${ult}`, V[ult] ?? 0, V[pre] ?? 0)}
+                {tess(`Acquisti ${ult}`, A[ult] ?? 0, A[pre] ?? 0)}
+                {tess(`Vendite − acquisti ${ult}`, (V[ult] ?? 0) - (A[ult] ?? 0), (V[pre] ?? 0) - (A[pre] ?? 0))}
+                <Tessera titolo={`Fornitori attivi ${ult}`} valore={String(an.fornitori.righe.filter((r) => Math.abs(r.perAnno[ult] ?? 0) > 0.004).length)} sotto={`${pre}: ${an.fornitori.righe.filter((r) => Math.abs(r.perAnno[pre] ?? 0) > 0.004).length}`} />
+              </div>
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Vendite e acquisti, anno per anno</h3>
+                <Colonne etichette={tutti.map(String)} serie={[{ nome: "Vendite", colore: COLORI[0], valori: tutti.map((y) => V[y] ?? 0) }, { nome: "Acquisti", colore: COLORI[1], valori: tutti.map((y) => A[y] ?? 0) }]} />
+                <Tabella intestazioni={["Anno", "Vendite", "Acquisti", "Differenza", "Vendite vs anno prima"]} righe={tutti.map((y) => { const v = variazione(V[y] ?? 0, V[y - 1] ?? 0); return [String(y), eur0(V[y] ?? 0), eur0(A[y] ?? 0), eur0((V[y] ?? 0) - (A[y] ?? 0)), v === null ? "—" : `${v >= 0 ? "▲" : "▼"} ${perc1(Math.abs(v))}`]; })} />
+              </div>
+              <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+                <div>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Vendite mese per mese, un colore per anno</h3>
+                  <Colonne etichette={MESI_BREVI} serie={anniV.map((y) => ({ nome: String(y), colore: annoColore(tutti, y), valori: an.vendite.mesi[y] }))} />
+                </div>
+                <div>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Acquisti mese per mese, un colore per anno</h3>
+                  <Colonne etichette={MESI_BREVI} serie={anniA.map((y) => ({ nome: String(y), colore: annoColore(tutti, y), valori: an.acquisti.mesi[y] }))} />
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </Sezione>
+
+      {(() => {
+        const ult = an.annoCorrente, pre = ult - 1;
+        const anni = an.fornitori.anni.filter((y, i, a) => i >= a.length - 6);
+        const cerca = (p.f ?? "").trim().toLowerCase();
+        const filtrati = an.fornitori.righe.filter((r) => !cerca || r.fornitore.toLowerCase().includes(cerca));
+        const mostrati = p.tutti === "1" ? filtrati.slice(0, 400) : filtrati.slice(0, 25);
+        const nuovi = an.fornitori.righe.filter((r) => r.stato === "nuovo").length, persi = an.fornitori.righe.filter((r) => r.stato === "perso").length;
+        const freccia = (r: (typeof filtrati)[number]) =>
+          r.stato === "nuovo" ? <span className="font-bold text-sky-700">🆕 nuovo nel {ult}</span>
+          : r.stato === "perso" ? <span className="font-bold text-neutral-500">non più nel {ult}</span>
+          : r.stato === "assente" ? <span className="text-neutral-400">—</span>
+          : <span className={`font-bold tabular-nums ${r.delta > 0 ? "text-amber-700" : r.stato === "stabile" ? "text-neutral-600" : "text-emerald-700"}`}>{r.stato === "stabile" ? "≈ " : r.delta > 0 ? "▲ " : "▼ "}{eur0(Math.abs(r.delta))}{r.perc === null ? "" : ` (${perc1(Math.abs(r.perc))})`}</span>;
+        return (
+          <Sezione titolo="🚚 Fornitori anno per anno" colore="#b45309"
+            sotto={`Quanto si è speso con ogni fornitore in ciascun anno (imponibile, note di credito in meno)${stessoPeriodo ? `, solo dal 1 gennaio al ${an.taglio!.giorno}/${an.taglio!.mese} di ogni anno` : ""}. L'ultima colonna confronta il ${ult} con il ${pre}. ${nuovi} fornitori nuovi nel ${ult}, ${persi} non più usati.`}>
+            <form method="get" className="mb-3 flex flex-wrap items-center gap-2">
+              {p.preset && <input type="hidden" name="preset" value={p.preset} />}
+              {marchio && <input type="hidden" name="marchio" value={marchio} />}
+              {p.confronto && <input type="hidden" name="confronto" value={p.confronto} />}
+              <input name="f" defaultValue={p.f ?? ""} placeholder="Cerca un fornitore…" className="w-64 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" />
+              <button className="btn-3d btn-3d-dark px-3 py-1.5 text-xs">🔍 Cerca</button>
+              {p.f && <Link href={qs({ f: undefined })} className="text-xs underline">togli la ricerca</Link>}
+            </form>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[44rem] text-xs">
+                <thead className="text-neutral-500"><tr><th className="py-1 text-left">Fornitore</th>{anni.map((y) => <th key={y} className="text-right">{y}</th>)}<th className="pl-3 text-left">{ult} rispetto al {pre}</th></tr></thead>
+                <tbody>
+                  <tr className="border-t-2 border-neutral-300 bg-neutral-50 font-bold"><td className="py-1">Totale acquisti</td>{anni.map((y) => <td key={y} className="text-right tabular-nums">{eur0(an.fornitori.totali[y] ?? 0)}</td>)}<td className="pl-3 tabular-nums">{(() => { const v = variazione(an.fornitori.totali[ult] ?? 0, an.fornitori.totali[pre] ?? 0); return v === null ? "—" : `${v >= 0 ? "▲" : "▼"} ${eur0(Math.abs((an.fornitori.totali[ult] ?? 0) - (an.fornitori.totali[pre] ?? 0)))} (${perc1(Math.abs(v))})`; })()}</td></tr>
+                  {mostrati.map((r) => (
+                    <tr key={r.fornitore} className="border-t border-neutral-100">
+                      <td className="py-1 font-medium">{r.fornitore}</td>
+                      {anni.map((y) => <td key={y} className="text-right tabular-nums">{r.perAnno[y] === undefined ? <span className="text-neutral-300">—</span> : eur0(r.perAnno[y])}</td>)}
+                      <td className="pl-3">{freccia(r)}</td>
+                    </tr>
+                  ))}
+                  {!mostrati.length && <tr><td colSpan={anni.length + 2} className="py-4 text-center text-neutral-500">Nessun fornitore con questo nome.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs text-neutral-600">
+              {filtrati.length > mostrati.length ? `Mostrati ${mostrati.length} di ${filtrati.length} fornitori (i più grandi). ` : `${filtrati.length} ${filtrati.length === 1 ? "fornitore" : "fornitori"}. `}
+              {filtrati.length > 25 && p.tutti !== "1" && <Link href={qs({ tutti: "1" })} className="font-bold underline">Mostra tutti</Link>}
+              {p.tutti === "1" && <Link href={qs({ tutti: undefined })} className="font-bold underline">Mostra solo i primi 25</Link>}
+            </p>
+          </Sezione>
+        );
+      })()}
 
       <Sezione titolo="🏦 Banche" sotto="Saldo dei conti e quanto costano: fatture delle banche (interessi, anticipi, servizi) e commissioni registrate sui conti." colore="#334155">
         <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
