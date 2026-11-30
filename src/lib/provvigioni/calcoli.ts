@@ -293,12 +293,23 @@ export function unisciDoppioni(crm: Contratto[], bc: Contratto[]): Contratto[] {
       if (!c.data || !b.data || !stessaPersona(c.clienteNome, b.clienteNome)) return false;
       const giorni = (b.data.getTime() - c.data.getTime()) / GIORNI;
       if (giorni < -30 || giorni > 120) return false;
-      return b.pagamenti.some((x) => x.importo > 1 && c.pagamenti.some((y) => vicini(x.importo, y.importo)));
+      if (!b.pagamenti.length) return Math.abs(giorni) <= 3; // fattura senza rate: stesso cliente e stesso giorno
+      const somma = b.pagamenti.reduce((t, x) => t + x.importo, 0);
+      return b.pagamenti.some((x) => x.importo > 1 && c.pagamenti.some((y) => vicini(x.importo, y.importo))) || (b.pagamenti.length > 1 && c.pagamenti.some((y) => vicini(somma, y.importo)));
     }).sort((x, y) => Math.abs(b.data!.getTime() - x.data!.getTime()) - Math.abs(b.data!.getTime() - y.data!.getTime()));
     const c = candidati[0];
     if (!c) { rimasti.push(b); continue; }
     const usate = new Set<string>();
-    for (const x of b.pagamenti) {
+    // una rata di ONE spezzata in due rate nella fattura di BConsole (es. imponibile + IVA): contata una volta
+    const somma = b.pagamenti.reduce((t, x) => t + x.importo, 0);
+    const unica = b.pagamenti.length > 1 && !b.pagamenti.some((x) => c.pagamenti.some((y) => vicini(x.importo, y.importo))) ? c.pagamenti.find((y) => vicini(somma, y.importo)) : undefined;
+    if (unica) {
+      const inc = b.pagamenti.reduce((t, x) => t + x.incassato, 0);
+      const incassato = b.pagamenti.every((x) => x.residuo <= 0.004) && inc > 0 ? unica.importo : Math.min(unica.importo, Math.max(unica.incassato, inc));
+      unica.incassato = cent(incassato); unica.residuo = cent(Math.max(0, unica.importo - incassato));
+      if (unica.residuo <= 0.004) unica.stato = "PAGATA";
+    }
+    for (const x of unica ? [] : b.pagamenti) {
       const y = c.pagamenti.find((q) => !usate.has(q.id) && vicini(x.importo, q.importo));
       if (y) {
         usate.add(y.id);
