@@ -11,7 +11,7 @@ import { MAX_RECUPERI } from "@/lib/automazioni/percorsi";
 import { PERCORSI, ESITI, type Quando } from "@/lib/automazioni/percorsi";
 import { CONTATTI, MODELLI, componiEmail } from "@/lib/automazioni/email";
 import { impostaAutomazioni, eseguiOra, salvaRecupero } from "@/app/lead-percorso-actions";
-import { salvaPromemoriaCampagne, controllaRimbalziOra } from "@/app/campagne-actions";
+import { salvaLimiteCampagne, salvaPromemoriaCampagne, controllaRimbalziOra } from "@/app/campagne-actions";
 import { ultimoEsitoRimbalzi } from "@/lib/mail/rimbalzi-server";
 import { impostazioniPromemoria } from "@/lib/campagne/motore";
 import { salvaPostaAziendale, salvaServizioInvio, scollegaServizioInvio, creaWebhookBrevo } from "@/app/posta-actions";
@@ -21,7 +21,7 @@ import BottoneConferma from "@/components/BottoneConferma";
 import { postaAziendale } from "@/lib/mail/invio";
 import { HOST_PREDEFINITO, PORTA_PREDEFINITA } from "@/lib/mail/caselle";
 
-type P = { servizio?: string; servizioErrore?: string; posta?: string; postaErrore?: string; prove?: string; u?: string; h?: string; pt?: string; m?: string; ac?: string; promemoria?: string; recupero?: string; ok?: string; eseguiti?: string; inviate?: string; motivo?: string; errore?: string; rimbalzi?: string };
+type P = { servizio?: string; servizioErrore?: string; posta?: string; postaErrore?: string; prove?: string; u?: string; h?: string; pt?: string; m?: string; ac?: string; promemoria?: string; limite?: string; recupero?: string; ok?: string; eseguiti?: string; inviate?: string; motivo?: string; errore?: string; rimbalzi?: string };
 const quando = (d: Date) => d.toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const ESEMPIO_PROMO = { testo: "• Sconto in fattura sulle pergole bioclimatiche\n• Finanziamento su misura sugli infissi", validaFino: new Date(Date.now() + 30 * 86400000) };
 const ESEMPIO = {
@@ -61,6 +61,8 @@ export default async function AutomazioniPage({ searchParams }: { searchParams: 
     prisma.invioProgrammato.findMany({ where: { stato: "IN_ATTESA" }, orderBy: { eseguiDopo: "asc" }, select: { percorso: true, passo: true, eseguiDopo: true, errore: true } }),
     impostazioniPromemoria(),
   ]);
+  const limiteGiorno = parseInt((await prisma.configurazione.findUnique({ where: { chiave: "campagne_limite_giorno" } }))?.valore ?? "", 10) || 0;
+  const oraInvio = parseInt((await prisma.configurazione.findUnique({ where: { chiave: "campagne_ora_invio" } }))?.valore ?? "", 10) || 0;
   const [posta, postaNelCrm, caselle] = await Promise.all([
     postaAziendale(),
     prisma.configurazione.findUnique({ where: { chiave: "posta_utente" } }),
@@ -196,6 +198,21 @@ export default async function AutomazioniPage({ searchParams }: { searchParams: 
             <input name="a" defaultValue={avvisi.a.join(", ")} className="block border border-neutral-300 rounded px-2 py-1.5 text-sm w-96" />
           </label>
           <button className="btn-3d btn-3d-teal text-sm px-4 py-2">Salva avvisi</button>
+        </form>
+      </div>
+
+      {p.limite && <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">📮 Limite giornaliero salvato.</p>}
+      <div className="card-fase bg-white rounded-lg border border-neutral-200 p-4 space-y-2">
+        <p className="font-semibold">📮 Quante email di campagna al giorno</p>
+        <p className="text-sm text-neutral-600">Se il servizio di invio ha un tetto giornaliero (es. 300), scrivilo qui: ogni giorno parte al massimo quel numero, e il giorno dopo la campagna riprende da dove era rimasta, fino a finire i destinatari. Vuoto o 0 = nessun limite.</p>
+        <form action={salvaLimiteCampagne} className="flex flex-wrap items-end gap-3">
+          <label className="text-sm">Email al giorno
+            <input name="limite" type="number" min={0} defaultValue={limiteGiorno || ""} placeholder="300" className="block border border-neutral-300 rounded px-2 py-1.5 text-sm w-32" />
+          </label>
+          <label className="text-sm">Si comincia a spedire dalle ore (Roma)
+            <input name="ora" type="number" min={0} max={23} defaultValue={oraInvio} className="block border border-neutral-300 rounded px-2 py-1.5 text-sm w-32" />
+          </label>
+          <button className="btn-3d btn-3d-teal text-sm px-4 py-2">Salva limite</button>
         </form>
       </div>
 
