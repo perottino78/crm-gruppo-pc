@@ -68,8 +68,11 @@ export default function ScegliMateriale({ fornitori, onAggiungi, brandId, onSosp
     const forn = fornitori.find((f) => f.id === fornitoreId)?.ragioneSociale;
     const qta = quantita.trim() || "1";
     if (!scelto) {
-      if (!q.trim()) { setErrore("Cerca un prodotto o scrivi la descrizione."); return; }
-      onAggiungi({ tipo: "T", descrizione: q.trim(), quantita: qta, fornitoreId: fornitoreId || null, note: note || null, base: q.trim(), etichetta: `${q.trim()} × ${qta}${forn ? ` · ${forn}` : ""}` });
+      // prodotto nuovo a testo libero: la descrizione è quella scritta; se è stata scritta solo nelle note, vale quella
+      const testo = q.trim() || note.trim();
+      if (!testo) { setErrore("Scrivi il prodotto nella casella «Prodotto» (o cercalo nel listino)."); return; }
+      const nota = q.trim() ? note || null : null;
+      onAggiungi({ tipo: "T", descrizione: testo, quantita: qta, fornitoreId: fornitoreId || null, note: nota, base: testo, etichetta: `${testo} × ${qta}${forn ? ` · ${forn}` : ""}` });
     } else if (scelto.tipo === "A") {
       const nome = scelto.label.split(" — ").slice(1).join(" — ") || scelto.label;
       onAggiungi({ tipo: "A", articoloId: scelto.id, descrizione: nome, quantita: qta, fornitoreId: fornitoreId || null, note: note || null, base: scelto.label, fornDefault: scelto.fornitore ?? null, etichetta: `${scelto.label} × ${qta}${forn ? ` · ${forn}` : scelto.fornitore ? ` · ${scelto.fornitore}` : ""}` });
@@ -151,12 +154,22 @@ export default function ScegliMateriale({ fornitori, onAggiungi, brandId, onSosp
       )}
       {!scelto ? (
         <div className="relative">
-          <label className="text-xs font-bold text-neutral-800 block">Cerca nel listino o negli articoli, oppure scrivi la descrizione</label>
+          <label className="text-xs font-bold text-neutral-800 block">Prodotto: cercalo nel listino oppure scrivi tu un prodotto nuovo (testo libero)</label>
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); aggiungi(); } }} autoComplete="off"
-            placeholder="es. scossalina, coprifilo, zanzariera, silicone…" className={`${inp} w-full`} />
+            placeholder="es. falso telaio traslante, scossalina, coprifilo, silicone…" className={`${inp} w-full`} />
           {cerca && <p className="text-[11px] text-neutral-500 mt-0.5">Cerco…</p>}
+          {q.trim().length >= 2 && !cerca && risultati.length === 0 && (
+            <button type="button" onClick={aggiungi} className="mt-1 w-full text-left rounded border border-emerald-300 px-2 py-1.5 text-sm bg-emerald-50 hover:bg-emerald-100 font-semibold text-emerald-900">
+              ✏️ Non è a listino: aggiungi «{q.trim()}» come prodotto nuovo (testo libero)
+            </button>
+          )}
           {risultati.length > 0 && (
             <ul className="absolute z-20 left-0 right-0 mt-1 max-h-72 overflow-auto bg-white border border-neutral-300 rounded shadow-lg text-sm">
+              <li>
+                <button type="button" onClick={aggiungi} className="w-full text-left px-2 py-1.5 bg-emerald-50 hover:bg-emerald-100 font-semibold text-emerald-900">
+                  ✏️ Aggiungi «{q.trim()}» come prodotto nuovo (testo libero)
+                </button>
+              </li>
               {risultati.map((r, i) => (
                 <li key={i}>
                   <button type="button" onClick={() => scegli(r)} className="w-full text-left px-2 py-1.5 hover:bg-blue-50">
@@ -168,7 +181,7 @@ export default function ScegliMateriale({ fornitori, onAggiungi, brandId, onSosp
               ))}
             </ul>
           )}
-          <p className="text-[11px] text-neutral-500 mt-0.5">Se non lo trovi, lascia il testo scritto: verrà aggiunto come riga libera.</p>
+          <p className="text-[11px] text-neutral-500 mt-0.5">Se non è a listino, scrivilo qui e premi «➕ Aggiungi alla lista» (o Invio): diventa una riga a testo libero.</p>
         </div>
       ) : (
         <div className="rounded border border-blue-200 bg-blue-50 px-2 py-1.5 text-sm flex flex-wrap items-center gap-2">
