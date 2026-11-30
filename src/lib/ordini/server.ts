@@ -1,3 +1,4 @@
+import { pdfDaScheda } from "./pdf-moduli";
 import { conMisureDefinitive } from "./misure";
 import { puo, type ConPermessi } from "@/lib/permessi/catalogo";
 // Acquisti: funzioni lato server condivise (fornitore predefinito, costo previsto, permessi, numerazione).
@@ -171,8 +172,19 @@ export async function documentiProgetto(commessaId: string | null | undefined, c
   if (!c) return [];
   const docs = await prisma.documento.findMany({
     where: { OR: [{ entita: "COMMESSA", entitaId: commessaId }, { entita: "PREVENTIVO", entitaId: c.preventivoId }], ...(soloId ? { id: { in: soloId } } : {}) },
-    select: { id: true, nome: true, cartella: true, mime: true, entita: true, ...(conContenuto ? { contenuto: true } : {}) },
+    select: { id: true, nome: true, cartella: true, mime: true, entita: true, ...(conContenuto ? { contenuto: true, dati: true } : {}) },
     orderBy: [{ cartella: "asc" }, { createdAt: "asc" }],
   });
-  return docs.map((d) => ({ id: d.id, nome: d.nome, cartella: d.entita === "PREVENTIVO" ? `Offerta · ${d.cartella}` : d.cartella, mime: d.mime, contenuto: Buffer.from((d as { contenuto?: Uint8Array }).contenuto ?? new Uint8Array()) }));
+  return docs.map((d) => {
+    const x = d as { contenuto?: Uint8Array; dati?: unknown };
+    let nome = d.nome, mime = d.mime, contenuto = Buffer.from(x.contenuto ?? new Uint8Array());
+    // schede compilate in HTML con un PDF in verticale (porte interne): in email e nel PDF unico va il PDF, non l'HTML
+    if (conContenuto && mime === "text/html") {
+      try {
+        const pdf = pdfDaScheda(nome, x.dati, contenuto.toString("utf8"));
+        if (pdf) { contenuto = Buffer.from(pdf); mime = "application/pdf"; nome = nome.replace(/\.html?$/i, "") + ".pdf"; }
+      } catch { /* resta l'HTML */ }
+    }
+    return { id: d.id, nome, cartella: d.entita === "PREVENTIVO" ? `Offerta · ${d.cartella}` : d.cartella, mime, contenuto };
+  });
 }
