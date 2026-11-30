@@ -2,6 +2,7 @@
 import { htmlRiepilogoLegno, MODELLO_LEGNO } from "./legno";
 import { htmlRiepilogoAngolari, MODELLO_ANGOLARI } from "./angolari";
 import { MODELLO_SERRAMENTI } from "./serramenti";
+import { MODELLO_PORTE_INTERNE } from "./porte-interne";
 
 /** Segnaposto che riempie il CRM da solo. */
 export const SEGNAPOSTO_FISSI: Record<string, string> = {
@@ -164,5 +165,6 @@ export const MODELLI_PRONTI: { chiave: string; nome: string; descrizione: string
   { chiave: "legno", nome: "Ordine legno piallato per vetrate (30×50…50×170 × 3000)", descrizione: "Tutte le sezioni da 30×50 a 30×170 e da 50×50 a 50×170 mm: pezzi e lunghezza per misura, essenza e lavorazione; nella scheda il riepilogo con metri, m³ e, se scritto, il prezzo concordato al m³.", html: MODELLO_LEGNO },
   { chiave: "angolari", nome: "Ordine angolari in alluminio per i legni (Il Mastro)", descrizione: "Forma (L, U, Z, piatto) con i lati come nella legenda, spessore, lato del bello (interno, esterno o entrambi), colore, lunghezza e pezzi; costo a peso di Il Mastro e vendita ×2. Nell'ordine parte già compilato dai legni dell'ordine e della pratica.", html: MODELLO_ANGOLARI },
   { chiave: "serramenti", nome: "Modulo d'ordine serramenti PVC", descrizione: "Come il modulo cartaceo P&C: vetro, maniglie, fori, una riga per finestra (misure, codice apertura, rifilo alletta, celino, cassonetto, colori, vetro STC), coprifili e note; con i disegni dei codici apertura.", html: MODELLO_SERRAMENTI },
+  { chiave: "porte", nome: "Modulo d'ordine porte interne", descrizione: "Come il modulo cartaceo P&C: maniglia, essenza o colore, articolo, stipite, coprifilo e una riga per porta (stanza, quantità, base e altezza di luce netta, cassaporta, apertura DX/SX, codice vetro), con i disegni dei sensi di apertura e dei coprifili.", html: MODELLO_PORTE_INTERNE },
   { chiave: "seeglass", nome: "Modulo d'ordine SEEGLASS RUN (vetrata scorrevole Scintilla)", descrizione: "Come il modulo di C3 Systems: misure, vetro, ante e vie, profilo, colori, guarnizioni, chiusure, altezza azionamenti e trasporto, con le caselle ☒ ☐.", html: MODELLO_SEEGLASS },
 ];
