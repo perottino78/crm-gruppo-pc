@@ -8,7 +8,7 @@ import { residuoScadenza } from "@/lib/amministrazione/server";
 import RegistraPagamento from "@/components/amministrazione/RegistraPagamento";
 import { nomeMetodo } from "@/lib/amministrazione/pagamenti";
 import { eur, dataIt } from "@/lib/amministrazione/costanti";
-import { aggiungiRataIntermedia, togliRataIntermedia, ricalcolaScadenzarioPratica } from "@/app/commesse-actions";
+import { aggiungiRataIntermedia, togliRataIntermedia, ricalcolaScadenzarioPratica, modificaImportoRata } from "@/app/commesse-actions";
 import { statoRiga } from "@/lib/pratica/scadenzario";
 
 const ORDINE: Record<string, number> = { COMMESSA_ACCONTO: 0, COMMESSA_SALDO: 99 };
@@ -63,7 +63,19 @@ export default async function ScadenzarioPratica({ commessaId, ritorno, puoRegis
                     <td className="px-2 whitespace-nowrap" title="Compare quando la data è stata cambiata a mano">{s.dataModificata && s.dataScadenza ? dataIt(s.dataScadenza) : "—"}</td>
                     <td className="px-2 whitespace-nowrap">{dataPag ? dataIt(dataPag) : "—"}</td>
                     <td className="px-2 whitespace-nowrap">{s.fatturaVenditaId ? <Link href={`/amministrazione/fatture-vendita/${s.fatturaVenditaId}`} className="text-blue-800 underline">{s.numeroDocumento ?? "apri"}</Link> : s.numeroDocumento ?? "—"}</td>
-                    <td className="px-2 text-right whitespace-nowrap">{eur(s.importo)}</td>
+                    <td className="px-2 text-right whitespace-nowrap">
+                      {eur(s.importo)}
+                      {puoAggiungere && (s.origine === "COMMESSA_ACCONTO" || s.origine.startsWith("COMMESSA_RATA_")) && (
+                        <details className="mt-1 text-left"><summary className="cursor-pointer text-xs text-blue-800 underline">✏️ Modifica importo</summary>
+                          <form action={modificaImportoRata} className="mt-1 flex items-end gap-1">
+                            <input type="hidden" name="id" value={s.id} />
+                            <input name="importo" inputMode="decimal" required defaultValue={s.importo.toFixed(2).replace(".", ",")} className={`${inp} w-24 text-right`} />
+                            <button className="btn-3d btn-3d-blue text-xs px-2 py-1">Salva</button>
+                          </form>
+                          <p className="mt-0.5 max-w-44 text-[11px] text-neutral-600">Il saldo si ricalcola da solo.</p>
+                        </details>
+                      )}
+                    </td>
                     <td className="px-2">
                       <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${st.classe}`}>{st.testo}</span>
                       {st.scaduta && <span className="ml-1 text-xs font-bold text-red-700">⚠ scaduta</span>}
