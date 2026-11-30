@@ -13,6 +13,7 @@ import { CONTATTI, MODELLI, componiEmail } from "@/lib/automazioni/email";
 import { impostaAutomazioni, eseguiOra, salvaRecupero } from "@/app/lead-percorso-actions";
 import { salvaLimiteCampagne, salvaPromemoriaCampagne, controllaRimbalziOra } from "@/app/campagne-actions";
 import { ultimoEsitoRimbalzi } from "@/lib/mail/rimbalzi-server";
+import { minutiInizioInvio } from "@/lib/campagne/regole";
 import { impostazioniPromemoria } from "@/lib/campagne/motore";
 import { salvaPostaAziendale, salvaServizioInvio, scollegaServizioInvio, creaWebhookBrevo } from "@/app/posta-actions";
 import { servizioInvio, chiaveWebhook } from "@/lib/mail/servizio";
@@ -62,7 +63,8 @@ export default async function AutomazioniPage({ searchParams }: { searchParams: 
     impostazioniPromemoria(),
   ]);
   const limiteGiorno = parseInt((await prisma.configurazione.findUnique({ where: { chiave: "campagne_limite_giorno" } }))?.valore ?? "", 10) || 0;
-  const oraInvio = parseInt((await prisma.configurazione.findUnique({ where: { chiave: "campagne_ora_invio" } }))?.valore ?? "", 10) || 0;
+  const minInvio = minutiInizioInvio((await prisma.configurazione.findUnique({ where: { chiave: "campagne_ora_invio" } }))?.valore);
+  const oraInvio = `${String(Math.floor(minInvio / 60)).padStart(2, "0")}:${String(minInvio % 60).padStart(2, "0")}`;
   const [posta, postaNelCrm, caselle] = await Promise.all([
     postaAziendale(),
     prisma.configurazione.findUnique({ where: { chiave: "posta_utente" } }),
@@ -209,8 +211,8 @@ export default async function AutomazioniPage({ searchParams }: { searchParams: 
           <label className="text-sm">Email al giorno
             <input name="limite" type="number" min={0} defaultValue={limiteGiorno || ""} placeholder="300" className="block border border-neutral-300 rounded px-2 py-1.5 text-sm w-32" />
           </label>
-          <label className="text-sm">Si comincia a spedire dalle ore (Roma)
-            <input name="ora" type="number" min={0} max={23} defaultValue={oraInvio} className="block border border-neutral-300 rounded px-2 py-1.5 text-sm w-32" />
+          <label className="text-sm">Ogni giorno si spedisce dalle (ora di Roma)
+            <input name="ora" type="time" defaultValue={oraInvio} className="block border border-neutral-300 rounded px-2 py-1.5 text-sm w-32" />
           </label>
           <button className="btn-3d btn-3d-teal text-sm px-4 py-2">Salva limite</button>
         </form>

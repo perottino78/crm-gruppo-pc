@@ -8,6 +8,7 @@ import type { Utente } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { daOraRoma } from "@/lib/calendario/tempo";
+import { minutiInizioInvio } from "@/lib/campagne/regole";
 import { accodaCampagna, inviaProva, CHIAVE_PROMEMORIA_GIORNI, CHIAVE_PROMEMORIA_A, CHIAVE_LIMITE_GIORNO, CHIAVE_ORA_INVIO } from "@/lib/campagne/motore";
 import { eseguiDopoRisposta } from "@/lib/automazioni/motore";
 import { emailValida, leggiGiorniPromemoria, giorniAllaScadenza, SITUAZIONI } from "@/lib/campagne/regole";
@@ -346,8 +347,9 @@ export async function salvaLimiteCampagne(fd: FormData) {
   const u = await getCurrentUser();
   if (!u || !puo(u, "automazioni")) redirect("/impostazioni/automazioni?errore=permesso");
   const limite = Math.max(0, Math.min(100000, parseInt(str(fd, "limite") ?? "", 10) || 0));
-  const ora = Math.max(0, Math.min(23, parseInt(str(fd, "ora") ?? "", 10) || 0));
-  for (const [chiave, valore] of [[CHIAVE_LIMITE_GIORNO, String(limite)], [CHIAVE_ORA_INVIO, String(ora)]] as const)
+  const m = minutiInizioInvio(str(fd, "ora"));
+  const ora = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  for (const [chiave, valore] of [[CHIAVE_LIMITE_GIORNO, String(limite)], [CHIAVE_ORA_INVIO, ora]] as const)
     await prisma.configurazione.upsert({ where: { chiave }, update: { valore }, create: { chiave, valore } });
   revalidatePath("/impostazioni/automazioni");
   redirect("/impostazioni/automazioni?limite=1");

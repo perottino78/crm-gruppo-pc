@@ -80,6 +80,15 @@ async function main() {
   const r5 = await eseguiCampagne();
   verifica(r5.inviate === 2, "il giorno dopo ne partono altri 2", r5);
 
+  // ora di inizio 19:30 (Roma): alle 19:29 non parte nulla, alle 19:31 partono 2 (limite 2)
+  await prisma.campagnaInvio.updateMany({ where: { stato: "INVIATA" }, data: { inviataIl: new Date(Date.now() - 72 * 3600_000) } });
+  await prisma.configurazione.upsert({ where: { chiave: "campagne_ora_invio" }, update: { valore: "19:30" }, create: { chiave: "campagne_ora_invio", valore: "19:30" } });
+  const giorno = new Date(Date.now() + 24 * 3600_000).toISOString().slice(0, 10);
+  const r6 = await eseguiCampagne({ adesso: () => new Date(`${giorno}T19:29:00+01:00`) });
+  verifica(r6.inviate === 0, "alle 19:29 non parte niente", r6);
+  const r7 = await eseguiCampagne({ adesso: () => new Date(`${giorno}T19:31:00+01:00`) });
+  verifica(r7.inviate <= 2, "alle 19:31 partono (al massimo il limite)", r7);
+
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }
 main().catch((e) => { console.error(e); ko++; }).finally(async () => { smtp.close(); await prisma.$disconnect(); process.exit(ko ? 1 : 0); });

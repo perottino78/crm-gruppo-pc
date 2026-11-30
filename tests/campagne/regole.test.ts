@@ -71,3 +71,11 @@ test("limite giornaliero: quante email restano oggi", () => {
   assert.equal(invioRimasti(0, 50), Infinity);
   assert.equal(invioRimasti(null, 50), Infinity);
 });
+import { minutiInizioInvio } from "../../src/lib/campagne/regole";
+test("orario di inizio invii", () => {
+  assert.equal(minutiInizioInvio("19:30"), 19 * 60 + 30);
+  assert.equal(minutiInizioInvio("19"), 19 * 60);
+  assert.equal(minutiInizioInvio(""), 0);
+  assert.equal(minutiInizioInvio(null), 0);
+  assert.equal(minutiInizioInvio("xx"), 0);
+});
