@@ -523,6 +523,7 @@ section[hidden]{display:none}
         <p class="sub">Guadagno cumulato: parte dal costo dell’impianto e sale anno dopo anno.</p>
         <div id="cashChart"></div>
         <div class="field" style="margin-top:14px"><label for="infl">Quanto aumenterà l’energia <output id="inflOut"></output></label><input type="range" id="infl" min="0" max="6" step="0.5" value="2"><p class="hint" id="future"></p></div>
+        <div class="field"><label for="rid">Prezzo dell’energia venduta alla rete <output id="ridOut"></output></label><input type="range" id="rid" min="0.05" max="0.20" step="0.005" value="0.10"><p class="hint">L’energia che non usi va in rete e il GSE la paga (ritiro dedicato): di solito 0,09–0,12 € al kWh. <span id="ridInfo"></span></p></div>
       </div>
       <div class="card span4">
         <h3>Per l’ambiente</h3>
@@ -652,7 +653,7 @@ const DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
 const PROD_SHARE = [.045,.06,.09,.105,.115,.12,.13,.115,.09,.065,.04,.025];
 const CONS_W = [1.12,1.05,1.0,.92,.9,.95,1.05,1.0,.92,.95,1.04,1.1];
 const CONS_SHARE = CONS_W.map(v=>v/CONS_W.reduce((a,b)=>a+b,0));
-let PANEL_KW = 0.44; const RID = 0.09, FIXED = 120, CO2F = 0.26;
+let PANEL_KW = 0.44; const FIXED = 120, CO2F = 0.26;
 /* catalogo di esempio: prezzi segnaposto da sostituire con il listino Solaris */
 const MARGINE_FALDA=0.3, FUGA=0.02; // posa sulla falda: margine dai bordi e fuga tra i pannelli, in metri
 const PANELS=[
@@ -705,7 +706,7 @@ function filteredInverters(){
 }
 function curInv(){ const fi=filteredInverters(); return fi.find(p=>p.id===S.invId)||fi[0]; }
 
-const S = {city:0,kwh:3800,eur:110,billMode:"kwh",price:0.30,presence:1,ori:0,tilt:28,panels:12,batt:5,
+const S = {city:0,kwh:3800,eur:110,billMode:"kwh",price:0.30,rid:0.10,presence:1,ori:0,tilt:28,panels:12,batt:5,
   month:5,hour:12,playing:false,step:1,ckwp:850,cbat:520,detr:0.5,commercial:false,cliente:"",
   panelId:"jinko440",invId:"hw6",battId:"",addr:"",qTouched:false,q:{persone:2,giorno:1,elettro:0,cucina:0,acqua:0,clima:0,auto:0},
   f1:null,infl:2,pay:"cash",months:120,addons:new Set(),
@@ -772,7 +773,7 @@ function simulate(batt){
     direct+=d; fromBatt+=b; imp+=k-d-b; exp+=Math.max(0,surplus-b/0.9);
   }
   const billToday = cons*S.price+FIXED;
-  const billAfter = imp*S.price+FIXED - exp*RID;
+  const billAfter = imp*S.price+FIXED - exp*(S.rid>0?S.rid:0.10);
   const cost = S.panels*curPanel().price + curInv().price + kwp*S.ckwp + battCosto(batt) + S.sottostruttura + S.pratiche + S.piattaforma;
   return {kwp,prodY,cons,direct,fromBatt,imp,exp,billToday,billAfter,saving:billToday-billAfter,cost,pm,cm,
     selfShare:(direct+fromBatt)/cons};
@@ -842,6 +843,7 @@ bindSeg("detr","detr",v=>+v);
 bindSeg("pay","pay",v=>v);
 bindSeg("months","months",v=>+v);
 bindRange("infl","infl","#inflOut",v=>"+"+fmt(v,1)+"% all’anno");
+bindRange("rid","rid","#ridOut",v=>"€ "+fmt(v,3)+" al kWh");
 
 /* pacchetti opzionali */
 const ADDONS=[
@@ -1273,13 +1275,14 @@ function refresh(){
   const months=S.months, i=0.069/12, rataM=r.cost*i/(1-Math.pow(1+i,-months)), interessi=rataM*months-r.cost;
   const tile=(l,v)=>`<div>${l}<strong>${v}</strong></div>`;
   if(S.pay==="cash"){
-    $("#payopt").innerHTML=tile("Paghi oggi",eur(r.cost))+tile("Rientro",cf.pay===null||cf.pay>25?"oltre 25 anni":fmt(cf.pay,1)+" anni")+tile("Detrazione al mese per 10 anni",S.detr?eur(det/120):"nessuna")+tile("Guadagno in 25 anni",eur(cf.total));
+    $("#payopt").innerHTML=tile("Paghi oggi",eur(r.cost))+tile("Rientro",cf.pay===null||cf.pay>25?"oltre 25 anni":fmt(cf.pay,1)+" anni")+(S.detr&&r.saving>0?tile("Rientro sul costo netto",fmt(r.cost*(1-S.detr)/r.saving,1)+" anni"):"")+tile("Detrazione al mese per 10 anni",S.detr?eur(det/120):"nessuna")+tile("Guadagno in 25 anni",eur(cf.total));
     $("#rataVs").textContent=`La bolletta scende subito di circa ${eur(r.saving/12)} al mese.`;
   } else {
     const net=r.saving/12+det/120-rataM;
     $("#payopt").innerHTML=tile("Rata mensile",eur(rataM))+tile("Paghi oggi","€ 0")+tile("Saldo del mese, primo anno",(net>=0?"+":"−")+eur(Math.abs(net)))+tile("Guadagno in 25 anni",eur(cf.total-interessi));
     $("#rataVs").textContent=(net>=0?`Risparmio e detrazione coprono la rata: ogni mese restano ${eur(net)} in tasca.`:`Per ${months/12} anni metti ${eur(-net)} al mese in più, poi l’energia del tetto è gratis.`)+" Esempio con TAN 6,9%, soggetto ad approvazione.";
   }
+  { const vend=r.exp*(S.rid>0?S.rid:0.10); $("#ridInfo").textContent=`Il primo anno: ${eur(r.saving-vend)} in meno in bolletta e ${eur(vend)} dalla vendita di ${fmt(Math.round(r.exp/10)*10)} kWh alla rete.`; }
   $("#future").textContent=`A questo ritmo, fra 10 anni la bolletta senza impianto sarebbe di circa ${eur(r.billToday*Math.pow(1+S.infl/100,10))} all’anno.`;
   renderAddons();
   renderScheda();
@@ -1999,7 +2002,7 @@ function fillSelects(){
   const fi=filteredInverters();
   $("#invSel").innerHTML=fi.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join("");
   if(!fi.find(p=>p.id===S.invId)) S.invId=(fi[0]||INVERTERS[0]).id;
-  $("#panSel").value=S.panelId; $("#invSel").value=S.invId; PANEL_KW=curPanel().kw;
+  $("#panSel").value=S.panelId; $("#invSel").value=S.invId; PANEL_KW=curPanel().kw; renderKwpTargets();
   const bs=$("#battSel"), has=BATTERIES.length>0; bs.hidden=!has; $("#battSelLbl").hidden=!has;
   if(has){ bs.innerHTML=`<option value="">Batteria generica (prezzo al kWh)</option>`+BATTERIES.map(b=>`<option value="${b.id}">${esc(b.n)}</option>`).join("");
     if(S.battId&&!curBatt()) S.battId=""; bs.value=S.battId||""; }
@@ -2013,7 +2016,7 @@ function battInfo(){
   el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(tot,2)} kWh`+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
 }
 $("#battSel").addEventListener("change",e=>{ S.battId=e.target.value; battInfo(); renderScheda(); refresh(); });
-$("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; clampPanels(); rebuildHouse(); if(P.corners.length===4){ fitGrid(); if(S.mode==="photo") drawPhoto(); } refresh(); });
+$("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; renderKwpTargets(); clampPanels(); rebuildHouse(); if(P.corners.length===4){ fitGrid(); if(S.mode==="photo") drawPhoto(); } refresh(); });
 $("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; refresh(); });
 
 /* ===================== TIPO IMPIANTO ===================== */
@@ -2032,10 +2035,13 @@ const CHECKLIST_ITEMS=[
   {k:"strutturale",l:"Perizia strutturale del capannone per i carichi aggiuntivi"},
   {k:"vincoli",l:"Verifica vincoli paesaggistici/monumentali sull'area (art. 146 D.Lgs. 42/2004)"}
 ];
+function pannelliPer(kw){ return Math.max(1,Math.round(kw/(PANEL_KW>0?PANEL_KW:0.44))); }
 function renderKwpTargets(){
   const taglie=TAGLIE[S.categoria]||TAGLIE.MONOFASE;
   const c=document.getElementById("kwpTargetSeg"); if(!c) return;
-  c.innerHTML=taglie.map(t=>`<button class="b3d" style="font-size:13px;min-height:44px;padding:0 14px;flex:0 0 auto" data-kwptarget="${t.p}" title="${t.kw} kWp"><strong>${t.kw} kWp</strong><small style="display:block;font-size:11px;font-weight:500;opacity:.7">${t.p} pannelli</small></button>`).join("");
+  // pannelli che servono per arrivare alla potenza con il pannello scelto (prima il numero era fisso, pensato per pannelli da 440 W)
+  c.innerHTML=taglie.map(t=>{ const p=pannelliPer(t.kw);
+    return `<button class="b3d" style="font-size:13px;min-height:44px;padding:0 14px;flex:0 0 auto" data-kwptarget="${t.kw}" title="${fmt(p*PANEL_KW,2)} kWp con ${p} pannelli"><strong>${fmt(t.kw,1)} kWp</strong><small style="display:block;font-size:11px;font-weight:500;opacity:.7">${p} pannelli</small></button>`; }).join("");
 }
 function renderChecklist(){
   const card=document.getElementById("checklistCard"); if(!card) return;
@@ -2057,8 +2063,9 @@ document.getElementById("categoriaSeg").addEventListener("click",e=>{
 });
 document.getElementById("kwpTargetSeg").addEventListener("click",e=>{
   const b=e.target.closest("[data-kwptarget]"); if(!b) return;
-  impostaPannelli(+b.dataset.kwptarget);
-  toast("Impianto impostato a "+S.panels+" pannelli");
+  const kw=+b.dataset.kwptarget, n=pannelliPer(kw);
+  impostaPannelli(n);
+  if(S.panels===n) toast(`Impianto da ${fmt(S.panels*PANEL_KW,2)} kWp: ${S.panels} pannelli da ${fmt(PANEL_KW*1000)} W`);
 });
 $("#newCompBtn").addEventListener("click",()=>{ $("#newComp").hidden=!$("#newComp").hidden; });
 $("#ncType").addEventListener("change",e=>{ const pan=e.target.value==="pan"; $("#ncDim").hidden=!pan; $("#ncHyb").parentElement.hidden=pan; });
