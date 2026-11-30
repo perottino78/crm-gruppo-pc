@@ -5,8 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { inviaMail, invioMassivoPossibile, APP_URL } from "@/lib/mail/invio";
 import { servizioInvio } from "@/lib/mail/servizio";
 import { CONTATTI, htmlEmail, testoEmail, type EmailPronta } from "@/lib/automazioni/email";
-import { whereCampagna, whereRaggiungibile, emailValida, personalizza, promemoriaDiOggi, leggiGiorniPromemoria, testoGiorni, conEsclusi, STATI_RICEVUTA, type FiltriCampagna } from "./regole";
-import { daOraRoma } from "@/lib/calendario/tempo";
+import { whereCampagna, whereRaggiungibile, emailValida, personalizza, promemoriaDiOggi, leggiGiorniPromemoria, testoGiorni, conEsclusi, invioRimasti, STATI_RICEVUTA, type FiltriCampagna } from "./regole";
+import { daOraRoma, chiaveGiorno, inizioGiorno, partiRoma } from "@/lib/calendario/tempo";
 import { linkConsensoCliente, linkInformativa } from "@/lib/privacy/consensi";
 import { conPreheader, conTracciamento, htmlCampagna, testoDaHtml } from "@/lib/mail/tracciamento";
 import { controllaRimbalzi } from "@/lib/mail/rimbalzi-server";
@@ -24,6 +24,9 @@ const CHIAVE_PROMEMORIA_RECUPERO = "recupero_promo_promemoria";
 const CHIAVE_PROMO_FINO = "recupero_promo_fino"; // stessa chiave della promozione del recupero (automazioni/motore)
 export const PROMEMORIA_A_DEFAULT = "marketing@gruppopec.com";
 
+/** Impostazioni › Email automatiche: quante email di campagna al giorno (0 = senza limite) e da che ora (di Roma) si spedisce. */
+export const CHIAVE_LIMITE_GIORNO = "campagne_limite_giorno";
+export const CHIAVE_ORA_INVIO = "campagne_ora_invio";
 const config = async (chiave: string) => (await prisma.configurazione.findUnique({ where: { chiave } }))?.valore ?? null;
 const salvaConfig = (chiave: string, valore: string) => prisma.configurazione.upsert({ where: { chiave }, update: { valore }, create: { chiave, valore } });
 
@@ -198,7 +201,13 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
   await prisma.campagnaInvio.updateMany({ where: { ...bloccati, tentativi: { gte: 3 } }, data: { stato: "FALLITA", motivo: "invio interrotto più volte" } });
   r.ripresi = (await prisma.campagnaInvio.updateMany({ where: bloccati, data: { stato: "IN_ATTESA" } })).count;
   const inizio = Date.now();
+  // limite giornaliero (richiesta di Ugo 30/11/2026: 300 email al giorno): si conta quanto è già partito oggi (ora di Roma)
+  const limite = parseInt((await config(CHIAVE_LIMITE_GIORNO)) ?? "", 10) || 0;
+  const oraInizio = parseInt((await config(CHIAVE_ORA_INVIO)) ?? "", 10) || 0;
+  let rimasti = invioRimasti(limite, limite ? await prisma.campagnaInvio.count({ where: { stato: "INVIATA", inviataIl: { gte: inizioGiorno(chiaveGiorno(ora())) } } }) : 0);
+  if (partiRoma(ora()).ora < oraInizio) rimasti = 0; // prima dell'ora scelta non si spedisce
   for (let i = 0; i < (opz.max ?? (servizio ? 3000 : 40)); i++) {
+    if (rimasti <= 0) break;
     if (servizio && Date.now() - inizio > 40_000) break;
     // `entro` = ora (ms) in cui il controllo viene fermato da Vercel: si smette 8 secondi prima, mai a metà di un invio
     if (opz.entro && Date.now() > opz.entro - 8_000) break;
@@ -218,6 +227,7 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
     if (esito.inviata) {
       await prisma.campagnaInvio.update({ where: { id: inv.id }, data: { stato: "INVIATA", inviataIl: ora(), motivo: null } });
       r.inviate++;
+      rimasti--;
     } else {
       // tre tentativi (ai controlli successivi), poi resta "non inviata" con il motivo
       await prisma.campagnaInvio.update({ where: { id: inv.id }, data: { stato: inv.tentativi + 1 < 3 ? "IN_ATTESA" : "FALLITA", motivo: esito.motivo ?? "errore di invio" } });

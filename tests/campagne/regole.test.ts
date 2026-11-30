@@ -62,3 +62,12 @@ test("conEsclusi: unisce chi ha già ricevuto agli esclusi, senza doppioni", () 
   const f: { marchi: string[]; stati: string[]; categorie: string[]; escludiClienti?: string[] } = { marchi: [], stati: [], categorie: [] };
   assert.equal(conEsclusi(f, []), f);
 });
+
+import { invioRimasti } from "../../src/lib/campagne/regole";
+test("limite giornaliero: quante email restano oggi", () => {
+  assert.equal(invioRimasti(300, 0), 300);
+  assert.equal(invioRimasti(300, 120), 180);
+  assert.equal(invioRimasti(300, 400), 0);
+  assert.equal(invioRimasti(0, 50), Infinity);
+  assert.equal(invioRimasti(null, 50), Infinity);
+});

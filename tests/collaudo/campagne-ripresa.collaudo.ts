@@ -65,6 +65,21 @@ async function main() {
   const r2 = await eseguiCampagne();
   verifica(r2.inviate === 1 && (await prisma.campagna.findUnique({ where: { id: c.id } }))?.stato === "INVIATA", "al controllo dopo parte anche l'ultimo e la campagna risulta inviata", r2);
 
+  // limite giornaliero (Ugo 30/11/2026): 5 in coda, tetto di 2 al giorno → ne parte solo 2 oggi, la campagna resta in invio
+  posta.length = 0;
+  await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna" CASCADE');
+  const c2 = await prisma.campagna.create({ data: { nome: "Limite", oggetto: "Ciao", testo: "Ciao", marchi: ["P&C"], stato: "IN_INVIO" } });
+  for (let i = 0; i < 4; i++) await prisma.campagnaInvio.create({ data: { campagnaId: c2.id, clienteId: cl[i].id, email: cl[i].email!, stato: "IN_ATTESA" } });
+  await prisma.configurazione.upsert({ where: { chiave: "campagne_limite_giorno" }, update: { valore: "2" }, create: { chiave: "campagne_limite_giorno", valore: "2" } });
+  const r3 = await eseguiCampagne();
+  verifica(r3.inviate === 2 && posta.length === 2, "con il limite di 2 al giorno ne partono solo 2", r3);
+  verifica((await prisma.campagna.findUnique({ where: { id: c2.id } }))?.stato === "IN_INVIO", "la campagna resta in invio: riprende domani");
+  const r4 = await eseguiCampagne();
+  verifica(r4.inviate === 0, "un altro controllo lo stesso giorno non manda altro", r4);
+  await prisma.campagnaInvio.updateMany({ where: { stato: "INVIATA" }, data: { inviataIl: new Date(Date.now() - 36 * 3600_000) } });
+  const r5 = await eseguiCampagne();
+  verifica(r5.inviate === 2, "il giorno dopo ne partono altri 2", r5);
+
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }
 main().catch((e) => { console.error(e); ko++; }).finally(async () => { smtp.close(); await prisma.$disconnect(); process.exit(ko ? 1 : 0); });
