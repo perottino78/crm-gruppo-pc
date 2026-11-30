@@ -121,6 +121,14 @@ export function promemoriaDiOggi(validaFino: Date | null, giorni: number[], giaI
 
 export const testoGiorni = (g: number) => (g === 0 ? "oggi" : g === 1 ? "domani" : `fra ${g} giorni`);
 
+/** Orario di inizio degli invii: «19:30» o, nelle impostazioni vecchie, solo l'ora («19»). Ritorna i minuti dalla mezzanotte (0 se vuoto o sbagliato). */
+export function minutiInizioInvio(v: string | null | undefined): number {
+  const m = /^(\d{1,2})(?::(\d{2}))?$/.exec((v ?? "").trim());
+  if (!m) return 0;
+  const h = Math.min(23, +m[1]), mi = Math.min(59, +(m[2] ?? 0));
+  return h * 60 + mi;
+}
+
 /** Limite di invii al giorno: quante email si possono ancora spedire oggi. 0 o vuoto = nessun limite (Infinity). */
 export function invioRimasti(limite: number | null | undefined, inviatiOggi: number): number {
   if (!limite || limite <= 0) return Infinity;

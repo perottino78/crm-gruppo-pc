@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { inviaMail, invioMassivoPossibile, APP_URL } from "@/lib/mail/invio";
 import { servizioInvio } from "@/lib/mail/servizio";
 import { CONTATTI, htmlEmail, testoEmail, type EmailPronta } from "@/lib/automazioni/email";
-import { whereCampagna, whereRaggiungibile, emailValida, personalizza, promemoriaDiOggi, leggiGiorniPromemoria, testoGiorni, conEsclusi, invioRimasti, STATI_RICEVUTA, type FiltriCampagna } from "./regole";
+import { whereCampagna, whereRaggiungibile, emailValida, personalizza, promemoriaDiOggi, leggiGiorniPromemoria, testoGiorni, conEsclusi, invioRimasti, minutiInizioInvio, STATI_RICEVUTA, type FiltriCampagna } from "./regole";
 import { daOraRoma, chiaveGiorno, inizioGiorno, partiRoma } from "@/lib/calendario/tempo";
 import { linkConsensoCliente, linkInformativa } from "@/lib/privacy/consensi";
 import { conPreheader, conTracciamento, htmlCampagna, testoDaHtml } from "@/lib/mail/tracciamento";
@@ -203,9 +203,9 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
   const inizio = Date.now();
   // limite giornaliero (richiesta di Ugo 30/11/2026: 300 email al giorno): si conta quanto è già partito oggi (ora di Roma)
   const limite = parseInt((await config(CHIAVE_LIMITE_GIORNO)) ?? "", 10) || 0;
-  const oraInizio = parseInt((await config(CHIAVE_ORA_INVIO)) ?? "", 10) || 0;
+  const inizioMinuti = minutiInizioInvio(await config(CHIAVE_ORA_INVIO));
   let rimasti = invioRimasti(limite, limite ? await prisma.campagnaInvio.count({ where: { stato: "INVIATA", inviataIl: { gte: inizioGiorno(chiaveGiorno(ora())) } } }) : 0);
-  if (partiRoma(ora()).ora < oraInizio) rimasti = 0; // prima dell'ora scelta non si spedisce
+  { const p = partiRoma(ora()); if (p.ora * 60 + p.minuto < inizioMinuti) rimasti = 0; } // prima dell'ora scelta non si spedisce
   for (let i = 0; i < (opz.max ?? (servizio ? 3000 : 40)); i++) {
     if (rimasti <= 0) break;
     if (servizio && Date.now() - inizio > 40_000) break;
