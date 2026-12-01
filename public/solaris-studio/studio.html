@@ -726,6 +726,7 @@ if(_INIT.stato){
   const st=_INIT.stato;
   const addonsArr=st.addons; delete st.addons;
   Object.assign(S,st);
+  S.step=1; // alla riapertura la pagina mostra sempre il passo 1: se restava il passo salvato (es. 2) la mappa non partiva e il riquadro restava grigio
   S.addons=new Set(Array.isArray(addonsArr)?addonsArr:[]);
   if(S.photo&&typeof S.photo==="object") S.photo.img=null;
   if(!S.photo||typeof S.photo!=="object") S.photo={view:"ground",img:null,corners:[],cols:6,rows:2,lat:null,lon:null,heading:null,when:null,w:null,l:null};
