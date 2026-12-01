@@ -73,6 +73,13 @@ async function main() {
   verifica(prezzi.length === 8 && prezzi.every((x) => x.prezzoBase === 125), "stesso prezzo a misura per ogni colore", prezzi);
   await cerca(new NextRequest(`http://x/api/complementi?tipologia=COMPSFUSI_PROFILO_M&brandId=${brand.id}`));
   verifica((await prisma.prodotto.count({ where: { tipologia: "COMPSFUSI_PROFILO_M" } })) === 16, "richiamato più volte non duplica");
+  // telai fissi (Ugo 1/12/2026): colori standard e fuori standard come gli angolari
+  await prisma.prodotto.create({ data: { brandId: brand.id, tipologia: "TELAIFISSI_POLICARBONATO", colore: "STANDARD", altezzaMm: 400, larghezzaMm: 1400, prezzoBase: 900, coefficienteRicarico: 1 } });
+  await prisma.modelloProdotto.upsert({ where: { brandId_tipologia: { brandId: brand.id, tipologia: "TELAIFISSI_POLICARBONATO" } }, create: { brandId: brand.id, tipologia: "TELAIFISSI_POLICARBONATO", famiglia: "OUTDOOR", gruppo: "TELAI FISSI" }, update: {} });
+  await prisma.configurazione.deleteMany({ where: { chiave: "compsfusi_colori_versione" } });
+  const rcTf = await (await cerca(new NextRequest(`http://x/api/complementi?tipologia=TELAIFISSI_POLICARBONATO&brandId=${brand.id}`))).json();
+  const coloriTf: string[] = rcTf.risultati?.[0]?.colori ?? [];
+  verifica(coloriTf.some((c) => c.includes("7016") && c.includes("(standard)")) && coloriTf.some((c) => c.includes("fuori standard")) && coloriTf.some((c) => c.includes("fumé")) && coloriTf.some((c) => c.includes("satinato")), "telai fissi: colori standard e fuori standard e lastra trasparente/fumé/satinata nella tendina", coloriTf);
   await prisma.prodotto.deleteMany({ where: { tipologia: "COMPSFUSI_PROFILO_M" } });
   // profilo a barre: misura scritta in mm (4000) o non di listino (430) → barra più vicina, mai «fuori listino»
   await prisma.prodotto.createMany({ data: [400, 500, 600, 700].map((l, i) => ({ brandId: brand.id, tipologia: "COMPSFUSI_PROFILO_M", colore: "Corten", altezzaMm: 0, larghezzaMm: l, prezzoBase: 347 + i * 86, coefficienteRicarico: 1 })) });
