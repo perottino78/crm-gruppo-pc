@@ -148,6 +148,9 @@ table.t tr.neg td{color:var(--save)}
 .solaLettura .modifica{pointer-events:none;opacity:.6}
 [hidden]{display:none!important}
 </style>
+</head>
+<body>
+<!-- dati del progetto: window.SOLARIS_INIT arriva dal server prima di </head>, quindi si leggono qui -->
 <script>
 /* === SOLARIS INIT — iniettato dal server via window.SOLARIS_INIT === */
 const _INIT=window.SOLARIS_INIT||{};
@@ -157,8 +160,6 @@ const _PROGETTO_ID=_INIT.progettoId||null;
 /* ================================================================== */
 </script>
 <script src="/solaris-studio/motore.js?v=1"></script>
-</head>
-<body>
 <div class="app">
   <header class="top">
     <div class="marchio">

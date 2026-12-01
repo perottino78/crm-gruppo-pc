@@ -21,3 +21,14 @@ test("pagina di scelta: rimanda con ?vista= e ricorda la scelta del dispositivo"
   assert.ok(h.includes("solaris-vista"));
   assert.ok(h.includes("pointer:coarse"));
 });
+
+test("le due pagine leggono i dati del progetto dopo </head> (il server inietta window.SOLARIS_INIT lì)", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  for (const f of ["studio.html", "studio-desktop.html"]) {
+    const h = fs.readFileSync(path.join(process.cwd(), "public/solaris-studio", f), "utf-8");
+    const lettura = h.indexOf("const _INIT=window.SOLARIS_INIT");
+    assert.ok(lettura > h.indexOf("</head>"), `${f}: _INIT letto prima dei dati del server`);
+    assert.ok(h.indexOf("motore.js") > lettura, `${f}: motore.js caricato prima di _INIT`);
+  }
+});
