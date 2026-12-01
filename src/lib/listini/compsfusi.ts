@@ -13,6 +13,34 @@ export const COLORI_COMPSFUSI = [
   "Corten",
 ] as const;
 
+// Telai fissi (TELAIFISSI_…, Ugo 1/12/2026: «colorazioni std e fuori std anche sui telai come negli angolari»): i colori del listino
+// MV Living della struttura (optional COLORE_TELAIFISSI): standard e su ordinazione, tutti senza maggiorazione per il listino.
+export const PREFISSO_TELAIFISSI = "TELAIFISSI_";
+export const COLORI_TELAIFISSI = [
+  "Bianco 9010 (standard)",
+  "Avorio 1013 (standard)",
+  "Grigio 7035 (standard)",
+  "Bianco 9010 soft (standard)",
+  "Avorio 1013 soft (standard)",
+  "Grigio 7035 soft (standard)",
+  "Antracite 7016 soft (standard)",
+  "Marrone 8017 soft (fuori standard, su ordinazione)",
+  "Verde 6005 soft (fuori standard, su ordinazione)",
+  "Nero 9005 opaco (fuori standard, su ordinazione)",
+  "Bianco 9010 opaco (fuori standard, su ordinazione)",
+  "Bronzo chiaro verniciato (fuori standard, su ordinazione)",
+  "Corten (fuori standard, su ordinazione)",
+  "DB 703 (fuori standard, su ordinazione)",
+  "RAL fuori standard (a richiesta)",
+] as const;
+
+/** I colori da proporre per una tipologia (null = nessun colore aggiunto). */
+export function coloriDi(tipologia: string): readonly string[] | null {
+  if (tipologia.startsWith(PREFISSO_COMPSFUSI)) return COLORI_COMPSFUSI;
+  if (tipologia.startsWith(PREFISSO_TELAIFISSI)) return COLORI_TELAIFISSI;
+  return null;
+}
+
 /** Colore che c'era prima (unico): resta, così le offerte e le pratiche già fatte continuano a funzionare. */
 export const COLORE_VECCHIO_COMPSFUSI = "STANDARD";
 
@@ -24,8 +52,9 @@ export function righeColoriMancanti(esistenti: Riga[]): Riga[] {
   const gia = new Set(esistenti.map(chiave));
   const nuove: Riga[] = [];
   for (const r of esistenti) {
-    if (r.colore !== COLORE_VECCHIO_COMPSFUSI || !r.tipologia.startsWith(PREFISSO_COMPSFUSI)) continue;
-    for (const colore of COLORI_COMPSFUSI) {
+    const colori = coloriDi(r.tipologia);
+    if (r.colore !== COLORE_VECCHIO_COMPSFUSI || !colori) continue;
+    for (const colore of colori) {
       const n = { ...r, colore };
       if (gia.has(chiave(n))) continue;
       gia.add(chiave(n));
