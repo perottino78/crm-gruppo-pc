@@ -108,9 +108,9 @@ import { causaleIncasso, fatturaPer } from "@/lib/amministrazione/causale";
 
 const inp = "border border-neutral-300 rounded px-2 py-1.5 text-sm";
 
-export default async function CommessaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ avviso?: string; fatto?: string; avvisoRilievo?: string; fattoMateriale?: string; kitOk?: string; kitErrore?: string; pok?: string; pav?: string; passo?: string; scheda?: string; okScheda?: string; erroreScheda?: string; carica?: string; salvato?: string }> }) {
+export default async function CommessaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ int?: string; t?: string; intOk?: string; intErr?: string; avviso?: string; fatto?: string; avvisoRilievo?: string; fattoMateriale?: string; kitOk?: string; kitErrore?: string; pok?: string; pav?: string; passo?: string; scheda?: string; okScheda?: string; erroreScheda?: string; carica?: string; salvato?: string }> }) {
   const { id } = await params;
-  const { avviso, fatto, avvisoRilievo, fattoMateriale, kitOk, kitErrore, pok, pav, passo, scheda, okScheda, erroreScheda, carica, salvato } = await searchParams;
+  const { int: intSel, t: intT, intOk, intErr, avviso, fatto, avvisoRilievo, fattoMateriale, kitOk, kitErrore, pok, pav, passo, scheda, okScheda, erroreScheda, carica, salvato } = await searchParams;
   const utente = await getCurrentUser();
   const c = await prisma.commessa.findUnique({
     where: { id },
@@ -1278,17 +1278,19 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       {mostra("POSA", "KIT") && <KitCliente commessaId={c.id} stato={c.stato} commercialeId={c.preventivo.commercialeId} utente={utente} ok={kitOk} errore={kitErrore} />}
 
       {/* INTERVENTI DEL PROGETTO (Ugo 21/11/2026): fine posa, manutenzione, sopralluogo, secondo rilievo… con riordino del materiale e report */}
-      <details id="interventi" className="card-fase scroll-mt-4" style={{ "--fase": "#dc2626" } as React.CSSProperties} open={c.assistenze.some((a) => eAperto(a.stato)) && apre("POSA", "POSA_APP")}>
+      <details id="interventi" className="card-fase scroll-mt-4" style={{ "--fase": "#dc2626" } as React.CSSProperties} open={!!intSel || (c.assistenze.some((a) => eAperto(a.stato)) && apre("POSA", "POSA_APP"))}>
         <summary className="cursor-pointer list-none"><h2 className="mb-1">🛠️ Interventi del progetto ({c.assistenze.filter((a) => eAperto(a.stato)).length} da fare · {c.assistenze.length} in tutto)</h2></summary>
         <p className="text-xs text-neutral-600 mb-3">Per finire una posa parziale, una manutenzione, un sopralluogo o un secondo rilievo. Se serve materiale l&apos;intervento passa prima dall&apos;ufficio ordini; poi si fissa chi va e il giorno (va nel suo calendario) e si chiude con il report.</p>
         <div className="space-y-3">
           {c.assistenze.map((a) => (
-            <div key={a.id} className={`rounded border px-3 py-2 ${eAperto(a.stato) ? "border-red-200 bg-red-50/40" : "border-neutral-200 bg-white"}`}>
+            <div key={a.id} id={`intervento-${a.id}`} className={`scroll-mt-4 rounded border px-3 py-2 ${eAperto(a.stato) ? "border-red-200 bg-red-50/40" : "border-neutral-200 bg-white"}`}>
               <p className="text-sm text-neutral-900">
                 <b>{nomeIntervento(a.tipo)} n.{a.numero}</b> · <span className="font-semibold">{a.stato === "IN_ATTESA_RICAMBIO" ? "in attesa del materiale" : a.stato === "APERTA" ? "da fissare" : a.stato === "PROGRAMMATA" ? "fissato" : a.stato === "RISOLTA" ? "chiuso" : a.stato.toLowerCase()}</span>
                 {a.dataIntervento ? ` · ${a.dataIntervento.toLocaleString("it-IT", { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}{a.assegnatoNome ? ` · ${a.assegnatoNome}` : ""}{a.inGaranzia ? "" : " · fuori garanzia"}
               </p>
               <p className="text-sm text-neutral-800">{a.descrizione}{a.ricambioNote ? <> · <span className="text-red-800">materiale: {a.ricambioNote}</span></> : null}</p>
+              {intSel === a.id && intOk && <p className="mt-1 rounded border border-green-300 bg-green-50 px-2 py-1 text-sm font-semibold text-green-900">✅ {intOk}</p>}
+              {intSel === a.id && intErr && <p className="mt-1 rounded border border-red-300 bg-red-50 px-2 py-1 text-sm font-semibold text-red-800">⚠️ {intErr}</p>}
               {a.esito && <p className="text-sm text-green-900 mt-1">📝 Report: {a.esito}{a.lavoroFinito ? " · lavoro finito" : ""}</p>}
               {/* materiale e foto dell'intervento: restano qui, non nel rilievo del progetto (Ugo 1/12/2026) */}
               {(() => {
@@ -1303,7 +1305,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                         ))}
                       </ul>
                     )}
-                    {eAperto(a.stato) && <MaterialeIntervento azione={aggiungiMaterialeIntervento} assistenzaId={a.id} brandId={c.brandId} fornitori={fornitoriLista} />}
+                    {eAperto(a.stato) && <MaterialeIntervento salvato={intSel === a.id && intOk ? intT ?? intOk : null} nonSalvato={intSel === a.id && !!intErr && !intOk} azione={aggiungiMaterialeIntervento} assistenzaId={a.id} brandId={c.brandId} fornitori={fornitoriLista} />}
                     {(fileRilievoProgetto.length > 0 || c.rilievi.some((r) => r.allegati.length)) && (
                       <details className="mt-2 rounded border border-sky-200 bg-sky-50/50 px-2 py-1.5">
                         <summary className="cursor-pointer text-xs font-bold text-sky-900">📏 Rilievo, misure e moduli del progetto (da consultare per ordinare)</summary>
