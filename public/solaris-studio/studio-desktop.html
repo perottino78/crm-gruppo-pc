@@ -449,6 +449,8 @@ function azDaGronda(pti){
   let br=Math.atan2(nx,ny)/RAD; if(br<0) br+=360; return Math.round(br);
 }
 const aspetto=az=>((az-180)+540)%360-180;            // 0 = sud, −90 = est, +90 = ovest (come S.ori dell'iPad)
+/* stesso testo della bussola dell'iPad (updateDial) */
+function nomeOri(a){ return a===0?"Sud":Math.abs(a)>=80?(a<0?"Est":"Ovest"):(a<0?"Sud-Est ":"Sud-Ovest ")+Math.abs(a)+"°"; }
 function nomeDir(b){ return ["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ovest","Ovest","Nord-Ovest"][Math.round(((b%360)+360)%360/45)%8]; }
 
 /* posa automatica dei moduli sulla falda, alla misura vera (come «postiFalda» dell'iPad: margine dai bordi e fughe di 2 cm) */
@@ -603,7 +605,7 @@ function pannelloFalde(){
   $("#propFalda").hidden=!f; $("#propVuota").hidden=!!f;
   const ipad=!F.length&&(S.panels>0);
   $("#ipadInfo").hidden=!ipad;
-  if(ipad) $("#ipadInfo").innerHTML=`Progetto impostato sull'iPad: <b>${S.panels} pannelli</b>, falda verso ${S.ori===0?"Sud":(S.ori<0?"Est ":"Ovest ")+Math.abs(S.ori)+"°"}, inclinata ${S.tilt}°. Disegna le falde per progettarlo qui: da quel momento comandano le falde disegnate.`;
+  if(ipad) $("#ipadInfo").innerHTML=`Progetto impostato sull'iPad: <b>${S.panels} pannelli</b>, falda verso ${nomeOri(S.ori)}, inclinata ${S.tilt}°. Disegna le falde per progettarlo qui: da quel momento comandano le falde disegnate.`;
   if(!f) return;
   const att=document.activeElement;
   if(att!==$("#fNome")) $("#fNome").value=f.nome;
@@ -821,7 +823,7 @@ function refresh(){
   // passo 5
   const cb=curBatt(), bt=battCosto(S.batt);
   $("#propTit").textContent="Proposta per "+(S.cliente||"il cliente");
-  const fOri=S.desk.falde.length>1?`${S.desk.falde.length} falde`:`falda verso ${S.ori===0?"Sud":(S.ori<0?"Sud-Est ":"Sud-Ovest ")+Math.abs(S.ori)+"°"} inclinata ${S.tilt}°`;
+  const fOri=S.desk.falde.length>1?`${S.desk.falde.length} falde`:`falda verso ${nomeOri(S.ori)} inclinata ${S.tilt}°`;
   $("#propSub").textContent=`${c.n}, ${fOri}. Stima preliminare, da confermare con sopralluogo.`;
   const acc=ADDONS.filter(a=>S.addons.has(a.k));
   $("#righe").innerHTML=`<tr><th>Voce</th><th>Importo</th></tr>
