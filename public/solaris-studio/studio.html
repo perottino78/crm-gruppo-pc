@@ -1269,12 +1269,15 @@ function refresh(){
 
   // bollette
   const rPV=simulate(0), bCmp=S.batt||10, rB=simulate(bCmp);
-  const max=r.billToday;
-  const bill=(cls,who,v,extra)=>`<div class="bill ${cls}"><div class="who">${who}</div><div class="amt">${eur(v)}</div><div class="per">all’anno, circa ${eur(v/12)} al mese</div><div class="bar"><i style="width:${Math.max(3,v/max*100)}%"></i></div>${extra||""}</div>`;
+  const max=r.billToday, rid=S.rid>0?S.rid:0.10;
+  // la bolletta non può essere negativa: la vendita dell'energia in più si mostra a parte, come soldi che arrivano
+  const bill=(cls,who,sim,extra)=>{ const pagata=sim.imp*S.price+FIXED, venduta=sim.exp*rid, v=pagata;
+    return `<div class="bill ${cls}"><div class="who">${who}</div><div class="amt">${eur(v)}</div><div class="per">di bolletta all’anno, circa ${eur(v/12)} al mese</div><div class="bar"><i style="width:${Math.max(3,v/max*100)}%"></i></div>${venduta>0?`<div class="per">+ ${eur(venduta)} dalla vendita dell’energia in più (${fmt(Math.round(sim.exp/10)*10)} kWh a ${fmt(rid*100,0)} cent)</div>`:""}${extra?extra(sim):""}</div>`; };
+  const risp=(sim)=>`<div class="delta">Risparmi ${eur(r.billToday-sim.billAfter)} all’anno<br><small>${eur(r.billToday-(sim.imp*S.price+FIXED))} in meno in bolletta + ${eur(sim.exp*rid)} dalla vendita</small></div>`;
   $("#bills").innerHTML=
-    bill("today","Oggi, senza impianto",r.billToday)+
-    bill("pv",`Con ${fmt(rPV.kwp,1)} kWp sul tetto`,rPV.billAfter,`<div class="delta">Risparmi ${eur(r.billToday-rPV.billAfter)} all’anno</div>`)+
-    bill("batt",`Con tetto e batteria da ${bCmp} kWh`,rB.billAfter,`<div class="delta">Risparmi ${eur(r.billToday-rB.billAfter)} all’anno</div>`);
+    bill("today","Oggi, senza impianto",{imp:r.cons,exp:0})+
+    bill("pv",`Con ${fmt(rPV.kwp,1)} kWp sul tetto`,rPV,risp)+
+    bill("batt",`Con tetto e batteria da ${bCmp} kWh`,rB,risp);
   $("#monthChart").innerHTML=monthChart(r.pm,r.cm);
   $("#cashChart").innerHTML=cashChart(cf);
   $("#cashSub").textContent=S.detr?`Guadagno cumulato: parte dal costo dopo la detrazione del ${Math.round(S.detr*100)}% e sale anno dopo anno.`:"Guadagno cumulato: parte dal costo dell’impianto e sale anno dopo anno.";
