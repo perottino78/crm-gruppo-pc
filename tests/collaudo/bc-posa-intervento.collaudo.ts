@@ -66,10 +66,10 @@ async function main() {
   verifica((await prisma.documento.count({ where: { entita: "COMMESSA", entitaId: c.id, cartella: "Rilievi misura" } })) === 0, "niente nel rilievo del progetto");
 
   // costi d'acquisto di BConsole nel report economico (Ugo 1/12/2026)
-  await prisma.documentoBC.update({ where: { id: "ORD|5" }, data: { progetto: "708/26" } });
   const fo = await prisma.soggetto.create({ data: { ragioneSociale: "FORNITORE PROVA", ruoli: ["FORNITORE"] } });
   await prisma.fatturaAcquisto.create({ data: { fornitoreId: fo.id, fornitoreNome: "FORNITORE PROVA", chiave: "T|77", numero: "77", data: new Date(), imponibile: 400, totale: 488, progetto: "708/26" } });
   await prisma.progettoBC.create({ data: { id: "P708", numero: "708/26", clienteNome: "ROSSI MARIO", costiPersonale: 150, fattureAcquisto: 400 } });
+  // ordine importato senza numero di progetto: si usa l'unico progetto BConsole del cliente (anche col nome rovesciato)
   const rep = await reportEconomico(c.id);
   verifica(rep && rep.perTipo["Fatture fornitori"] === 400 && rep.perTipo.Manodopera === 150, "report economico: fatture d'acquisto e personale del progetto BConsole", rep?.perTipo);
 

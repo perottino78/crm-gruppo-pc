@@ -43,6 +43,7 @@ export default async function ReportEconomicoPage({ params }: { params: Promise<
         <div className={`rounded-xl border p-4 ${bene ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"}`}><p className="text-xs text-neutral-600">Margine</p><p className={`text-xl font-extrabold ${bene ? "text-green-800" : "text-red-800"}`}>{eur(r.margine)}</p></div>
         <div className={`rounded-xl border p-4 ${bene ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"}`}><p className="text-xs text-neutral-600">Margine %</p><p className={`text-xl font-extrabold ${bene ? "text-green-800" : "text-red-800"}`}>{r.marginePerc.toLocaleString("it-IT", { maximumFractionDigits: 1 })}%</p></div>
       </div>
+      {r.notaBC && <p className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm text-blue-900">ℹ️ {r.notaBC}</p>}
       {r.righeSenzaCosto > 0 && <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">⚠️ {r.righeSenzaCosto} {r.righeSenzaCosto === 1 ? "riga di materiale non ha" : "righe di materiale non hanno"} ancora un costo: il margine è provvisorio.</p>}
 
       <section className="rounded-xl border border-neutral-200 bg-white p-4">

@@ -14,7 +14,7 @@ export type VoceCosto = { data: Date; voce: string; tipo: "Manodopera" | "Materi
 export type ReportEconomico = {
   id: string; numero: string; cliente: string; clienteId: string; brand: string; stato: string; oggetto: string | null;
   vendutoImponibile: number; vendutoIvaInclusa: number; accontoIncassato: number | null;
-  voci: VoceCosto[]; perTipo: Record<VoceCosto["tipo"], number>; costiTotali: number; margine: number; marginePerc: number; righeSenzaCosto: number;
+  voci: VoceCosto[]; perTipo: Record<VoceCosto["tipo"], number>; costiTotali: number; margine: number; marginePerc: number; righeSenzaCosto: number; notaBC: string | null;
 };
 
 const cent = (n: number) => Math.round(n * 100) / 100;
@@ -34,11 +34,22 @@ export async function reportEconomico(commessaId: string): Promise<ReportEconomi
   // Pratica presa da BConsole (Ugo 1/12/2026, «non ci sono i costi d'acquisto»): i costi sono quelli del suo progetto BConsole = le fatture d'acquisto
   // importate con quel numero di progetto; se non ce ne sono, i totali del progetto (`ProgettoBC`).
   const vociBC: VoceCosto[] = [];
+  let notaBC: string | null = null;
   if (c.ordineBC) {
-    const ord = await prisma.documentoBC.findFirst({ where: { tipo: "ORDINE", numero: c.ordineBC, OR: [{ clienteId: c.clienteId }, { commessaId: c.id }] }, select: { progetto: true } })
-      ?? await prisma.documentoBC.findFirst({ where: { tipo: "ORDINE", numero: c.ordineBC }, select: { progetto: true } });
-    const nProg = ord?.progetto?.trim();
-    if (nProg) {
+    // numero del progetto BConsole: dall'ordine, dalle fatture di vendita agganciate alla pratica, o dall'unico progetto BConsole del cliente
+    const numeri = new Set<string>();
+    const ord = await prisma.documentoBC.findMany({ where: { tipo: "ORDINE", numero: c.ordineBC }, select: { progetto: true, clienteId: true, commessaId: true } });
+    for (const d of ord) if (d.progetto?.trim() && (d.clienteId === c.clienteId || d.commessaId === c.id || ord.length === 1)) numeri.add(d.progetto.trim());
+    const fv = await prisma.fatturaVendita.findMany({ where: { commessaId: c.id, progetto: { not: null } }, select: { progetto: true } });
+    for (const f of fv) if (f.progetto?.trim()) numeri.add(f.progetto.trim());
+    if (!numeri.size) {
+      const nomi = [c.cliente.nome, ...(c.cliente.nome.trim().split(/\s+/).length === 2 ? [c.cliente.nome.trim().split(/\s+/).reverse().join(" ")] : [])];
+      const pr = await prisma.progettoBC.findMany({ where: { OR: nomi.map((n) => ({ clienteNome: { equals: n, mode: "insensitive" as const } })) }, select: { numero: true, descrizione: true } });
+      if (pr.length === 1) numeri.add(pr[0].numero);
+      else if (pr.length > 1) notaBC = `Questo cliente ha ${pr.length} progetti in BConsole (${pr.map((x) => x.numero).join(", ")}) e non so quale sia di questa pratica: il numero del progetto non risulta nell'ordine importato.`;
+      else notaBC = "Non trovo il progetto BConsole di questa pratica (nell'ordine importato non c'è il numero del progetto): importa di nuovo gli ordini e i progetti da BConsole.";
+    }
+    for (const nProg of numeri) {
       const [acq, pbc] = await Promise.all([
         prisma.fatturaAcquisto.findMany({ where: { progetto: nProg, tipoDocumento: { not: "PROFORMA" }, stato: { not: "SOSTITUITA" } }, select: { numero: true, data: true, imponibile: true, fornitoreNome: true } }),
         prisma.progettoBC.findFirst({ where: { numero: nProg }, select: { fattureAcquisto: true, costiPersonale: true, creatoIl: true } }),
@@ -46,6 +57,7 @@ export async function reportEconomico(commessaId: string): Promise<ReportEconomi
       for (const f of acq) vociBC.push({ data: f.data, voce: `Fattura d'acquisto ${f.numero}${f.fornitoreNome ? ` · ${f.fornitoreNome}` : ""} (progetto BConsole ${nProg})`, tipo: "Fatture fornitori", importo: f.imponibile });
       if (!acq.length && pbc && pbc.fattureAcquisto > 0) vociBC.push({ data: pbc.creatoIl ?? c.createdAt, voce: `Fatture d'acquisto del progetto BConsole ${nProg} (totale di BConsole)`, tipo: "Fatture fornitori", importo: pbc.fattureAcquisto });
       if (pbc && pbc.costiPersonale > 0) vociBC.push({ data: pbc.creatoIl ?? c.createdAt, voce: `Costi del personale del progetto BConsole ${nProg} (totale di BConsole)`, tipo: "Manodopera", importo: pbc.costiPersonale });
+      if (!acq.length && (!pbc || (pbc.fattureAcquisto <= 0 && pbc.costiPersonale <= 0))) notaBC = `Il progetto BConsole ${nProg} non ha costi d'acquisto importati (né fatture né totali): in BConsole ha costi? Se sì, importa di nuovo le fatture d'acquisto.`;
     }
   }
   const voci: VoceCosto[] = [
@@ -65,6 +77,6 @@ export async function reportEconomico(commessaId: string): Promise<ReportEconomi
   return {
     id: c.id, numero: numeroCommessa(c), cliente: c.cliente.nome, clienteId: c.cliente.id, brand: c.brand.nome, stato: c.stato, oggetto: c.preventivo.oggetto,
     vendutoImponibile: c.totaleImponibile, vendutoIvaInclusa: c.totaleVendita, accontoIncassato: c.accontoIncassato ? (c.accontoImportoIncassato ?? null) : null,
-    voci, perTipo, costiTotali, margine, marginePerc: c.totaleImponibile > 0 ? cent((margine / c.totaleImponibile) * 100) : 0, righeSenzaCosto: materiale.righeSenzaCosto,
+    voci, perTipo, costiTotali, margine, marginePerc: c.totaleImponibile > 0 ? cent((margine / c.totaleImponibile) * 100) : 0, righeSenzaCosto: materiale.righeSenzaCosto, notaBC,
   };
 }
