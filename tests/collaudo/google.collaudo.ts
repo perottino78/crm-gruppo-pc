@@ -39,6 +39,7 @@ const server = http.createServer((req, res) => {
       const da = new Date(url.searchParams.get("timeMin")!), a = new Date(url.searchParams.get("timeMax")!);
       return manda(200, { items: [...cal.eventi.values()].filter((e) => { const i = new Date(e.start?.dateTime ?? `${e.start?.date}T00:00:00Z`); return i >= da && i < a; }) });
     }
+    if ((req.method === "PUT" || req.method === "POST") && corpo.includes("GUASTO")) return manda(500, { error: { message: "guasto simulato" } });
     if (req.method === "PUT" && id) { scritture.push(`PUT ${id}`); if (!cal.eventi.has(id)) return manda(404, { error: "notFound" }); const e = { ...JSON.parse(corpo), id, etag: `"e${++n}"` }; cal.eventi.set(id, e); return manda(200, e); }
     if (req.method === "POST" && !id) { const b = JSON.parse(corpo); scritture.push(`POST ${b.id}`); const e = { ...b, etag: `"e${++n}"` }; cal.eventi.set(b.id, e); return manda(200, e); }
     if (req.method === "DELETE" && id) { scritture.push(`DELETE ${id}`); return manda(cal.eventi.delete(id) ? 204 : 410); }
@@ -56,7 +57,7 @@ import { salvaCredenziali, salvaAbbinamentiGoogle, sincronizzaGoogleOra, scolleg
 import { scollegaNextcloud } from "../../src/app/nextcloud-actions";
 import { GET as collega } from "../../src/app/api/google/collega/route";
 import { GET as callback } from "../../src/app/api/google/callback/route";
-import { configGoogle } from "../../src/lib/calendario/google";
+import { configGoogle, sincronizzaGoogle } from "../../src/lib/calendario/google";
 import { idGoogleDi as idGoogle } from "../../src/lib/calendario/googlecal";
 import { eventiPeriodo } from "../../src/lib/calendario/server";
 import { chiaveGiorno, daOraRoma } from "../../src/lib/calendario/tempo";
@@ -142,6 +143,24 @@ async function main() {
   await prisma.appuntamento.update({ where: { id: nuovo.id }, data: { stato: "ANNULLATO" } });
   await dove(sincronizzaGoogleOra());
   verifica(!fin.has(idNuovo), "annullato in P&C ONE → tolto da Google");
+  // impegno interno che resta appeso (segnalazione di Ugo 1/12/2026): un altro impegno con errore non deve bloccare la cancellazione
+  const interno = await prisma.appuntamento.create({ data: { clienteId: cliente.id, utenteId: marco.id, dataOra: daOraRoma(`${domani}T13:00`)!, tipo: "COMMERCIALE", durataMin: 60, luogo: "Ufficio" } });
+  await dove(sincronizzaGoogleOra());
+  const idInterno = idGoogle(`APPUNTAMENTO:${interno.id}`);
+  verifica(fin.has(idInterno), "impegno interno scritto su Google");
+  const guasto = await prisma.appuntamento.create({ data: { clienteId: cliente.id, utenteId: marco.id, dataOra: daOraRoma(`${domani}T08:00`)!, tipo: "COMMERCIALE", durataMin: 30, luogo: "GUASTO" } });
+  await prisma.appuntamento.update({ where: { id: interno.id }, data: { stato: "ANNULLATO" } });
+  const esitoGuasto = await sincronizzaGoogle({ forza: true });
+  verifica(!fin.has(idInterno) && (esitoGuasto.errori ?? []).some((e) => e.includes("guasto")), "cancellato in P&C ONE → tolto da Google anche se un altro impegno dà errore", esitoGuasto);
+  await prisma.appuntamento.delete({ where: { id: guasto.id } });
+  // rimasto appeso su Google senza il promemoria interno: si toglie lo stesso (solo se porta il segno di P&C ONE)
+  const appeso = await prisma.appuntamento.create({ data: { clienteId: cliente.id, utenteId: marco.id, dataOra: daOraRoma(`${domani}T14:00`)!, tipo: "COMMERCIALE", durataMin: 60 } });
+  await dove(sincronizzaGoogleOra());
+  const idAppeso = idGoogle(`APPUNTAMENTO:${appeso.id}`);
+  await prisma.eventoNextcloud.deleteMany({ where: { chiave: `APPUNTAMENTO:${appeso.id}` } });
+  await prisma.appuntamento.delete({ where: { id: appeso.id } });
+  await dove(sincronizzaGoogleOra());
+  verifica(fin.has("occ1") && !fin.has(idAppeso), "evento di P&C ONE rimasto appeso su Google (eliminato in ONE) → tolto; quelli degli altri restano");
   verifica(fin.has("occ1") && fin.has("lib1") && !scritture.some((s) => /occ1|lib1/.test(s)), "gli impegni scritti da altri su Google non sono mai stati toccati");
   verifica((await prisma.appuntamento.findUnique({ where: { id: vecchio.id } }))?.stato === "PROGRAMMATO", "l'appuntamento che c'era già è rimasto com'era");
 
