@@ -4,7 +4,7 @@
 // lunghezza e pezzi, con il prezzo mentre si sceglie. Si usa nell'offerta (vendita) e nel rilievo (materiale aggiuntivo, costo). Richiesta di Ugo 20/11/2026.
 import { useState } from "react";
 import { COLORI_LATTONERIA } from "@/lib/listini/lattoneria";
-import { BELLO, FORME, LEGENDA_SVG, MISURA, SPESSORI, angolareDellaRiga, codiceAngolare, costoBarra, descrizioneAngolare, spessoreLabel, venditaBarra, type Angolare, type Forma } from "@/lib/ordini/angolari";
+import { BELLO, FORME, LEGENDA_SVG, MISURA, SPESSORI, angolareDellaRiga, codiceAngolare, costoBarra, descrizioneAngolare, leggiCodiceAngolare, spessoreLabel, valoriAngolari, venditaBarra, type Angolare, type Forma } from "@/lib/ordini/angolari";
 import { canvasInWebp } from "@/lib/immagini/webp-client";
 
 export type AllegatoAngolare = { nome: string; dataUri: string };
@@ -41,15 +41,17 @@ function leggiFile(f: File): Promise<AllegatoAngolare> {
 
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean });
 
-export default function ConfiguraAngolare({ prezzo, onScegli, testoPulsante, nomi }: {
+export default function ConfiguraAngolare({ prezzo, onScegli, testoPulsante, nomi, iniziale }: {
   prezzo: "vendita" | "costo";
   onScegli?: (x: Angolare, codice: string, descrizione: string, extra: { nota: string; allegato: AllegatoAngolare | null }) => void;
   testoPulsante: string;
   /** dentro un <form>: i campi hanno questi nomi e il pulsante invia il modulo (offerta) */
   nomi?: boolean;
+  /** per «modifica»: l'angolare già scelto (dal suo codice) e la sua nota */
+  iniziale?: { codice: string; pezzi: number; nota?: string | null };
 }) {
-  const [v, setV] = useState<Record<string, string>>({ tab_ang_1_forma: "L", tab_ang_1_spessore: "1.5", tab_ang_1_bello: "EST", tab_ang_1_colore: "0", tab_ang_1_lunghezza: "3000", tab_ang_1_pezzi: "1", tab_ang_1_misura: "EST", tab_ang_1_angolo: "90" });
-  const [nota, setNota] = useState("");
+  const [v, setV] = useState<Record<string, string>>(() => (iniziale && leggiCodiceAngolare(iniziale.codice) ? valoriAngolari([{ codice: iniziale.codice, quantita: iniziale.pezzi }]).valori : null) ?? { tab_ang_1_forma: "L", tab_ang_1_spessore: "1.5", tab_ang_1_bello: "EST", tab_ang_1_colore: "0", tab_ang_1_lunghezza: "3000", tab_ang_1_pezzi: "1", tab_ang_1_misura: "EST", tab_ang_1_angolo: "90" });
+  const [nota, setNota] = useState(iniziale?.nota ?? "");
   const [allegato, setAllegato] = useState<AllegatoAngolare | null>(null);
   const [erroreFile, setErroreFile] = useState<string | null>(null);
   const set = (k: string, x: string) => setV((o) => ({ ...o, [`tab_ang_1_${k}`]: x }));
@@ -91,7 +93,7 @@ export default function ConfiguraAngolare({ prezzo, onScegli, testoPulsante, nom
       {nomi && x && <><input type="hidden" name="codiceAngolare" value={codiceAngolare(x)} /><input type="hidden" name="quantita" value={String(x.pezzi)} /></>}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-neutral-800">{x ? <><b>{descrizioneAngolare(x)}</b> · {eur(unit)} a barra{prezzo === "costo" ? " (costo Il Mastro)" : ""} · totale <b>{eur(Math.round(unit * x.pezzi * 100) / 100)}</b></> : "Scrivi le misure dei lati e i pezzi."}</span>
-        <button type={nomi ? "submit" : "button"} disabled={!x} onClick={nomi ? undefined : () => { if (!x) return; onScegli?.(x, codiceAngolare(x), descrizioneAngolare(x), { nota: nota.trim(), allegato }); setNota(""); setAllegato(null); }} className="btn-3d btn-3d-orange px-3 py-1.5 text-xs disabled:opacity-40">{testoPulsante}</button>
+        <button type={nomi ? "submit" : "button"} disabled={!x} onClick={nomi ? undefined : () => { if (!x) return; onScegli?.(x, codiceAngolare(x), descrizioneAngolare(x), { nota: nota.trim(), allegato }); if (!iniziale) { setNota(""); setAllegato(null); } }} className="btn-3d btn-3d-orange px-3 py-1.5 text-xs disabled:opacity-40">{testoPulsante}</button>
       </div>
     </div>
   );
