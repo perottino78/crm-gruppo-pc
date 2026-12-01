@@ -29,6 +29,6 @@ test("le due pagine leggono i dati del progetto dopo </head> (il server inietta 
     const h = fs.readFileSync(path.join(process.cwd(), "public/solaris-studio", f), "utf-8");
     const lettura = h.indexOf("const _INIT=window.SOLARIS_INIT");
     assert.ok(lettura > h.indexOf("</head>"), `${f}: _INIT letto prima dei dati del server`);
-    assert.ok(h.indexOf("motore.js") > lettura, `${f}: motore.js caricato prima di _INIT`);
+    assert.ok(h.indexOf('src="/solaris-studio/motore.js') > lettura, `${f}: motore.js caricato prima di _INIT`);
   }
 });
