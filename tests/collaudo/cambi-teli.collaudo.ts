@@ -66,6 +66,13 @@ async function main() {
   const z = await opt("Zip sui laterali", "6");
   verifica(z.quantita === 6 && z.prezzoUnitario === 42, "zip laterali: 6 m a 42 €", z);
 
+  // anche volant e tessuto al taglio hanno gli optional (Ugo: «mancano borchie, velcro…»)
+  const { listinoDiTipologia } = await import("../../src/lib/prodotti");
+  verifica(["CAMBIOTELO_TEMPOTEST_VSUN", "CAMBIOTELO_TEMPOTEST_TAGLIO", "CAMBIOTELO_PREC302R_PEZZE"].every((t) => listinoDiTipologia(t) === "CAMBITELI"), "optional anche su volant, tessuto al taglio e pezze");
+  const bTaglio = await prisma.optional.findFirstOrThrow({ where: { nome: { startsWith: "Borchie" }, listino: "CAMBITELI" } });
+  await aggiungiOptionalARiga(fd({ preventivoId: pr.id, rigaId: rT!.id, optionalId: bTaglio.id, quantita: "1" }));
+  verifica(await prisma.rigaOptional.findFirst({ where: { rigaId: rT!.id, optionalId: bTaglio.id } }), "borchie aggiunte al tessuto al taglio");
+
   console.log(`\n${ok} verifiche superate, ${ko} fallite`);
   await prisma.$disconnect();
   if (ko) process.exit(1);

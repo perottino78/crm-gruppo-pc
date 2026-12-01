@@ -1,6 +1,7 @@
 // Cambi teli e tessuti (Ugo 1/12/2026): carica da solo il listino (modelli, tariffe e optional) la prima volta dopo una nuova versione,
 // all'apertura di un'offerta o del listino della pratica. Solo voci mancanti: mai prezzi già presenti (possono essere stati aumentati), mai cancellazioni.
 import { prisma } from "@/lib/prisma";
+import { svuotaCacheListino } from "./cache";
 import { GRUPPO_CAMBI_TELI, LISTINO_CAMBI_TELI, SCONTO_ACQUISTO_CAMBI_TELI, aFormulaCambiTeli, descrizioneCambiTeli, optionalCambiTeli, parametriCambiTeli, prodottiCambiTeli, vociCambiTeli } from "./cambi-teli";
 
 export const VERSIONE_CAMBI_TELI = "2026-12-01";
@@ -32,6 +33,8 @@ export async function caricaCambiTeli() {
   const esistentiO = new Set((await prisma.optional.findMany({ where: { brandId: brand.id, listino: LISTINO_CAMBI_TELI }, select: { categoria: true, nome: true } })).map(chiave));
   const nuoviO = optionalCambiTeli().filter((o) => !esistentiO.has(chiave(o)));
   if (nuoviO.length) await prisma.optional.createMany({ data: nuoviO.map((o) => ({ brandId: brand.id, ...o, gruppiApplicabili: [] })) });
+  // l'elenco degli optional del marchio resta 5 minuti in memoria: senza svuotarlo le voci nuove non comparivano nell'offerta
+  if (nuoviP.length || nuoviM.length || nuoviO.length) svuotaCacheListino();
   return { prodotti: nuoviP.length, modelli: nuoviM.length, optional: nuoviO.length };
 }
 
