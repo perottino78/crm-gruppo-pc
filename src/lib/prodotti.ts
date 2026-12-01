@@ -5,6 +5,7 @@ import { SOTTOGRUPPO_PLASMA30, SOTTOGRUPPO_PLASMA30_TV, labelPlasma30, ePlasma30
 import { labelPortaVetro } from "@/lib/listini/porte-vetro";
 import { SOTTOGRUPPO_TEMPRA, labelTempra, assiSelezioneTempra } from "@/lib/listini/tempra";
 import { SOTTOGRUPPO_TAGLIO_FREDDO, labelTaglioFreddo, assiSelezioneTaglioFreddo } from "@/lib/listini/taglio-freddo";
+import { SOTTOGRUPPO_CAMBI_TELI, LISTINO_CAMBI_TELI, labelCambiTeli, assiSelezioneCambiTeli, partiCambiTeli } from "@/lib/listini/cambi-teli";
 import { PREFISSO_SERVIZI, labelServizio } from "@/lib/provvigioni/servizi";
 import { SOTTOGRUPPO_PEDANE, labelPedana } from "@/lib/listini/pedane";
 import { SOTTOGRUPPO_PAVGAL, labelPavgal } from "@/lib/listini/pavimenti-galleggianti";
@@ -52,6 +53,8 @@ const TIPOLOGIE_IN_CM = ["LUCILLA_", "NUVOLA_", "PANAREA_", "COMPSFUSI_", "WAWE_
   "RASOMURO_",
   // Serramenti in alluminio a taglio freddo e verande: tariffa al m² (MQ_CON_MINIMI), misure in cm.
   "TAGLIOFREDDO_",
+  // Cambi teli e tessuti per tende: telo al m² a pezzatura (TELO_PEZZATURA), misure in cm.
+  "CAMBIOTELO_",
   // Tende a rullo da interno (P&C): griglia larghezza x altezza in cm come da listino
   // fornitore (RULLO A CATENA, RULLO XS, LOOK IN, TAGLI TESSUTO — vedi task #283).
   "RULLOCATENA_", "RULLOXS_", "LOOKIN_", "TAGLIOTESSUTO_",
@@ -85,6 +88,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("STABYLA_")) return "TEMPRA";
   // Taglio freddo e verande: supplementi, colori e sconti comuni a tutti i sistemi.
   if (tipologia.startsWith("TAGLIOFREDDO_")) return "TAGLIOFREDDO";
+  // Cambi teli: supplementi (rullo, guaina, zip, lavorazioni, finestre) solo sui teli confezionati
+  if (tipologia.startsWith("CAMBIOTELO_")) return partiCambiTeli(tipologia)?.voce.startsWith("T") && !partiCambiTeli(tipologia)?.voce.startsWith("TA") ? LISTINO_CAMBI_TELI : "CAMBITELI_NESSUNO";
   if (tipologia.startsWith("FRANGISOLE_")) return "FRANGISOLE_VERT";
   if (tipologia.startsWith("SERAFRANG_")) return "SERAFRANG";
   if (tipologia.startsWith("WPC_")) return tipologia.split("_").slice(0, 2).join("_");
@@ -782,6 +787,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (ePlasma30(tipologia)) return triploVetro(tipologia) ? SOTTOGRUPPO_PLASMA30_TV : SOTTOGRUPPO_PLASMA30;
   if (tipologia.startsWith("STABYLA_")) return SOTTOGRUPPO_TEMPRA;
   if (tipologia.startsWith("TAGLIOFREDDO_")) return SOTTOGRUPPO_TAGLIO_FREDDO;
+  if (tipologia.startsWith("CAMBIOTELO_")) return SOTTOGRUPPO_CAMBI_TELI;
   if (tipologia.startsWith("PEDANA_")) return SOTTOGRUPPO_PEDANE;
   if (tipologia.startsWith("PAVGAL_")) return SOTTOGRUPPO_PAVGAL;
   if (tipologia.startsWith("LATT_")) return sottogruppoLatt(tipologia);
@@ -1259,6 +1265,8 @@ export function assiSelezioneIsomax(tipologia: string): AssiIsomax | null {
   if (tipologia.startsWith("STABYLA_")) return assiSelezioneTempra(tipologia);
   // Taglio freddo e verande: 2 tendine (sistema -> vetro).
   if (tipologia.startsWith("TAGLIOFREDDO_")) return assiSelezioneTaglioFreddo(tipologia);
+  // Cambi teli e tessuti: 2 tendine (tessuto -> telo/volant/tessuto e lavorazione).
+  if (tipologia.startsWith("CAMBIOTELO_")) return assiSelezioneCambiTeli(tipologia);
   if (!tipologia.startsWith("ISOMAX_")) return null;
   const match = tipologia.match(/^ISOMAX_([A-Z0-9]+)_([A-Z0-9]+)$/);
   if (!match) return null;
@@ -2103,6 +2111,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (tipologia.startsWith("PORTAVETRO_")) return labelPortaVetro(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("STABYLA_")) return labelTempra(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("TAGLIOFREDDO_")) return labelTaglioFreddo(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (tipologia.startsWith("CAMBIOTELO_")) return labelCambiTeli(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith(PREFISSO_SERVIZI)) return labelServizio(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PEDANA_")) return labelPedana(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PAVGAL_")) return labelPavgal(tipologia) ?? tipologia.replace(/_/g, " ");
@@ -2213,6 +2222,8 @@ export function finituraDiTipologia(tipologia: string): string | null {
 
 export function etichetteDimensioni(tipologia: string): { larghezza: string; altezza: string } {
   if (tipologia.startsWith("STABYLA_") || tipologia.startsWith("PEDANA_")) return { larghezza: "Larghezza", altezza: "Sporgenza" };
+  // cambi teli: altezza del telo (con il volant dello stesso tessuto) o altezza del volant
+  if (tipologia.startsWith("CAMBIOTELO_")) return { larghezza: "Larghezza", altezza: /_V(SUN|TEN|SAL)$/.test(tipologia) ? "Altezza volant" : "Altezza (con volant)" };
   if (tipologia.startsWith("SCATOLATO_")) return { larghezza: "Lunghezza", altezza: "Non utilizzato — inserire 1" };
   if (tipologia.startsWith("TAPPARELLE_GUIDA_") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_SPAZZOLINO") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_GUARNIZIONE")) return { larghezza: "Lunghezza", altezza: "Non utilizzato — inserire 1" };
   if (tipologia.startsWith("KOPEN_") || tipologia.startsWith("BLINDATI_") || tipologia.startsWith("PERSIANEBLINDATE_") || tipologia.startsWith("ACCIAIO_") || tipologia.startsWith("TAPPARELLE_") || tipologia.startsWith("ISOMAX_") || tipologia.startsWith("RASOMURO_") || tipologia.startsWith("PERSIANEGOCCIA_")) return { larghezza: "Larghezza", altezza: "Altezza" };
