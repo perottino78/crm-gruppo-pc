@@ -2,6 +2,7 @@
 // dell'offerta: lo usano la pagina dell'offerta e la pratica (materiale da ordinare preso dal listino).
 import { prisma } from "@/lib/prisma";
 import { inMemoriaListino } from "./cache";
+import { GRUPPO_CAMBI_TELI } from "./cambi-teli";
 import { articoloLatt } from "./lattoneria";
 import type { FamigliaNodo, NodoTipologia } from "@/components/SelettoreProdotto";
 import { assiSelezioneCoprifili } from "@/lib/listini/coprifili";
@@ -150,6 +151,8 @@ async function tassonomiaDalDatabase(brandId: string): Promise<FamigliaNodo[]> {
       sottogruppo = gruppo;
       gruppo = "TENDE";
     }
+    // Cambi teli e tessuti (Ugo 1/12/2026): dentro TENDE, voce «Cambi teli e tessuti» (il sottogruppo viene da sottogruppoDiTipologia).
+    if (gruppo === GRUPPO_CAMBI_TELI) gruppo = "TENDE";
     // Vetrate (Scintilla/Brillante/Fisso): stesso wrapping delle tende, vedi GRUPPI_VETRATE.
     if (gruppo in GRUPPI_VETRATE) {
       sottogruppo = GRUPPI_VETRATE[gruppo];

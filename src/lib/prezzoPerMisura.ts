@@ -1,3 +1,4 @@
+import { superficieTelo, type ParametriTelo } from "@/lib/listini/cambi-teli";
 import { prisma } from "@/lib/prisma";
 import type { Prodotto } from "@prisma/client";
 import { unitaMisura } from "@/lib/prodotti";
@@ -206,7 +207,28 @@ export async function calcolaPrezzoAFormula(opts: {
   if (opts.modalitaCalcolo === "METRO_LINEARE_FISSO") {
     return calcolaMetroLineareFisso(opts.brandId, opts.tipologia, opts.larghezzaCm, parametri);
   }
+  if (opts.modalitaCalcolo === "TELO_PEZZATURA") {
+    return calcolaTeloPezzatura(opts.brandId, opts.tipologia, opts.larghezzaCm, opts.altezzaCm, opts.parametriCalcolo as ParametriTelo);
+  }
   return null;
+}
+
+/**
+ * TELO_PEZZATURA (cambi teli delle tende, Ugo 1/12/2026): tariffa €/m² × teli interi necessari per la larghezza (numero teli ×
+ * altezza del tessuto, dalla tabella dello sviluppo del confezionista) × altezza del telo con il minimo fatturabile.
+ */
+async function calcolaTeloPezzatura(brandId: string, tipologia: string, larghezzaCm: number, altezzaCm: number, par: ParametriTelo | null): Promise<EsitoCalcoloFormula | null> {
+  if (!par) return null;
+  const tariffaRiga = await prisma.prodotto.findFirst({ where: { brandId, tipologia } });
+  if (!tariffaRiga) return null;
+  const s = superficieTelo(par, larghezzaCm, altezzaCm);
+  if (!s) return null;
+  const prezzoUnitario = Math.round(tariffaRiga.prezzoBase * s.m2 * 100) / 100;
+  return {
+    prezzoUnitario,
+    prodottoRiferimentoId: tariffaRiga.id,
+    dettaglio: `${s.teli ? `${s.teli} teli × ${par.altezzaTessutoCm} cm = ` : ""}${s.larghezzaCm} × ${s.altezzaCm} cm = ${s.m2.toLocaleString("it-IT")} m² × ${tariffaRiga.prezzoBase.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}/m²`,
+  };
 }
 
 

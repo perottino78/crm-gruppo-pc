@@ -14,7 +14,7 @@ export function coloreLeggibile(colore: string | null | undefined): string | nul
   const c = (colore ?? "").trim();
   if (!c || /^(-|—|std|standard|unico|n\.?d\.?|nessuno|default)$/i.test(c)) return null;
   // le righe «tariffa» dei listini al m² / al metro (Scintilla, Brillante, taglio freddo, Chirenti…) non sono un colore
-  if (/^(tariffa\b|placeholder$)/i.test(c)) return null;
+  if (/^(tariffa\b|placeholder$|al m²$)/i.test(c)) return null;
   return c;
 }
 

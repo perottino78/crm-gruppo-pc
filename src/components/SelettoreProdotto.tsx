@@ -254,7 +254,7 @@ function SelettoreCascataModelloAnte({
   return (
     <div className="flex flex-col gap-2 px-2 py-2">
       <div className="flex flex-col gap-1">
-        <label className="text-[11px] text-neutral-600">1. Modello</label>
+        <label className="text-[11px] text-neutral-600">{tipologie.some((t) => t.value.startsWith("CAMBIOTELO_")) ? "1. Tessuto" : "1. Modello"}</label>
         <select
           value={modello}
           onChange={(e) => {
@@ -1343,7 +1343,7 @@ function SelettoreCascataIsomax({
       </div>
       {modello && (
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-neutral-600">{tipologie.some((t) => t.value.startsWith("RASOMURO_")) ? "2. Misura" : tipologie.some((t) => t.value.startsWith("STABYLA_")) ? "2. Installazione" : tipologie.some((t) => t.value.startsWith("TAGLIOFREDDO_")) ? "2. Vetro" : "2. Tipo apertura"}</label>
+          <label className="text-[11px] text-neutral-600">{tipologie.some((t) => t.value.startsWith("RASOMURO_")) ? "2. Misura" : tipologie.some((t) => t.value.startsWith("STABYLA_")) ? "2. Installazione" : tipologie.some((t) => t.value.startsWith("TAGLIOFREDDO_")) ? "2. Vetro" : tipologie.some((t) => t.value.startsWith("CAMBIOTELO_")) ? "2. Telo, volant o tessuto" : "2. Tipo apertura"}</label>
           <select
             value={apertura}
             onChange={(e) => setApertura(e.target.value)}
@@ -2332,7 +2332,7 @@ export default function SelettoreProdotto({
                   </div>
                 )}
                 <p className="text-[11px] text-neutral-600 w-full">
-                  Il prezzo viene calcolato dalla fascia di listino più vicina alla misura inserita.
+                  {scelto.value.startsWith("CAMBIOTELO_") ? "Il prezzo conta i teli interi necessari per la larghezza (pezzatura del tessuto) × l'altezza, con minimo 150 cm per i teli." : "Il prezzo viene calcolato dalla fascia di listino più vicina alla misura inserita."}
                 </p>
               </form>
             </>
