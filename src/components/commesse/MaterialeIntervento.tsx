@@ -4,6 +4,7 @@
 // Si compone la lista qui e si salva in un colpo: le righe vanno all'ufficio ordini con il bollino dell'intervento, il costo sul progetto.
 import { useState } from "react";
 import ScegliMateriale, { type MaterialeInLista } from "./ScegliMateriale";
+import ListaMateriale from "./ListaMateriale";
 
 export default function MaterialeIntervento({ azione, assistenzaId, brandId, fornitori }: {
   azione: (fd: FormData) => Promise<void>; assistenzaId: string; brandId: string; fornitori: { id: string; ragioneSociale: string }[];
@@ -12,16 +13,7 @@ export default function MaterialeIntervento({ azione, assistenzaId, brandId, for
   return (
     <div className="mt-2 rounded border border-amber-200 bg-amber-50/40 p-2">
       <p className="text-xs font-bold text-amber-950">➕ Materiale da ordinare per l&apos;intervento</p>
-      {lista.length > 0 && (
-        <ul className="my-2 space-y-1 text-sm">
-          {lista.map((m, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2">
-              <span>🧩 {m.etichetta}</span>{m.note && <span className="text-xs text-neutral-600">({m.note})</span>}
-              <button type="button" onClick={() => setLista(lista.filter((_, j) => j !== i))} className="text-xs text-red-700 underline">togli</button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="my-2 rounded border border-neutral-200 bg-white"><ListaMateriale lista={lista} setLista={setLista} fornitori={fornitori} /></div>
       <ScegliMateriale brandId={brandId} fornitori={fornitori} onAggiungi={(m) => setLista([...lista, m])} />
       <form action={azione} className="mt-2">
         <input type="hidden" name="assistenzaId" value={assistenzaId} />
