@@ -7,6 +7,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { mailConfigurata } from "@/lib/mail/invio";
 import { nomeTipoAppuntamento, vedeTutti, STILE_TIPO } from "@/lib/calendario/eventi";
 import { perInput, chiaveGiorno, giornoBreve, oraRoma } from "@/lib/calendario/tempo";
+import { interventoDaSopralluogo } from "@/app/commesse-actions";
+import { TIPI_INTERVENTO } from "@/lib/pratica/interventi";
 import { esitoAppuntamento, reinviaInvito, spostaAppuntamentoRapido, spostaAppuntamentoA, rifissaDalCentralino, collegaAppuntamentoProgetto, aggiornaIndirizzoAppuntamento, rilievoEseguito } from "@/app/calendario-actions";
 import { numeroCommessa, STATI_COMMESSA } from "@/lib/commesse";
 import { STATI_PROGETTO_CHIUSO, linkProgetto } from "@/lib/calendario/rilievo-progetto";
@@ -47,6 +49,14 @@ export default async function AppuntamentoPage({ params, searchParams }: { param
     orderBy: [{ anno: "desc" }, { numero: "desc" }],
   });
   const collegato = progetti.find((p) => p.id === a.commessaId) ?? null;
+  // al rientro da un sopralluogo si può aprire un intervento anche su un progetto già finito (assistenza, fine lavori…)
+  const conIntervento = ["SOPRALLUOGO", "ALTRO", "CONSEGNA"].includes(a.tipo);
+  const progettiIntervento = conIntervento ? await prisma.commessa.findMany({
+    where: { clienteId: a.clienteId, stato: { not: "ANNULLATA" } },
+    select: { id: true, numero: true, anno: true, stato: true, preventivoId: true, preventivo: { select: { oggetto: true } } },
+    orderBy: [{ anno: "desc" }, { numero: "desc" }],
+  }) : [];
+  const conInterventoAperto = !!a.esito?.startsWith("🔧 Intervento");
   const nomeProgetto = (p: (typeof progetti)[number]) => `${numeroCommessa(p)}${p.preventivo?.oggetto ? ` — ${p.preventivo.oggetto}` : ""} (${STATI_COMMESSA[p.stato]?.label ?? p.stato.toLowerCase()})`;
   // contratto da vedere prima del rilievo (richiesta di Ugo 20/11/2026): l'offerta firmata del progetto collegato (o dei progetti aperti)
   // e i file della cartella «Contratto firmato»; tutto si apre a parte, in un'altra scheda
@@ -165,8 +175,8 @@ export default async function AppuntamentoPage({ params, searchParams }: { param
           <h2 className="mb-1">📏 Il rilievo</h2>
           {a.stato === "COMPLETATO" ? (
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm">✅ Rilievo eseguito.{collegato ? " Misure, foto, PDF e materiale si caricano nel progetto." : ""}</p>
-              {collegato && <Link href={linkProgetto(collegato.id, a.tipo)} className="btn-3d btn-3d-green px-4 py-2 text-sm">📏 Carica il rilievo</Link>}
+              <p className="text-sm">{conInterventoAperto ? a.esito : <>✅ Rilievo eseguito.{collegato ? " Misure, foto, PDF e materiale si caricano nel progetto." : ""}</>}</p>
+              {collegato && !conInterventoAperto && <Link href={linkProgetto(collegato.id, a.tipo)} className="btn-3d btn-3d-green px-4 py-2 text-sm">📏 Carica il rilievo</Link>}
             </div>
           ) : (
             <form action={rilievoEseguito} className="flex flex-wrap items-end gap-3">
@@ -185,6 +195,64 @@ export default async function AppuntamentoPage({ params, searchParams }: { param
                   ? "Segna il rilievo come eseguito e apre il progetto dove carichi misure, foto, PDF e il materiale da aggiungere."
                   : "Il cliente non ha progetti aperti: il rilievo si segna eseguito e i file si caricano qui sotto in «Rilievi misura»."}
               </p>
+            </form>
+          )}
+        </section>
+      )}
+
+      {conIntervento && a.stato !== "ANNULLATO" && (
+        <section id="intervento" className="card-fase mt-5 scroll-mt-4" style={{ "--fase": "#dc2626" } as React.CSSProperties}>
+          <h2 className="mb-1">🔧 Al rientro: c&apos;è un intervento da fare?</h2>
+          {conInterventoAperto ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm">{a.esito}</p>
+              {a.commessaId && <Link href={`/commesse/${a.commessaId}#interventi`} className="btn-3d btn-3d-red px-4 py-2 text-sm">🛠️ Vai agli interventi del progetto</Link>}
+            </div>
+          ) : progettiIntervento.length === 0 ? (
+            <p className="text-sm text-neutral-600">Il cliente non ha progetti: un intervento si apre su un progetto (nasce quando un&apos;offerta viene confermata).</p>
+          ) : (
+            <form action={interventoDaSopralluogo} className="space-y-3">
+              <p className="text-xs text-neutral-600">Se il sopralluogo era per un&apos;assistenza o per finire i lavori, chiudilo da qui: si apre l&apos;intervento sul progetto del cliente. Se serve materiale passa all&apos;ufficio ordini (ordine, conferma del fornitore, arrivo in magazzino), poi il centralino fissa il giorno in calendario. Materiale, manodopera e costo dell&apos;intervento vanno sul progetto.</p>
+              <input type="hidden" name="id" value={a.id} />
+              <div className="grid gap-3 md:grid-cols-2">
+                <label className="text-[11px] font-bold text-neutral-700">Progetto
+                  <select name="commessaId" required defaultValue={a.commessaId ?? (progettiIntervento.length === 1 ? progettiIntervento[0].id : "")} className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm">
+                    <option value="" disabled>— scegli il progetto —</option>
+                    {progettiIntervento.map((p) => <option key={p.id} value={p.id}>{nomeProgetto(p)}</option>)}
+                  </select>
+                </label>
+                <label className="text-[11px] font-bold text-neutral-700">Tipo di intervento
+                  <select name="tipo" defaultValue="ASSISTENZA" className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm">
+                    {TIPI_INTERVENTO.map((t) => <option key={t.chiave} value={t.chiave}>{t.emoji} {t.chiave === "FINE_POSA" ? "Fine lavori (finire la posa)" : t.nome}</option>)}
+                  </select>
+                </label>
+              </div>
+              <label className="block text-[11px] font-bold text-neutral-700">Cosa c&apos;è da fare
+                <textarea name="descrizione" required rows={2} placeholder="es. sostituire la guarnizione dell'anta, regolare la porta finestra della cucina" className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm" />
+              </label>
+              <label className="block text-[11px] font-bold text-neutral-700">Cosa hai visto al sopralluogo (facoltativo)
+                <textarea name="report" rows={2} placeholder="es. infiltrazione dal traverso, vetro integro" className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm" />
+              </label>
+              <label className="block text-[11px] font-bold text-neutral-700">Prodotto interessato (facoltativo)
+                <input name="prodotto" placeholder="es. finestra 2 ante cucina" className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm" />
+              </label>
+              <div className="rounded border border-amber-200 bg-amber-50/60 p-2">
+                <label className="flex items-center gap-2 text-sm font-semibold text-amber-950"><input type="checkbox" name="serveMateriale" value="1" /> 📦 Serve materiale da ordinare</label>
+                <textarea name="materialeServe" rows={2} placeholder="Cosa ordinare: es. 2 guarnizioni 10 mm 3 m, 1 maniglia bianca" className="mt-1 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm" />
+                <p className="mt-1 text-[11px] text-neutral-600">L&apos;ufficio ordini riceve il task: ordina, registra la conferma del fornitore e l&apos;arrivo in magazzino. A materiale arrivato il centralino fissa l&apos;intervento.</p>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <label className="text-[11px] font-bold text-neutral-700">Chi va (facoltativo)
+                  <select name="assegnatoUtenteId" defaultValue="" className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm">
+                    <option value="">— lo sceglie il centralino —</option>
+                    {utenti.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
+                  </select>
+                </label>
+                <label className="text-[11px] font-bold text-neutral-700">Giorno e ora (facoltativo, se non serve materiale)
+                  <input type="datetime-local" name="dataIntervento" className="mt-0.5 block w-full rounded border border-neutral-300 px-2 py-1.5 text-sm" />
+                </label>
+              </div>
+              <button className="btn-3d btn-3d-red px-5 py-3 text-base">🔧 Chiudi il sopralluogo e apri l&apos;intervento</button>
             </form>
           )}
         </section>
