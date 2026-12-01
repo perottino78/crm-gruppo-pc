@@ -366,6 +366,7 @@ login nel `matcher` del middleware.
   Quando: come Nextcloud (`eseguiDopoRisposta`, `/api/automazioni/esegui`, dopo gli inviti), max ogni 5 min. Scollegare Nextcloud non toglie le righe `google:`.
   Indirizzi simulabili (`GOOGLE_API_BASE`, `GOOGLE_OAUTH_BASE`, `GOOGLE_AUTH_URL`, `GOOGLE_REDIRECT_BASE`): collaudo `google` (27, Google simulato), test `tests/calendario/google.test.ts`.
   L'app Google va «pubblicata» (in «Test» il refresh token scade dopo 7 giorni); avviso «app non verificata» normale.
+  Impegni che restavano appesi su Google dopo la cancellazione in ONE (Ugo 1/12/2026, impegni interni di Cristina): in `sincronizzaGoogle` un errore su un impegno non ferma più gli altri (prima bloccava anche le cancellazioni di tutto il calendario), si tolgono anche gli eventi con il segno di P&C ONE (`extendedProperties.private.one`) che ONE non ha più da scrivere pur senza la riga in `EventoNextcloud`, e una sincronizzazione forzata durante una già in corso si rifà subito dopo. Collaudo `google` (30).
 - **Servizio di invio Brevo per campagne ed email automatiche** (15/11/2026: l'hosting della posta aziendale ha bloccato gli invii massivi; BConsole usava
   MailUp incluso nel suo servizio): `src/lib/mail/servizio.ts` (chiavi `servizio_*`, chiave SMTP cifrata, `servizio_webhook` = chiave del webhook), sezione
   «🚀 Servizio di invio» in Impostazioni › Email automatiche (`#servizio`, `salvaServizioInvio` prova subito e non salva se Brevo rifiuta). `inviaMail({ servizio: true })`

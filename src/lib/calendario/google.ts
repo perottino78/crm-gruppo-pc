@@ -144,7 +144,9 @@ export async function aggiornaCalendariGoogle() {
  * google_stato e si vede in Impostazioni › Google Calendar.
  */
 export async function sincronizzaGoogle(opz: { forza?: boolean; adesso?: Date } = {}): Promise<EsitoGoogle> {
-  if (inCorso) return inCorso;
+  // dopo un cambio in P&C ONE (forza) con una sincronizzazione già in corso: si rifà subito dopo, perché quella in corso
+  // può aver letto i dati di prima (impegno cancellato da Cristina che restava su Google fino al giro dopo)
+  if (inCorso) return opz.forza ? inCorso.catch(() => undefined).then(() => sincronizzaGoogle(opz)) : inCorso;
   inCorso = (async (): Promise<EsitoGoogle> => {
     const ora = opz.adesso ?? new Date();
     const cfg = await configGoogle();
@@ -201,6 +203,7 @@ export async function sincronizzaGoogle(opz: { forza?: boolean; adesso?: Date } 
           const { corpo, impronta } = corpoGoogle({ chiave, titolo: ev.titolo, inizio: ev.inizio, fine: ev.fine, giornataIntera: ev.giornataIntera, luogo: ev.luogo, note: ev.note, cliente: ev.cliente });
           const az = azioneGoogle({ annullatoInOne: /^ANNULLAT/.test(ev.stato), suGoogle: !!rem && !rem.e.annullato, etagSalvato: s?.etag ?? null, etagGoogle: rem?.e.etag ?? null, impronta, improntaSalvata: s?.impronta ?? null });
           const id = idGoogleDi(chiave);
+          try {
           if (az === "CANCELLA") {
             await cancellaEvento(cal.id, id);
             if (s) await prisma.eventoNextcloud.delete({ where: { id: s.id } });
@@ -212,13 +215,28 @@ export async function sincronizzaGoogle(opz: { forza?: boolean; adesso?: Date } 
             else await prisma.eventoNextcloud.upsert({ where: { href: dati.href }, update: dati, create: dati });
             r.scritti++;
           }
+          } catch (e) {
+            // un impegno che non va non deve fermare gli altri (prima un solo errore bloccava anche le cancellazioni del calendario)
+            r.errori.push(`${cal.nome} «${ev.titolo.slice(0, 40)}»: ${e instanceof Error ? e.message : String(e)}`);
+          }
         }
         // 3) scritti da P&C ONE ma non più di questa persona (passati a un collega, eliminati): via da questo calendario
         for (const s of salvati.values()) {
           if (presenti.has(s.chiave!) || s.inizio < da || s.inizio >= a) continue;
-          await cancellaEvento(cal.id, s.uid);
-          await prisma.eventoNextcloud.delete({ where: { id: s.id } });
-          r.tolti++;
+          try {
+            await cancellaEvento(cal.id, s.uid);
+            await prisma.eventoNextcloud.delete({ where: { id: s.id } });
+            r.tolti++;
+          } catch (e) { r.errori.push(`${cal.nome}: ${e instanceof Error ? e.message : String(e)}`); }
+        }
+        // 4) rimasti appesi su Google: eventi con il segno di P&C ONE che P&C ONE non ha più da scrivere qui (anche se il
+        //    promemoria interno era andato perso). Si toglie solo ciò che porta il segno di P&C ONE, mai gli impegni scritti da altri.
+        for (const [chiave, { x }] of remotiOne) {
+          if (presenti.has(chiave) || salvati.has(chiave)) continue;
+          try {
+            await cancellaEvento(cal.id, x.id);
+            r.tolti++;
+          } catch (e) { r.errori.push(`${cal.nome}: ${e instanceof Error ? e.message : String(e)}`); }
         }
       } catch (e) {
         r.errori.push(`${cal.nome}: ${e instanceof Error ? e.message : String(e)}`);
