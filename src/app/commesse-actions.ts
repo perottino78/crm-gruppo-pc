@@ -1250,7 +1250,7 @@ export async function togliMaterialeIntervento(formData: FormData) {
   const a = id ? await prisma.assistenza.findUnique({ where: { id } }) : null;
   if (!a) return;
   const modo = str(formData, "modo") ?? "riga";
-  const righe = await prisma.rigaOrdine.findMany({ where: { assistenzaId: a.id, ordinato: false }, orderBy: { createdAt: "asc" } });
+  const righe = await prisma.rigaOrdine.findMany({ where: { assistenzaId: a.id, ordinato: false, ordineFornitoreId: null }, orderBy: { createdAt: "asc" } });
   let daTogliere: string[] = [];
   if (modo === "tutto") daTogliere = righe.map((r) => r.id);
   else if (modo === "doppioni") {
@@ -1259,12 +1259,12 @@ export async function togliMaterialeIntervento(formData: FormData) {
   } else { const r = righe.find((x) => x.id === str(formData, "rigaId")); if (r) daTogliere = [r.id]; }
   let n = 0;
   if (daTogliere.length) {
-    const r = await prisma.rigaOrdine.deleteMany({ where: { assistenzaId: a.id, ordinato: false, OR: [{ id: { in: daTogliere } }, { kitDiId: { in: daTogliere } }] } });
+    const r = await prisma.rigaOrdine.deleteMany({ where: { assistenzaId: a.id, ordinato: false, ordineFornitoreId: null, OR: [{ id: { in: daTogliere } }, { kitDiId: { in: daTogliere } }] } });
     n = r.count;
     await log(a.commessaId, `Intervento n.${a.numero}: ${u.nome} ha tolto ${n} ${n === 1 ? "riga" : "righe"} di materiale (${modo === "tutto" ? "tutto il da ordinare" : modo === "doppioni" ? "doppioni" : "una riga"}).`);
   }
   revalidatePath(`/commesse/${a.commessaId}`);
-  const m = n ? `Tolte ${n} ${n === 1 ? "riga" : "righe"} di materiale` : "Niente da togliere (le righe già ordinate non si toccano)";
+  const m = n ? `Tolte ${n} ${n === 1 ? "riga" : "righe"} di materiale` : "Niente da togliere (le righe già in un ordine non si toccano)";
   redirect(`/commesse/${a.commessaId}?${new URLSearchParams({ int: a.id, intOk: m, t: String(Date.now()) })}#intervento-${a.id}`);
 }
 
