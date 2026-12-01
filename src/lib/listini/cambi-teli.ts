@@ -275,4 +275,4 @@ export function optionalCambiTeli(): OptionalCambiTeli[] {
 export const GUIDA_CAMBI_TELI =
   "Scrivi larghezza e altezza del telo in cm (l'altezza comprende l'eventuale volant dello stesso tessuto): il prezzo conta i teli interi " +
   "necessari per la larghezza secondo la pezzatura del tessuto, con altezza minima fatturabile 150 cm. Un volant di colore diverso si aggiunge " +
-  "come riga a parte («Volant / mantovana»). Il rullo si sceglie per la larghezza del telo; guaina, zip, tasca e rinforzo centrale: quantità = metri.";
+  "come riga a parte («Volant / mantovana»). Il rullo si sceglie per la larghezza del telo; guaina, zip, tasca e rinforzo centrale: quantità = metri. Gli optional (velcro, borchie, guaina, zip…) valgono anche per volant e tessuto al taglio.";

@@ -89,7 +89,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   // Taglio freddo e verande: supplementi, colori e sconti comuni a tutti i sistemi.
   if (tipologia.startsWith("TAGLIOFREDDO_")) return "TAGLIOFREDDO";
   // Cambi teli: supplementi (rullo, guaina, zip, lavorazioni, finestre) solo sui teli confezionati
-  if (tipologia.startsWith("CAMBIOTELO_")) return partiCambiTeli(tipologia)?.voce.startsWith("T") && !partiCambiTeli(tipologia)?.voce.startsWith("TA") ? LISTINO_CAMBI_TELI : "CAMBITELI_NESSUNO";
+  // cambi teli: tutte le voci (telo, volant, tessuto al taglio e pezze) hanno rullo, guaina, zip, velcro, borchie… (Ugo 1/12/2026)
+  if (tipologia.startsWith("CAMBIOTELO_")) return partiCambiTeli(tipologia) ? LISTINO_CAMBI_TELI : "CAMBITELI_NESSUNO";
   if (tipologia.startsWith("FRANGISOLE_")) return "FRANGISOLE_VERT";
   if (tipologia.startsWith("SERAFRANG_")) return "SERAFRANG";
   if (tipologia.startsWith("WPC_")) return tipologia.split("_").slice(0, 2).join("_");
