@@ -79,7 +79,7 @@ async function main() {
   await prisma.configurazione.deleteMany({ where: { chiave: "compsfusi_colori_versione" } });
   const rcTf = await (await cerca(new NextRequest(`http://x/api/complementi?tipologia=TELAIFISSI_POLICARBONATO&brandId=${brand.id}`))).json();
   const coloriTf: string[] = rcTf.risultati?.[0]?.colori ?? [];
-  verifica(coloriTf.some((c) => c.includes("7016") && c.includes("(standard)")) && coloriTf.some((c) => c.includes("fuori standard")), "telai fissi: colori standard e fuori standard nella tendina", coloriTf);
+  verifica(coloriTf.some((c) => c.includes("7016") && c.includes("(standard)")) && coloriTf.some((c) => c.includes("fuori standard")) && coloriTf.some((c) => c.includes("fumé")) && coloriTf.some((c) => c.includes("satinato")), "telai fissi: colori standard e fuori standard e lastra trasparente/fumé/satinata nella tendina", coloriTf);
   await prisma.prodotto.deleteMany({ where: { tipologia: "COMPSFUSI_PROFILO_M" } });
   // profilo a barre: misura scritta in mm (4000) o non di listino (430) → barra più vicina, mai «fuori listino»
   await prisma.prodotto.createMany({ data: [400, 500, 600, 700].map((l, i) => ({ brandId: brand.id, tipologia: "COMPSFUSI_PROFILO_M", colore: "Corten", altezzaMm: 0, larghezzaMm: l, prezzoBase: 347 + i * 86, coefficienteRicarico: 1 })) });

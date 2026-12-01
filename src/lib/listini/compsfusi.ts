@@ -34,9 +34,14 @@ export const COLORI_TELAIFISSI = [
   "RAL fuori standard (a richiesta)",
 ] as const;
 
+/** Telaio in policarbonato (Ugo 1/12/2026): anche il tipo di lastra, combinato con il colore della struttura. */
+export const LASTRE_POLICARBONATO = ["trasparente", "fumé", "satinato"] as const;
+export const COLORI_POLICARBONATO = COLORI_TELAIFISSI.flatMap((c) => LASTRE_POLICARBONATO.map((l) => `${c} · policarbonato ${l}`));
+
 /** I colori da proporre per una tipologia (null = nessun colore aggiunto). */
 export function coloriDi(tipologia: string): readonly string[] | null {
   if (tipologia.startsWith(PREFISSO_COMPSFUSI)) return COLORI_COMPSFUSI;
+  if (tipologia.startsWith(`${PREFISSO_TELAIFISSI}POLICARBONATO`)) return COLORI_POLICARBONATO;
   if (tipologia.startsWith(PREFISSO_TELAIFISSI)) return COLORI_TELAIFISSI;
   return null;
 }

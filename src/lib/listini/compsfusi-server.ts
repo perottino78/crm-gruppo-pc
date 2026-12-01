@@ -2,7 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import { PREFISSO_COMPSFUSI, PREFISSO_TELAIFISSI, righeColoriMancanti } from "./compsfusi";
 
-const VERSIONE = "2026-12-01"; // + colori dei telai fissi
+const VERSIONE = "2026-12-01b"; // + colori dei telai fissi e lastra del policarbonato
 const CHIAVE = "compsfusi_colori_versione";
 
 export async function assicuraColoriCompsfusi() {
