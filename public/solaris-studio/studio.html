@@ -1594,7 +1594,7 @@ async function satellite(opz={}){
         return;
       }
     }
-    if(opz.scalaAngoli&&opz.fonte!=="esri"){ toast("La foto più vicina non è disponibile qui: resta questa"); return; }
+    if(opz.mppPrima&&opz.fonte!=="esri"){ toast("La foto più vicina non è disponibile qui: resta questa"); return; }
     // 2) Esri: tessere 256 px (zoom 20 dove c'è, altrimenti 19)
     let z=(P.sat&&P.sat.fonte!=="google"&&P.sat.z)||opz.z||20, lato=opz.lato||(P.sat&&P.sat.fonte!=="google"&&P.sat.lato)||SAT_LATO[z]||320;
     // lo zoom 20 non c'è dappertutto: si prova la tessera centrale, altrimenti zoom 19
@@ -1643,8 +1643,10 @@ async function satFaldaGoogle(pos,cv){
 }
 function satDopoFoto(pos,opz,cv){
     if(opz.tieniAngoli&&P.scala) P.mpp*=P.scala; else P.scala=1;
-    if(opz.scalaAngoli&&opz.scalaAngoli!==1&&P.corners.length===4){ const k=opz.scalaAngoli, cx=cv.width/2, cy=cv.height/2;
-      P.corners=P.corners.map(([x,y])=>[cx+(x-cx)*k, cy+(y-cy)*k]); scalaPoly(cx,cy,k); }
+    if(opz.mppPrima&&P.corners.length===4){ // stessa casa, nuova foto: gli angoli seguono i METRI (i punti per metro cambiano anche con Esri)
+      const k=opz.mppPrima/P.mpp, ox=opz.centroPrima[0], oy=opz.centroPrima[1], cx=cv.width/2, cy=cv.height/2;
+      P.corners=P.corners.map(([x,y])=>[cx+(x-ox)*k, cy+(y-oy)*k]);
+      if(Array.isArray(P.poly)&&P.poly.length>=3){ P.poly=P.poly.map(([x,y])=>[cx+(x-ox)*k, cy+(y-oy)*k]); P.polyFirma=firmaAngoli(P.corners); } }
     const mpp=P.mpp;
     zoomBox=null;
     P.view="top"; $$("[data-pv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pv==="top")); $("#compassBtn").hidden=true;
@@ -1663,10 +1665,10 @@ function satZoom(f){ if(!P.sat) return;
   // gli angoli e la falda si spostano solo quando la nuova foto è arrivata (in satDopoFoto, con scalaAngoli):
   // se la foto non arriva, tetto e pannelli restano dove sono
   if(P.sat.fonte==="google"){ const nz=Math.max(17,Math.min(21,P.sat.z+(f<1?1:-1))); if(nz===P.sat.z) return;
-    satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},zg:nz,tieniAngoli:true,silenzioso:true,scalaAngoli:Math.pow(2,nz-P.sat.z)}); return; }
+    satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},zg:nz,tieniAngoli:true,silenzioso:true,mppPrima:P.mpp,centroPrima:[P.img.width/2,P.img.height/2]}); return; }
   const old=P.sat.lato, lato=Math.max(96,Math.min(768,Math.round(old*f/32)*32));
   if(lato===old) return;
-  satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},fonte:"esri",z:P.sat.z,lato,tieniAngoli:true,silenzioso:true,scalaAngoli:old/lato}); }
+  satellite({pos:{lat:P.sat.lat,lon:P.sat.lon},fonte:"esri",z:P.sat.z,lato,tieniAngoli:true,silenzioso:true,mppPrima:P.mpp,centroPrima:[P.img.width/2,P.img.height/2]}); }
 $("#satIn").addEventListener("click",()=>satZoom(0.7));
 $("#satOut").addEventListener("click",()=>satZoom(1.4));
 
