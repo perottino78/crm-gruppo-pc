@@ -31,9 +31,27 @@ export async function reportEconomico(commessaId: string): Promise<ReportEconomi
   });
   if (!c) return null;
   const materiale = (await costiMaterialeCommesse([c.id])).get(c.id) ?? { voci: [], righeSenzaCosto: 0 };
+  // Pratica presa da BConsole (Ugo 1/12/2026, «non ci sono i costi d'acquisto»): i costi sono quelli del suo progetto BConsole = le fatture d'acquisto
+  // importate con quel numero di progetto; se non ce ne sono, i totali del progetto (`ProgettoBC`).
+  const vociBC: VoceCosto[] = [];
+  if (c.ordineBC) {
+    const ord = await prisma.documentoBC.findFirst({ where: { tipo: "ORDINE", numero: c.ordineBC, OR: [{ clienteId: c.clienteId }, { commessaId: c.id }] }, select: { progetto: true } })
+      ?? await prisma.documentoBC.findFirst({ where: { tipo: "ORDINE", numero: c.ordineBC }, select: { progetto: true } });
+    const nProg = ord?.progetto?.trim();
+    if (nProg) {
+      const [acq, pbc] = await Promise.all([
+        prisma.fatturaAcquisto.findMany({ where: { progetto: nProg, tipoDocumento: { not: "PROFORMA" }, stato: { not: "SOSTITUITA" } }, select: { numero: true, data: true, imponibile: true, fornitoreNome: true } }),
+        prisma.progettoBC.findFirst({ where: { numero: nProg }, select: { fattureAcquisto: true, costiPersonale: true, creatoIl: true } }),
+      ]);
+      for (const f of acq) vociBC.push({ data: f.data, voce: `Fattura d'acquisto ${f.numero}${f.fornitoreNome ? ` · ${f.fornitoreNome}` : ""} (progetto BConsole ${nProg})`, tipo: "Fatture fornitori", importo: f.imponibile });
+      if (!acq.length && pbc && pbc.fattureAcquisto > 0) vociBC.push({ data: pbc.creatoIl ?? c.createdAt, voce: `Fatture d'acquisto del progetto BConsole ${nProg} (totale di BConsole)`, tipo: "Fatture fornitori", importo: pbc.fattureAcquisto });
+      if (pbc && pbc.costiPersonale > 0) vociBC.push({ data: pbc.creatoIl ?? c.createdAt, voce: `Costi del personale del progetto BConsole ${nProg} (totale di BConsole)`, tipo: "Manodopera", importo: pbc.costiPersonale });
+    }
+  }
   const voci: VoceCosto[] = [
     ...c.fasi.map((f) => ({ data: f.chiusaIl ?? f.createdAt, voce: `Fase: ${f.nome}${f.assegnatoNome ? ` (${f.assegnatoNome})` : ""}`, tipo: "Manodopera" as const, importo: f.costoTotale })),
     ...c.tasks.map((t) => ({ data: t.completatoIl ?? t.createdAt, voce: `Passaggio: ${t.titolo}${t.lavoroDaNome ? ` (${t.lavoroDaNome})` : ""} · ${t.minuti} min`, tipo: "Manodopera" as const, importo: t.costoLavoro })),
+    ...vociBC,
     ...materiale.voci.map((v) => ({ data: v.data, voce: v.voce, tipo: "Materiale" as const, importo: v.importo })),
     ...c.costiManuali.map((m) => ({
       data: m.data, voce: m.descrizione, importo: m.importo,
