@@ -22,3 +22,9 @@ Costi (€/kWp, €/kWh batteria, detrazione) visibili solo all'amministratore.
 ## Limite
 Pensato per il **residenziale monofase**: nessuna distinzione monofase/trifase, nessun avviso per SPI esterno,
 nessuna checklist per gli impianti ≥ 20 kWp.
+
+## Due versioni (dicembre 2026)
+- **iPad** (`studio.html`): la consulenza da mostrare al cliente, come sopra.
+- **Computer** (`studio-desktop.html`): progettazione con più falde e ostacoli sulla cartina satellitare, simulazione a 25 anni con tabella,
+  riepilogo e «← Porta nel preventivo». Si apre da sola sul computer; i pulsanti «📱 Vista iPad» / «🖥️ Computer» passano dall'una all'altra.
+- Stesso progetto e stessi calcoli (`public/solaris-studio/motore.js`): il cliente vede gli stessi numeri nelle due versioni.

@@ -726,6 +726,16 @@ login nel `matcher` del middleware.
   con i colori chiari e «← Torna al preventivo» li salva come `SolarisFoto` tipo GRAFICO (sostituiti a ogni ritorno, pubblici da `/api/solaris/foto/<id>`); in stampa la pagina
   «☀️ Il risparmio del tuo impianto».
   Test `tests/solaris/`.
+  **Due versioni sullo stesso progetto** (01/12/2026): `GET /api/solaris/studio/[id]` senza `?vista=` manda una pagina che sceglie da sola
+  (`src/lib/solaris/vista.ts`: scelta salvata nel dispositivo in localStorage `solaris-vista`, altrimenti touch/schermo stretto → `ipad`, mouse → `desktop`);
+  `?vista=ipad` = `studio.html` (consulenza da mostrare al cliente, invariata, pulsante «🖥️ Computer»), `?vista=desktop` = `studio-desktop.html`
+  (progettazione come Reonic: 5 passi a sinistra con i numeri sempre visibili, cartina con più falde e ostacoli, posa automatica alla misura vera,
+  clic sul singolo modulo, «Dimensiona sui consumi», simulazione 25 anni con tabella, riepilogo, «← Porta nel preventivo» con foto del tetto dal satellite
+  e grafici; pulsante «📱 Vista iPad»). Dati e calcoli in comune in `public/solaris-studio/motore.js` (CITIES, catalogo, `simulate`, `cashflow`,
+  `orientFactor`, ADDONS, TAGLIE, `schedePerOfferta`, `invCheck`): le due pagine danno gli stessi numeri. Le falde del computer stanno in
+  `statoJson.desk` (`falde` con punti lat/lng, inclinazione, orientamento, posa, margine, ombre, moduli tolti; `ostacoli`; `fattore` = resa media pesata
+  sui moduli; `firma` = ori|tilt|panels|panelId): finché sull'iPad non si cambiano quei valori (`deskAttivo()`), anche l'iPad usa `fattore` e non
+  limita i pannelli; disegnare al computer azzera la vecchia foto del tetto dell'iPad. Test `tests/solaris/motore.test.ts`, `tests/solaris/vista.test.ts`.
 - **Solaris Studio: foto avvicinata alla casa mentre si segnano gli angoli** (Ugo 1/12/2026, foto satellitare col tetto minuscolo e bordi scuri ai lati): in `drawPhoto` con meno di 4 angoli e una foto con scala nota (`P.mpp`) la vista è una finestra di ~45 m (cresce con i punti già messi) centrata sul punto o sull'ultimo angolo, che riempie tutto il riquadro (`zoomMarc`, di serie acceso); il pulsante «🔍 Avvicina alla casa / Tutta la foto» la spegne. Misure e scala non cambiano (solo quanto si vede).
 - **Solaris Studio, mappa del passo 1 grigia** (Ugo 1/12/2026: riquadro grigio senza comandi): `guardiaTessere`/`avvisoMappa` in `studio.html` scrivono DENTRO il riquadro cosa non va (immagini che non arrivano, con «Riprova»; mappa non avviata con il motivo) invece di lasciarlo muto; i file di Leaflet (`/solaris-studio/vendor`) sono fuori dal login nel `matcher` del middleware. Causa vera non riprodotta (in prova la mappa si apre con i comandi): se torna, il messaggio nel riquadro dice quale dei due casi è.
 - **Solaris Studio, mappa grigia alla riapertura** (Ugo 1/12/2026, «rimane sempre grigia»): causa vera trovata: lo stato salvato riporta `S.step` all'ultimo passo visto (es. 2) ma la pagina riparte sempre dal passo 1, quindi `mappaPronta()` (che parte solo se `S.step===1`) non creava la mappa. Ora dopo il ripristino dello stato `S.step=1`. Provato in Playwright con stato a passo 2.

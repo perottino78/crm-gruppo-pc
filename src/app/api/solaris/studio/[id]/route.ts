@@ -6,9 +6,10 @@ import fs from "fs";
 import path from "path";
 import { CATALOGO_STEALTH } from "@/lib/solaris/stealth";
 import { haChiaveGoogleMaps } from "@/lib/solaris/google-mappe";
+import { vistaStudio, paginaSceltaVista, fileStudio } from "@/lib/solaris/vista";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const utente = await getCurrentUser();
@@ -34,6 +35,14 @@ export async function GET(
   // COMMERCIALE vede solo i propri progetti; AMMINISTRATORE e TECNICO vedono tutto
   if (livello === "COMMERCIALE" && progetto.commercialeId !== utente.id) {
     return new NextResponse("Non autorizzato", { status: 403 });
+  }
+
+  // senza ?vista= la pagina sceglie da sola (computer → versione desktop, iPad → versione consulenza)
+  const vista = vistaStudio(req.nextUrl.searchParams.get("vista"));
+  if (!vista) {
+    return new NextResponse(paginaSceltaVista(), {
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store, no-cache", "X-Frame-Options": "SAMEORIGIN" },
+    });
   }
 
   const leggiCatalogo = () =>
@@ -126,7 +135,7 @@ export async function GET(
       : null,
   };
 
-  const htmlPath = path.join(process.cwd(), "public", "solaris-studio", "studio.html");
+  const htmlPath = path.join(process.cwd(), "public", "solaris-studio", fileStudio(vista));
   let html: string;
   try {
     html = fs.readFileSync(htmlPath, "utf-8");
