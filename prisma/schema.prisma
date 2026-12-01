@@ -761,6 +761,8 @@ model Commessa {
   materialeCompletoIl     DateTime?
   // Progetto (percorso guidato dopo l'incasso dell'acconto): si crea a mano, poi rilievo → rilievi → prodotti (si conferma) → ordini ai fornitori → arrivo in magazzino
   progettoCreatoIl        DateTime?
+  // pratica presa da BConsole a lavoro avviato: passo del percorso da cui riparte (i passi prima sono fatti) — Ugo 1/12/2026
+  inizioBC                String?
   progettoCreatoDaNome    String?
   // Apertura pratica (Giorgia, Fatturazione): fattura di acconto emessa, progetto creato, chiamata di benvenuto al cliente (richiesta di Ugo 18/11/2026, come in BConsole)
   fatturaAccontoIl        DateTime?
@@ -915,6 +917,8 @@ model RigaOrdine {
   rigaPreventivoId  String?
   descrizione       String
   quantita          Int              @default(1)
+  // materiale di un intervento del progetto (assistenza, fine lavori…): costo sul progetto, si vede nell'intervento — Ugo 1/12/2026
+  assistenzaId      String?
   fornitoreId       String?
   fornitoreNome     String?
   ordinato          Boolean          @default(false)

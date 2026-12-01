@@ -57,6 +57,8 @@ export default async function AppuntamentoPage({ params, searchParams }: { param
     orderBy: [{ anno: "desc" }, { numero: "desc" }],
   }) : [];
   const conInterventoAperto = !!a.esito?.startsWith("🔧 Intervento");
+  const nIntervento = conInterventoAperto ? Number(/n\.(\d+)/.exec(a.esito ?? "")?.[1] ?? 0) : 0;
+  const intervento = nIntervento && a.commessaId ? await prisma.assistenza.findFirst({ where: { numero: nIntervento, commessaId: a.commessaId }, select: { id: true } }) : null;
   const nomeProgetto = (p: (typeof progetti)[number]) => `${numeroCommessa(p)}${p.preventivo?.oggetto ? ` — ${p.preventivo.oggetto}` : ""} (${STATI_COMMESSA[p.stato]?.label ?? p.stato.toLowerCase()})`;
   // contratto da vedere prima del rilievo (richiesta di Ugo 20/11/2026): l'offerta firmata del progetto collegato (o dei progetti aperti)
   // e i file della cartella «Contratto firmato»; tutto si apre a parte, in un'altra scheda
@@ -287,11 +289,19 @@ export default async function AppuntamentoPage({ params, searchParams }: { param
       {rilievo ? (
         <>
           {/* rilievo: lo fissa il centralino, niente esito da scrivere né rimando al centralino; solo documenti utili e spostamento */}
+          {intervento ? (
+            <section className="card-fase mt-5" style={{ "--fase": "#7c3aed" } as React.CSSProperties}>
+              <h2 className="mb-1">📷 Foto e file dell&apos;intervento</h2>
+              <p className="mb-3 text-xs text-neutral-600">Restano nell&apos;intervento, non nel rilievo del progetto.</p>
+              <Documenti entita="ASSISTENZA" entitaId={intervento.id} titolo="Foto e file dell'intervento" />
+            </section>
+          ) : (
           <section className="card-fase mt-5" style={{ "--fase": "#7c3aed" } as React.CSSProperties}>
             <h2 className="mb-1">📎 Foto e documenti utili per il rilievo</h2>
-            <p className="mb-3 text-xs text-neutral-600">Se ci sono foto, PDF o disegni che servono a chi va a fare il rilievo, caricali qui: restano {a.commessaId ? "nella pratica (cartella «Rilievi misura»)" : "nella scheda del cliente (cartella «Rilievi misura»)"}.</p>
+            <p className="mb-3 text-xs text-neutral-600">Se ci sono foto, PDF o disegni che servono a chi va a fare il rilievo, caricali qui: restano {a.commessaId ? "nella pratica (cartella «Rilievi misura»)" : "nella scheda del cliente (cartella «Rilievi misura»)"}.{conIntervento && !a.commessaId ? " Se apri un intervento, le foto caricate qui passano nell'intervento." : ""}</p>
             <Documenti entita={a.commessaId ? "COMMESSA" : "CLIENTE"} entitaId={a.commessaId ?? a.clienteId} titolo="Documenti del rilievo" soloCartelle={["Rilievi misura"]} />
           </section>
+          )}
           <section className="card-fase mt-5" style={{ "--fase": "#2563eb" } as React.CSSProperties}>
             <h2 className="mb-2">↪ Spostare o annullare</h2>
             {!chiuso ? (

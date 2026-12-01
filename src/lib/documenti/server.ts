@@ -26,6 +26,10 @@ export async function puoVedereEntita(u: Pick<Utente, "id" | "ruolo">, entita: s
       return puoVedereTask(u, entitaId);
     case "RIGA_PREVENTIVO":
       return !!(await prisma.rigaPreventivo.findFirst({ where: { id: entitaId, preventivo: scopePreventivoWhere(u) }, select: { id: true } }));
+    case "ASSISTENZA": {
+      const a = await prisma.assistenza.findUnique({ where: { id: entitaId }, select: { commessaId: true } });
+      return !!a && puoVedereEntita(u, "COMMESSA", a.commessaId);
+    }
     case "TASK_PRATICA":
       return true; // i task fra uffici li vede chi è collegato
     default:

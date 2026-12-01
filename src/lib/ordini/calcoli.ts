@@ -25,6 +25,8 @@ export const CARTELLE: Record<string, string[]> = {
   RIGA_PREVENTIVO: [FOTO_RIGA, PDF_RIGA],
   TASK: ["Allegati", "Generale"],
   TASK_PRATICA: ["Allegati", "Generale"],
+  // intervento del progetto (assistenza, fine lavori…): foto e file restano nell'intervento, non nel rilievo del progetto (Ugo 1/12/2026)
+  ASSISTENZA: ["Foto intervento", "Materiale e disegni", "Report"],
 };
 export const ENTITA_DOCUMENTI = Object.keys(CARTELLE);
 export const MAX_DOCUMENTO = 4 * 1024 * 1024; // 4 MB per file

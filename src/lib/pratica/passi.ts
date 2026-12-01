@@ -29,6 +29,8 @@ export type DatiPassi = {
   interventoFinePosa?: boolean;
   /** Pratica presa in carico da BConsole a lavoro già avviato (Ugo 22/11/2026): progetto, fattura di acconto e benvenuto non si rifanno. */
   daBConsole?: boolean;
+  /** Presa da BConsole a un punto preciso (Ugo 1/12/2026, es. «in posa»): i passi prima di questo sono fatti. */
+  inizioBC?: ChiavePasso | null;
 };
 
 export type StatoPasso = "FATTO" | "ORA" | "IN_ATTESA";
@@ -74,6 +76,11 @@ export function passiPratica(d: DatiPassi): { passi: PassoPratica[]; corrente: C
     POSA_APP: d.posaFissata, POSA: d.posaFinita, KIT: d.kitConsegnato,
   };
   if (d.daBConsole) { raw.PROGETTO = true; raw.BENVENUTO = true; raw.FATTURA = true; }
+  if (d.inizioBC) {
+    // tutti i passi della sequenza prima di quello di partenza sono fatti (un riordino dopo una posa parziale riapre poi materiale e arrivo)
+    const seq = DEF.filter((x) => !x.parallelo).map((x) => x.chiave);
+    for (const k of seq.slice(0, Math.max(0, seq.indexOf(d.inizioBC)))) raw[k] = true;
+  }
   if (d.interventoFinePosa && !d.posaFinita) raw.POSA_APP = true;
   if (d.riordino) { raw.MATERIALE = d.riordino.ordinato; raw.ARRIVO = false; raw.POSA_APP = false; }
   const sequenza = DEF.filter((x) => !x.parallelo);
@@ -131,4 +138,10 @@ export function passoPrecedente(passi: PassoPratica[], chiave: ChiavePasso): Pas
   const seq = passi.filter((p) => !p.parallelo);
   const i = seq.findIndex((p) => p.chiave === chiave);
   return i > 0 ? seq[i - 1] : null;
+}
+
+/** Fase del flusso scelta alla presa in carico da BConsole → passo del percorso da cui la pratica riparte. */
+export function passoDaFaseBC(fase: string): ChiavePasso | null {
+  const m: Record<string, ChiavePasso> = { RILIEVO_APP: "RILIEVO_APP", RILIEVO: "RILIEVO", ORDINI: "MATERIALE", MAGAZZINO: "ARRIVO", FATT_SALDO: "ARRIVO", POSA_APP: "POSA_APP", POSA: "POSA", KIT: "KIT" };
+  return m[fase] ?? null;
 }

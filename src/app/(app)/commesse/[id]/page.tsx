@@ -72,6 +72,7 @@ import {
   avviaPosa,
   caricaFotoPosa,
   completaPosa,
+  aggiungiMaterialeIntervento,
   registraSaldo,
   annullaSaldo,
   confermaGiornoPosa,
@@ -902,7 +903,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                         {nuovoGruppo && <tr className="bg-neutral-100"><td colSpan={7} className="py-1 px-2 text-xs font-bold uppercase tracking-wide text-neutral-700">{r.fornitoreNome ?? "Fornitore da scegliere"}</td></tr>}
                         <tr className="border-b border-neutral-100 align-top">
                           <td className="py-1.5"><input type="checkbox" name="riga" value={r.id} aria-label={`Spunta ${r.descrizione}`} /></td>
-                          <td className="py-1.5 pr-2">{r.kitDiId ? <span className="text-[10px] font-bold mr-1.5 px-1 rounded bg-indigo-100 text-indigo-900" title="Pezzo della distinta base: solo acquisto">🔗 KIT di {nomeRiga.get(r.kitDiId) ?? "—"}</span> : r.complemento && <span className="text-[10px] font-bold mr-1.5 px-1 rounded bg-teal-100 text-teal-900" title="Aggiunto al rilievo: solo acquisto">🧩 COMPLEMENTO</span>}{r.descrizione}{r.note ? <span className="text-xs text-neutral-600"> ({r.note})</span> : null}</td>
+                          <td className="py-1.5 pr-2">{r.assistenzaId && <span className="text-[10px] font-bold mr-1.5 px-1 rounded bg-red-100 text-red-900" title="Materiale di un intervento del progetto">🛠️ INTERVENTO n.{c.assistenze.find((x) => x.id === r.assistenzaId)?.numero ?? "?"}</span>}{r.kitDiId ? <span className="text-[10px] font-bold mr-1.5 px-1 rounded bg-indigo-100 text-indigo-900" title="Pezzo della distinta base: solo acquisto">🔗 KIT di {nomeRiga.get(r.kitDiId) ?? "—"}</span> : r.complemento && <span className="text-[10px] font-bold mr-1.5 px-1 rounded bg-teal-100 text-teal-900" title="Aggiunto al rilievo: solo acquisto">🧩 COMPLEMENTO</span>}{r.descrizione}{r.note ? <span className="text-xs text-neutral-600"> ({r.note})</span> : null}</td>
                           <td className="py-1.5 text-right pr-3">{r.quantita}</td>
                           <td className="py-1.5 text-xs">{libera && puoGestireOrdini(utente)
                             ? <FornitoreRiga rigaId={r.id} fornitoreId={r.fornitoreId} fornitori={fornitoriLista} azione={impostaFornitoreRiga} />
@@ -1286,6 +1287,33 @@ export default async function CommessaPage({ params, searchParams }: { params: P
               </p>
               <p className="text-sm text-neutral-800">{a.descrizione}{a.ricambioNote ? <> · <span className="text-red-800">materiale: {a.ricambioNote}</span></> : null}</p>
               {a.esito && <p className="text-sm text-green-900 mt-1">📝 Report: {a.esito}{a.lavoroFinito ? " · lavoro finito" : ""}</p>}
+              {/* materiale e foto dell'intervento: restano qui, non nel rilievo del progetto (Ugo 1/12/2026) */}
+              {(() => {
+                const mat = c.righeOrdine.filter((r) => r.assistenzaId === a.id);
+                return (
+                  <details className="mt-2 rounded border border-neutral-200 bg-white/70 px-2 py-1.5" open={eAperto(a.stato) && (mat.some((r) => !r.ordinato) || false)}>
+                    <summary className="cursor-pointer text-xs font-bold text-neutral-800">📦 Materiale ({mat.length}) e 📷 foto dell&apos;intervento</summary>
+                    {mat.length > 0 && (
+                      <ul className="mt-2 space-y-0.5 text-xs text-neutral-900">
+                        {mat.map((r) => (
+                          <li key={r.id}>• {r.descrizione} × {r.quantita}{r.fornitoreNome ? ` · ${r.fornitoreNome}` : ""} · <b className={r.arrivato ? "text-green-800" : r.ordinato ? "text-purple-800" : "text-amber-800"}>{r.arrivato ? "arrivato" : r.ordinato ? `ordinato${r.ordineFornitore ? ` (${r.ordineFornitore.numero}/${r.ordineFornitore.anno})` : ""}` : "da ordinare"}</b>{r.costoPrevisto ? ` · costo ${r.costoPrevisto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}` : ""}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {eAperto(a.stato) && (
+                      <form action={aggiungiMaterialeIntervento} className="mt-2 flex flex-wrap items-end gap-2">
+                        <input type="hidden" name="assistenzaId" value={a.id} />
+                        <input name="descrizione" required placeholder="Materiale da ordinare, es. guarnizione 10 mm 3 m" className={`${inp} flex-1 min-w-48`} />
+                        <input name="quantita" defaultValue="1" inputMode="numeric" className={`${inp} w-16`} aria-label="Quantità" />
+                        <select name="fornitoreId" defaultValue="" className={`${inp} max-w-52`}><option value="">Fornitore…</option>{fornitoriLista.map((f) => <option key={f.id} value={f.id}>{f.ragioneSociale}</option>)}</select>
+                        <button className="btn-3d btn-3d-amber text-xs px-3 py-1.5">➕ Aggiungi materiale</button>
+                      </form>
+                    )}
+                    <p className="mt-1 text-[11px] text-neutral-600">Il materiale va all&apos;ufficio ordini con quello della pratica (ordine, conferma, arrivo in magazzino) e il costo resta sul progetto.</p>
+                    <div className="mt-2"><Documenti entita="ASSISTENZA" entitaId={a.id} titolo="Foto e file dell'intervento" /></div>
+                  </details>
+                );
+              })()}
               {eAperto(a.stato) && (
                 <div className="mt-2 flex flex-col gap-2">
                   <form action={aggiornaAssistenza} className="flex flex-wrap items-end gap-2">
