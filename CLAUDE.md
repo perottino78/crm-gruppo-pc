@@ -725,6 +725,7 @@ login nel `matcher` del middleware.
   con i colori chiari e «← Torna al preventivo» li salva come `SolarisFoto` tipo GRAFICO (sostituiti a ogni ritorno, pubblici da `/api/solaris/foto/<id>`); in stampa la pagina
   «☀️ Il risparmio del tuo impianto».
   Test `tests/solaris/`.
+- **Solaris Studio: foto avvicinata alla casa mentre si segnano gli angoli** (Ugo 1/12/2026, foto satellitare col tetto minuscolo e bordi scuri ai lati): in `drawPhoto` con meno di 4 angoli e una foto con scala nota (`P.mpp`) la vista è una finestra di ~45 m (cresce con i punti già messi) centrata sul punto o sull'ultimo angolo, che riempie tutto il riquadro (`zoomMarc`, di serie acceso); il pulsante «🔍 Avvicina alla casa / Tutta la foto» la spegne. Misure e scala non cambiano (solo quanto si vede).
 - **Listino Solaris da BConsole** (16/11/2026, export «export_pro.xls» dell'anagrafica articoli di BConsole): 104 articoli in `prisma/seed-data/solaris_bconsole.json`
   (preparati con scratchpad `export_pro/prepara.py`: esclusi climatizzatori già a listino, voci a 0 €, copie «… copy» e MHPP14RP24P3ST1 a 948.100 €), foto ridotte in
   `public/immagini/solaris-bc/`. Ogni articolo = un modello `SOLBC_<FV|PDC>_<TIPO>_<codice>` (famiglia SOLARIS; gruppi «FOTOVOLTAICO» con sottogruppi kit/pannelli/inverter/

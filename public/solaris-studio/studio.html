@@ -1725,13 +1725,12 @@ function pill(ctx,p,text,u){
   rr(ctx,p[0]-w/2,p[1]-h/2,w,h,h/2); ctx.fillStyle="#F2A71B"; ctx.fill();
   ctx.fillStyle="#3a2400"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(text,p[0],p[1]+u);
 }
-let modoOstacoli=false, ostacoloInCorso=null, inizioOstacolo=null, zoomFalda=false, zoomBox=null;
+let modoOstacoli=false, ostacoloInCorso=null, inizioOstacolo=null, zoomFalda=false, zoomBox=null, zoomMarc=true;
 function impostaZoom(on){
-  zoomFalda=on&&P.corners.length===4; zoomBox=null;
-  const b=$("#zoomFalda"); b.setAttribute("aria-pressed",zoomFalda); b.textContent=zoomFalda?"🔍 Tutta la foto":"🔍 Avvicina la falda";
+  zoomFalda=on&&P.corners.length===4; zoomBox=null; zoomMarc=true; // di nuovo vicino alla casa nella prossima foto
   drawPhoto();
 }
-$("#zoomFalda").addEventListener("click",()=>{ if(P.corners.length<4){ toast("Prima segna i 4 angoli della falda"); return; } impostaZoom(!zoomFalda); });
+$("#zoomFalda").addEventListener("click",()=>{ if(P.corners.length<4){ zoomMarc=!zoomMarc; drawPhoto(); return; } impostaZoom(!zoomFalda); });
 function listaOstacoli(){
   const el=$("#ostacoliLista"), ost=P.ostacoli||[];
   el.hidden=!ost.length;
@@ -1833,10 +1832,22 @@ function drawPhoto(){
       zoomBox={cx:(Math.max(...xs)+Math.min(...xs))/2, cy:(Math.max(...ys)+Math.min(...ys))/2, w:Math.max(lato,minimo), h:Math.max(lato,minimo)}; }
     const z=Math.min(r.width/zoomBox.w,r.height/zoomBox.h);
     fit={s:z,x:r.width/2-zoomBox.cx*z,y:r.height/2-zoomBox.cy*z};
+  } else if(P.corners.length<4&&zoomMarc&&P.mpp&&P.view==="top"){
+    // mentre si segnano gli angoli la foto è avvicinata alla casa (una finestra di ~45 m, come nei programmi di progettazione):
+    // la scala reale resta quella di P.mpp, qui cambia solo quanto si vede. Se la foto è già più piccola, resta intera.
+    const W=P.img.width, H=P.img.height, z0=Math.min(r.width/W,r.height/H), pts=P.corners;
+    let cx=W/2, cy=H/2, metri=45;
+    if(pts.length){ const xs=pts.map(c=>c[0]), ys=pts.map(c=>c[1]); cx=(Math.max(...xs)+Math.min(...xs))/2; cy=(Math.max(...ys)+Math.min(...ys))/2;
+      metri=Math.max(45,Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*P.mpp*2.2); }
+    const z=Math.max(z0,r.height/(metri/P.mpp), r.width/W*0.0), visW=r.width/z, visH=r.height/z;
+    cx=visW<W?Math.min(W-visW/2,Math.max(visW/2,cx)):W/2; cy=visH<H?Math.min(H-visH/2,Math.max(visH/2,cy)):H/2;
+    fit={s:z,x:r.width/2-cx*z,y:r.height/2-cy*z};
   } else {
     const z=Math.min(r.width/P.img.width,r.height/P.img.height);
     fit={s:z,x:(r.width-P.img.width*z)/2,y:(r.height-P.img.height*z)/2};
   }
+  { const vicino=P.corners.length===4?zoomFalda:(zoomMarc&&!!P.mpp&&P.view==="top"); const b=$("#zoomFalda");
+    b.setAttribute("aria-pressed",vicino); b.textContent=vicino?"🔍 Tutta la foto":(P.corners.length<4?"🔍 Avvicina alla casa":"🔍 Avvicina la falda"); }
   const s=fit.s;
   px.drawImage(P.img,fit.x,fit.y,P.img.width*s,P.img.height*s);
   renderOverlay(px,(x,y)=>[fit.x+x*s,fit.y+y*s],1,true,{w:r.width,h:r.height});
