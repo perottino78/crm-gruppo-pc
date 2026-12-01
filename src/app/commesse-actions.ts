@@ -1210,7 +1210,9 @@ export async function aggiungiMaterialeIntervento(formData: FormData) {
   const id = str(formData, "assistenzaId");
   const a = id ? await prisma.assistenza.findUnique({ where: { id } }) : null;
   if (!a) return;
-  const torna = (m: Record<string, string>) => redirect(`/commesse/${a.commessaId}?${new URLSearchParams(m)}#interventi`);
+  // il messaggio va nella scheda dell'intervento, che resta aperta (prima andava nel riquadro del materiale della pratica e
+  // il riquadro degli interventi si chiudeva: sembrava che «Salva» non facesse nulla; Ugo 1/12/2026)
+  const torna = (m: { avviso?: string; fatto?: string }) => redirect(`/commesse/${a.commessaId}?${new URLSearchParams({ int: a.id, ...(m.avviso ? { intErr: m.avviso } : {}), ...(m.fatto ? { intOk: m.fatto, t: String(Date.now()) } : {}) })}#intervento-${a.id}`);
   if (!eAperto(a.stato)) torna({ avviso: "L'intervento è già chiuso." });
   // lista dal listino / articoli / testo libero / angolari / legni (come al «Carica rilievo»), o una sola riga di testo
   let lista: Complemento[] = [];
@@ -1232,8 +1234,8 @@ export async function aggiungiMaterialeIntervento(formData: FormData) {
   }
   await log(a.commessaId, `Intervento n.${a.numero}: materiale aggiunto da ${u.nome} — ${fatti.join("; ")}`);
   revalidatePath(`/commesse/${a.commessaId}`);
-  if (errori.length) torna({ avviso: `Aggiunti ${fatti.length}; non aggiunti: ${errori.join(" · ")}` });
-  torna({ fatto: `Materiale dell'intervento n.${a.numero} aggiunto: lo trova l'ufficio ordini` });
+  if (errori.length) torna({ avviso: `Salvati ${fatti.length} pezzi; NON salvati: ${errori.join(" · ")}`, fatto: `Salvati: ${fatti.join("; ")}` });
+  torna({ fatto: `Materiale dell'intervento n.${a.numero} salvato (${fatti.length} ${fatti.length === 1 ? "pezzo" : "pezzi"}): lo trova l'ufficio ordini` });
 }
 
 /**
