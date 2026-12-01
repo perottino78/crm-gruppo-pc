@@ -16,6 +16,7 @@ const TIPI_AMMESSI = /^(application\/pdf|image\/(jpeg|png|webp|gif|heic|heif)|te
 const PERCORSI: Record<string, (id: string) => string> = {
   CLIENTE: (id) => `/clienti/${id}`, PREVENTIVO: (id) => `/preventivi/${id}`, COMMESSA: (id) => `/commesse/${id}`, ORDINE_FORNITORE: (id) => `/ordini-fornitori/${id}`,
   ARTICOLO: (id) => `/prodotti/articoli/${id}`, BOLLA_ENTRATA: (id) => `/magazzino/bolle/${id}`, FATTURA_ACQUISTO: (id) => `/amministrazione/fatture-acquisto/${id}`, TASK: (id) => `/task/${id}`,
+  ASSISTENZA: () => `/assistenza`,
 };
 
 export async function POST(req: NextRequest) {

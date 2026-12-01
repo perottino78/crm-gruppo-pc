@@ -16,7 +16,8 @@ import { getCurrentUser, isAmministratore } from "@/lib/auth";
 import { avviaFaseFlusso, fattoTask, avanzaDopoIncasso, assicuraFlusso, creaTaskManuale, chiudiTaskFase, avviaRilievoSePronto, dopoIncassoAcconto } from "@/app/flusso-actions";
 import { inviaMailPratica, ringraziaPagamentoAcconto, avvisaCommerciale } from "@/lib/pratica/mail-cliente-server";
 import { mailRilievoFissato, mailPosaFissata, mailPosaCompletata, mailPosaParziale } from "@/lib/pratica/mail-cliente";
-import { tipoValido, nomeIntervento, chiusuraIntervento } from "@/lib/pratica/interventi";
+import { tipoValido, nomeIntervento, chiusuraIntervento, eAperto } from "@/lib/pratica/interventi";
+import { passoDaFaseBC } from "@/lib/pratica/passi";
 import { datiAcquisto } from "@/lib/ordini/server";
 import { percorsoDiCommessa } from "@/lib/progetti/percorso-server";
 import { trovaFasciaPrezzo, trovaBarraPiuVicina } from "@/lib/prezzoPerMisura";
@@ -1199,6 +1200,32 @@ async function apriIntervento(formData: FormData, nomeUtente: string) {
 }
 
 /**
+ * Materiale per un intervento (Ugo 1/12/2026: «materiale e foto devono finire nell'intervento, non nel rilievo del progetto»): una riga del materiale
+ * della pratica legata all'intervento (`RigaOrdine.assistenzaId`). L'ufficio ordini la trova in «Da ordinare» con gli altri, il costo va sul progetto.
+ * Se l'intervento non chiedeva ancora materiale, passa in attesa del materiale e parte il task all'ufficio ordini.
+ */
+export async function aggiungiMaterialeIntervento(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(formData, "assistenzaId");
+  const a = id ? await prisma.assistenza.findUnique({ where: { id } }) : null;
+  if (!a) return;
+  const torna = (m: Record<string, string>) => redirect(`/commesse/${a.commessaId}?${new URLSearchParams(m)}#interventi`);
+  if (!eAperto(a.stato)) torna({ avviso: "L'intervento è già chiuso." });
+  const r = await creaComplemento(a.commessaId, { tipo: "T", descrizione: str(formData, "descrizione") ?? undefined, quantita: str(formData, "quantita") ?? "1", fornitoreId: str(formData, "fornitoreId") ?? undefined, note: str(formData, "note") ?? undefined } as Complemento);
+  if (r.errore) torna({ avviso: r.errore });
+  // la riga appena creata (e i pezzi kit) vanno all'intervento
+  if (r.id) await prisma.rigaOrdine.updateMany({ where: { OR: [{ id: r.id }, { kitDiId: r.id }] }, data: { assistenzaId: a.id } });
+  if (a.stato !== "IN_ATTESA_RICAMBIO" || !a.serveMateriale) {
+    await prisma.assistenza.update({ where: { id: a.id }, data: { serveMateriale: true, stato: "IN_ATTESA_RICAMBIO" } });
+    await apriRiordino(a.commessaId, r.descrizione ?? null, `Intervento n.${a.numero}`, u.nome);
+  }
+  await log(a.commessaId, `Intervento n.${a.numero}: materiale aggiunto da ${u.nome} — ${r.descrizione}`);
+  revalidatePath(`/commesse/${a.commessaId}`);
+  torna({ fatto: `Materiale dell'intervento n.${a.numero} aggiunto: lo trova l'ufficio ordini` });
+}
+
+/**
  * Sopralluogo dal calendario (Ugo 1/12/2026): al rientro chi è andato chiude l'appuntamento aprendo un intervento su un progetto del cliente
  * (assistenza, fine lavori, manutenzione…). Da lì segue la strada di sempre: materiale → ufficio ordini, conferme e arrivo in magazzino,
  * poi il centralino fissa il giorno (calendario), e i costi (materiale, manodopera, costo dell'intervento) restano sul progetto.
@@ -1225,6 +1252,8 @@ export async function interventoDaSopralluogo(formData: FormData) {
   if (!a) return errore("Non sono riuscito ad aprire l'intervento.");
   const esito = `🔧 Intervento n.${a.numero} (${nomeIntervento(a.tipo)}) aperto sul progetto ${c.numero}/${c.anno}: ${cosa}${report ? `. Sopralluogo: ${report}` : ""}`;
   await prisma.appuntamento.update({ where: { id }, data: { stato: "COMPLETATO", esito, commessaId } });
+  // foto e file caricati per questo sopralluogo nella scheda del cliente → nell'intervento, non nel rilievo del progetto
+  await prisma.documento.updateMany({ where: { entita: "CLIENTE", entitaId: app.clienteId, cartella: "Rilievi misura", createdAt: { gte: app.createdAt } }, data: { entita: "ASSISTENZA", entitaId: a.id, cartella: "Foto intervento" } });
   await log(commessaId, `Sopralluogo del ${giorno} chiuso da ${u.nome}: ${esito}`);
   revalidatePath(indietro);
   const msg = a.serveMateriale ? "Intervento aperto: il materiale passa all'ufficio ordini" : a.dataIntervento ? "Intervento aperto e fissato in calendario" : "Intervento aperto: il centralino ha il task per fissarlo";
@@ -1288,7 +1317,8 @@ export async function aggiornaAssistenza(formData: FormData) {
 // si agganciano le fatture BConsole dello stesso progetto (gli incassi arrivano da lì, niente rate automatiche)
 // e la trafila dei task riparte dalla fase scelta (es. «Evasione ordini»).
 const STATO_PER_FASE: Record<string, string> = {
-  ACCETTAZIONE: "IN_ATTESA_ACCONTO", FATT_ACCONTO: "IN_ATTESA_ACCONTO", RILIEVO: "RILIEVO_DA_PROGRAMMARE", ORDINI: "ORDINI", FATT_SALDO: "ORDINI", POSA: "POSA",
+  ACCETTAZIONE: "IN_ATTESA_ACCONTO", FATT_ACCONTO: "IN_ATTESA_ACCONTO", PROGETTO: "IN_ATTESA_ACCONTO", RILIEVO_APP: "RILIEVO_DA_PROGRAMMARE", RILIEVO: "RILIEVO_DA_PROGRAMMARE",
+  ORDINI: "ORDINI", MAGAZZINO: "ORDINI", FATT_SALDO: "ORDINI", POSA_APP: "POSA", POSA: "POSA", KIT: "LAVORI_ESEGUITI",
 };
 
 export async function prendiInCaricoOrdineBC(formData: FormData) {
@@ -1348,8 +1378,13 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
       accontoTipo: finanziamento ? "FINANZIAMENTO" : "ACCONTO", accontoPercentuale: totale > 0 ? Math.round((acconto / totale) * 100) : 0, accontoImporto: Math.round(acconto * 100) / 100,
       accontoIncassato: pagato > 0.5, accontoIncassatoIl: pagato > 0.5 ? new Date() : null, accontoImportoIncassato: pagato > 0.5 ? Math.round(pagato * 100) / 100 : null,
       finanziamentoStato: finanziamento ? "APPROVATO" : null, stato: STATO_PER_FASE[fase] ?? "IN_ATTESA_ACCONTO", ordineBC: d!.numero,
+      // il progetto nasce da solo all'importazione e i passi prima di quello scelto sono già fatti (Ugo 1/12/2026)
+      progettoCreatoIl: new Date(), progettoCreatoDaNome: `${u.nome} (da BConsole)`, inizioBC: passoDaFaseBC(fase),
+      ...(["POSA_APP", "POSA", "KIT"].includes(fase) ? { materialeCompletoIl: new Date(), materialeConfermatoIl: new Date() } : {}),
     },
   });
+  // preso «in posa»: la posa è già in corso, così si chiude subito con «Fine lavori» (finita o parziale → intervento)
+  if (fase === "POSA") await prisma.posa.create({ data: { commessaId: c.id, dataInizio: new Date(), stato: "IN_CORSO", avviataIl: new Date(), note: `Lavoro preso da BConsole già in posa (ordine n. ${d!.numero})` } });
   if (fatture.length) await prisma.fatturaVendita.updateMany({ where: { id: { in: fatture.map((x) => x.id) } }, data: { commessaId: c.id } });
   await prisma.documentoBC.update({ where: { id: d!.id }, data: { commessaId: c.id } });
   await creaFasiStandard(c.id);
@@ -1535,7 +1570,7 @@ const testo = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : nu
  * Crea la riga del complemento: diventa materiale da ordinare al fornitore con il costo previsto; la vendita non cambia.
  * Ritorna l'errore da mostrare (niente riga) oppure la descrizione scritta.
  */
-async function creaComplemento(commessaId: string, x: Complemento): Promise<{ errore?: string; descrizione?: string }> {
+async function creaComplemento(commessaId: string, x: Complemento): Promise<{ errore?: string; descrizione?: string; id?: string }> {
   const q = Math.max(1, Math.round(numero(x.quantita) ?? 1));
   const tipo = testo(x.tipo) ?? "T";
   let fornitoreId = testo(x.fornitoreId);
@@ -1633,7 +1668,7 @@ async function creaComplemento(commessaId: string, x: Complemento): Promise<{ er
   });
   // pezzi della distinta base del prodotto di listino (kit), solo acquisto
   const nKit = await aggiungiKit(commessaId, { id: creata.id, quantita: q, prodottoId: prodottoKit, larghezza: numero(x.larghezza), altezza: numero(x.altezza) });
-  return { descrizione: `${descrizione} × ${q}${forn ? ` (${forn.ragioneSociale})` : ""}${nKit ? ` + ${nKit} pezzi del kit` : ""}` };
+  return { id: creata.id, descrizione: `${descrizione} × ${q}${forn ? ` (${forn.ragioneSociale})` : ""}${nKit ? ` + ${nKit} pezzi del kit` : ""}` };
 }
 
 /** Aggiunge un complemento singolo (fuori dal modulo del rilievo). */

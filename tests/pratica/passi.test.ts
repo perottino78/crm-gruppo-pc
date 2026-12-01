@@ -134,3 +134,20 @@ test("l'incasso si evidenzia solo dopo la fattura di acconto ma resta sempre apr
   assert.equal(passoDaMostrare(passi, corrente, "INCASSO"), "INCASSO", "apribile anche quando non è il suo turno");
   assert.equal(passoDaMostrare(passi, corrente, "SALDO"), "SALDO");
 });
+
+test("presa da BConsole «in posa» (Ugo 1/12/2026): tutti i passi prima sono fatti e si apre la posa", async () => {
+  const { passoDaFaseBC } = await import("../../src/lib/pratica/passi");
+  const r = passiPratica({ ...base, daBConsole: true, inizioBC: passoDaFaseBC("POSA"), posaFissata: true });
+  assert.equal(r.corrente, "POSA");
+  const st = Object.fromEntries(r.passi.map((p) => [p.chiave, p.stato]));
+  for (const k of ["PROGETTO", "BENVENUTO", "FATTURA", "RILIEVO_APP", "RILIEVO", "MATERIALE", "ARRIVO", "POSA_APP"]) assert.equal(st[k], "FATTO", k);
+  assert.equal(passoDaFaseBC("ORDINI"), "MATERIALE");
+  assert.equal(passoDaFaseBC("FATT_ACCONTO"), null);
+  assert.equal(passiPratica({ ...base, daBConsole: true, inizioBC: passoDaFaseBC("ORDINI") }).corrente, "MATERIALE");
+});
+
+test("presa «in posa» con posa parziale e materiale da riordinare: si torna al materiale, non al rilievo", async () => {
+  const { passoDaFaseBC } = await import("../../src/lib/pratica/passi");
+  const r = passiPratica({ ...base, daBConsole: true, inizioBC: passoDaFaseBC("POSA"), interventoFinePosa: true, riordino: { ordinato: false } });
+  assert.equal(r.corrente, "MATERIALE");
+});

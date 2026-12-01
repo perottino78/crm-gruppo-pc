@@ -1,0 +1,51 @@
+// Collaudo: pratica presa da BConsole «in posa» → progetto creato, passi prima chiusi, posa da chiudere, intervento con materiale e foto (Ugo 1/12/2026).
+// DATABASE_URL=postgresql://t:t@localhost:5432/crmtest node --require ./tests/collaudo/registra.cjs --import tsx tests/collaudo/bc-posa-intervento.collaudo.ts
+import { prisma } from "../../src/lib/prisma";
+import { prendiInCaricoOrdineBC, completaPosa, aggiungiMaterialeIntervento } from "../../src/app/commesse-actions";
+import { passiDiCommessa } from "../../src/lib/pratica/passi-server";
+import { puoVedereEntita } from "../../src/lib/documenti/server";
+
+if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
+let ok = 0, ko = 0;
+const verifica = (cond: unknown, nome: string, info?: unknown) => { if (cond) { ok++; console.log("  ✓", nome); } else { ko++; console.log("  ✗", nome, info ?? ""); } };
+const g = globalThis as { __utente?: unknown };
+const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.append(k, v); return f; };
+const dove = async (p: Promise<unknown>) => { try { await p; return null; } catch (e) { const d = (e as { digest?: string }).digest ?? String(e); if (!d.includes("NEXT_REDIRECT")) throw e; return decodeURIComponent(d).replace(/\+/g, " "); } };
+
+async function main() {
+  await prisma.$executeRawUnsafe('TRUNCATE "DocumentoBC","Assistenza","Posa","RigaOrdine","Documento","Scadenza","FatturaVendita","TaskPratica","CommessaEvento","FaseCommessa","Commessa","RigaPreventivo","Preventivo","FlussoFase","Utente","Brand","Cliente" CASCADE');
+  const ugo = await prisma.utente.create({ data: { nome: "Ugo Perottino", email: "ugo@x.it", username: "uperottino", ruolo: "AMMINISTRATORE" } });
+  const brand = await prisma.brand.create({ data: { nome: "P&C" } });
+  const cliente = await prisma.cliente.create({ data: { nome: "Mario Rossi", brandId: brand.id } });
+  await prisma.documentoBC.create({ data: { id: "ORD|5", tipo: "ORDINE", numero: "5/2026", clienteId: cliente.id, clienteNome: "ROSSI MARIO", riferimento: "Serramenti", imponibile: 1000, totale: 1220, righe: [{ dsc: "Finestra 2 ante", qta: 2, imponibile: 1000 }] } });
+  g.__utente = ugo;
+
+  console.log("1. Presa in carico «in posa»");
+  await dove(prendiInCaricoOrdineBC(fd({ docId: "ORD|5", fase: "POSA" })));
+  const c = await prisma.commessa.findFirstOrThrow({ where: { ordineBC: "5/2026" }, include: { pose: true, tasks: true } });
+  verifica(!!c.progettoCreatoIl && c.inizioBC === "POSA", "il progetto nasce da solo e la pratica riparte dalla posa", c);
+  verifica(c.pose.length === 1 && c.pose[0].stato === "IN_CORSO", "posa già in corso, pronta per «Fine lavori»", c.pose);
+  const pp = await passiDiCommessa(c.id);
+  verifica(pp?.corrente === "POSA" && pp.passi.filter((p) => !p.parallelo && p.chiave !== "POSA" && p.chiave !== "KIT").every((p) => p.stato === "FATTO"), "i passi prima sono tutti fatti, il passo attuale è la posa", pp?.passi.map((p) => `${p.chiave}:${p.stato}`));
+  verifica(c.tasks.some((t) => t.faseChiave === "POSA"), "task della posa");
+
+  console.log("2. Fine posa parziale → intervento, materiale e foto nell'intervento");
+  await dove(completaPosa(fd({ posaId: c.pose[0].id, esitoPosa: "PARZIALE", noteFine: "manca una zanzariera" })));
+  const a = await prisma.assistenza.findFirst({ where: { commessaId: c.id } });
+  verifica(a?.tipo === "FINE_POSA", "aperto l'intervento di fine posa", a);
+  const r = await dove(aggiungiMaterialeIntervento(fd({ assistenzaId: a!.id, descrizione: "Zanzariera 80x140 bianca", quantita: "1" })));
+  const riga = await prisma.rigaOrdine.findFirst({ where: { commessaId: c.id, assistenzaId: a!.id } });
+  verifica(riga?.descrizione.includes("Zanzariera") && !riga.ordinato, "materiale dell'intervento nella lista da ordinare della pratica", riga);
+  const a2 = await prisma.assistenza.findUniqueOrThrow({ where: { id: a!.id } });
+  verifica(a2.stato === "IN_ATTESA_RICAMBIO" && a2.serveMateriale, "intervento in attesa del materiale");
+  verifica(!!(await prisma.taskPratica.findFirst({ where: { commessaId: c.id, faseChiave: "ORDINI", completatoIl: null } })), "task all'ufficio ordini", r);
+  const doc = await prisma.documento.create({ data: { entita: "ASSISTENZA", entitaId: a!.id, cartella: "Foto intervento", nome: "foto.webp", mime: "image/webp", dimensione: 3, contenuto: Buffer.from("x") } });
+  const tecnico = await prisma.utente.create({ data: { nome: "Tec", email: "t@x.it", ruolo: "TECNICO" } });
+  verifica(await puoVedereEntita(tecnico, "ASSISTENZA", a!.id), "le foto dell'intervento le vede chi vede la pratica", doc.id);
+  verifica((await prisma.documento.count({ where: { entita: "COMMESSA", entitaId: c.id, cartella: "Rilievi misura" } })) === 0, "niente nel rilievo del progetto");
+
+  console.log(`\n${ok} verifiche superate, ${ko} fallite`);
+  await prisma.$disconnect();
+  if (ko) process.exit(1);
+}
+main().catch(async (e) => { console.error(e); await prisma.$disconnect(); process.exit(1); });
