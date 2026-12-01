@@ -135,6 +135,21 @@ export async function verificaMaterialeCommessa(tx: Tx, commessaId: string, nome
   // dopo una posa parziale per materiale (riordino) serve almeno una riga nuova, arrivata anche lei
   const completo = materialeCompleto(c.righeOrdine) && (!c.riordinoIl || c.righeOrdine.some((r) => r.createdAt >= c.riordinoIl!));
   const nr = numeroCommessa(c);
+  // interventi con il PROPRIO materiale (RigaOrdine.assistenzaId): quando tutte le loro righe sono arrivate tornano da fissare, anche se la
+  // pratica era già «materiale completo» da prima (Ugo 1/12/2026: dopo l'ordine l'intervento non andava avanti)
+  const righeInt = await tx.rigaOrdine.findMany({ where: { commessaId, assistenzaId: { not: null } }, select: { assistenzaId: true, arrivato: true } });
+  if (righeInt.length) {
+    const inAttesaInt = await tx.assistenza.findMany({ where: { commessaId, stato: "IN_ATTESA_RICAMBIO" }, select: { id: true, numero: true, tipo: true } });
+    for (const iv of inAttesaInt) {
+      const sue = righeInt.filter((r) => r.assistenzaId === iv.id);
+      if (!sue.length || !sue.every((r) => r.arrivato)) continue;
+      await tx.assistenza.update({ where: { id: iv.id }, data: { stato: "APERTA" } });
+      await tx.commessaEvento.create({ data: { commessaId, utenteNome: nome, testo: `Intervento n.${iv.numero}: il suo materiale è arrivato in magazzino. Si fissa chi va e il giorno.` } });
+      const titolo = `Fissare l'intervento n.${iv.numero} (${nomeIntervento(iv.tipo).replace(/^\S+ /, "")})`;
+      const giaTask = await tx.taskPratica.findFirst({ where: { commessaId, titolo, completatoIl: null, stato: { notIn: ["COMPLETATO", "ESEGUITO", "ANNULLATO"] } }, select: { id: true } });
+      if (!giaTask) await tx.taskPratica.create({ data: { commessaId, ufficio: "CENTRALINO", titolo, descrizione: `Pratica ${nr} di ${c.cliente.nome}: il materiale dell'intervento è arrivato. Fissa chi va e il giorno (si vede nel calendario).` } });
+    }
+  }
   if (completo && !c.materialeCompletoIl) {
     await tx.commessa.update({ where: { id: commessaId }, data: { materialeCompletoIl: new Date(), riordinoIl: null } });
     await tx.commessaEvento.create({ data: { commessaId, utenteNome: nome, testo: c.riordinoIl ? "Materiale riordinato dopo la posa parziale: tutto arrivato. Si fissa la data per finire il lavoro." : `Materiale completo: tutte le ${c.righeOrdine.length} righe sono arrivate o prelevate. Commessa pronta per saldo e posa.` } });
