@@ -17,6 +17,7 @@ import AvvisoMaterialeDaOrdinare from "@/components/commesse/AvvisoMaterialeDaOr
 import OrdiniPerFornitore from "@/components/commesse/OrdiniPerFornitore";
 import MaterialeCommessa from "@/components/magazzino/MaterialeCommessa";
 import Documenti from "@/components/documenti/Documenti";
+import MaterialeIntervento from "@/components/commesse/MaterialeIntervento";
 import { soloAttivi } from "@/lib/utenti/stato";
 import { puoGestireOrdini, puoModuloRilievo, EMAIL_ORDINI } from "@/lib/ordini/server";
 import { creaOrdineDaRighe, impostaFornitoreRiga } from "@/app/ordini-actions";
@@ -150,6 +151,8 @@ export default async function CommessaPage({ params, searchParams }: { params: P
   const haAcquistiTotali = c.costiManuali.some((m) => m.categoria === "ACQUISTO_MATERIALE");
   const totaleAcquisti = c.costiManuali.filter((m) => m.categoria === "ACQUISTO_MATERIALE").reduce((t, m) => t + m.importo, 0);
   const fornitoriLista = fornitori.map((f) => ({ id: f.id, ragioneSociale: f.ragioneSociale }));
+  // file del rilievo del progetto, da consultare quando si ordina il materiale di un intervento (Ugo 1/12/2026)
+  const fileRilievoProgetto = c.assistenze.length ? await prisma.documento.findMany({ where: { entita: "COMMESSA", entitaId: c.id, cartella: { in: ["Rilievi misura", "Foto rilievi", "Schede produzione"] } }, select: { id: true, nome: true, cartella: true }, orderBy: { createdAt: "asc" } }) : [];
   // modulo del fornitore al «Carica rilievo» (Ugo 20/11/2026): modelli, legno e angolari già nel materiale, schede già salvate
   const mostraModulo = puoModuloRilievo(utente, c.rilievi.map((x) => x.tecnicoId)) && c.rilievi.some((x) => x.stato !== "ANNULLATO");
   const fornitoriModulo = [...new Map([
@@ -1291,7 +1294,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
               {(() => {
                 const mat = c.righeOrdine.filter((r) => r.assistenzaId === a.id);
                 return (
-                  <details className="mt-2 rounded border border-neutral-200 bg-white/70 px-2 py-1.5" open={eAperto(a.stato) && (mat.some((r) => !r.ordinato) || false)}>
+                  <details className="mt-2 rounded border border-neutral-200 bg-white/70 px-2 py-1.5" open={eAperto(a.stato)}>
                     <summary className="cursor-pointer text-xs font-bold text-neutral-800">📦 Materiale ({mat.length}) e 📷 foto dell&apos;intervento</summary>
                     {mat.length > 0 && (
                       <ul className="mt-2 space-y-0.5 text-xs text-neutral-900">
@@ -1300,14 +1303,16 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                         ))}
                       </ul>
                     )}
-                    {eAperto(a.stato) && (
-                      <form action={aggiungiMaterialeIntervento} className="mt-2 flex flex-wrap items-end gap-2">
-                        <input type="hidden" name="assistenzaId" value={a.id} />
-                        <input name="descrizione" required placeholder="Materiale da ordinare, es. guarnizione 10 mm 3 m" className={`${inp} flex-1 min-w-48`} />
-                        <input name="quantita" defaultValue="1" inputMode="numeric" className={`${inp} w-16`} aria-label="Quantità" />
-                        <select name="fornitoreId" defaultValue="" className={`${inp} max-w-52`}><option value="">Fornitore…</option>{fornitoriLista.map((f) => <option key={f.id} value={f.id}>{f.ragioneSociale}</option>)}</select>
-                        <button className="btn-3d btn-3d-amber text-xs px-3 py-1.5">➕ Aggiungi materiale</button>
-                      </form>
+                    {eAperto(a.stato) && <MaterialeIntervento azione={aggiungiMaterialeIntervento} assistenzaId={a.id} brandId={c.brandId} fornitori={fornitoriLista} />}
+                    {(fileRilievoProgetto.length > 0 || c.rilievi.some((r) => r.allegati.length)) && (
+                      <details className="mt-2 rounded border border-sky-200 bg-sky-50/50 px-2 py-1.5">
+                        <summary className="cursor-pointer text-xs font-bold text-sky-900">📏 Rilievo, misure e moduli del progetto (da consultare per ordinare)</summary>
+                        <ul className="mt-1 space-y-0.5 text-xs">
+                          {c.rilievi.filter((r) => r.misure).map((r) => <li key={r.id} className="whitespace-pre-line text-neutral-800"><b>Misure del rilievo{r.dataOra ? ` del ${r.dataOra.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}` : ""}:</b> {r.misure}</li>)}
+                          {c.rilievi.flatMap((r) => r.allegati).map((f) => <li key={f.id}><a href={`/api/foto/rilievo/${f.id}`} target="_blank" rel="noreferrer" className="text-blue-800 underline">📎 {f.nome ?? "file del rilievo"}</a></li>)}
+                          {fileRilievoProgetto.map((d) => <li key={d.id}><a href={`/api/documenti/${d.id}`} target="_blank" rel="noreferrer" className="text-blue-800 underline">📁 {d.cartella} · {d.nome}</a></li>)}
+                        </ul>
+                      </details>
                     )}
                     <p className="mt-1 text-[11px] text-neutral-600">Il materiale va all&apos;ufficio ordini con quello della pratica (ordine, conferma, arrivo in magazzino) e il costo resta sul progetto.</p>
                     <div className="mt-2"><Documenti entita="ASSISTENZA" entitaId={a.id} titolo="Foto e file dell'intervento" /></div>

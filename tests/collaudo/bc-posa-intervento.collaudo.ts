@@ -39,6 +39,10 @@ async function main() {
   const a2 = await prisma.assistenza.findUniqueOrThrow({ where: { id: a!.id } });
   verifica(a2.stato === "IN_ATTESA_RICAMBIO" && a2.serveMateriale, "intervento in attesa del materiale");
   verifica(!!(await prisma.taskPratica.findFirst({ where: { commessaId: c.id, faseChiave: "ORDINI", completatoIl: null } })), "task all'ufficio ordini", r);
+  // dal listino come al rilievo: più righe insieme, anche testo libero
+  await dove(aggiungiMaterialeIntervento(fd({ assistenzaId: a!.id, complementi: JSON.stringify([{ tipo: "T", descrizione: "Guarnizione 10 mm", quantita: "3" }, { tipo: "T", descrizione: "Maniglia bianca", quantita: "1" }]) })));
+  verifica((await prisma.rigaOrdine.count({ where: { assistenzaId: a!.id } })) === 3, "lista dal listino: tutte le righe vanno all'intervento");
+  verifica((await prisma.taskPratica.count({ where: { commessaId: c.id, faseChiave: "ORDINI", completatoIl: null } })) === 1, "un solo task all'ufficio ordini");
   const doc = await prisma.documento.create({ data: { entita: "ASSISTENZA", entitaId: a!.id, cartella: "Foto intervento", nome: "foto.webp", mime: "image/webp", dimensione: 3, contenuto: Buffer.from("x") } });
   const tecnico = await prisma.utente.create({ data: { nome: "Tec", email: "t@x.it", ruolo: "TECNICO" } });
   verifica(await puoVedereEntita(tecnico, "ASSISTENZA", a!.id), "le foto dell'intervento le vede chi vede la pratica", doc.id);

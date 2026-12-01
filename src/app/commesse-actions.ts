@@ -1212,16 +1212,27 @@ export async function aggiungiMaterialeIntervento(formData: FormData) {
   if (!a) return;
   const torna = (m: Record<string, string>) => redirect(`/commesse/${a.commessaId}?${new URLSearchParams(m)}#interventi`);
   if (!eAperto(a.stato)) torna({ avviso: "L'intervento è già chiuso." });
-  const r = await creaComplemento(a.commessaId, { tipo: "T", descrizione: str(formData, "descrizione") ?? undefined, quantita: str(formData, "quantita") ?? "1", fornitoreId: str(formData, "fornitoreId") ?? undefined, note: str(formData, "note") ?? undefined } as Complemento);
-  if (r.errore) torna({ avviso: r.errore });
-  // la riga appena creata (e i pezzi kit) vanno all'intervento
-  if (r.id) await prisma.rigaOrdine.updateMany({ where: { OR: [{ id: r.id }, { kitDiId: r.id }] }, data: { assistenzaId: a.id } });
+  // lista dal listino / articoli / testo libero / angolari / legni (come al «Carica rilievo»), o una sola riga di testo
+  let lista: Complemento[] = [];
+  try { const raw = str(formData, "complementi"); if (raw) lista = JSON.parse(raw); } catch { lista = []; }
+  if (!lista.length && str(formData, "descrizione")) lista = [{ tipo: "T", descrizione: str(formData, "descrizione") ?? undefined, quantita: str(formData, "quantita") ?? "1", fornitoreId: str(formData, "fornitoreId") ?? undefined } as Complemento];
+  if (!lista.length) torna({ avviso: "Scegli il materiale dal listino o scrivilo." });
+  const fatti: string[] = [], errori: string[] = [];
+  for (const x of lista) {
+    const r = await creaComplemento(a.commessaId, x);
+    if (r.errore) { errori.push(r.errore); continue; }
+    // la riga appena creata (e i pezzi kit) vanno all'intervento
+    if (r.id) await prisma.rigaOrdine.updateMany({ where: { OR: [{ id: r.id }, { kitDiId: r.id }] }, data: { assistenzaId: a.id } });
+    if (r.descrizione) fatti.push(r.descrizione);
+  }
+  if (!fatti.length) torna({ avviso: errori.join(" · ") || "Nessun materiale aggiunto." });
   if (a.stato !== "IN_ATTESA_RICAMBIO" || !a.serveMateriale) {
     await prisma.assistenza.update({ where: { id: a.id }, data: { serveMateriale: true, stato: "IN_ATTESA_RICAMBIO" } });
-    await apriRiordino(a.commessaId, r.descrizione ?? null, `Intervento n.${a.numero}`, u.nome);
+    await apriRiordino(a.commessaId, fatti.join("; "), `Intervento n.${a.numero}`, u.nome);
   }
-  await log(a.commessaId, `Intervento n.${a.numero}: materiale aggiunto da ${u.nome} — ${r.descrizione}`);
+  await log(a.commessaId, `Intervento n.${a.numero}: materiale aggiunto da ${u.nome} — ${fatti.join("; ")}`);
   revalidatePath(`/commesse/${a.commessaId}`);
+  if (errori.length) torna({ avviso: `Aggiunti ${fatti.length}; non aggiunti: ${errori.join(" · ")}` });
   torna({ fatto: `Materiale dell'intervento n.${a.numero} aggiunto: lo trova l'ufficio ordini` });
 }
 
