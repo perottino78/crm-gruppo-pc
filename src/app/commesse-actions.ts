@@ -1148,11 +1148,17 @@ async function chiudiTaskFissare(commessaId: string, numero: number, tipo: strin
 export async function creaAssistenza(formData: FormData) {
   const u = await getCurrentUser();
   if (!u) redirect("/login");
+  await apriIntervento(formData, u.nome);
+}
+
+/** Apre un intervento del progetto (usato dalla pratica e dal sopralluogo del calendario). */
+async function apriIntervento(formData: FormData, nomeUtente: string) {
+  const u = { nome: nomeUtente };
   const commessaId = str(formData, "commessaId");
   const descrizione = str(formData, "descrizione");
-  if (!commessaId || !descrizione) return;
+  if (!commessaId || !descrizione) return null;
   const c = await prisma.commessa.findUnique({ where: { id: commessaId }, include: { pose: true } });
-  if (!c) return;
+  if (!c) return null;
   const fine = c.pose.filter((p) => p.completataIl).map((p) => p.completataIl as Date).sort((x, y) => y.getTime() - x.getTime())[0];
   let inGaranzia = true;
   if (fine) {
@@ -1189,6 +1195,40 @@ export async function creaAssistenza(formData: FormData) {
   revalidatePath(`/commesse/${commessaId}`);
   revalidatePath("/assistenza");
   revalidatePath("/calendario");
+  return a;
+}
+
+/**
+ * Sopralluogo dal calendario (Ugo 1/12/2026): al rientro chi è andato chiude l'appuntamento aprendo un intervento su un progetto del cliente
+ * (assistenza, fine lavori, manutenzione…). Da lì segue la strada di sempre: materiale → ufficio ordini, conferme e arrivo in magazzino,
+ * poi il centralino fissa il giorno (calendario), e i costi (materiale, manodopera, costo dell'intervento) restano sul progetto.
+ */
+export async function interventoDaSopralluogo(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(formData, "id");
+  const commessaId = str(formData, "commessaId");
+  const cosa = str(formData, "descrizione");
+  const indietro = `/calendario/appuntamento/${id}`;
+  const errore = (m: string) => redirect(`${indietro}?msg=${encodeURIComponent(m)}#intervento`);
+  if (!id) return;
+  const app = await prisma.appuntamento.findUnique({ where: { id } });
+  if (!app) return;
+  if (!commessaId) return errore("Scegli il progetto a cui collegare l'intervento.");
+  if (!cosa) return errore("Scrivi cosa c'è da fare.");
+  const c = await prisma.commessa.findUnique({ where: { id: commessaId }, select: { id: true, clienteId: true, numero: true, anno: true } });
+  if (!c || c.clienteId !== app.clienteId) return errore("Il progetto scelto non è di questo cliente.");
+  const giorno = app.dataOra.toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "numeric", year: "numeric" });
+  const report = str(formData, "report");
+  formData.set("descrizione", `${cosa} (dal sopralluogo del ${giorno}${report ? `: ${report}` : ""})`);
+  const a = await apriIntervento(formData, u.nome);
+  if (!a) return errore("Non sono riuscito ad aprire l'intervento.");
+  const esito = `🔧 Intervento n.${a.numero} (${nomeIntervento(a.tipo)}) aperto sul progetto ${c.numero}/${c.anno}: ${cosa}${report ? `. Sopralluogo: ${report}` : ""}`;
+  await prisma.appuntamento.update({ where: { id }, data: { stato: "COMPLETATO", esito, commessaId } });
+  await log(commessaId, `Sopralluogo del ${giorno} chiuso da ${u.nome}: ${esito}`);
+  revalidatePath(indietro);
+  const msg = a.serveMateriale ? "Intervento aperto: il materiale passa all'ufficio ordini" : a.dataIntervento ? "Intervento aperto e fissato in calendario" : "Intervento aperto: il centralino ha il task per fissarlo";
+  redirect(`/commesse/${commessaId}?fatto=${encodeURIComponent(msg)}#interventi`);
 }
 
 export async function aggiornaAssistenza(formData: FormData) {
