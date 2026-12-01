@@ -1,7 +1,8 @@
 // Collaudo: pratica presa da BConsole «in posa» → progetto creato, passi prima chiusi, posa da chiudere, intervento con materiale e foto (Ugo 1/12/2026).
 // DATABASE_URL=postgresql://t:t@localhost:5432/crmtest node --require ./tests/collaudo/registra.cjs --import tsx tests/collaudo/bc-posa-intervento.collaudo.ts
 import { prisma } from "../../src/lib/prisma";
-import { prendiInCaricoOrdineBC, completaPosa, aggiungiMaterialeIntervento } from "../../src/app/commesse-actions";
+import { verificaMaterialeCommessa } from "../../src/lib/magazzino/server";
+import { prendiInCaricoOrdineBC, completaPosa, aggiungiMaterialeIntervento, togliMaterialeIntervento } from "../../src/app/commesse-actions";
 import { passiDiCommessa } from "../../src/lib/pratica/passi-server";
 import { puoVedereEntita } from "../../src/lib/documenti/server";
 
@@ -43,6 +44,21 @@ async function main() {
   await dove(aggiungiMaterialeIntervento(fd({ assistenzaId: a!.id, complementi: JSON.stringify([{ tipo: "T", descrizione: "Guarnizione 10 mm", quantita: "3" }, { tipo: "T", descrizione: "Maniglia bianca", quantita: "1" }]) })));
   verifica((await prisma.rigaOrdine.count({ where: { assistenzaId: a!.id } })) === 3, "lista dal listino: tutte le righe vanno all'intervento");
   verifica((await prisma.taskPratica.count({ where: { commessaId: c.id, faseChiave: "ORDINI", completatoIl: null } })) === 1, "un solo task all'ufficio ordini");
+  // salvato tante volte per errore: doppioni e «togli» (Ugo 1/12/2026, 100 angolari)
+  for (let i = 0; i < 3; i++) await dove(aggiungiMaterialeIntervento(fd({ assistenzaId: a!.id, complementi: JSON.stringify([{ tipo: "T", descrizione: "Guarnizione 10 mm", quantita: "3" }]) })));
+  verifica((await prisma.rigaOrdine.count({ where: { assistenzaId: a!.id } })) === 6, "dopo salvataggi ripetuti ci sono i doppioni");
+  await dove(togliMaterialeIntervento(fd({ assistenzaId: a!.id, modo: "doppioni" })));
+  verifica((await prisma.rigaOrdine.count({ where: { assistenzaId: a!.id } })) === 3, "«togli i doppioni» tiene una riga per tipo");
+  const man = await prisma.rigaOrdine.findFirstOrThrow({ where: { assistenzaId: a!.id, descrizione: { contains: "Maniglia" } } });
+  await dove(togliMaterialeIntervento(fd({ assistenzaId: a!.id, rigaId: man.id })));
+  verifica((await prisma.rigaOrdine.count({ where: { assistenzaId: a!.id } })) === 2, "«togli» una riga");
+  // ordinata e arrivata: l'intervento torna da fissare anche se la pratica era già «materiale completo»
+  await prisma.commessa.update({ where: { id: c.id }, data: { materialeCompletoIl: new Date() } });
+  await prisma.rigaOrdine.updateMany({ where: { commessaId: c.id }, data: { ordinato: true, arrivato: true } });
+  await prisma.$transaction(async (tx) => { await verificaMaterialeCommessa(tx, c.id, "Collaudo"); });
+  const a3 = await prisma.assistenza.findUniqueOrThrow({ where: { id: a!.id } });
+  verifica(a3.stato === "APERTA", "materiale arrivato: l'intervento torna da fissare", a3.stato);
+  verifica(!!(await prisma.taskPratica.findFirst({ where: { commessaId: c.id, ufficio: "CENTRALINO", titolo: { contains: "Fissare l'intervento" }, completatoIl: null } })), "task al centralino per fissarlo");
   const doc = await prisma.documento.create({ data: { entita: "ASSISTENZA", entitaId: a!.id, cartella: "Foto intervento", nome: "foto.webp", mime: "image/webp", dimensione: 3, contenuto: Buffer.from("x") } });
   const tecnico = await prisma.utente.create({ data: { nome: "Tec", email: "t@x.it", ruolo: "TECNICO" } });
   verifica(await puoVedereEntita(tecnico, "ASSISTENZA", a!.id), "le foto dell'intervento le vede chi vede la pratica", doc.id);

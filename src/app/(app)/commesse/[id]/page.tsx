@@ -74,6 +74,7 @@ import {
   caricaFotoPosa,
   completaPosa,
   aggiungiMaterialeIntervento,
+  togliMaterialeIntervento,
   registraSaldo,
   annullaSaldo,
   confermaGiornoPosa,
@@ -1298,10 +1299,43 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                 return (
                   <details className="mt-2 rounded border border-neutral-200 bg-white/70 px-2 py-1.5" open={eAperto(a.stato)}>
                     <summary className="cursor-pointer text-xs font-bold text-neutral-800">📦 Materiale ({mat.length}) e 📷 foto dell&apos;intervento</summary>
+                    {mat.length > 0 && (() => {
+                      const daOrd = mat.filter((r) => !r.ordinato).length;
+                      const inAttesa = mat.filter((r) => r.ordinato && !r.arrivato && r.ordineFornitore?.stato === "INVIATO").length;
+                      const confermati = mat.filter((r) => r.ordinato && !r.arrivato && r.ordineFornitore && r.ordineFornitore.stato !== "INVIATO").length;
+                      const arrivati = mat.filter((r) => r.arrivato).length;
+                      const doppioni = (() => { const v = new Set<string>(); let n = 0; for (const r of mat.filter((x) => !x.ordinato)) { const k = `${r.descrizione}|${r.fornitoreId ?? ""}|${r.costoPrevisto ?? ""}`; if (v.has(k)) n++; else v.add(k); } return n; })();
+                      const prossimo = daOrd > 0 ? "L’ufficio ordini deve ordinarlo (fornitore per fornitore)." : inAttesa > 0 ? "Aspettiamo la conferma del fornitore." : confermati > 0 ? "Confermato: aspettiamo che arrivi in magazzino." : arrivati === mat.length ? "Tutto arrivato: fissa chi va e il giorno qui sotto." : "";
+                      const passo = (n: number, t: string, c: string) => <span className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${n ? c : "border-neutral-200 bg-neutral-50 text-neutral-500"}`}>{t}: {n}</span>;
+                      return (
+                        <div className="mt-2 rounded border border-neutral-200 bg-neutral-50 p-2">
+                          <p className="text-[11px] font-bold text-neutral-800">Strada del materiale</p>
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                            {passo(daOrd, "1 · Da ordinare", "border-amber-300 bg-amber-50 text-amber-900")}<span className="text-neutral-400">→</span>
+                            {passo(inAttesa, "2 · In attesa di conferma", "border-purple-300 bg-purple-50 text-purple-900")}<span className="text-neutral-400">→</span>
+                            {passo(confermati, "3 · Confermato", "border-blue-300 bg-blue-50 text-blue-900")}<span className="text-neutral-400">→</span>
+                            {passo(arrivati, "4 · Arrivato", "border-green-300 bg-green-50 text-green-900")}<span className="text-neutral-400">→</span>
+                            <span className="rounded border border-neutral-200 bg-white px-1.5 py-0.5 text-[11px] font-bold text-neutral-700">5 · Si fissa il giorno e si chiude con il report</span>
+                          </div>
+                          {prossimo && <p className="mt-1 text-xs font-semibold text-neutral-900">👉 {prossimo}</p>}
+                          <div className="mt-1 flex flex-wrap gap-2 text-xs">
+                            <a href={`/commesse/${c.id}?passo=MATERIALE#materiale-pratica`} className="text-blue-800 underline">📦 Vai a ordinare, confermare e segnare gli arrivi</a>
+                            {eAperto(a.stato) && daOrd > 0 && doppioni > 0 && (
+                              <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="doppioni" /><button className="rounded border border-red-300 bg-white px-1.5 font-bold text-red-800 hover:bg-red-50">🧹 Togli i doppioni ({doppioni}) e tieni una riga per tipo</button></form>
+                            )}
+                            {eAperto(a.stato) && daOrd > 0 && (
+                              <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="tutto" /><button className="rounded border border-red-300 bg-white px-1.5 font-bold text-red-800 hover:bg-red-50">🗑 Togli tutto il materiale da ordinare ({daOrd})</button></form>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     {mat.length > 0 && (
                       <ul className="mt-2 space-y-0.5 text-xs text-neutral-900">
                         {mat.map((r) => (
-                          <li key={r.id}>• {r.descrizione} × {r.quantita}{r.fornitoreNome ? ` · ${r.fornitoreNome}` : ""} · <b className={r.arrivato ? "text-green-800" : r.ordinato ? "text-purple-800" : "text-amber-800"}>{r.arrivato ? "arrivato" : r.ordinato ? `ordinato${r.ordineFornitore ? ` (${r.ordineFornitore.numero}/${r.ordineFornitore.anno})` : ""}` : "da ordinare"}</b>{r.costoPrevisto ? ` · costo ${r.costoPrevisto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}` : ""}</li>
+                          <li key={r.id}>• {r.descrizione} × {r.quantita}{r.fornitoreNome ? ` · ${r.fornitoreNome}` : ""} · <b className={r.arrivato ? "text-green-800" : r.ordinato ? "text-purple-800" : "text-amber-800"}>{r.arrivato ? "arrivato" : r.ordinato ? `ordinato${r.ordineFornitore ? ` (${r.ordineFornitore.numero}/${r.ordineFornitore.anno})` : ""}` : "da ordinare"}</b>{r.costoPrevisto ? ` · costo ${r.costoPrevisto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}` : ""}{eAperto(a.stato) && !r.ordinato && (
+                            <form action={togliMaterialeIntervento} className="ml-2 inline"><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="rigaId" value={r.id} /><button className="rounded border border-red-300 bg-white px-1.5 text-[11px] font-bold text-red-800 hover:bg-red-50" title="Togli questa riga">🗑 Togli</button></form>
+                          )}</li>
                         ))}
                       </ul>
                     )}

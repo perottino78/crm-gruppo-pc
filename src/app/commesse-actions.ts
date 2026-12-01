@@ -1239,6 +1239,36 @@ export async function aggiungiMaterialeIntervento(formData: FormData) {
 }
 
 /**
+ * Toglie materiale ancora «da ordinare» da un intervento (Ugo 1/12/2026: salvato tante volte per errore, «non ho il pulsante cancella»).
+ * `rigaId` = una riga; `modo` = "doppioni" (tiene una riga per descrizione e fornitore) o "tutto" (tutte le non ordinate).
+ * Le righe già ordinate non si toccano.
+ */
+export async function togliMaterialeIntervento(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(formData, "assistenzaId");
+  const a = id ? await prisma.assistenza.findUnique({ where: { id } }) : null;
+  if (!a) return;
+  const modo = str(formData, "modo") ?? "riga";
+  const righe = await prisma.rigaOrdine.findMany({ where: { assistenzaId: a.id, ordinato: false }, orderBy: { createdAt: "asc" } });
+  let daTogliere: string[] = [];
+  if (modo === "tutto") daTogliere = righe.map((r) => r.id);
+  else if (modo === "doppioni") {
+    const viste = new Set<string>();
+    for (const r of righe) { const k = `${r.descrizione}|${r.fornitoreId ?? ""}|${r.costoPrevisto ?? ""}`; if (viste.has(k)) daTogliere.push(r.id); else viste.add(k); }
+  } else { const r = righe.find((x) => x.id === str(formData, "rigaId")); if (r) daTogliere = [r.id]; }
+  let n = 0;
+  if (daTogliere.length) {
+    const r = await prisma.rigaOrdine.deleteMany({ where: { assistenzaId: a.id, ordinato: false, OR: [{ id: { in: daTogliere } }, { kitDiId: { in: daTogliere } }] } });
+    n = r.count;
+    await log(a.commessaId, `Intervento n.${a.numero}: ${u.nome} ha tolto ${n} ${n === 1 ? "riga" : "righe"} di materiale (${modo === "tutto" ? "tutto il da ordinare" : modo === "doppioni" ? "doppioni" : "una riga"}).`);
+  }
+  revalidatePath(`/commesse/${a.commessaId}`);
+  const m = n ? `Tolte ${n} ${n === 1 ? "riga" : "righe"} di materiale` : "Niente da togliere (le righe già ordinate non si toccano)";
+  redirect(`/commesse/${a.commessaId}?${new URLSearchParams({ int: a.id, intOk: m, t: String(Date.now()) })}#intervento-${a.id}`);
+}
+
+/**
  * Sopralluogo dal calendario (Ugo 1/12/2026): al rientro chi è andato chiude l'appuntamento aprendo un intervento su un progetto del cliente
  * (assistenza, fine lavori, manutenzione…). Da lì segue la strada di sempre: materiale → ufficio ordini, conferme e arrivo in magazzino,
  * poi il centralino fissa il giorno (calendario), e i costi (materiale, manodopera, costo dell'intervento) restano sul progetto.
