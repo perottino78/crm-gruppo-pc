@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solaris Studio — progettazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/solaris-studio/vendor/leaflet-1.9.4/leaflet.css">
+<script src="/solaris-studio/vendor/leaflet-1.9.4/leaflet.js"></script>
+<style>
+/* Solaris Studio per il computer: stessa base dati e stessi calcoli della versione iPad (motore.js), impaginazione da progettazione */
+:root{
+  --ink:#13233D; --muted:#5B6B82; --line:#DCE3EC; --line2:#E9EEF4; --bg:#F3F6FA; --surface:#FFFFFF; --surface2:#F7F9FC;
+  --sun:#F2A71B; --sunSoft:#FDF1D8; --sunInk:#7A4A00; --panel:#1D4F91; --panelSoft:#E3ECF8;
+  --save:#1F8A5B; --saveSoft:#DDF2E7; --cost:#C8553D; --costSoft:#F8E3DE; --nav:#0F1E35;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Figtree,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);height:100vh}
+
+/* barra in alto */
+.top{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.marchio{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:.2px}
+.marchio small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:0}
+.sep{width:1px;height:26px;background:var(--line)}
+.cliTop{font-weight:600}
+.cliTop small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.spazio{flex:1}
+.stato{font-size:12px;color:var(--muted);min-width:90px;text-align:right}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface2);border-color:#c7d2e0}
+.btn.pri{background:var(--panel);border-color:var(--panel);color:#fff}
+.btn.pri:hover{background:#163f75}
+.btn.sun{background:var(--sun);border-color:#d9900c;color:#1b1300}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.pic{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* colonna sinistra */
+.lato{background:var(--nav);color:#dfe7f2;display:flex;flex-direction:column;overflow:auto}
+.passi{padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.passo{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:0;background:transparent;color:#c9d4e3;text-align:left;width:100%}
+.passo b{width:22px;height:22px;border-radius:50%;border:1.5px solid #4a5d7a;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.passo span small{display:block;font-size:11px;color:#8193ad;margin-top:1px}
+.passo:hover{background:rgba(255,255,255,.06)}
+.passo.on{background:rgba(242,167,27,.14);color:#fff}
+.passo.on b{background:var(--sun);border-color:var(--sun);color:#1b1300}
+.riass{margin:6px 12px 14px;border-top:1px solid #23344f;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.riass h4{margin:0 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#8193ad;font-weight:700}
+.rv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.rv span{color:#9fb0c7}
+.rv b{color:#fff;font-weight:700;white-space:nowrap}
+.rv.big b{font-size:16px;color:var(--sun)}
+.rv.verde b{color:#6fd19f}
+.piedeLato{margin-top:auto;padding:12px;font-size:11px;color:#6f819b;line-height:1.4}
+
+/* area di lavoro */
+.main{overflow:auto;position:relative}
+.pagina{padding:22px 26px 40px;max-width:1280px}
+.pagina h1{font-size:22px;margin:0 0 4px}
+.pagina .sotto{color:var(--muted);margin:0 0 18px}
+.griglia{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 small{font-weight:500;color:var(--muted);font-size:12px}
+label.l{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:500}
+.card h3+label.l,.sez h5+label.l{margin-top:0}
+.in{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.in:focus{outline:2px solid #b8d0ef;border-color:var(--panel)}
+.u{position:relative}.u .in{padding-right:58px}.u em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--muted);pointer-events:none}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.seg.pieno{display:flex}.seg.pieno button{flex:1}
+.nota{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
+.avv{font-size:12px;border-radius:8px;padding:8px 10px;margin-top:10px;line-height:1.4}
+.avv.ok{background:var(--saveSoft);color:#155f3f}.avv.warn{background:#FFF4DB;color:#7a5200}.avv.info{background:var(--panelSoft);color:#173f74}
+.zona{display:flex;gap:4px;margin-top:6px}.zona div{flex:1;text-align:center;border-radius:6px;padding:4px 0;font-weight:700;font-size:12px;color:#fff;opacity:.25}.zona div.on{opacity:1}
+.mini{height:300px;border-radius:8px;border:1px solid var(--line)}
+
+/* progettazione tetto */
+.editor{position:absolute;inset:0;display:grid;grid-template-columns:250px minmax(0,1fr) 290px;grid-template-rows:48px minmax(0,1fr)}
+.barraEd{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.barraEd .btn{padding:6px 10px}
+.barraEd .cerca{display:flex;gap:6px;margin-left:8px}
+.barraEd .cerca .in{width:260px;padding:6px 9px}
+.livelli,.prop{background:var(--surface);overflow:auto}
+.livelli{border-right:1px solid var(--line)}
+.prop{border-left:1px solid var(--line)}
+.sez{padding:12px 14px;border-bottom:1px solid var(--line2)}
+.sez h5{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.liv{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:13px}
+.liv:hover{background:var(--surface2)}
+.liv.sel{background:var(--sunSoft);box-shadow:inset 0 0 0 1px #f0c56a}
+.liv i{width:10px;height:10px;border-radius:2px;flex:none}
+.liv .n{flex:1;min-width:0}
+.liv .n small{display:block;color:var(--muted);font-size:11px}
+.liv .x{border:0;background:transparent;color:#9aa8ba;font-size:15px;padding:0 2px}
+.liv .x:hover{color:var(--cost)}
+.vuoto{color:var(--muted);font-size:13px;padding:4px 0}
+#mappa{width:100%;height:100%}
+.mapWrap{position:relative;min-height:0}
+.cont{position:absolute;right:12px;top:12px;z-index:500;background:#fff;border-radius:9px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;gap:18px}
+.cont div{font-size:11px;color:var(--muted)}.cont b{display:block;font-size:17px;color:var(--ink)}
+.suggerimento{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(15,30,53,.86);color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;max-width:60%;pointer-events:none}
+.leaflet-container{background:#dfe5ec;font-family:inherit}
+.modulo-lbl{background:transparent;border:0}
+
+/* simulazione */
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:22px;margin-top:4px;white-space:nowrap}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.kpi .evid{background:var(--save);border-color:var(--save)}.kpi .evid span,.kpi .evid b,.kpi .evid small{color:#fff}
+.fascia{background:var(--ink);color:#fff;border-radius:var(--r);padding:14px 18px;margin-bottom:16px;font-size:15px;line-height:1.5}
+.fascia b{color:var(--sun)}
+.bollette{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bol{border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.bol>span{font-size:12px;color:var(--muted)}.bol>b{display:block;font-size:22px;margin:4px 0 2px}
+.bol.oggi>b{color:var(--cost)}.bol.pv>b{color:var(--panel)}.bol.bt>b{color:var(--save)}
+.bol .barra{height:6px;border-radius:3px;background:var(--line2);margin-top:8px;overflow:hidden}.bol .barra i{display:block;height:100%}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+table.t th{color:var(--muted);font-weight:600;font-size:12px;background:var(--surface2);position:sticky;top:0}
+table.t td:first-child,table.t th:first-child{text-align:left}
+table.t tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+table.t tr.neg td{color:var(--save)}
+.pos{color:var(--save);font-weight:600}.negv{color:var(--cost);font-weight:600}
+.scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ene{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ene div{background:var(--surface2);border-radius:8px;padding:9px 11px}.ene span{font-size:11px;color:var(--muted)}.ene b{display:block;font-size:16px}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;margin-bottom:6px;font-size:13px;cursor:pointer}
+.chk input{margin-top:2px}
+.add{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:13px}
+.add.on{border-color:var(--save);background:var(--saveSoft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;z-index:2000;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.solaLettura .modifica{pointer-events:none;opacity:.6}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!-- dati del progetto: window.SOLARIS_INIT arriva dal server prima di </head>, quindi si leggono qui -->
+<script>
+/* === SOLARIS INIT — iniettato dal server via window.SOLARIS_INIT === */
+const _INIT=window.SOLARIS_INIT||{};
+const _IS_ADMIN=!!_INIT.isAmministratore;
+const _LIVELLO=_INIT.solarisLivello||(_IS_ADMIN?"AMMINISTRATORE":null);
+const _PROGETTO_ID=_INIT.progettoId||null;
+/* ================================================================== */
+</script>
+<script src="/solaris-studio/motore.js?v=1"></script>
+<div class="app">
+  <header class="top">
+    <div class="marchio">
+      <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="8" fill="#F2A71B"/><g stroke="#F2A71B" stroke-width="3" stroke-linecap="round"><path d="M17 2v4M17 28v4M2 17h4M28 17h4M6.4 6.4l2.8 2.8M24.8 24.8l2.8 2.8M6.4 27.6l2.8-2.8M24.8 9.2l2.8-2.8"/></g></svg>
+      <div>Solaris Studio<small>Progettazione · Gruppo P&amp;C</small></div>
+    </div>
+    <div class="sep"></div>
+    <div class="cliTop" id="cliTop">Nuovo progetto<small>—</small></div>
+    <div class="spazio"></div>
+    <div class="stato" id="stato"></div>
+    <button class="btn" id="vaiIpad" title="Apri lo stesso progetto nella versione da mostrare al cliente">📱 Vista iPad</button>
+    <button class="btn pri" id="portaOfferta" hidden>← Porta nel preventivo</button>
+  </header>
+
+  <aside class="lato">
+    <nav class="passi" id="passi">
+      <button class="passo" data-p="1"><b>1</b><span>Cliente e consumi<small id="pSub1">—</small></span></button>
+      <button class="passo" data-p="2"><b>2</b><span>Progettazione tetto<small id="pSub2">—</small></span></button>
+      <button class="passo" data-p="3"><b>3</b><span>Componenti e prezzo<small id="pSub3">—</small></span></button>
+      <button class="passo" data-p="4"><b>4</b><span>Simulazione<small id="pSub4">—</small></span></button>
+      <button class="passo" data-p="5"><b>5</b><span>Riepilogo offerta<small id="pSub5">—</small></span></button>
+    </nav>
+    <div class="riass">
+      <h4>Impianto</h4>
+      <div class="rv"><span>Moduli</span><b id="rMod">—</b></div>
+      <div class="rv"><span>Potenza</span><b id="rKwp">—</b></div>
+      <div class="rv"><span>Produzione</span><b id="rProd">—</b></div>
+      <div class="rv"><span>Autonomia</span><b id="rAut">—</b></div>
+      <h4 style="margin-top:8px">Economia</h4>
+      <div class="rv"><span>Investimento</span><b id="rInv">—</b></div>
+      <div class="rv verde"><span>Risparmio 1° anno</span><b id="rRisp">—</b></div>
+      <div class="rv big"><span id="rPayL">Rientro</span><b id="rPay">—</b></div>
+    </div>
+    <div class="piedeLato">Stessi dati e stessi calcoli della versione iPad: il cliente vede gli stessi numeri.</div>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- 1. CLIENTE E CONSUMI -->
+    <section class="pagina" id="s1">
+      <h1>Cliente e consumi</h1>
+      <p class="sotto">Dove si trova la casa e quanta energia usa oggi la famiglia.</p>
+      <div class="griglia">
+        <div class="card c6 modifica">
+          <h3>Cliente e indirizzo</h3>
+          <label class="l">Nome del cliente</label><input class="in" id="cliente" placeholder="Nome e cognome">
+          <label class="l">Indirizzo della casa</label>
+          <div style="display:flex;gap:8px"><input class="in" id="addr" placeholder="Via, numero civico, comune"><button class="btn" id="cercaAddr">Cerca</button></div>
+          <label class="l">Località per la stima del sole</label><select class="in" id="city"></select>
+          <div class="zona" id="zone"></div>
+          <div class="nota" id="zinfo"></div>
+        </div>
+        <div class="card c6">
+          <h3>Posizione del tetto <small>trascina il segnaposto sul tetto esatto</small></h3>
+          <div class="mini" id="mappaCasa"></div>
+        </div>
+        <div class="card c6 modifica">
+          <h3>Consumi</h3>
+          <div class="seg" id="segBill"><button data-v="kwh">Conosco i kWh</button><button data-v="eur">Conosco la bolletta in €</button></div>
+          <div class="r2" style="margin-top:10px">
+            <div id="boxKwh"><label class="l">Consumo annuo</label><div class="u"><input class="in" id="kwh" type="number" step="100"><em>kWh/anno</em></div></div>
+            <div id="boxEur"><label class="l">Bolletta media</label><div class="u"><input class="in" id="eur" type="number" step="5"><em>€/mese</em></div></div>
+            <div><label class="l">Prezzo dell'energia</label><div class="u"><input class="in" id="price" type="number" step="0.01"><em>€/kWh</em></div></div>
+          </div>
+          <label class="l">In casa di giorno, nei giorni feriali</label>
+          <div class="seg pieno" id="segPres"><button data-v="0">Quasi mai</button><button data-v="1">A volte</button><button data-v="2">Quasi sempre</button></div>
+          <div class="nota" id="notaCons"></div>
+        </div>
+        <div class="card c6 modifica">
+          <h3>Mercato dell'energia</h3>
+          <div class="r2">
+            <div><label class="l">Valore dell'energia ceduta alla rete</label><div class="u"><input class="in" id="rid" type="number" step="0.005"><em>€/kWh</em></div></div>
+            <div><label class="l">Aumento annuo del prezzo</label><div class="u"><input class="in" id="infl" type="number" step="0.5"><em>%/anno</em></div></div>
+          </div>
+          <div class="nota" id="futuro"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROGETTAZIONE TETTO -->
+    <section id="s2" hidden style="position:absolute;inset:0">
+      <div class="editor">
+        <div class="barraEd modifica">
+          <button class="btn" id="bFalda">＋ Falda</button>
+          <button class="btn" id="bOst">＋ Ostacolo</button>
+          <button class="btn sun" id="bChiudi" hidden>✓ Chiudi forma</button>
+          <button class="btn" id="bAnnulla" hidden>✕ Annulla</button>
+          <div class="sep" style="height:22px;margin:0 4px"></div>
+          <button class="btn" id="bRiposa" title="Riposa tutti i moduli">↻ Riposa moduli</button>
+          <button class="btn" id="bDimensiona" title="Tiene solo i moduli che servono per i consumi del cliente">⚡ Dimensiona sui consumi</button>
+          <div class="cerca"><input class="in" id="addr2" placeholder="Cerca indirizzo"><button class="btn" id="cercaAddr2">Vai</button></div>
+          <div class="spazio"></div>
+          <label style="font-size:12px;color:var(--muted)">Modulo</label>
+          <select class="in" id="panSel" style="width:240px;padding:6px 8px"></select>
+        </div>
+        <div class="livelli">
+          <div class="sez"><h5>Falde</h5><div id="listaFalde"></div></div>
+          <div class="sez"><h5>Ostacoli</h5><div id="listaOst"></div></div>
+          <div class="sez nota" style="margin:0">
+            <b>Come si disegna</b><br>
+            1. «＋ Falda», poi clicca i 2 angoli della <b>gronda</b> (bordo basso).<br>
+            2. Clicca gli altri angoli e chiudi sul primo punto.<br>
+            3. I moduli si posano da soli. Clic su un modulo per toglierlo.<br>
+            4. Trascina i punti gialli per correggere la falda.
+          </div>
+        </div>
+        <div class="mapWrap">
+          <div id="mappa"></div>
+          <div class="cont"><div>Moduli<b id="cMod">0</b></div><div>Potenza<b id="cKwp">0 kWp</b></div><div>Produzione<b id="cProd">0 kWh</b></div></div>
+          <div class="suggerimento" id="sugg"></div>
+        </div>
+        <div class="prop">
+          <div id="propVuota" class="sez"><div class="vuoto">Seleziona una falda per vederne le misure e modificarla.</div><div id="ipadInfo" class="avv info" hidden></div></div>
+          <div id="propFalda" hidden>
+            <div class="sez modifica">
+              <h5>Falda selezionata</h5>
+              <input class="in" id="fNome">
+              <div class="r2" style="margin-top:8px">
+                <div><label class="l">Inclinazione</label><div class="u"><input class="in" id="fInc" type="number" min="0" max="70"><em>°</em></div></div>
+                <div><label class="l">Orientamento</label><div class="u"><input class="in" id="fAz" type="number" min="0" max="359"><em>° N</em></div></div>
+              </div>
+              <div class="nota" id="fAzT"></div>
+              <div class="r2">
+                <div><label class="l">Posa moduli</label><div class="seg pieno" id="fPosa"><button data-v="V">Verticale</button><button data-v="H">Orizz.</button></div></div>
+                <div><label class="l">Distanza dai bordi</label><div class="u"><input class="in" id="fMarg" type="number" step="0.05" min="0"><em>m</em></div></div>
+              </div>
+              <label class="l">Perdite per ombre</label><div class="u"><input class="in" id="fOmbra" type="number" min="0" max="60"><em>%</em></div>
+            </div>
+            <div class="sez">
+              <h5>Misure</h5>
+              <div class="ene">
+                <div><span>Superficie reale</span><b id="fSup">—</b></div>
+                <div><span>Moduli</span><b id="fMod">—</b></div>
+                <div><span>Potenza</span><b id="fKwp">—</b></div>
+                <div><span>Resa della falda</span><b id="fResa">—</b></div>
+              </div>
+            </div>
+            <div class="sez modifica"><button class="btn" id="fElimina" style="color:var(--cost)">🗑 Elimina falda</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPONENTI E PREZZO -->
+    <section class="pagina" id="s3" hidden>
+      <h1>Componenti e prezzo</h1>
+      <p class="sotto">Tipo di impianto, inverter, batteria e voci dell'offerta.</p>
+      <div class="griglia">
+        <div class="card c6 modifica">
+          <h3>Tipo di impianto</h3>
+          <div class="seg pieno" id="segCat"><button data-v="MONOFASE">Monofase</button><button data-v="TRIFASE_RESIDENZIALE">Trifase</button><button data-v="TRIFASE_INDUSTRIALE">Industriale</button></div>
+          <label class="l">Inverter</label><select class="in" id="invSel"></select>
+          <div id="invChk" class="avv"></div>
+          <label class="l">Batteria di accumulo</label>
+          <div class="seg pieno" id="segBatt"><button data-v="0">No</button><button data-v="5">5 kWh</button><button data-v="10">10 kWh</button><button data-v="15">15 kWh</button></div>
+          <div id="boxBattSel"><label class="l">Modello di batteria</label><select class="in" id="battSel"></select><div class="nota" id="battInfo"></div></div>
+        </div>
+        <div class="card c6 modifica">
+          <h3>Pagamento e detrazione</h3>
+          <label class="l">Detrazione fiscale (in 10 anni)</label>
+          <div class="seg pieno" id="segDetr"><button data-v="0.5">50%</button><button data-v="0.36">36%</button><button data-v="0">Nessuna</button></div>
+          <label class="l">Pagamento</label>
+          <div class="seg pieno" id="segPay"><button data-v="cash">Unica soluzione</button><button data-v="fin">Finanziamento</button></div>
+          <div id="boxMesi"><label class="l">Durata del finanziamento</label><div class="seg pieno" id="segMesi"><button data-v="60">60 rate</button><button data-v="120">120 rate</button><button data-v="180">180 rate</button></div>
+          <div class="nota">Esempio con TAN 6,9%, soggetto ad approvazione (come nella versione iPad).</div></div>
+        </div>
+        <div class="card c6 modifica" id="cardPrezzi">
+          <h3>Voci dell'offerta <small>prezzi di vendita</small></h3>
+          <div class="r2">
+            <div><label class="l">Installazione, cavi e quadri</label><div class="u"><input class="in" id="ckwp" type="number" step="10"><em>€/kWp</em></div></div>
+            <div><label class="l">Batteria generica</label><div class="u"><input class="in" id="cbat" type="number" step="10"><em>€/kWh</em></div></div>
+          </div>
+          <div class="r3">
+            <div><label class="l">Sottostruttura</label><div class="u"><input class="in" id="csott" type="number" step="50"><em>€</em></div></div>
+            <div><label class="l">Pratiche e allaccio</label><div class="u"><input class="in" id="cprat" type="number" step="50"><em>€</em></div></div>
+            <div><label class="l">Piattaforma</label><div class="u"><input class="in" id="cpiat" type="number" step="50"><em>€</em></div></div>
+          </div>
+          <div class="nota" id="margine"></div>
+        </div>
+        <div class="card c6 modifica">
+          <h3>Pacchetti in aggiunta</h3>
+          <div id="addons"></div>
+        </div>
+        <div class="card c12 modifica" id="cardCheck" hidden>
+          <h3>Impianto industriale: controlli obbligatori</h3>
+          <div id="checklist" style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SIMULAZIONE -->
+    <section class="pagina" id="s4" hidden>
+      <h1>Simulazione</h1>
+      <p class="sotto">Quanto produce l'impianto, quanto risparmia il cliente e in quanto tempo si ripaga.</p>
+      <div class="fascia" id="fascia"></div>
+      <div class="kpi">
+        <div><span>Investimento</span><b id="kInv">—</b><small id="kInvS"></small></div>
+        <div class="evid"><span id="kPayL">Rientro</span><b id="kPay">—</b><small id="kPayS"></small></div>
+        <div><span>Risparmio il 1° anno</span><b id="kRisp">—</b><small id="kRispS"></small></div>
+        <div><span>Guadagno in 25 anni</span><b id="kGuad">—</b><small>risparmi − costo</small></div>
+        <div><span>Costo dell'energia prodotta</span><b id="kCkwh">—</b><small id="kCkwhS"></small></div>
+      </div>
+      <div class="griglia">
+        <div class="card c8"><h3>Guadagno cumulato <small id="cashSub"></small></h3><div id="graficoCassa"></div></div>
+        <div class="card c4"><h3>Energia in un anno</h3>
+          <div class="ene">
+            <div><span>Produzione</span><b id="eProd">—</b></div><div><span>Consumo</span><b id="eCons">—</b></div>
+            <div><span>Usata subito in casa</span><b id="eDir">—</b></div><div><span>Dalla batteria</span><b id="eBatt">—</b></div>
+            <div><span>Comprata dalla rete</span><b id="eImp">—</b></div><div><span>Ceduta alla rete</span><b id="eExp">—</b></div>
+            <div><span>CO₂ evitata all'anno</span><b id="eCo2">—</b></div><div><span>Come piantare</span><b id="eAlb">—</b></div>
+          </div>
+        </div>
+        <div class="card c12"><h3>La bolletta, prima e dopo <small>primo anno</small></h3><div class="bollette" id="bollette"></div></div>
+        <div class="card c7"><h3>Produzione e consumi mese per mese</h3><div id="graficoMesi"></div></div>
+        <div class="card c5"><h3>Anno per anno</h3><div class="scroll"><table class="t" id="tabAnni"></table></div></div>
+      </div>
+    </section>
+
+    <!-- 5. RIEPILOGO -->
+    <section class="pagina" id="s5" hidden>
+      <h1 id="propTit">Riepilogo offerta</h1>
+      <p class="sotto" id="propSub"></p>
+      <div class="griglia">
+        <div class="card c7"><h3>Distinta e prezzi</h3><table class="t" id="righe"></table></div>
+        <div class="card c5"><h3>Pagamento</h3><div class="ene" id="payBox"></div><div class="avv info" id="rataVs"></div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="portaOfferta2" hidden>← Porta nel preventivo</button><button class="btn" id="vaiIpad2">📱 Mostra al cliente sull'iPad</button></div>
+          <div class="nota">«Porta nel preventivo» salva il progetto e mette nell'offerta pannelli, inverter, batteria, installazione, la foto del tetto con i moduli e i grafici.</div>
+        </div>
+        <div class="card c12"><h3>Il tetto</h3><img id="fotoTetto" alt="Tetto con i moduli" style="max-width:100%;border-radius:8px;display:block" hidden><div class="vuoto" id="fotoVuota">Disegna le falde al passo 2 per avere la foto del tetto con i moduli.</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= STATO (come nella versione iPad) ======================= */
+const S = {city:0,kwh:3800,eur:110,billMode:"kwh",price:0.30,rid:0.10,presence:1,ori:0,tilt:28,panels:12,batt:5,
+  month:5,hour:12,playing:false,step:1,ckwp:850,cbat:520,detr:0.5,commercial:false,cliente:"",
+  panelId:"jinko440",invId:"hw6",battId:"",addr:"",qTouched:false,q:{persone:2,giorno:1,elettro:0,cucina:0,acqua:0,clima:0,auto:0},
+  f1:null,infl:2,pay:"cash",months:120,addons:new Set(),
+  categoria:"MONOFASE",spiEsterno:false,checklist:{vvf:false,officinaEl:false,pas:false,telecontrollo:false,dnsh:false,terna:false,strutturale:false,vincoli:false},
+  mode:"3d",photo:{view:"top",img:null,corners:[],cols:6,rows:2,lat:null,lon:null,heading:null,when:null,w:null,l:null,orient:"V",celle:null,celleSig:""},
+  sottostruttura:0,pratiche:0,piattaforma:0};
+if(_INIT.stato){
+  const st=_INIT.stato;
+  const addonsArr=st.addons; delete st.addons;
+  Object.assign(S,st);
+  S.addons=new Set(Array.isArray(addonsArr)?addonsArr:[]);
+  if(!S.photo||typeof S.photo!=="object") S.photo={view:"top",img:null,corners:[],cols:6,rows:2,lat:null,lon:null,heading:null,when:null,w:null,l:null};
+  if(!S.checklist||typeof S.checklist!=="object") S.checklist={vvf:false,officinaEl:false,pas:false,telecontrollo:false,dnsh:false,terna:false,strutturale:false,vincoli:false};
+}
+if(!S.categoria) S.categoria=_INIT.categoriaImpianto||"MONOFASE";
+if(_LIVELLO==="AMMINISTRATORE") S.commercial=true;
+const SOLA_LETTURA=_LIVELLO==="TECNICO";
+if(S.cityGps&&S.cityGps.lat!=null&&!CITIES.some(c=>c.gps)) CITIES.push({...S.cityGps,gps:true});
+if(!CITIES[S.city]) S.city=0;
+if(!S.desk||typeof S.desk!=="object") S.desk={falde:[],ostacoli:[]};
+if(!Array.isArray(S.desk.falde)) S.desk.falde=[];
+if(!Array.isArray(S.desk.ostacoli)) S.desk.ostacoli=[];
+let passo=1;
+
+const fmt=(n,d=0)=>new Intl.NumberFormat("it-IT",{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+const eur=(n)=>"€ "+fmt(Math.round(n));
+const $=(s)=>document.querySelector(s);
+const $$=(s)=>[...document.querySelectorAll(s)];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2800); }
+const num=(v,d=0)=>{ const x=parseFloat(String(v).replace(",",".")); return isFinite(x)?x:d; };
+PANEL_KW=curPanel().kw;
+
+/* ======================= GEOMETRIA DELLE FALDE ======================= */
+const RAD=Math.PI/180;
+/* metri in piano attorno a un'origine (una per falda: errore trascurabile sui pochi metri di un tetto) */
+const aMetri=(o,ll)=>({x:(ll[1]-o[1])*111320*Math.cos(o[0]*RAD), y:(ll[0]-o[0])*110574});
+const aLL=(o,p)=>[o[0]+p.y/110574, o[1]+p.x/(111320*Math.cos(o[0]*RAD))];
+function dentro(p,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a=poly[i],b=poly[j]; if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)) c=!c; } return c; }
+function distSeg(p,a,b){ const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy; let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy); }
+function distBordo(p,poly){ let m=Infinity; for(let i=0;i<poly.length;i++) m=Math.min(m,distSeg(p,poly[i],poly[(i+1)%poly.length])); return m; }
+function areaPoly(poly){ let a=0; for(let i=0;i<poly.length;i++){ const p=poly[i],q=poly[(i+1)%poly.length]; a+=p.x*q.y-q.x*p.y; } return Math.abs(a)/2; }
+function segInt(a,b,c,d){ const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x)); return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b); }
+/* orientamento (0 = nord, 180 = sud) verso cui guarda la gronda: perpendicolare al primo lato, verso l'esterno */
+function azDaGronda(pti){
+  const o=pti[0], pm=pti.map(p=>aMetri(o,p)), a=pm[0], b=pm[1];
+  let nx=b.y-a.y, ny=-(b.x-a.x);
+  const cx=pm.reduce((s,p)=>s+p.x,0)/pm.length, cy=pm.reduce((s,p)=>s+p.y,0)/pm.length;
+  if(nx*(cx-(a.x+b.x)/2)+ny*(cy-(a.y+b.y)/2)>0){ nx=-nx; ny=-ny; }
+  let br=Math.atan2(nx,ny)/RAD; if(br<0) br+=360; return Math.round(br);
+}
+const aspetto=az=>((az-180)+540)%360-180;            // 0 = sud, −90 = est, +90 = ovest (come S.ori dell'iPad)
+/* stesso testo della bussola dell'iPad (updateDial) */
+function nomeOri(a){ return a===0?"Sud":Math.abs(a)>=80?(a<0?"Est":"Ovest"):(a<0?"Sud-Est ":"Sud-Ovest ")+Math.abs(a)+"°"; }
+function nomeDir(b){ return ["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ovest","Ovest","Nord-Ovest"][Math.round(((b%360)+360)%360/45)%8]; }
+
+/* posa automatica dei moduli sulla falda, alla misura vera (come «postiFalda» dell'iPad: margine dai bordi e fughe di 2 cm) */
+function posa(f){
+  const o=f.punti[0], pan=curPanel();
+  const B=f.az*RAD, ct=Math.cos(f.inc*RAD);
+  const u={x:Math.cos(B),y:-Math.sin(B)}, v={x:-Math.sin(B),y:-Math.cos(B)};
+  const sup=p=>({x:p.x*u.x+p.y*u.y, y:(p.x*v.x+p.y*v.y)/ct});
+  const piano=s=>({x:s.x*u.x+s.y*ct*v.x, y:s.x*u.y+s.y*ct*v.y});
+  const S2=f.punti.map(p=>sup(aMetri(o,p)));
+  const OB=S.desk.ostacoli.map(ob=>ob.map(p=>sup(aMetri(o,p))));
+  const W=f.posa==="H"?pan.h:pan.w, H=f.posa==="H"?pan.w:pan.h, g=FUGA, m=f.margine;
+  const xs=S2.map(p=>p.x), ys=S2.map(p=>p.y), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const ok=r=>{
+    const c=[{x:r.x,y:r.y},{x:r.x+W,y:r.y},{x:r.x+W,y:r.y+H},{x:r.x,y:r.y+H}];
+    for(const p of c) if(!dentro(p,S2)||distBordo(p,S2)<m-1e-6) return false;
+    for(const p of S2) if(p.x>r.x&&p.x<r.x+W&&p.y>r.y&&p.y<r.y+H) return false;
+    const cc={x:r.x+W/2,y:r.y+H/2};
+    for(const ob of OB){
+      if(dentro(cc,ob)||c.some(p=>dentro(p,ob))) return false;
+      if(ob.some(p=>p.x>r.x-.1&&p.x<r.x+W+.1&&p.y>r.y-.1&&p.y<r.y+H+.1)) return false;
+      for(let i=0;i<ob.length;i++) for(let k=0;k<4;k++) if(segInt(ob[i],ob[(i+1)%ob.length],c[k],c[(k+1)%4])) return false;
+    }
+    return true;
+  };
+  let meglio=[];
+  for(let i=0;i<5;i++) for(let j=0;j<5;j++){
+    const ox=x0+m+i*(W+g)/5, oy=y0+m+j*(H+g)/5, l=[];
+    for(let y=oy,r=0;y+H<=y1;y+=H+g,r++) for(let x=ox;x+W<=x1;x+=W+g) { const q={x,y,r}; if(ok(q)) l.push(q); }
+    if(l.length>meglio.length) meglio=l;
+  }
+  const cx=(x0+x1)/2;
+  f.moduli=meglio.map((q,i)=>({i,r:q.r,dc:Math.abs(q.x+W/2-cx),ll:[{x:q.x,y:q.y},{x:q.x+W,y:q.y},{x:q.x+W,y:q.y+H},{x:q.x,y:q.y+H}].map(s=>aLL(o,piano(s)))}));
+  const tolti=new Set(f.tolti||[]); f.moduli.forEach(mo=>mo.tolto=tolti.has(mo.i));
+  f.area=areaPoly(S2);
+}
+const moduliAttivi=f=>(f.moduli||[]).filter(m=>!m.tolto).length;
+
+/* dopo ogni modifica alle falde: pannelli, orientamento, inclinazione e fattore di resa nello stato comune */
+function aggiornaDesk(){
+  const F=S.desk.falde;
+  F.forEach(f=>{ f.tolti=(f.moduli||[]).filter(m=>m.tolto).map(m=>m.i); });
+  const tot=F.reduce((s,f)=>s+moduliAttivi(f),0);
+  if(F.length&&tot>0){
+    const princ=F.reduce((a,b)=>moduliAttivi(b)>moduliAttivi(a)?b:a);
+    const fatt=F.reduce((s,f)=>s+moduliAttivi(f)*fattoreFalda(f.inc,aspetto(f.az))*(1-(f.ombra||0)/100),0)/tot;
+    S.panels=tot;
+    S.tilt=Math.round(princ.inc);
+    S.ori=Math.max(-90,Math.min(90,Math.round(aspetto(princ.az)/5)*5));
+    S.desk.fattore=+fatt.toFixed(5);
+    S.desk.firma=firmaDesk();
+    // la foto del tetto dell'iPad era di un'altra progettazione: si riparte dalle falde fatte qui (niente pannelli limitati a quella foto)
+    if(S.photo&&S.photo.corners&&S.photo.corners.length){ S.photo={view:"top",img:null,corners:[],cols:6,rows:2,lat:null,lon:null,heading:null,when:null,w:null,l:null,orient:"V",celle:null,celleSig:""}; }
+  } else { S.desk.fattore=0; S.desk.firma=""; }
+  refresh();
+}
+
+/* ======================= MAPPA ======================= */
+const BASE=window.SAT_BASE||"";
+function tessere(){
+  // senza progetto (anteprima) le tessere arrivano dirette da Esri; nel CRM passano dal server come nell'iPad
+  if(!_PROGETTO_ID) return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:22,maxNativeZoom:19,attribution:"Immagini © Esri, Maxar"});
+  if(_INIT.googleMappe) return L.tileLayer(BASE+"/api/solaris/satellite?fonte=gtile&z={z}&x={x}&y={y}",{maxZoom:22,maxNativeZoom:20,attribution:"Immagini © Google"});
+  return L.tileLayer(BASE+"/api/solaris/satellite?z={z}&x={x}&y={y}",{maxZoom:22,maxNativeZoom:19,attribution:"Immagini © Esri, Maxar"});
+}
+function tessereSicure(m){
+  let t=tessere().addTo(m), ok=0, ko=0;
+  t.on("tileload",()=>ok++);
+  t.on("tileerror",()=>{ ko++; if(_INIT.googleMappe&&_PROGETTO_ID&&ko>=4&&ko>ok){ m.removeLayer(t); t=L.tileLayer(BASE+"/api/solaris/satellite?z={z}&x={x}&y={y}",{maxZoom:22,maxNativeZoom:19,attribution:"Immagini © Esri, Maxar"}).addTo(m); } });
+}
+const centro0=()=>S.addrPos&&S.addrPos.lat!=null?[S.addrPos.lat,S.addrPos.lon]:(S.desk.falde[0]?S.desk.falde[0].punti[0]:[CITIES[S.city].lat,CITIES[S.city].lon]);
+let mappa=null, mappaCasa=null, pin=null;
+const gDis=L.layerGroup(), gTetti=L.layerGroup();
+function creaMappa(){
+  if(mappa) return;
+  mappa=L.map("mappa",{doubleClickZoom:false,maxZoom:22,zoomSnap:0.5}).setView(centro0(),S.addrPos||S.desk.falde.length?20:15);
+  tessereSicure(mappa); gTetti.addTo(mappa); gDis.addTo(mappa);
+  mappa.on("click",e=>{ if(!modo) return; punti.push([e.latlng.lat,e.latlng.lng]); disegnaTemp(); });
+  if(S.desk.falde.length) mappa.fitBounds(L.latLngBounds(S.desk.falde.flatMap(f=>f.punti)).pad(0.6),{maxZoom:20});
+}
+function creaMappaCasa(){
+  if(mappaCasa) return;
+  mappaCasa=L.map("mappaCasa",{maxZoom:21}).setView(centro0(),S.addrPos?19:13);
+  tessereSicure(mappaCasa);
+  const icona=L.divIcon({className:"",html:'<div style="font-size:30px;line-height:30px;transform:translate(-3px,-26px);filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))">📍</div>',iconSize:[28,30]});
+  pin=L.marker(centro0(),{draggable:!SOLA_LETTURA,icon:icona});
+  if(S.addrPos) pin.addTo(mappaCasa);
+  const segna=(lat,lon)=>{ if(SOLA_LETTURA) return; S.addrPos={lat,lon,preciso:true,per:S.addr,manuale:true}; if(S.photo){ S.photo.lat=lat; S.photo.lon=lon; } salva(); toast("Tetto segnato: la progettazione parte da qui"); if(mappa) mappa.setView([lat,lon],20); };
+  pin.on("dragend",()=>{ const ll=pin.getLatLng(); segna(ll.lat,ll.lng); });
+  mappaCasa.on("click",e=>{ if(SOLA_LETTURA) return; pin.setLatLng(e.latlng).addTo(mappaCasa); segna(e.latlng.lat,e.latlng.lng); });
+}
+
+/* disegno */
+let modo=null, punti=[], selez=S.desk.falde[0]?S.desk.falde[0].id:null;
+const sugg=t=>{ $("#sugg").textContent=t; $("#sugg").hidden=!t; };
+function inizia(tipo){
+  if(SOLA_LETTURA) return;
+  modo=tipo; punti=[]; gDis.clearLayers();
+  $("#bFalda").classList.toggle("on",tipo==="falda"); $("#bOst").classList.toggle("on",tipo==="ostacolo");
+  $("#bChiudi").hidden=false; $("#bAnnulla").hidden=false; mappa.getContainer().style.cursor="crosshair";
+  sugg(tipo==="falda"?"Clicca il 1° e il 2° angolo della GRONDA (bordo basso), poi gli altri angoli. Chiudi cliccando il primo punto.":"Clicca gli angoli dell'ostacolo (camino, lucernario, antenna). Chiudi sul primo punto.");
+  ridisegna();
+}
+function fine(){
+  modo=null; punti=[]; gDis.clearLayers();
+  $("#bFalda").classList.remove("on"); $("#bOst").classList.remove("on"); $("#bChiudi").hidden=true; $("#bAnnulla").hidden=true;
+  if(mappa) mappa.getContainer().style.cursor="";
+  sugg(S.desk.falde.length?"Clic su un modulo per toglierlo o rimetterlo. Trascina i punti gialli per correggere la falda.":"Premi «＋ Falda» e clicca i due angoli della gronda.");
+  ridisegna();
+}
+function disegnaTemp(){
+  gDis.clearLayers(); if(!punti.length) return;
+  const col=modo==="falda"?"#F2A71B":"#e5484d";
+  L.polyline(punti,{color:col,weight:2,dashArray:"5,5",interactive:false}).addTo(gDis);
+  if(modo==="falda"&&punti.length>=2) L.polyline([punti[0],punti[1]],{color:"#F2A71B",weight:6,interactive:false}).addTo(gDis);
+  punti.forEach((p,i)=>L.circleMarker(p,{radius:i?5:7,color:"#fff",weight:2,fillColor:i?col:"#1F8A5B",fillOpacity:1}).addTo(gDis)
+    .on("click",e=>{ L.DomEvent.stopPropagation(e); if(i===0&&punti.length>=3) chiudi(); }));
+}
+let prossimo=1+S.desk.falde.reduce((m,f)=>Math.max(m,+f.id||0),0);
+function chiudi(){
+  if(punti.length<3){ toast("Servono almeno 3 punti"); return; }
+  if(modo==="falda"){
+    const f={id:prossimo++,nome:"Falda "+(S.desk.falde.length+1),punti:punti.slice(),inc:S.desk.falde.length?S.desk.falde[0].inc:Math.round(S.tilt||25),az:azDaGronda(punti),posa:"V",margine:MARGINE_FALDA,ombra:0,tolti:[]};
+    posa(f); S.desk.falde.push(f); selez=f.id;
+    toast(`${f.nome}: ${f.moduli.length} moduli, gronda verso ${nomeDir(f.az)}`);
+  } else { S.desk.ostacoli.push(punti.slice()); S.desk.falde.forEach(f=>{ f.tolti=[]; posa(f); }); }
+  fine(); aggiornaDesk();
+}
+function ridisegna(){
+  if(!mappa) return;
+  gTetti.clearLayers();
+  S.desk.ostacoli.forEach(ob=>L.polygon(ob,{color:"#e5484d",weight:2,fillColor:"#e5484d",fillOpacity:.3,dashArray:"4,4",interactive:false}).addTo(gTetti));
+  S.desk.falde.forEach(f=>{
+    const sel=f.id===selez;
+    L.polygon(f.punti,{color:sel?"#F2A71B":"#5aa2ff",weight:sel?3:2,fillOpacity:.06,interactive:!modo})
+      .on("click",e=>{ if(modo) return; L.DomEvent.stopPropagation(e); selez=f.id; ridisegna(); pannelloFalde(); }).addTo(gTetti);
+    L.polyline([f.punti[0],f.punti[1]],{color:"#F2A71B",weight:5,opacity:.9,interactive:false}).addTo(gTetti);
+    (f.moduli||[]).forEach(mo=>L.polygon(mo.ll,{color:mo.tolto?"#9aa8ba":"#cfe0ff",weight:1,fillColor:mo.tolto?"#fff":"#0d2a55",fillOpacity:mo.tolto?.12:.92,dashArray:mo.tolto?"3,3":null,interactive:!modo&&!SOLA_LETTURA})
+      .on("click",e=>{ if(modo) return; L.DomEvent.stopPropagation(e); mo.tolto=!mo.tolto; selez=f.id; aggiornaDesk(); ridisegna(); }).addTo(gTetti));
+    if(sel&&!modo&&!SOLA_LETTURA) f.punti.forEach((p,i)=>{
+      const mk=L.marker(p,{draggable:true,icon:L.divIcon({className:"modulo-lbl",html:'<div style="width:13px;height:13px;border-radius:50%;background:#F2A71B;border:2px solid #fff;box-shadow:0 0 3px #000"></div>',iconSize:[13,13],iconAnchor:[6.5,6.5]})}).addTo(gTetti);
+      mk.on("dragend",()=>{ const ll=mk.getLatLng(); f.punti[i]=[ll.lat,ll.lng]; f.tolti=[]; posa(f); aggiornaDesk(); ridisegna(); });
+    });
+  });
+  pannelloFalde();
+}
+function pannelloFalde(){
+  const F=S.desk.falde, kw=curPanel().kw;
+  $("#listaFalde").innerHTML=F.length?F.map(f=>`<div class="liv ${f.id===selez?"sel":""}" data-f="${f.id}"><i style="background:#0d2a55"></i><div class="n">${esc(f.nome)}<small>${moduliAttivi(f)} moduli · ${fmt(moduliAttivi(f)*kw,2)} kWp · ${nomeDir(f.az)}</small></div>${SOLA_LETTURA?"":`<button class="x" data-del="${f.id}" title="Elimina">×</button>`}</div>`).join(""):'<div class="vuoto">Nessuna falda.</div>';
+  $("#listaOst").innerHTML=S.desk.ostacoli.length?S.desk.ostacoli.map((o,i)=>`<div class="liv" data-o="${i}"><i style="background:#e5484d"></i><div class="n">Ostacolo ${i+1}</div>${SOLA_LETTURA?"":`<button class="x" data-delo="${i}" title="Elimina">×</button>`}</div>`).join(""):'<div class="vuoto">Nessun ostacolo.</div>';
+  const f=F.find(x=>x.id===selez);
+  $("#propFalda").hidden=!f; $("#propVuota").hidden=!!f;
+  const ipad=!F.length&&(S.panels>0);
+  $("#ipadInfo").hidden=!ipad;
+  if(ipad) $("#ipadInfo").innerHTML=`Progetto impostato sull'iPad: <b>${S.panels} pannelli</b>, falda verso ${nomeOri(S.ori)}, inclinata ${S.tilt}°. Disegna le falde per progettarlo qui: da quel momento comandano le falde disegnate.`;
+  if(!f) return;
+  const att=document.activeElement;
+  if(att!==$("#fNome")) $("#fNome").value=f.nome;
+  if(att!==$("#fInc")) $("#fInc").value=f.inc;
+  if(att!==$("#fAz")) $("#fAz").value=f.az;
+  if(att!==$("#fMarg")) $("#fMarg").value=f.margine;
+  if(att!==$("#fOmbra")) $("#fOmbra").value=f.ombra||0;
+  $$("#fPosa button").forEach(b=>b.classList.toggle("on",b.dataset.v===f.posa));
+  $("#fAzT").textContent=`La gronda guarda verso ${nomeDir(f.az)} (180 = Sud, 90 = Est, 270 = Ovest). Calcolato dal primo lato disegnato.`;
+  const n=moduliAttivi(f), fat=fattoreFalda(f.inc,aspetto(f.az))*(1-(f.ombra||0)/100);
+  $("#fSup").textContent=fmt(f.area||0,1)+" m²"; $("#fMod").textContent=`${n} su ${f.moduli.length}`;
+  $("#fKwp").textContent=fmt(n*kw,2)+" kWp"; $("#fResa").textContent=Math.round(fat*100)+"%";
+}
+$("#listaFalde").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]");
+  if(d){ const id=+d.dataset.del; if(!confirm("Eliminare questa falda e i suoi moduli?")) return; S.desk.falde=S.desk.falde.filter(f=>f.id!==id); if(selez===id) selez=S.desk.falde[0]?S.desk.falde[0].id:null; aggiornaDesk(); ridisegna(); return; }
+  const r=e.target.closest("[data-f]"); if(!r) return; selez=+r.dataset.f; ridisegna();
+  const f=S.desk.falde.find(x=>x.id===selez); if(f&&mappa) mappa.fitBounds(L.latLngBounds(f.punti).pad(0.5),{maxZoom:21});
+});
+$("#listaOst").addEventListener("click",e=>{
+  const d=e.target.closest("[data-delo]"); if(!d) return;
+  S.desk.ostacoli.splice(+d.dataset.delo,1); S.desk.falde.forEach(f=>{ f.tolti=[]; posa(f); }); aggiornaDesk(); ridisegna();
+});
+function modificaFalda(){
+  const f=S.desk.falde.find(x=>x.id===selez); if(!f) return;
+  f.nome=$("#fNome").value.trim()||f.nome;
+  f.inc=Math.max(0,Math.min(70,Math.round(num($("#fInc").value,f.inc))));
+  f.az=((Math.round(num($("#fAz").value,f.az))%360)+360)%360;
+  f.margine=Math.max(0,Math.min(2,num($("#fMarg").value,f.margine)));
+  f.ombra=Math.max(0,Math.min(60,num($("#fOmbra").value,f.ombra||0)));
+  f.tolti=[]; posa(f); aggiornaDesk(); ridisegna();
+}
+["fInc","fAz","fMarg","fOmbra"].forEach(id=>$("#"+id).addEventListener("change",modificaFalda));
+$("#fNome").addEventListener("change",modificaFalda);
+$("#fPosa").addEventListener("click",e=>{ const b=e.target.closest("button"); const f=S.desk.falde.find(x=>x.id===selez); if(!b||!f) return; f.posa=b.dataset.v; f.tolti=[]; posa(f); aggiornaDesk(); ridisegna(); });
+$("#fElimina").addEventListener("click",()=>{ const id=selez; if(id==null||!confirm("Eliminare questa falda e i suoi moduli?")) return; S.desk.falde=S.desk.falde.filter(f=>f.id!==id); selez=S.desk.falde[0]?S.desk.falde[0].id:null; aggiornaDesk(); ridisegna(); });
+$("#bFalda").onclick=()=>inizia("falda");
+$("#bOst").onclick=()=>inizia("ostacolo");
+$("#bChiudi").onclick=chiudi;
+$("#bAnnulla").onclick=fine;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&modo) fine(); });
+$("#bRiposa").onclick=()=>{ S.desk.falde.forEach(f=>{ f.tolti=[]; posa(f); }); aggiornaDesk(); ridisegna(); toast("Moduli riposati su tutte le falde"); };
+/* come «Dimensiona sui consumi» dell'iPad: i moduli che servono per il 105% del consumo, partendo dalla gronda e dal centro */
+$("#bDimensiona").onclick=()=>{
+  const F=S.desk.falde; if(!F.length){ toast("Prima disegna una falda"); return; }
+  F.forEach(f=>f.moduli.forEach(m=>m.tolto=false));
+  const tutti=F.flatMap(f=>f.moduli.map(m=>({m,f:fattoreFalda(f.inc,aspetto(f.az))*(1-(f.ombra||0)/100)})));
+  tutti.sort((a,b)=>b.f-a.f||a.m.r-b.m.r||a.m.dc-b.m.dc);
+  const c=CITIES[S.city]; let prod=0, n=0;
+  for(const x of tutti){ if(prod>=annualKwh()*1.05) x.m.tolto=true; else { prod+=PANEL_KW*c.y*x.f; n++; } }
+  aggiornaDesk(); ridisegna();
+  toast(n<tutti.length?`Dimensionato sui consumi: ${n} moduli`:`Servirebbero più moduli: sulle falde ne stanno ${tutti.length}`);
+};
+
+/* ======================= INDIRIZZO ======================= */
+async function cercaIndirizzo(q){
+  q=(q||"").trim(); if(q.length<4) return;
+  S.addr=q; $("#addr").value=q; $("#addr2").value=q;
+  try{
+    let lat,lon,comune=null;
+    if(_PROGETTO_ID){ const r=await fetch(`${BASE}/api/solaris/geocodifica?q=${encodeURIComponent(q)}`); const j=await r.json(); if(!r.ok||j.lat==null) throw 0; lat=j.lat; lon=j.lon; comune=j.comune||null; }
+    else { const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=it&q="+encodeURIComponent(q)); const j=await r.json(); if(!j.length) throw 0; lat=+j[0].lat; lon=+j[0].lon; const a=j[0].address||{}; comune=a.city||a.town||a.village||null; }
+    S.addrPos={lat,lon,preciso:true,per:q};
+    usaPosizione(lat,lon,comune);
+    if(mappaCasa){ mappaCasa.setView([lat,lon],19); pin.setLatLng([lat,lon]).addTo(mappaCasa); }
+    if(mappa) mappa.setView([lat,lon],20);
+    toast(comune?`Trovato: ${comune}. Sposta il segnaposto sul tetto esatto.`:"Indirizzo trovato");
+  }catch(e){ toast("Indirizzo non trovato: controlla via e comune"); }
+}
+/* come «useLocation» dell'iPad: località GPS con la resa per latitudine */
+function usaPosizione(lat,lon,nome){
+  let best=0,bd=1e9;
+  CITIES.forEach((c,i)=>{ if(c.gps) return; const d=Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*RAD)); if(d<bd){bd=d;best=i;} });
+  const near=CITIES[best];
+  const entry={n:nome||`Sopralluogo vicino a ${near.n}`,lat,lon,zone:near.zone,y:Math.round(1270+(45.07-lat)*45),gps:true};
+  S.cityGps=entry;
+  let gi=CITIES.findIndex(c=>c.gps);
+  if(gi<0){ CITIES.push(entry); gi=CITIES.length-1; } else CITIES[gi]=entry;
+  S.city=gi; if(S.photo){ S.photo.lat=lat; S.photo.lon=lon; }
+  riempiCitta(); refresh();
+}
+function riempiCitta(){ $("#city").innerHTML=CITIES.map((c,i)=>`<option value="${i}">${esc(c.n)}</option>`).join(""); $("#city").value=S.city; }
+$("#cercaAddr").onclick=()=>cercaIndirizzo($("#addr").value);
+$("#addr").addEventListener("keydown",e=>{ if(e.key==="Enter") cercaIndirizzo(e.target.value); });
+$("#cercaAddr2").onclick=()=>cercaIndirizzo($("#addr2").value);
+$("#addr2").addEventListener("keydown",e=>{ if(e.key==="Enter") cercaIndirizzo(e.target.value); });
+
+/* ======================= CAMPI ======================= */
+function legaNum(id,chiave,trasforma){ const el=$("#"+id); el.value=S[chiave]; el.addEventListener("input",()=>{ const v=num(el.value,NaN); if(!isFinite(v)) return; S[chiave]=trasforma?trasforma(v):v; refresh(); }); }
+legaNum("kwh","kwh",v=>Math.max(0,Math.round(v)));
+legaNum("eur","eur",v=>Math.max(0,v));
+legaNum("price","price",v=>Math.max(0.01,v));
+legaNum("rid","rid",v=>Math.max(0,v));
+legaNum("infl","infl",v=>Math.max(0,Math.min(15,v)));
+legaNum("ckwp","ckwp",v=>Math.max(0,v));
+legaNum("cbat","cbat",v=>Math.max(0,v));
+legaNum("csott","sottostruttura",v=>Math.max(0,v));
+legaNum("cprat","pratiche",v=>Math.max(0,v));
+legaNum("cpiat","piattaforma",v=>Math.max(0,v));
+$("#cliente").value=S.cliente||""; $("#cliente").addEventListener("input",e=>{ S.cliente=e.target.value.trim(); refresh(); });
+$("#addr").value=S.addr||""; $("#addr2").value=S.addr||"";
+$("#city").addEventListener("change",e=>{ S.city=+e.target.value; refresh(); });
+function legaSeg(id,chiave,conv){
+  const box=$("#"+id);
+  const mostra=()=>box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(conv(b.dataset.v))===String(S[chiave])));
+  box.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||SOLA_LETTURA) return; S[chiave]=conv(b.dataset.v); if(chiave==="presence") S.f1=null; mostra(); dopoSeg(chiave); refresh(); });
+  mostra(); return mostra;
+}
+const segni=[legaSeg("segBill","billMode",v=>v),legaSeg("segPres","presence",v=>+v),legaSeg("segBatt","batt",v=>+v),legaSeg("segDetr","detr",v=>+v),
+  legaSeg("segPay","pay",v=>v),legaSeg("segMesi","months",v=>+v),legaSeg("segCat","categoria",v=>v)];
+function dopoSeg(k){
+  if(k==="categoria"){ riempiSelect(); }
+  if(k==="batt") battInfo();
+}
+function riempiSelect(){
+  $("#panSel").innerHTML=PANELS.map(p=>`<option value="${p.id}">${esc(p.n)}${p.kw?` · ${fmt(p.kw*1000)} W`:""}</option>`).join("");
+  const fi=filteredInverters();
+  if(!fi.find(p=>p.id===S.invId)) S.invId=(fi[0]||INVERTERS[0]).id;
+  $("#invSel").innerHTML=fi.map(p=>`<option value="${p.id}">${esc(p.n)}${p.kw?` · ${fmt(p.kw,1)} kW`:""}</option>`).join("");
+  $("#panSel").value=curPanel().id; $("#invSel").value=S.invId; PANEL_KW=curPanel().kw;
+  const has=BATTERIES.length>0; $("#boxBattSel").hidden=!has;
+  if(has){ $("#battSel").innerHTML=`<option value="">Batteria generica (prezzo al kWh)</option>`+BATTERIES.map(b=>`<option value="${b.id}">${esc(b.n)}</option>`).join(""); if(S.battId&&!curBatt()) S.battId=""; $("#battSel").value=S.battId||""; }
+  battInfo();
+}
+function battInfo(){
+  const b=curBatt(), el=$("#battInfo");
+  if(!b||!S.batt){ el.textContent=S.batt?`Batteria generica da ${S.batt} kWh a ${eur(S.cbat)} al kWh.`:""; return; }
+  const n=battModuli(); el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(n*b.kwh,2)} kWh`+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
+}
+$("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; S.desk.falde.forEach(f=>{ f.tolti=[]; posa(f); }); aggiornaDesk(); ridisegna(); });
+$("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; refresh(); });
+$("#battSel").addEventListener("change",e=>{ S.battId=e.target.value; battInfo(); refresh(); });
+$("#addons").addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b||SOLA_LETTURA) return; const k=b.dataset.a; S.addons.has(k)?S.addons.delete(k):S.addons.add(k); refresh(); });
+$("#checklist").addEventListener("change",e=>{ const c=e.target.closest("[data-cl]"); if(!c) return; S.checklist[c.dataset.cl]=c.checked; salva(); });
+
+/* ======================= GRAFICI (SVG con colori fissi: vanno anche nell'offerta) ======================= */
+function graficoCassa(cf,larg=820,alt=280){
+  const v=cf.pts, mx=Math.max(0,...v), mn=Math.min(0,...v), span=(mx-mn)||1, pl=64, pr=10, pt=12, pb=28;
+  const Y=x=>pt+(mx-x)/span*(alt-pt-pb), bw=(larg-pl-pr)/v.length;
+  const passo0=Math.pow(10,Math.floor(Math.log10(span/4))), passo=[1,2,5,10].map(k=>k*passo0).find(s=>span/s<=6);
+  let g="";
+  for(let x=Math.ceil(mn/passo)*passo;x<=mx;x+=passo) g+=`<line x1="${pl}" x2="${larg-pr}" y1="${Y(x)}" y2="${Y(x)}" stroke="#E9EEF4"/><text x="${pl-6}" y="${Y(x)+4}" font-size="11" text-anchor="end" fill="#5B6B82">${fmt(Math.abs(x)<1e-6?0:x/1000)} k€</text>`;
+  v.forEach((x,i)=>{ const y1=Y(Math.max(0,x)), y2=Y(Math.min(0,x)); g+=`<rect x="${pl+i*bw+bw*.15}" y="${y1}" width="${bw*.7}" height="${Math.max(1,y2-y1)}" rx="2" fill="${x>=0?"#1F8A5B":"#C8553D"}"/>`;
+    if(i%5===0||i===v.length-1) g+=`<text x="${pl+i*bw+bw/2}" y="${alt-8}" font-size="11" text-anchor="middle" fill="#5B6B82">${i?i+"°":"oggi"}</text>`; });
+  g+=`<line x1="${pl}" x2="${larg-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="#13233D"/>`;
+  return `<svg viewBox="0 0 ${larg} ${alt}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Figtree, Arial, sans-serif">${g}</svg>`;
+}
+function graficoMesi(pm,cm,larg=760,alt=250){
+  const mx=Math.ceil(Math.max(...pm,...cm)*1.08/100)*100||100, pl=46, pb=26, pt=10, h=alt-pt-pb, bw=(larg-pl-10)/12;
+  let g="";
+  for(let k=0;k<=4;k++){ const v=mx*k/4, y=pt+h-h*k/4; g+=`<line x1="${pl}" x2="${larg-10}" y1="${y}" y2="${y}" stroke="#E9EEF4"/><text x="${pl-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5B6B82">${fmt(v)}</text>`; }
+  pm.forEach((p,i)=>{ const x=pl+i*bw; const hp=p/mx*h, hc=cm[i]/mx*h;
+    g+=`<rect x="${x+bw*.12}" y="${pt+h-hp}" width="${bw*.36}" height="${hp}" rx="2" fill="#F2A71B"/><rect x="${x+bw*.52}" y="${pt+h-hc}" width="${bw*.36}" height="${hc}" rx="2" fill="#1D4F91"/><text x="${x+bw/2}" y="${alt-8}" font-size="11" text-anchor="middle" fill="#5B6B82">${MONTHS[i]}</text>`; });
+  g+=`<rect x="${larg-190}" y="2" width="10" height="10" fill="#F2A71B"/><text x="${larg-176}" y="11" font-size="11" fill="#13233D">Produzione kWh</text><rect x="${larg-90}" y="2" width="10" height="10" fill="#1D4F91"/><text x="${larg-76}" y="11" font-size="11" fill="#13233D">Consumi</text>`;
+  return `<svg viewBox="0 0 ${larg} ${alt}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Figtree, Arial, sans-serif">${g}</svg>`;
+}
+
+/* ======================= AGGIORNAMENTO ======================= */
+function anni(p){ return p===null||p>25?"oltre 25 anni":fmt(p,1)+" anni"; }
+function refresh(){
+  const c=CITIES[S.city], r=simulate(S.batt), cf=cashflow(r), det=r.cost*S.detr;
+  // barra in alto e colonna sinistra
+  $("#cliTop").innerHTML=`${esc(S.cliente||"Cliente senza nome")}<small>${esc(S.addr||c.n)}</small>`;
+  $("#rMod").textContent=S.panels; $("#rKwp").textContent=fmt(r.kwp,2)+" kWp"; $("#rProd").textContent=fmt(r.prodY)+" kWh";
+  $("#rAut").textContent=Math.round(r.selfShare*100)+"%"; $("#rInv").textContent=eur(r.cost); $("#rRisp").textContent=eur(r.saving);
+  $("#rPayL").textContent=S.detr?"Rientro (dopo detrazione)":"Rientro"; $("#rPay").textContent=anni(cf.pay);
+  $("#pSub1").textContent=`${fmt(annualKwh())} kWh/anno · ${c.n}`;
+  $("#pSub2").textContent=S.desk.falde.length?`${S.desk.falde.length} ${S.desk.falde.length===1?"falda":"falde"} · ${S.panels} moduli`:`${S.panels} moduli (da iPad)`;
+  $("#pSub3").textContent=`${S.categoria==="MONOFASE"?"Monofase":S.categoria==="TRIFASE_INDUSTRIALE"?"Industriale":"Trifase"}${S.batt?` · batteria ${S.batt} kWh`:""}`;
+  $("#pSub4").textContent=`risparmio ${eur(r.saving)}/anno`;
+  $("#pSub5").textContent=eur(r.cost);
+  $("#cMod").textContent=S.panels; $("#cKwp").textContent=fmt(r.kwp,2)+" kWp"; $("#cProd").textContent=fmt(r.prodY)+" kWh";
+
+  // passo 1
+  $("#boxKwh").hidden=S.billMode!=="kwh"; $("#boxEur").hidden=S.billMode!=="eur";
+  $("#zone").innerHTML="ABCDEF".split("").map(z=>`<div class="${z===c.zone?"on":""}" style="background:${ZONES[z].c}">${z}</div>`).join("");
+  $("#zinfo").innerHTML=`<b>${esc(c.n)}</b>: circa ${fmt(c.y)} kWh per ogni kW installato verso sud. ${ZONES[c.zone].t}`;
+  $("#notaCons").textContent=S.billMode==="eur"?`Consumo stimato dalla bolletta: ${fmt(annualKwh())} kWh all'anno.`:"";
+  $("#futuro").textContent=`A questo ritmo, fra 10 anni la bolletta senza impianto sarebbe di circa ${eur(r.billToday*Math.pow(1+S.infl/100,10))} all'anno.`;
+
+  // passo 3
+  $("#boxMesi").hidden=S.pay!=="fin";
+  const ic=invCheck(r); $("#invChk").className="avv "+ic[0]; $("#invChk").textContent=ic[1];
+  $("#addons").innerHTML=ADDONS.map(a=>`<div class="add ${S.addons.has(a.k)?"on":""}" data-a="${a.k}"><span>${S.addons.has(a.k)?"✓ ":""}${esc(a.n)}</span><b>${eur(a.p())}</b></div>`).join("");
+  $("#cardCheck").hidden=S.categoria!=="TRIFASE_INDUSTRIALE";
+  if(S.categoria==="TRIFASE_INDUSTRIALE") $("#checklist").innerHTML=CHECKLIST_ITEMS.map(i=>`<label class="chk"><input type="checkbox" data-cl="${i.k}" ${S.checklist[i.k]?"checked":""}><span>${esc(i.l)}</span></label>`).join("");
+  const pan=curPanel(), inv=curInv();
+  if(_IS_ADMIN){ const costBase=S.panels*(pan.cost||0)+(inv.cost||0)+r.kwp*520+S.batt*380; $("#margine").textContent=`Margine indicativo su costo standard: ${eur(r.cost-costBase)} (${fmt((r.cost-costBase)/r.cost*100,1)}%).`; } else $("#margine").textContent="";
+
+  // passo 4
+  const rPV=simulate(0), bC=S.batt||10, rB=simulate(bC), rid=S.rid>0?S.rid:0.10;
+  $("#kInv").textContent=eur(r.cost); $("#kInvS").textContent=S.detr?`${eur(r.cost-det)} dopo la detrazione del ${Math.round(S.detr*100)}%`:"senza detrazione";
+  $("#kPayL").textContent=S.detr?"Rientro (costo dopo la detrazione)":"Rientro dell'investimento"; $("#kPay").textContent=anni(cf.pay); $("#kPayS").textContent="poi è tutto guadagno";
+  $("#kRisp").textContent=eur(r.saving); $("#kRispS").textContent=`circa ${eur(r.saving/12)} al mese`;
+  $("#kGuad").textContent=eur(cf.total);
+  const prod25=Array.from({length:25},(_,t)=>r.prodY*Math.pow(0.995,t)).reduce((a,b)=>a+b,0);
+  $("#kCkwh").textContent=fmt((r.cost-det)/prod25*100,1)+" ct/kWh"; $("#kCkwhS").textContent=`contro ${fmt(S.price*100,0)} ct/kWh pagati alla rete`;
+  const i=0.069/12, rataM=r.cost*i/(1-Math.pow(1+i,-S.months)), interessi=rataM*S.months-r.cost, netM=r.saving/12+det/120-rataM;
+  $("#fascia").innerHTML=S.pay==="fin"
+    ? `Rata <b>${eur(rataM)}/mese</b> per ${S.months} mesi · risparmio in bolletta <b>${eur(r.saving/12)}/mese</b>${S.detr?` + detrazione <b>${eur(det/120)}/mese</b>`:""} → ${netM>=0?`ogni mese restano <b>${eur(netM)}</b> in tasca.`:`differenza di <b>${eur(-netM)}/mese</b>, poi l'energia del tetto è gratis.`}`
+    : `Bolletta oggi <b>${eur(r.billToday)}</b>/anno → con l'impianto <b>${eur(Math.max(0,r.imp*S.price+FIXED))}</b>/anno di bolletta${r.exp>0?` e <b>${eur(r.exp*rid)}</b> dalla vendita dell'energia in più`:""}. Il cliente risparmia <b>${eur(r.saving)}</b> già il primo anno.`;
+  $("#cashSub").textContent=S.detr?`parte dal costo dopo la detrazione del ${Math.round(S.detr*100)}%`:"parte dal costo dell'impianto";
+  $("#graficoCassa").innerHTML=graficoCassa(cf);
+  $("#graficoMesi").innerHTML=graficoMesi(r.pm,r.cm);
+  $("#eProd").textContent=fmt(r.prodY)+" kWh"; $("#eCons").textContent=fmt(r.cons)+" kWh"; $("#eDir").textContent=fmt(r.direct)+" kWh"; $("#eBatt").textContent=fmt(r.fromBatt)+" kWh";
+  $("#eImp").textContent=fmt(r.imp)+" kWh"; $("#eExp").textContent=fmt(r.exp)+" kWh"; $("#eCo2").textContent=fmt(r.prodY*CO2F/1000,1)+" t"; $("#eAlb").textContent=fmt(r.prodY*CO2F/20)+" alberi";
+  const bol=(cls,chi,sim)=>{ const pag=sim.imp*S.price+FIXED, ven=sim.exp*rid;
+    return `<div class="bol ${cls}"><span>${chi}</span><b>${eur(pag)}</b><span>di bolletta all'anno, circa ${eur(pag/12)} al mese</span><div class="barra"><i style="width:${Math.max(3,pag/r.billToday*100)}%;background:${cls==="oggi"?"#C8553D":cls==="pv"?"#1D4F91":"#1F8A5B"}"></i></div>${ven>0?`<div class="nota">+ ${eur(ven)} dalla vendita di ${fmt(Math.round(sim.exp/10)*10)} kWh · risparmio <b>${eur(r.billToday-sim.billAfter)}</b> all'anno</div>`:""}</div>`; };
+  $("#bollette").innerHTML=bol("oggi","Oggi, senza impianto",{imp:r.cons,exp:0})+bol("pv",`Con ${fmt(rPV.kwp,1)} kWp sul tetto`,rPV)+bol("bt",`Con tetto e batteria da ${bC} kWh`,rB);
+  let tab=`<tr><th>Anno</th><th>Bolletta senza</th><th>Risparmio</th><th>Saldo</th></tr><tr><td>oggi</td><td>—</td><td>—</td><td class="negv">${eur(cf.pts[0])}</td></tr>`;
+  for(let t=1;t<=25;t++){ const sen=r.billToday*Math.pow(1+S.infl/100,t-1), s=r.saving*Math.pow(1+S.infl/100,t-1)*Math.pow(0.995,t-1);
+    tab+=`<tr><td>${t}°</td><td>${eur(sen)}</td><td class="pos">${eur(s)}</td><td class="${cf.pts[t]>=0?"pos":"negv"}">${eur(cf.pts[t])}</td></tr>`; }
+  $("#tabAnni").innerHTML=tab;
+
+  // passo 5
+  const cb=curBatt(), bt=battCosto(S.batt);
+  $("#propTit").textContent="Proposta per "+(S.cliente||"il cliente");
+  const fOri=S.desk.falde.length>1?`${S.desk.falde.length} falde`:`falda verso ${nomeOri(S.ori)} inclinata ${S.tilt}°`;
+  $("#propSub").textContent=`${c.n}, ${fOri}. Stima preliminare, da confermare con sopralluogo.`;
+  const acc=ADDONS.filter(a=>S.addons.has(a.k));
+  $("#righe").innerHTML=`<tr><th>Voce</th><th>Importo</th></tr>
+    <tr><td>${S.panels} moduli ${esc(pan.n)}, totale ${fmt(r.kwp,2)} kWp</td><td>${eur(S.panels*(pan.price||0))}</td></tr>
+    <tr><td>Inverter ${esc(inv.n)}</td><td>${eur(inv.price||0)}</td></tr>
+    <tr><td>Strutture, cavi, quadri e posa in opera</td><td>${eur(r.kwp*S.ckwp)}</td></tr>
+    ${S.sottostruttura>0?`<tr><td>Sottostruttura e staffe</td><td>${eur(S.sottostruttura)}</td></tr>`:""}
+    ${S.batt?`<tr><td>Batteria di accumulo ${cb?esc(cb.n)+" × "+battModuli()+" ("+fmt(battModuli()*cb.kwh,2)+" kWh)":S.batt+" kWh"}</td><td>${eur(bt)}</td></tr>`:""}
+    <tr><td>Pratiche, allaccio e collaudo</td><td>${S.pratiche>0?eur(S.pratiche):"incluso"}</td></tr>
+    ${S.piattaforma>0?`<tr><td>Piattaforma per la posa</td><td>${eur(S.piattaforma)}</td></tr>`:""}
+    <tr class="tot"><td>Investimento</td><td>${eur(r.cost)}</td></tr>
+    ${S.detr?`<tr class="neg"><td>Detrazione fiscale ${Math.round(S.detr*100)}% in 10 anni</td><td>−${eur(det)}</td></tr><tr class="tot"><td>Costo reale per il cliente</td><td>${eur(r.cost-det)}</td></tr>`:""}
+    <tr class="neg"><td>Risparmio stimato in 25 anni</td><td>${eur(cf.total+r.cost)}</td></tr>
+    ${acc.length?`<tr><td colspan="2" style="color:var(--muted);padding-top:12px">In aggiunta, a scelta</td></tr>`+acc.map(a=>`<tr><td>${esc(a.n)}</td><td>${eur(a.p())}</td></tr>`).join(""):""}`;
+  const tile=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  if(S.pay==="cash"){
+    $("#payBox").innerHTML=tile("Paga oggi",eur(r.cost))+tile("Rientro",anni(cf.pay))+tile("Detrazione al mese per 10 anni",S.detr?eur(det/120):"nessuna")+tile("Guadagno in 25 anni",eur(cf.total));
+    $("#rataVs").textContent=`La bolletta scende subito di circa ${eur(r.saving/12)} al mese.`;
+  } else {
+    $("#payBox").innerHTML=tile("Rata mensile",eur(rataM))+tile("Paga oggi","€ 0")+tile("Saldo del mese, primo anno",(netM>=0?"+":"−")+eur(Math.abs(netM)))+tile("Guadagno in 25 anni",eur(cf.total-interessi));
+    $("#rataVs").textContent=(netM>=0?`Risparmio e detrazione coprono la rata: ogni mese restano ${eur(netM)} in tasca.`:`Per ${S.months/12} anni il cliente mette ${eur(-netM)} al mese in più, poi l'energia del tetto è gratis.`)+" Esempio con TAN 6,9%, soggetto ad approvazione.";
+  }
+  salva();
+}
+
+/* ======================= PASSI ======================= */
+function vai(p){
+  if(modo) fine();
+  passo=p;
+  $$(".passo").forEach(b=>b.classList.toggle("on",+b.dataset.p===p));
+  [1,2,3,4,5].forEach(k=>$("#s"+k).hidden=k!==p);
+  $("#main").style.overflow=p===2?"hidden":"auto"; $("#main").scrollTop=0;
+  if(p===1){ creaMappaCasa(); setTimeout(()=>mappaCasa.invalidateSize(),30); }
+  if(p===2){ creaMappa(); setTimeout(()=>{ mappa.invalidateSize(); ridisegna(); fine(); },30); }
+  if(p===5) fotoTetto().then(u=>{ const im=$("#fotoTetto"); if(u){ im.src=u; im.hidden=false; $("#fotoVuota").hidden=true; } else { im.hidden=true; $("#fotoVuota").hidden=false; } });
+}
+$("#passi").addEventListener("click",e=>{ const b=e.target.closest(".passo"); if(b) vai(+b.dataset.p); });
+
+/* ======================= FOTO DEL TETTO PER L'OFFERTA ======================= */
+/* immagine dal satellite con le falde e i moduli (tessere dal server dello Studio: stessa origine, si possono copiare nel canvas) */
+function pix(lat,lon,z){ const n=256*Math.pow(2,z), sn=Math.sin(lat*RAD); return {x:(lon+180)/360*n, y:(.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n}; }
+function tessera(z,x,y){ return new Promise(res=>{ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>res(im); im.onerror=()=>res(null);
+  im.src=_PROGETTO_ID?`${BASE}/api/solaris/satellite?z=${z}&x=${x}&y=${y}`:`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`; }); }
+let _fotoFirma="", _fotoUrl=null;
+async function fotoTetto(){
+  const F=S.desk.falde; if(!F.length) return null;
+  const firma=JSON.stringify([F.map(f=>[f.punti,f.tolti,f.posa,f.inc,f.az,f.margine]),S.desk.ostacoli,S.panelId]);
+  if(firma===_fotoFirma&&_fotoUrl) return _fotoUrl;
+  const tutti=F.flatMap(f=>f.punti), lat=tutti.map(p=>p[0]), lon=tutti.map(p=>p[1]);
+  const z=19;
+  let a=pix(Math.max(...lat),Math.min(...lon),z), b=pix(Math.min(...lat),Math.max(...lon),z);
+  const margine=Math.max(60,(b.x-a.x)*0.35), x0=a.x-margine, y0=a.y-margine, x1=b.x+margine, y1=b.y+margine;
+  const k=Math.min(3,1600/(x1-x0)); // ingrandisce fino a 1600 px di larghezza
+  const c=document.createElement("canvas"); c.width=Math.round((x1-x0)*k); c.height=Math.round((y1-y0)*k); const g=c.getContext("2d");
+  g.fillStyle="#dfe5ec"; g.fillRect(0,0,c.width,c.height); g.imageSmoothingQuality="high";
+  const lav=[]; for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++) for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++) lav.push(tessera(z,tx,ty).then(im=>{ if(im) g.drawImage(im,Math.floor((tx*256-x0)*k),Math.floor((ty*256-y0)*k),Math.ceil(256*k)+1,Math.ceil(256*k)+1); }));
+  await Promise.all(lav);
+  const P=ll=>{ const p=pix(ll[0],ll[1],z); return [(p.x-x0)*k,(p.y-y0)*k]; };
+  const poli=(pts,col,fill,lw)=>{ g.beginPath(); pts.map(P).forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); if(fill){ g.fillStyle=fill; g.fill(); } if(col){ g.strokeStyle=col; g.lineWidth=lw; g.stroke(); } };
+  F.forEach(f=>{ poli(f.punti,"#F2A71B",null,Math.max(2,k*1.2)); f.moduli.filter(m=>!m.tolto).forEach(m=>poli(m.ll.map(q=>[q[0],q[1]]),"#cfe0ff","rgba(13,42,85,.93)",Math.max(1,k*.5))); });
+  try{ _fotoUrl=c.toDataURL("image/jpeg",0.86); _fotoFirma=firma; return _fotoUrl; }catch(e){ return null; }
+}
+function svgPng(svg,larg){
+  return new Promise(res=>{
+    const vb=(svg.match(/viewBox="([^"]+)"/)||[])[1]; if(!vb){ res(null); return; }
+    const [,,vw,vh]=vb.split(/\s+/).map(Number), alt=Math.round(larg*vh/vw);
+    const t=svg.replace(/width="100%"/,`width="${larg}" height="${alt}"`);
+    const im=new Image(); let fatto=false; const fin=v=>{ if(!fatto){ fatto=true; res(v); } }; setTimeout(()=>fin(null),6000);
+    im.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=larg; c.height=alt; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,larg,alt); g.drawImage(im,0,0,larg,alt); fin(c.toDataURL("image/png")); }catch(e){ fin(null); } };
+    im.onerror=()=>fin(null); im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t);
+  });
+}
+async function graficiOfferta(){
+  const r=simulate(S.batt), cf=cashflow(r), out=[];
+  for(const [titolo,svg,l] of [["Quanto guadagni in 25 anni",graficoCassa(cf),1200],["Produzione (giallo) e consumi (blu) mese per mese",graficoMesi(r.pm,r.cm),1100]]){ const d=await svgPng(svg,l); if(d) out.push({titolo,dataUri:d}); }
+  return out;
+}
+
+/* ======================= SALVATAGGIO (stesso formato della versione iPad) ======================= */
+let _timer=null;
+function stato(t){ $("#stato").textContent=t; }
+function salva(){ if(!_PROGETTO_ID||SOLA_LETTURA) return; clearTimeout(_timer); _timer=setTimeout(salvaOra,800); }
+function statoDaSalvare(){
+  const desk={...S.desk,falde:S.desk.falde.map(f=>({id:f.id,nome:f.nome,punti:f.punti,inc:f.inc,az:f.az,posa:f.posa,margine:f.margine,ombra:f.ombra||0,tolti:f.tolti||[]}))};
+  return {...S,step:1,addons:[...S.addons],photo:{...S.photo,img:null},desk};
+}
+async function salvaOra(){
+  if(!_PROGETTO_ID||SOLA_LETTURA) return false;
+  clearTimeout(_timer); stato("↑ salvataggio…");
+  try{
+    const r=simulate(S.batt), cf=cashflow(r);
+    const body={statoJson:statoDaSalvare(),kwp:+r.kwp.toFixed(3),produzioneStimaKwh:Math.round(r.prodY),risparmioAnno1:Math.round(r.saving),rientroAnni:+(cf.pay||0).toFixed(1),
+      risparmio25anni:Math.round(cf.total+r.cost),autonomiaPercent:Math.round(r.selfShare*100),nomeCliente:S.cliente,indirizzo:S.addr,orientamento:S.ori,inclinazione:S.tilt,
+      numeroPannelli:S.panels,batteria:S.batt,panelId:S.panelId,inverterId:S.invId,consumoKwh:S.kwh,prezzoEnergia:S.price,detrazioneFlag:S.detr,costoKwp:S.ckwp,costoBatteria:S.cbat,
+      categoriaImpianto:S.categoria,spiEsterno:S.spiEsterno||false,checklistJson:S.checklist};
+    const resp=await fetch(`/api/solaris/progetto/${_PROGETTO_ID}/save`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    stato(resp.ok?"✓ salvato":"⚠ errore salvataggio"); setTimeout(()=>stato(""),3000); return resp.ok;
+  }catch(e){ stato("⚠ errore rete"); setTimeout(()=>stato(""),3000); return false; }
+}
+window.addEventListener("beforeunload",()=>{ if(_timer){ salvaOra(); } });
+
+/* ======================= PORTA NEL PREVENTIVO (come «← Torna al preventivo» dell'iPad) ======================= */
+async function portaNelPreventivo(btn){
+  const testo=btn.textContent; btn.disabled=true; btn.textContent="Porto moduli, materiale, foto e grafici…";
+  let dove="/preventivi/"+_INIT.preventivoId;
+  try{
+    S.schedeOfferta=schedePerOfferta();
+    await salvaOra();
+    const foto=await fotoTetto();
+    const grafici=await graficiOfferta().catch(()=>[]);
+    const p=curPanel(), inv=curInv();
+    const r=await fetch(`/api/solaris/progetto/${_PROGETTO_ID}/offerta`,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({foto,grafici,pannello:{nome:p.n,potenzaW:Math.round(p.kw*1000),prezzo:p.price},inverter:{nome:inv.n,prezzo:inv.price}})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok) dove+=`?solaris=${j.righe||0}${j.foto?"&solarisFoto=1":""}`;
+    else dove+=`?errore=${encodeURIComponent(j.error||"Righe dello Studio non portate nell'offerta")}`;
+  }catch(e){ dove+=`?errore=${encodeURIComponent("Righe dello Studio non portate nell'offerta (rete)")}`; }
+  btn.textContent=testo; btn.disabled=false;
+  window.top.location.href=dove;
+}
+if(_INIT.preventivoId&&!SOLA_LETTURA){ ["#portaOfferta","#portaOfferta2"].forEach(s=>{ $(s).hidden=false; $(s).addEventListener("click",e=>portaNelPreventivo(e.currentTarget)); }); }
+
+/* ======================= VISTA iPad ======================= */
+async function vaiIpad(){
+  try{ localStorage.setItem("solaris-vista","ipad"); }catch(e){}
+  if(_timer) await salvaOra();
+  const u=new URL(location.href); u.searchParams.set("vista","ipad"); location.href=u.toString();
+}
+$("#vaiIpad").onclick=vaiIpad; $("#vaiIpad2").onclick=vaiIpad;
+
+/* ======================= AVVIO ======================= */
+if(SOLA_LETTURA){ document.body.classList.add("solaLettura"); stato("Vista tecnica — sola lettura"); }
+$("#cardPrezzi").hidden=SOLA_LETTURA;
+riempiCitta(); riempiSelect();
+S.desk.falde.forEach(f=>{ if(!Array.isArray(f.tolti)) f.tolti=[]; if(f.ombra==null) f.ombra=0; posa(f); });
+// le falde salvate valgono solo se nessuno ha cambiato orientamento, inclinazione o pannelli sull'iPad nel frattempo
+if(S.desk.falde.length&&S.desk.firma&&S.desk.firma!==firmaDesk()){
+  setTimeout(()=>toast("Sull'iPad il progetto è stato cambiato dopo l'ultima progettazione qui: le falde disegnate tornano a comandare."),600);
+}
+if(S.desk.falde.length) aggiornaDesk(); else refresh();
+vai(S.desk.falde.length?2:1);
+_timer&&clearTimeout(_timer); _timer=null; // all'apertura non si salva niente: si salva solo quando si cambia qualcosa
+</script>
+</body>
+</html>
