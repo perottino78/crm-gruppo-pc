@@ -4,6 +4,7 @@ import { prisma } from "../../src/lib/prisma";
 import { verificaMaterialeCommessa } from "../../src/lib/magazzino/server";
 import { prendiInCaricoOrdineBC, completaPosa, aggiungiMaterialeIntervento, togliMaterialeIntervento } from "../../src/app/commesse-actions";
 import { passiDiCommessa } from "../../src/lib/pratica/passi-server";
+import { reportEconomico } from "../../src/lib/commesse/report-economico";
 import { puoVedereEntita } from "../../src/lib/documenti/server";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
@@ -14,7 +15,7 @@ const fd = (o: Record<string, string>) => { const f = new FormData(); for (const
 const dove = async (p: Promise<unknown>) => { try { await p; return null; } catch (e) { const d = (e as { digest?: string }).digest ?? String(e); if (!d.includes("NEXT_REDIRECT")) throw e; return decodeURIComponent(d).replace(/\+/g, " "); } };
 
 async function main() {
-  await prisma.$executeRawUnsafe('TRUNCATE "DocumentoBC","Assistenza","Posa","RigaOrdine","Documento","Scadenza","FatturaVendita","TaskPratica","CommessaEvento","FaseCommessa","Commessa","RigaPreventivo","Preventivo","FlussoFase","Utente","Brand","Cliente" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE "FatturaAcquisto","ProgettoBC","Soggetto","DocumentoBC","Assistenza","Posa","RigaOrdine","Documento","Scadenza","FatturaVendita","TaskPratica","CommessaEvento","FaseCommessa","Commessa","RigaPreventivo","Preventivo","FlussoFase","Utente","Brand","Cliente" CASCADE');
   const ugo = await prisma.utente.create({ data: { nome: "Ugo Perottino", email: "ugo@x.it", username: "uperottino", ruolo: "AMMINISTRATORE" } });
   const brand = await prisma.brand.create({ data: { nome: "P&C" } });
   const cliente = await prisma.cliente.create({ data: { nome: "Mario Rossi", brandId: brand.id } });
@@ -63,6 +64,14 @@ async function main() {
   const tecnico = await prisma.utente.create({ data: { nome: "Tec", email: "t@x.it", ruolo: "TECNICO" } });
   verifica(await puoVedereEntita(tecnico, "ASSISTENZA", a!.id), "le foto dell'intervento le vede chi vede la pratica", doc.id);
   verifica((await prisma.documento.count({ where: { entita: "COMMESSA", entitaId: c.id, cartella: "Rilievi misura" } })) === 0, "niente nel rilievo del progetto");
+
+  // costi d'acquisto di BConsole nel report economico (Ugo 1/12/2026)
+  await prisma.documentoBC.update({ where: { id: "ORD|5" }, data: { progetto: "708/26" } });
+  const fo = await prisma.soggetto.create({ data: { ragioneSociale: "FORNITORE PROVA", ruoli: ["FORNITORE"] } });
+  await prisma.fatturaAcquisto.create({ data: { fornitoreId: fo.id, fornitoreNome: "FORNITORE PROVA", chiave: "T|77", numero: "77", data: new Date(), imponibile: 400, totale: 488, progetto: "708/26" } });
+  await prisma.progettoBC.create({ data: { id: "P708", numero: "708/26", clienteNome: "ROSSI MARIO", costiPersonale: 150, fattureAcquisto: 400 } });
+  const rep = await reportEconomico(c.id);
+  verifica(rep && rep.perTipo["Fatture fornitori"] === 400 && rep.perTipo.Manodopera === 150, "report economico: fatture d'acquisto e personale del progetto BConsole", rep?.perTipo);
 
   console.log(`\n${ok} verifiche superate, ${ko} fallite`);
   await prisma.$disconnect();
