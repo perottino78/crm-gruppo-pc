@@ -62,11 +62,11 @@ export default function ConfiguraAngolare({ prezzo, onScegli, testoPulsante, nom
   const unit = x ? (prezzo === "vendita" ? venditaBarra(x) : costoBarra(x)) : 0;
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: LEGENDA_SVG.replace('width="520" height="120"', 'width="390" height="90"') }} />
+      <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: LEGENDA_SVG.replace('width="840" height="120"', 'width="630" height="90"') }} />
       <div className="flex flex-wrap items-end gap-2 text-xs font-semibold text-neutral-700">
         <label className="flex flex-col gap-0.5">Forma<select value={forma} onChange={(e) => set("forma", e.target.value)} className={inp}>{Object.entries(FORME).map(([k, f]) => <option key={k} value={k}>{f.nome}</option>)}</select></label>
         {FORME[forma].lati.map((l) => (
-          <label key={l} className="flex flex-col gap-0.5">{l.toUpperCase()} mm{FORME[forma].facoltativi?.includes(l) ? " (facolt.)" : ""}<input value={g(l)} onChange={(e) => set(l, e.target.value)} inputMode="numeric" className={`${inp} w-16`} /></label>
+          <label key={l} className="flex flex-col gap-0.5">{forma === "TRAPEZIO" ? (l === "a" ? "A altezza sinistra mm" : "B altezza destra mm") : `${l.toUpperCase()} mm`}{FORME[forma].facoltativi?.includes(l) ? " (facolt.)" : ""}<input value={g(l)} onChange={(e) => set(l, e.target.value)} inputMode="numeric" className={`${inp} w-16`} /></label>
         ))}
         {forma === "PUNTA" && <label className="flex flex-col gap-0.5">Angolo in cima °<input value={g("angolo")} onChange={(e) => set("angolo", e.target.value)} inputMode="numeric" className={`${inp} w-16`} /></label>}
         <label className="flex flex-col gap-0.5">Misure<select value={g("misura")} onChange={(e) => set("misura", e.target.value)} className={inp}>{Object.entries(MISURA).map(([k, m]) => <option key={k} value={k}>{m}</option>)}</select></label>
@@ -76,6 +76,7 @@ export default function ConfiguraAngolare({ prezzo, onScegli, testoPulsante, nom
         <label className="flex flex-col gap-0.5">Lunghezza mm<input value={g("lunghezza")} onChange={(e) => set("lunghezza", e.target.value)} inputMode="numeric" className={`${inp} w-20`} /></label>
         <label className="flex flex-col gap-0.5">Pezzi<input value={g("pezzi")} onChange={(e) => set("pezzi", e.target.value)} inputMode="numeric" className={`${inp} w-14`} /></label>
       </div>
+      <p className="text-[11px] text-neutral-600">{FORME[forma].spiega}</p>
       <div className="flex flex-wrap items-end gap-2 text-xs font-semibold text-neutral-700">
         <label className="flex min-w-[16rem] flex-1 flex-col gap-0.5">Nota (facoltativa)<input value={nota} onChange={(e) => setNota(e.target.value)} name={nomi ? "notaAngolare" : undefined} placeholder="es. tagli a 45° alle teste, foro per lo scarico…" className={inp} /></label>
         {!nomi && (
