@@ -192,6 +192,13 @@ login nel `matcher` del middleware.
   `pagatoManuale` con nota "Saldata in BConsole il …"; "Rit. Fis Compensazione" → `ritenuta`; Stornata → ANNULLATA; parziali → aperte
   con nota "verificare". Vendite agganciate all'acconto/saldo della commessa con lo stesso importo; fornitori per P.IVA/CF/nome
   (creati se mancano). Gli XML caricati dopo riconoscono le fatture già importate (fornitore/numero/anno/segno).
+- **Prima nota da BConsole** (rotta `api/admin/importa-primanota-bconsole`, logica `src/lib/amministrazione/primanota-bconsole.ts`, 2/12/2026):
+  movimenti della lista JSON `primanota` di BConsole → `MovimentoFinanziario` origine `BCONSOLE` (etichetta «BConsole» in prima nota), impronta
+  `BCPN:<id>`, conto dalla banca (`contoPerBanca`: BPER, Cariparma/Crédit Agricole, Intesa; senza banca → la cassa), `daConfermare` sui conti in
+  banca (l'estratto li conferma). Saltati quelli fino al saldo iniziale del conto e nei mesi chiusi. Già in ONE (stesso conto e importo, ±3 giorni)
+  → non duplicato, nota `[BC PN <id>]`. Spese bancarie → REGISTRATO «Commissioni e spese bancarie». Fatture indicate da BConsole (`arrFatture`,
+  `BCV|`/`BCA|`) abbinate: l'abbinamento prende il posto del `pagatoManuale` «Saldata in BConsole» (`quotaScadenza`). `?prova=1` conta soltanto.
+  Test `tests/amministrazione/primanota-bconsole.test.ts`.
 - **Report** (`/report`, solo amministrazione; `src/lib/report/`: `categorie.ts` linea di prodotto dal testo, `calcoli.ts` puro e testato,
   `server.ts` dati, `components/report/Grafici.tsx` e `Simulatore.tsx`): KPI, "in breve", vendite/acquisti per mese, fatturato e margine per
   venditore (`FatturaVendita.venditore` = sigla BConsole) e per linea di prodotto (`categoria`), commesse con più/meno margine (progetti

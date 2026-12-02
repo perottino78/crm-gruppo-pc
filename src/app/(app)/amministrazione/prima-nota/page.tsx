@@ -275,7 +275,7 @@ export default async function PrimaNotaPage({ searchParams }: { searchParams: Pr
                     </td>
                     <td className="px-2 py-1.5 whitespace-nowrap">{dataIt(m.data)}{chiuso && <span title="Mese chiuso" className="ml-0.5 text-[10px]">🔒</span>}</td>
                     <td className="px-2 py-1.5 whitespace-nowrap text-neutral-600">{m.dataValuta ? dataIt(m.dataValuta) : ""}</td>
-                    <td className="px-2 py-1.5 text-xs text-neutral-700 truncate max-w-[170px]" title={m.conto.nome}>{m.conto.nome}{m.origine !== "IMPORT" && <span className="ml-1 text-[10px] text-purple-700 font-semibold">{m.origine === "STORNO" ? "storno" : "a mano"}</span>}</td>
+                    <td className="px-2 py-1.5 text-xs text-neutral-700 truncate max-w-[170px]" title={m.conto.nome}>{m.conto.nome}{m.origine !== "IMPORT" && <span className="ml-1 text-[10px] text-purple-700 font-semibold">{m.origine === "STORNO" ? "storno" : m.origine === "BCONSOLE" ? "BConsole" : "a mano"}</span>}</td>
                     <td className="px-1 py-1.5 whitespace-nowrap">
                       {m.abbinamenti.map((a) => {
                         const d = documentoDi(a.scadenza);
