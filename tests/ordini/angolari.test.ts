@@ -62,3 +62,14 @@ test("copertina a punta, misure interne/esterne e codici vecchi", () => {
   const li = angolareDellaRiga({ tab_ang_1_forma: "L", tab_ang_1_a: "30", tab_ang_1_b: "50", tab_ang_1_misura: "INT", tab_ang_1_pezzi: "1" }, 1)!;
   assert.equal(sviluppo(li), 81.5);
 });
+
+test("piatto a trapezio: altezza diversa ai due lati, peso sull'altezza media", () => {
+  const sale = angolareDellaRiga({ tab_ang_1_forma: "TRAPEZIO", tab_ang_1_a: "50", tab_ang_1_b: "150", tab_ang_1_spessore: "1.5", tab_ang_1_lunghezza: "2000", tab_ang_1_pezzi: "2" }, 1)!;
+  assert.equal(sale.c, 0);
+  assert.equal(sviluppo(sale), 100); // (50 + 150) / 2, nessuna piega
+  const scende = angolareDellaRiga({ tab_ang_1_forma: "TRAPEZIO", tab_ang_1_a: "150", tab_ang_1_b: "50", tab_ang_1_pezzi: "1" }, 1)!;
+  assert.equal(sviluppo(scende), 100);
+  assert.ok(descrizioneAngolare(sale).includes("Piatto a trapezio") && descrizioneAngolare(sale).includes("da 50 a 150"));
+  assert.deepEqual(leggiCodiceAngolare(codiceAngolare(sale), 2), sale);
+  assert.equal(angolareDellaRiga({ tab_ang_1_forma: "TRAPEZIO", tab_ang_1_a: "50", tab_ang_1_pezzi: "1" }, 1), null); // serve anche B
+});

@@ -5,7 +5,7 @@
 import { COLORI_LATTONERIA, DENSITA_ALLUMINIO, FASCE, RICARICO_LATTONERIA } from "@/lib/listini/lattoneria";
 import { leggiLegnoLibero, LUNGHEZZA_STANDARD } from "./legno";
 
-export type Forma = "L" | "U" | "Z" | "PIATTO" | "PUNTA";
+export type Forma = "L" | "U" | "Z" | "PIATTO" | "PUNTA" | "TRAPEZIO";
 export const FORME: Record<Forma, { nome: string; lati: ("a" | "b" | "c")[]; facoltativi?: ("a" | "b" | "c")[]; spiega: string }> = {
   L: { nome: "Angolare a L", lati: ["a", "b"], spiega: "A = lato 1, B = lato 2 (copre due facce del legno)" },
   U: { nome: "Profilo a U", lati: ["a", "b", "c"], spiega: "A e C = ali, B = fondo (copre tre facce)" },
@@ -13,11 +13,14 @@ export const FORME: Record<Forma, { nome: string; lati: ("a" | "b" | "c")[]; fac
   PIATTO: { nome: "Piatto", lati: ["a"], spiega: "A = larghezza della lamiera" },
   // copertina a punta (richiesta di Ugo 20/11/2026, «a spicchio»): due falde che salgono a punta come un tettuccio, angolo in cima, risvolto C facoltativo sui due lati
   PUNTA: { nome: "Copertina a punta", lati: ["a", "b", "c"], facoltativi: ["c"], spiega: "A e B = falde, angolo in cima in gradi, C = risvolto verticale su entrambi i lati (facoltativo)" },
+  // piatto a trapezio (Ugo 2/12/2026, disegno a mano): lamiera piatta che si allarga lungo la lunghezza, un'altezza a sinistra e una a destra
+  // (sale verso destra se B > A, scende se A > B); peso sull'altezza media
+  TRAPEZIO: { nome: "Piatto a trapezio", lati: ["a", "b"], spiega: "A = altezza a sinistra, B = altezza a destra (la lunghezza è il lato lungo)" },
 };
 /** Misure scritte all'esterno o all'interno della piega: cambia lo sviluppo della lamiera (circa uno spessore per piega). */
 export const MISURA: Record<string, string> = { EST: "Misure esterne", INT: "Misure interne" };
 /** Pieghe di ogni forma (per la correzione esterno/interno). */
-const pieghe = (x: Angolare) => ({ L: 1, U: 2, Z: 2, PIATTO: 0, PUNTA: 1 + (x.c ? 2 : 0) })[x.forma];
+const pieghe = (x: Angolare) => ({ L: 1, U: 2, Z: 2, PIATTO: 0, PUNTA: 1 + (x.c ? 2 : 0), TRAPEZIO: 0 })[x.forma];
 export const SPESSORI = [1, 1.5, 2]; // mm (10/10, 15/10, 20/10)
 export const BELLO: Record<string, string> = { EST: "Esterno", INT: "Interno", ENTRAMBI: "Entrambi i lati" };
 export const RIGHE_ANGOLARI = 12;
@@ -45,7 +48,8 @@ export function angolareDellaRiga(v: Record<string, string>, n: number): Angolar
 
 /** Sviluppo della lamiera: somma dei lati (il risvolto della copertina vale due volte), meno uno spessore per piega se le misure sono esterne, più uno se interne. */
 export const sviluppo = (x: Angolare) => {
-  const somma = x.a + x.b + (x.forma === "PUNTA" ? 2 * x.c : x.c);
+  // trapezio: la lamiera è larga in media (A + B) / 2
+  const somma = x.forma === "TRAPEZIO" ? (x.a + x.b) / 2 : x.a + x.b + (x.forma === "PUNTA" ? 2 * x.c : x.c);
   const corr = pieghe(x) * x.spessore * (x.misura === "INT" ? 1 : -1);
   return Math.round((somma + corr) * 10) / 10;
 };
@@ -56,7 +60,7 @@ export const euroKg = (x: Angolare) => FASCE[COLORI_LATTONERIA[x.colore].fascia]
 export const costoBarra = (x: Angolare) => Math.max(0.5, Math.round(kgBarra(x) * euroKg(x) * 20) / 20);
 export const venditaBarra = (x: Angolare) => r2(costoBarra(x) * RICARICO_LATTONERIA);
 
-export const misureLabel = (x: Angolare) => FORME[x.forma].lati.filter((l) => x[l]).map((l) => x[l]).join("×") + (x.forma === "PUNTA" ? ` a ${x.angolo ?? 90}°` : "");
+export const misureLabel = (x: Angolare) => x.forma === "TRAPEZIO" ? `da ${x.a} a ${x.b}` : FORME[x.forma].lati.filter((l) => x[l]).map((l) => x[l]).join("×") + (x.forma === "PUNTA" ? ` a ${x.angolo ?? 90}°` : "");
 export const descrizioneAngolare = (x: Angolare) =>
   `${FORME[x.forma].nome} in alluminio ${misureLabel(x)}${x.forma === "PUNTA" && x.c ? " (con risvolti)" : ""} ${x.misura === "INT" ? "misure interne" : "misure esterne"}, sp. ${spessoreLabel(x.spessore)}, bello ${BELLO[x.bello].toLowerCase()}, ${COLORI_LATTONERIA[x.colore].nome}, L ${x.lunghezza} mm`;
 /** Codice della riga d'ordine: tutto quello che serve per ricompilare il modulo (ANGALL-L-30X50X0-15-EST-C0-3000). */
@@ -65,7 +69,7 @@ export const codiceAngolare = (x: Angolare) =>
 
 export function leggiCodiceAngolare(codice: string | null | undefined, pezzi = 1): Angolare | null {
   // i codici salvati prima del 20/11/2026 non hanno -M (misure) e -G (angolo della copertina): valgono misure esterne
-  const m = /^ANGALL-(L|U|Z|PIATTO|PUNTA)-(\d+)X(\d+)X(\d+)-(\d+)-(EST|INT|ENTRAMBI)-C(\d+)-(\d+)(?:-M(E|I))?(?:-G(\d+))?$/.exec((codice ?? "").trim());
+  const m = /^ANGALL-(L|U|Z|PIATTO|PUNTA|TRAPEZIO)-(\d+)X(\d+)X(\d+)-(\d+)-(EST|INT|ENTRAMBI)-C(\d+)-(\d+)(?:-M(E|I))?(?:-G(\d+))?$/.exec((codice ?? "").trim());
   if (!m) return null;
   const x: Angolare = { forma: m[1] as Forma, a: +m[2], b: +m[3], c: +m[4], spessore: +m[5] / 10, bello: m[6], colore: +m[7], lunghezza: +m[8], pezzi, misura: m[9] === "I" ? "INT" : "EST" };
   if (x.forma === "PUNTA") x.angolo = m[10] ? +m[10] : 90;
@@ -124,11 +128,11 @@ export function htmlRiepilogoAngolari(v: Record<string, string>): string {
 }
 
 /** Disegno della legenda (forme e lati A, B, C) per il modulo e per la scheda. */
-export const LEGENDA_SVG = `<svg viewBox="0 0 660 120" width="660" height="120" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
-<g stroke="#334155" stroke-width="4" fill="none"><path d="M20 20 V95 H95"/><path d="M150 20 V95 H230 V20"/><path d="M290 20 H335 V95 H380"/><path d="M430 60 H505"/><path d="M545 95 V80 L590 35 L635 80 V95"/></g>
+export const LEGENDA_SVG = `<svg viewBox="0 0 840 120" width="840" height="120" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#334155" stroke-width="4" fill="none"><path d="M20 20 V95 H95"/><path d="M150 20 V95 H230 V20"/><path d="M290 20 H335 V95 H380"/><path d="M430 60 H505"/><path d="M545 95 V80 L590 35 L635 80 V95"/><path d="M675 95 V80 L815 45 V95 Z" stroke-width="2.5"/></g>
 <path d="M578 47 A 16 16 0 0 0 602 47" stroke="#b45309" stroke-width="1.5" fill="none"/>
-<g fill="#b45309" font-weight="bold"><text x="5" y="60">A</text><text x="55" y="112">B</text><text x="135" y="60">A</text><text x="185" y="112">B</text><text x="236" y="60">C</text><text x="305" y="14">A</text><text x="341" y="60">B</text><text x="350" y="112">C</text><text x="462" y="52">A</text><text x="553" y="55">A</text><text x="618" y="55">B</text><text x="533" y="95">C</text><text x="640" y="95">C</text><text x="583" y="66" font-size="10">°</text></g>
-<g fill="#111"><text x="20" y="12">L</text><text x="175" y="12">U</text><text x="350" y="12">Z</text><text x="450" y="80">Piatto</text><text x="550" y="14">Copertina a punta</text></g>
+<g fill="#b45309" font-weight="bold"><text x="5" y="60">A</text><text x="55" y="112">B</text><text x="135" y="60">A</text><text x="185" y="112">B</text><text x="236" y="60">C</text><text x="305" y="14">A</text><text x="341" y="60">B</text><text x="350" y="112">C</text><text x="462" y="52">A</text><text x="553" y="55">A</text><text x="618" y="55">B</text><text x="533" y="95">C</text><text x="640" y="95">C</text><text x="583" y="66" font-size="10">°</text><text x="662" y="92">A</text><text x="820" y="75">B</text></g>
+<g fill="#111"><text x="20" y="12">L</text><text x="175" y="12">U</text><text x="350" y="12">Z</text><text x="450" y="80">Piatto</text><text x="550" y="14">Copertina a punta</text><text x="680" y="14">Piatto a trapezio</text><text x="700" y="112" font-size="10">lunghezza</text></g>
 <text x="20" y="118" font-size="10" fill="#555"></text></svg>`;
 
 const righeModulo = Array.from({ length: RIGHE_ANGOLARI }, (_, i) => {

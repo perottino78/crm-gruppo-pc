@@ -49,9 +49,9 @@ const redir = async (p: Promise<unknown>) => { try { await p; return ""; } catch
   await prisma.configurazione.deleteMany({ where: { chiave: "schede_pronte_versione" } });
   const creati = await assicuraModelliPronti();
   const nomi = (await prisma.schedaProduzioneModello.findMany({ select: { nome: true } })).map((x) => x.nome);
-  verifica(creati === 6 && nomi.some((n) => n.includes("serramenti PVC")) && nomi.some((n) => n.includes("angolari in alluminio")) && nomi.some((n) => n.includes("legno piallato")) && nomi.some((n) => n.includes("NEW LIPARI")) && nomi.some((n) => n.includes("SEEGLASS")), "i moduli pronti (standard, NEW LIPARI, SEEGLASS, legno piallato) compaiono da soli", nomi);
+  verifica(creati === 8 && nomi.some((n) => n.includes("serramenti PVC")) && nomi.some((n) => n.includes("angolari in alluminio")) && nomi.some((n) => n.includes("legno piallato")) && nomi.some((n) => n.includes("NEW LIPARI")) && nomi.some((n) => n.includes("SEEGLASS")), "i moduli pronti (standard, NEW LIPARI, SEEGLASS, legno piallato) compaiono da soli", nomi);
   await prisma.schedaProduzioneModello.deleteMany({ where: { nome: { contains: "SEEGLASS" } } });
-  verifica((await assicuraModelliPronti()) === 0 && (await prisma.schedaProduzioneModello.count()) === 5, "una volta sola: un modello tolto a mano non torna");
+  verifica((await assicuraModelliPronti()) === 0 && (await prisma.schedaProduzioneModello.count()) === 7, "una volta sola: un modello tolto a mano non torna");
   // produzione già alla versione 1 (senza legno): al rilascio arriva solo il modulo nuovo, il SEEGLASS tolto non torna
   await prisma.schedaProduzioneModello.deleteMany({ where: { nome: { contains: "legno piallato" } } });
   await prisma.configurazione.update({ where: { chiave: "schede_pronte_versione" }, data: { valore: "1" } });
