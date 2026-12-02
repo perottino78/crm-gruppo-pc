@@ -44,6 +44,19 @@ async function main() {
   const c2 = await prisma.commessa.findFirst({ where: { ordineBC: "9/2026" }, include: { tasks: true } });
   verifica(c2?.tasks.length === 1 && c2.tasks[0].faseChiave === "FATT_ACCONTO" && !c2.accontoIncassato, "ordine senza fatture: la pratica parte dalla fattura di acconto");
 
+  // progetto BConsole senza ordine importato: si prende in carico dal progetto (Ugo 2/12/2026, Paola Vicini)
+  const prBC = await prisma.progettoBC.create({ data: { id: "PRJ-51", numero: "51/26", clienteNome: cliente.nome, descrizione: "CHIUSURA PERGOLA", tipologia: "P&C", totaleOfferto: 14579.28, fattureAcquisto: 3000, creatoIl: new Date("2026-02-16") } });
+  const fv51 = await prisma.fatturaVendita.create({ data: { chiave: "BCV|51", numero: "51/FE/2026", data: new Date("2026-02-20"), tipoDocumento: "TD02", clienteNome: cliente.nome, imponibile: 5000, iva: 1100, totale: 6100, progetto: "51/26", descrizione: "Acconto" } });
+  r = await dove(prendiInCaricoOrdineBC(fd({ progettoId: prBC.id, clienteId: cliente.id, fase: "POSA", ritorno: `/clienti/${cliente.id}?sez=progetti` })));
+  const c51 = await prisma.commessa.findFirst({ where: { progettoBC: "51/26" }, include: { pose: true } });
+  verifica(c51 && r?.includes(`/commesse/${c51.id}`) && c51.clienteId === cliente.id && c51.totaleImponibile === 14579.28 && c51.pose.some((x) => x.stato === "IN_CORSO"), "progetto BConsole senza ordine: pratica creata in posa, pronta per il fine lavori", r);
+  verifica((await prisma.fatturaVendita.findUnique({ where: { id: fv51.id } }))?.commessaId === c51?.id, "le fatture del progetto 51/26 sono agganciate");
+  const { reportEconomico } = await import("../../src/lib/commesse/report-economico");
+  const rep = await reportEconomico(c51!.id);
+  verifica(!!rep && JSON.stringify(rep).includes("51/26") && JSON.stringify(rep).includes("3000"), "il report economico prende i costi del progetto BConsole 51/26");
+  r = await dove(prendiInCaricoOrdineBC(fd({ progettoId: prBC.id, clienteId: cliente.id, fase: "POSA" })));
+  verifica(r?.includes(`/commesse/${c51!.id}`) && (await prisma.commessa.count({ where: { progettoBC: "51/26" } })) === 1, "ripremendo si apre la stessa pratica, niente doppioni");
+
   // l'offerta già fatta in ONE si copia dentro quella della pratica di BConsole (Ugo 22/11/2026)
   const prod = await prisma.preventivo.create({ data: { clienteId: cliente.id, brandId: pura.id, commercialeId: ugo.id, stato: "INVIATO", oggetto: "Osmosi vera", totaleNetto: 2049.18, totaleIva: 450.82, righe: { create: [{ testoLibero: "Depuratore osmosi inversa", quantita: 1, prezzoUnitario: 2049.18, ordine: 0 }] } } });
   const destId = c!.preventivoId;
