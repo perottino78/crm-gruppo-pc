@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import CercaEOrdina from "@/components/CercaEOrdina";
+import { leggiOrdine, ordina } from "@/lib/ricerca/ordinamento";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { aiDisponibile } from "@/lib/articoli/ai";
@@ -15,7 +17,7 @@ import { statoVendita as statoPagamentoFattura, STATI_ACQUISTO } from "@/lib/fat
 import { residuoScadenza } from "@/lib/amministrazione/server";
 import { oggiUtc } from "@/lib/amministrazione/filtri";
 
-type P = { stato?: string; fornitore?: string; q?: string; anno?: string; tipo?: string; pag?: string };
+type P = { ordine?: string; stato?: string; fornitore?: string; q?: string; anno?: string; tipo?: string; pag?: string };
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean });
 const dataIt = (d?: Date | null) => (d ? d.toLocaleDateString("it-IT") : "—");
 const inp = "border border-neutral-300 rounded px-2 py-1.5 text-sm";
@@ -49,7 +51,8 @@ export default async function FattureAcquistoPage({ searchParams }: { searchPara
     const residuo = Math.round(sc.reduce((t, x) => t + x.residuo, 0) * 100) / 100;
     return { ...f, pag: f.stato === "SOSTITUITA" ? "SALDATA" : statoPagamentoFattura(f, sc, oggi), residuo };
   });
-  const visibili = p.pag === "da-pagare" ? conPag.filter((f) => ["APERTA", "PARZIALE", "SCADUTA"].includes(f.pag)) : p.pag ? conPag.filter((f) => f.pag === p.pag) : conPag;
+  const ordine = leggiOrdine(p.ordine);
+  const visibili = ordina(p.pag === "da-pagare" ? conPag.filter((f) => ["APERTA", "PARZIALE", "SCADUTA"].includes(f.pag)) : p.pag ? conPag.filter((f) => f.pag === p.pag) : conPag, ordine, (f) => f.data, (f) => f.fornitoreNome);
   const nPag = (k: string) => conPag.filter((f) => f.pag === k).length;
   const daPagare = Math.round(conPag.filter((f) => ["APERTA", "PARZIALE", "SCADUTA"].includes(f.pag)).reduce((t, f) => t + f.residuo, 0) * 100) / 100;
   const insoluto = Math.round(conPag.filter((f) => f.pag === "SCADUTA").reduce((t, f) => t + f.residuo, 0) * 100) / 100;
@@ -106,10 +109,14 @@ export default async function FattureAcquistoPage({ searchParams }: { searchPara
         <Link href={qs({ pag: "PARZIALE" })} className={pill(p.pag === "PARZIALE")}>Pagate in parte ({nPag("PARZIALE")})</Link>
         <Link href={qs({ pag: "SALDATA" })} className={pill(p.pag === "SALDATA")}>Saldate ({nPag("SALDATA")})</Link>
       </div>
+      <CercaEOrdina q={p.q} ordine={ordine} mantieni={{ stato: p.stato, tipo: p.tipo, pag: p.pag, fornitore: p.fornitore, anno: p.anno }} segnaposto="Numero, fornitore, descrizione…" />
       <form className="flex flex-wrap gap-2 items-end">
         {p.stato && <input type="hidden" name="stato" value={p.stato} />}
+        {p.tipo && <input type="hidden" name="tipo" value={p.tipo} />}
+        {p.pag && <input type="hidden" name="pag" value={p.pag} />}
+        {p.q && <input type="hidden" name="q" value={p.q} />}
+        {p.ordine && <input type="hidden" name="ordine" value={p.ordine} />}
         <select name="fornitore" defaultValue={p.fornitore ?? ""} className={inp}><option value="">Tutti i fornitori</option>{fornitori.map((f) => <option key={f.id} value={f.id}>{f.ragioneSociale}</option>)}</select>
-        <input name="q" defaultValue={p.q ?? ""} placeholder="Numero, fornitore, descrizione…" className={inp} />
         <select name="anno" defaultValue={String(anno)} className={inp}>{[0, 1, 2].map((i) => <option key={i}>{new Date().getFullYear() - i}</option>)}</select>
         <button className="btn-3d btn-3d-dark text-sm px-3 py-1.5">Filtra</button>
       </form>

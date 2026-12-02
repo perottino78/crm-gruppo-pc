@@ -435,6 +435,8 @@ export async function registraConfermaFornitore(fd: FormData) {
   const consegna = data(fd, "consegnaConfermata");
   // totale imponibile della conferma: diventa il costo della commessa per questo ordine (finché non arriva la fattura)
   const totale = num(fd, "totaleConfermato");
+  // senza il prezzo del fornitore l'amministrazione non sa quanto pagare (Ugo 2/12/2026): la conferma non si registra
+  if ((totale === null || totale < 0) && prima.totaleConfermato === null) return;
   const totaleCambiato = totale !== prima.totaleConfermato;
   const o = await prisma.ordineFornitore.update({
     where: { id },
