@@ -5,7 +5,7 @@
 
 /** Catena del flusso, nell'ordine in cui lavorano gli uffici. */
 export const CATENA_FASI = [
-  "ACCETTAZIONE", "FATT_ACCONTO", "PROGETTO", "RILIEVO_APP", "RILIEVO", "ORDINI", "MAGAZZINO", "MATERIALE_COMPLETO", "FATT_SALDO", "POSA_APP", "POSA", "KIT",
+  "ACCETTAZIONE", "FATT_ACCONTO", "PROGETTO", "RILIEVO_APP", "RILIEVO", "ORDINI", "PAG_FORNITORI", "MAGAZZINO", "MATERIALE_COMPLETO", "FATT_SALDO", "POSA_APP", "POSA", "KIT",
 ] as const;
 
 export function ordinaPassaggi<T extends { faseChiave?: string | null; createdAt: Date }>(task: T[], catena: readonly string[] = CATENA_FASI): T[] {

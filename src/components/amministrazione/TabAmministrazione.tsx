@@ -7,6 +7,7 @@ const tab = [
   { href: "/amministrazione/scadenzario", label: "Scadenzario" },
   { href: "/amministrazione/fatture-vendita", label: "Fatture di vendita" },
   { href: "/amministrazione/fatture-acquisto", label: "Fatture d'acquisto" },
+  { href: "/amministrazione/pagamenti-fornitori", label: "💳 Pagamenti fornitori" },
   { href: "/amministrazione/prima-nota", label: "Prima nota" },
   { href: "/amministrazione/ritenute", label: "Ritenute 11%" },
   { href: "/amministrazione/da-controllare", label: "Da controllare" },

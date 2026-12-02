@@ -1,5 +1,8 @@
 export const dynamic = "force-dynamic";
 
+import { puo } from "@/lib/permessi/catalogo";
+import PagamentiOrdine from "@/components/ordini/PagamentiOrdine";
+import { statiPagamentoOrdini } from "@/lib/ordini/pagamenti-fornitori-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Prisma } from "@prisma/client";
@@ -65,12 +68,15 @@ export default async function OrdineFornitorePage({ params, searchParams }: { pa
   const modelloScelto = msg.scheda ? modelliScheda.find((m) => m.id === msg.scheda) ?? null : null;
   const s = statoOrdine(o.stato);
   const bozza = o.stato === "BOZZA", annullato = o.stato === "ANNULLATO";
+  // pagamento al fornitore (Ugo 2/12/2026): acconto alla conferma, saldo prima della spedizione
+  const statoPag = (await statiPagamentoOrdini([o])).get(o.id)!;
   // pagina a passi (Ugo 21/11/2026): si vede un passo alla volta; ?passo=righe|modulo|invio|conferma|arrivo|documenti
   const PASSI = [
     { k: "righe", n: "Righe e dati", i: "📋", fatto: o.righe.length > 0, attivo: true },
     { k: "modulo", n: "Modulo del fornitore", i: "📐", fatto: schedeCreate.length > 0, attivo: true },
     { k: "invio", n: "Invio", i: "✉️", fatto: !bozza, attivo: o.righe.length > 0 },
     { k: "conferma", n: "Conferma del fornitore", i: "🧾", fatto: o.totaleConfermato !== null || !!o.numeroConfermaFornitore, attivo: !bozza },
+    { k: "pagamento", n: "Pagamento", i: "💳", fatto: ["PAGATO", "SALTATO"].includes(statoPag.stato), attivo: !bozza },
     { k: "arrivo", n: "Arrivo merce", i: "🚚", fatto: o.righe.length > 0 && o.righe.every((r) => r.arrivato), attivo: !bozza },
     { k: "documenti", n: "Documenti", i: "📎", fatto: false, attivo: true },
   ];
@@ -325,6 +331,7 @@ export default async function OrdineFornitorePage({ params, searchParams }: { pa
               <p className="text-xs text-neutral-500">La conferma d&apos;ordine del fornitore (PDF) caricala nei documenti qui sotto, cartella «Conferma del fornitore».</p>
             </form>
           </section>}
+          {passo === "pagamento" && <PagamentiOrdine ordineId={o.id} ritorno={`/ordini-fornitori/${o.id}?passo=pagamento`} puoRegistrare={puo(u, "amministrazione")} />}
           {passo === "arrivo" && <section className="bg-white border border-neutral-200 rounded-lg p-4">
             <h2 className="font-bold mb-2">Arrivo merce</h2>
             <form action={registraArrivi} className="space-y-1">
