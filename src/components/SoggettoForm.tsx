@@ -81,6 +81,11 @@ export default function SoggettoForm({
           </select>
         </Campo>
         <Campo label="Centro di costo abituale"><input name="centroCosto" defaultValue={s?.centroCosto ?? ""} className={inp} placeholder="es. Serramenti, Fotovoltaico" title="Le fatture di questo fornitore arrivano già con questo centro di costo" /></Campo>
+        <Campo label="IVA sugli acquisti">
+          <select name="ivaAcquisti" defaultValue={s?.ivaAcquisti == null ? "" : String(s.ivaAcquisti)} className={inp} title="Serve per le rate dei pagamenti ai fornitori">
+            <option value="">Automatica (estero senza IVA, Italia 22%)</option><option value="0">Senza IVA (fornitore estero / reverse charge)</option><option value="22">22%</option><option value="10">10%</option><option value="4">4%</option>
+          </select>
+        </Campo>
         <Campo label="Giorni di pagamento"><input name="giorniPagamento" defaultValue={s?.giorniPagamento ?? ""} className={inp} placeholder="es. 30" /></Campo>
         <div className="col-span-3">
           <Campo label="Condizioni di pagamento"><input name="condizioniPagamento" defaultValue={s?.condizioniPagamento ?? ""} className={inp} placeholder="es. 30% all'ordine, saldo alla consegna" /></Campo>

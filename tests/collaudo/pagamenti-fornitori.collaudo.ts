@@ -3,7 +3,7 @@
 import { prisma } from "../../src/lib/prisma";
 import { prendiInCaricoOrdineBC } from "../../src/app/commesse-actions";
 import { registraConfermaFornitore } from "../../src/app/ordini-actions";
-import { impostaRateOrdine, saltaPagamentoOrdine, togliRataOrdine } from "../../src/app/pagamenti-fornitori-actions";
+import { impostaRateOrdine, saltaPagamentoOrdine, togliRataOrdine, modificaRataOrdine, modificaPrezzoOrdine, impostaIvaFornitore } from "../../src/app/pagamenti-fornitori-actions";
 import { registraPagamento } from "../../src/app/pagamenti-actions";
 import { ordiniTuttiInviati } from "../../src/lib/pratica/avanzamenti";
 
@@ -70,6 +70,28 @@ async function main() {
   const ob = await prisma.ordineFornitore.findUnique({ where: { id: b.id } });
   verifica(ob?.pagamentoSaltatoIl && ob.pagamentoSaltatoMotivo === "conto aperto col fornitore" && ob.pagamentoSaltatoDaNome === "Ugo Perottino", "«prosegui senza pagamento» resta scritto con motivo e nome");
   verifica(!(await aperto(c2.id, "PAG_FORNITORI")) && await aperto(c2.id, "MAGAZZINO"), "a fattura + senza pagamento: la pratica passa al magazzino");
+
+  // Debora: modifica del prezzo e delle rate, fornitore estero senza IVA
+  const estero = await prisma.soggetto.create({ data: { ragioneSociale: "C3 SYSTEMS, S.L.", ruoli: ["FORNITORE"] } });
+  const oe = await nuovoOrdine(c2.id, estero.id, 4);
+  await registraConfermaFornitore(fd({ id: oe.id, totaleConfermato: "1000" })).catch(() => null);
+  await dove(impostaRateOrdine(fd({ ordineId: oe.id, modello: "ACCONTO_50_50", metodo: "BONIFICO", ritorno: "/x" })));
+  let re = await prisma.scadenza.findMany({ where: { ordineFornitoreId: oe.id }, orderBy: { importo: "asc" } });
+  verifica(re.length === 2 && re.every((x) => x.importo === 500), "fornitore estero (S.L.): rate senza IVA in automatico", re.map((x) => x.importo));
+  r = await dove(modificaPrezzoOrdine(fd({ ordineId: oe.id, totale: "900", ritorno: "/x" })));
+  verifica(r?.includes("errore="), "il prezzo non cambia senza il motivo", r);
+  r = await dove(modificaPrezzoOrdine(fd({ ordineId: oe.id, totale: "900", motivo: "sconto sul trasporto", ritorno: "/x" })));
+  verifica((await prisma.ordineFornitore.findUnique({ where: { id: oe.id } }))?.totaleConfermato === 900, "nuovo prezzo del fornitore salvato", r);
+  r = await dove(modificaRataOrdine(fd({ scadenzaId: re[1].id, importo: "400", data: "2026-12-30", motivo: "sconto sul trasporto", ritorno: "/x" })));
+  const rm = await prisma.scadenza.findUnique({ where: { id: re[1].id } });
+  verifica(rm?.importo === 400 && rm.dataScadenza?.toISOString().startsWith("2026-12-30") && /sconto sul trasporto/.test(rm.note ?? ""), "rata modificata: importo, data e motivo nelle note", rm);
+  await dove(registraPagamento(fd({ scadenzaId: re[0].id, data: "2026-12-05", metodo: "BONIFICO", importo: "300", contoId: conto.id, ritorno: "/x" })));
+  r = await dove(modificaRataOrdine(fd({ scadenzaId: re[0].id, importo: "200", ritorno: "/x" })));
+  verifica(r?.includes("errore=") && (await prisma.scadenza.findUnique({ where: { id: re[0].id } }))?.importo === 500, "una rata non scende sotto quanto già pagato", r);
+  r = await dove(modificaRataOrdine(fd({ scadenzaId: re[0].id, importo: "300", ritorno: "/x" })));
+  verifica((await prisma.scadenza.findUnique({ where: { id: re[0].id } }))?.stato === "PAGATA", "abbassata al pagato: la rata risulta pagata");
+  await dove(impostaIvaFornitore(fd({ soggettoId: forn2.id, iva: "0", ritorno: "/x" })));
+  verifica((await prisma.soggetto.findUnique({ where: { id: forn2.id } }))?.ivaAcquisti === 0, "IVA del fornitore scelta a mano (senza IVA)");
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }
 main().catch((e) => { console.error(e); ko++; }).finally(async () => { await prisma.$disconnect(); process.exit(ko ? 1 : 0); });

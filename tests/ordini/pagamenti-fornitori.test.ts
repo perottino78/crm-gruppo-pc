@@ -37,3 +37,18 @@ test("stato dei pagamenti di un ordine", () => {
   assert.equal(ordineDaPagare("BOZZA"), false);
   assert.equal(ordineDaPagare("EVASO"), true);
 });
+
+import { ivaFornitore } from "../../src/lib/ordini/pagamenti-fornitori";
+test("IVA del fornitore: estero senza IVA in automatico, scelta a mano vince", () => {
+  assert.equal(ivaFornitore({ ragioneSociale: "C3 SYSTEMS, S.L." }).iva, 0);
+  assert.equal(ivaFornitore({ ragioneSociale: "Muster GmbH" }).estero, true);
+  assert.equal(ivaFornitore({ partitaIva: "ESB12345678", ragioneSociale: "C3" }).iva, 0);
+  assert.equal(ivaFornitore({ partitaIva: "IT01234567890", ragioneSociale: "Rossi srl" }).iva, 22);
+  assert.equal(ivaFornitore({ partitaIva: "01234567890", ragioneSociale: "C3 SYSTEMS, S.L." }).iva, 22);
+  assert.equal(ivaFornitore({ ragioneSociale: "VALSUSA LEGNAMI SAS" }).iva, 22);
+  assert.equal(ivaFornitore({ ragioneSociale: "ISOMAX S.R.L." }).iva, 22);
+  assert.equal(ivaFornitore({ ragioneSociale: "IL MASTRO SRLs" }).iva, 22);
+  assert.equal(ivaFornitore({ ragioneSociale: "MV LIVING S.R.L." }).iva, 22);
+  assert.equal(ivaFornitore({ ragioneSociale: "C3 SYSTEMS, S.L.", ivaAcquisti: 22 }).iva, 22);
+  assert.equal(ivaFornitore({ ragioneSociale: "Rossi srl", ivaAcquisti: 0 }).estero, true);
+});
