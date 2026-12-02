@@ -786,6 +786,7 @@ model Commessa {
   consegnaPrevista        DateTime?
   // Pratica presa in carico da un ordine BConsole (n. ordine): incassi dalle fatture BConsole agganciate, niente rate di acconto/saldo automatiche
   ordineBC                String?
+  progettoBC              String? // numero del progetto BConsole (es. "51/26") quando la pratica è presa dal progetto
 
   @@unique([anno, numero])
 }

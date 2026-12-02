@@ -37,11 +37,14 @@ export async function reportEconomico(commessaId: string): Promise<ReportEconomi
   let notaBC: string | null = null;
   if (c.ordineBC) {
     // numero del progetto BConsole: dall'ordine, dalle fatture di vendita agganciate alla pratica, o dall'unico progetto BConsole del cliente
-    const numeri = new Set<string>();
-    const ord = await prisma.documentoBC.findMany({ where: { tipo: "ORDINE", numero: c.ordineBC }, select: { progetto: true, clienteId: true, commessaId: true } });
-    for (const d of ord) if (d.progetto?.trim() && (d.clienteId === c.clienteId || d.commessaId === c.id || ord.length === 1)) numeri.add(d.progetto.trim());
-    const fv = await prisma.fatturaVendita.findMany({ where: { commessaId: c.id, progetto: { not: null } }, select: { progetto: true } });
-    for (const f of fv) if (f.progetto?.trim()) numeri.add(f.progetto.trim());
+    // presa dal progetto BConsole (senza ordine): il numero del progetto è scritto nella pratica
+    const numeri = new Set<string>(c.progettoBC?.trim() ? [c.progettoBC.trim()] : []);
+    if (!numeri.size) {
+      const ord = await prisma.documentoBC.findMany({ where: { tipo: "ORDINE", numero: c.ordineBC }, select: { progetto: true, clienteId: true, commessaId: true } });
+      for (const d of ord) if (d.progetto?.trim() && (d.clienteId === c.clienteId || d.commessaId === c.id || ord.length === 1)) numeri.add(d.progetto.trim());
+      const fv = await prisma.fatturaVendita.findMany({ where: { commessaId: c.id, progetto: { not: null } }, select: { progetto: true } });
+      for (const f of fv) if (f.progetto?.trim()) numeri.add(f.progetto.trim());
+    }
     if (!numeri.size) {
       const nomi = [c.cliente.nome, ...(c.cliente.nome.trim().split(/\s+/).length === 2 ? [c.cliente.nome.trim().split(/\s+/).reverse().join(" ")] : [])];
       const pr = await prisma.progettoBC.findMany({ where: { OR: nomi.map((n) => ({ clienteNome: { equals: n, mode: "insensitive" as const } })) }, select: { numero: true, descrizione: true } });

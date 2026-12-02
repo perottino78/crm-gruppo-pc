@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 export const dynamic = "force-dynamic";
 
 import { commercialiAttivi } from "@/lib/utenti/stato";
@@ -78,16 +79,30 @@ export default async function SchedaClientePage({
   const dati = await praticheCliente(utenteCorrente, cliente.id);
   const { pratiche, commesse, ordini, vediAcquisti } = dati;
   const storico = await storicoBConsole(cliente);
-  const fasiFlusso = storico.ordini.some((d) => !d.commessaId) && (puo(utenteCorrente, "amministrazione") || puo(utenteCorrente, "provvigioni"))
+  const prendeInCarico = puo(utenteCorrente, "amministrazione") || puo(utenteCorrente, "provvigioni");
+  const fasiFlusso = (storico.ordini.some((d) => !d.commessaId) || storico.progetti.length > 0) && prendeInCarico
     ? await prisma.flussoFase.findMany({ orderBy: { ordine: "asc" }, select: { chiave: true, nome: true, ufficio: true } })
     : [];
   const praticheBC = new Map((await prisma.commessa.findMany({ where: { id: { in: storico.ordini.map((d) => d.commessaId).filter((x): x is string => !!x) } }, select: { id: true, numero: true, anno: true } })).map((c) => [c.id, `C${c.anno}-${String(c.numero).padStart(3, "0")}`]));
   // progetti (come in BConsole): ogni offerta confermata è un progetto con i suoi ordini, la sua consegna e il suo stato
+  // pratiche nate dai lavori BConsole di questo cliente (anche se la pratica è finita su un'altra scheda con lo stesso nome)
+  const numeriBC = storico.progetti.map((p) => p.numero);
+  const fattBC = numeriBC.length ? await prisma.fatturaVendita.findMany({ where: { progetto: { in: numeriBC }, commessaId: { not: null } }, select: { progetto: true, commessaId: true } }) : [];
+  const idOrdiniBC = storico.ordini.map((d) => d.commessaId).filter((x): x is string => !!x);
   const progetti = await prisma.commessa.findMany({
-    where: { clienteId: cliente.id },
+    where: { OR: [{ clienteId: cliente.id }, ...(numeriBC.length ? [{ progettoBC: { in: numeriBC } }] : []), { id: { in: [...idOrdiniBC, ...fattBC.map((f) => f.commessaId!)] } }] },
     include: { preventivo: { select: { oggetto: true, numeroOfferta: true } }, brand: { select: { nome: true } }, responsabile: { select: { nome: true } }, _count: { select: { ordiniFornitore: true } } },
     orderBy: [{ anno: "desc" }, { numero: "desc" }],
   });
+  // progetto BConsole → pratica del CRM (presa dal progetto, dal suo ordine o con le sue fatture agganciate)
+  const praticaDelProgetto = new Map<string, (typeof progetti)[number]>();
+  for (const pr of storico.progetti) {
+    const id = progetti.find((c) => c.progettoBC === pr.numero)?.id
+      ?? storico.ordini.find((d) => d.progetto === pr.numero && d.commessaId)?.commessaId
+      ?? fattBC.find((f) => f.progetto === pr.numero)?.commessaId;
+    const c = id ? progetti.find((x) => x.id === id) : undefined;
+    if (c) praticaDelProgetto.set(pr.numero, c);
+  }
   const nStorico = storico.offerte.length + storico.ordini.length + storico.fatture.length + storico.progetti.length;
 
   const taskCommesse = commesse.filter((c) => !["CHIUSA", "LAVORI_ESEGUITI", "ANNULLATA"].includes(c.stato)).flatMap((c) => c.tasks.filter((t) => !STATI_CHIUSI.includes(t.stato)).map((t) => ({ t, c })));
@@ -99,7 +114,7 @@ export default async function SchedaClientePage({
   const nTask = taskCommesse.length + taskAttivita.length;
 
   const sezioniTutte: { id: Sezione; label: string; n?: number; colore: string; visibile: boolean }[] = [
-    { id: "progetti", label: "📁 Progetti", n: progetti.length + storico.progetti.length, colore: "bg-orange-500", visibile: true },
+    { id: "progetti", label: "📁 Progetti", n: progetti.length + storico.progetti.length - praticaDelProgetto.size, colore: "bg-orange-500", visibile: true },
     { id: "pratiche", label: "Offerte e pratiche", n: pratiche.length, colore: "bg-blue-600", visibile: true },
     { id: "attivita", label: "Attività recenti", colore: "bg-slate-500", visibile: true },
     { id: "task", label: "Task", n: nTask, colore: "bg-amber-500", visibile: true },
@@ -314,6 +329,7 @@ export default async function SchedaClientePage({
         {/* ── Progetti (come la prima videata di BConsole) ── */}
         {sez === "progetti" && (
           <div className="space-y-3">
+            {sp.errore && <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-semibold text-red-800">{sp.errore}</p>}
             <p className="text-xs text-neutral-600">Ogni offerta confermata è un progetto a sé (serramenti, clima, fotovoltaico…): dentro ci sono rilievo, materiale, ordini ai fornitori, fatture, costi e file. La consegna prevista si scrive e si sposta nel progetto.</p>
             <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
               <table className="w-full text-sm">
@@ -326,7 +342,7 @@ export default async function SchedaClientePage({
                     const cons = statoConsegna(p.consegnaPrevista, p.stato);
                     return (
                       <tr key={p.id} className="border-b border-neutral-100 hover:bg-orange-50/40">
-                        <td className="px-3 py-1.5 font-bold"><Link href={`/commesse/${p.id}`} className="text-blue-800 underline">{numeroCommessa(p)}</Link></td>
+                        <td className="px-3 py-1.5 font-bold"><Link href={`/commesse/${p.id}`} className="text-blue-800 underline">{numeroCommessa(p)}</Link>{(p.ordineBC || p.progettoBC) && <span className="ml-1 text-[10px] font-bold px-1 rounded bg-stone-200 text-stone-800" title="Pratica presa da BConsole">da BConsole{p.progettoBC ? ` ${p.progettoBC}` : ""}</span>}</td>
                         <td className="py-1.5">{p.createdAt.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}</td>
                         <td className="py-1.5 pr-2">{p.preventivo.oggetto || "—"}{p.preventivo.numeroOfferta ? <span className="text-xs text-neutral-500"> · rif. offerta n. {p.preventivo.numeroOfferta}</span> : null}</td>
                         <td className="py-1.5">{p.brand.nome}</td>
@@ -334,12 +350,13 @@ export default async function SchedaClientePage({
                         <td className="py-1.5 text-right pr-3">{p._count.ordiniFornitore}</td>
                         <td className="py-1.5 text-right pr-3">{eur(p.totaleVendita)}</td>
                         <td className="py-1.5"><span className={`text-[11px] font-bold px-2 py-0.5 rounded ${st.cls}`}>{st.label}</span></td>
-                        {vedeReport && <td className="py-1.5 pr-3 text-right"><Link href={`/commesse/${p.id}/report`} className="btn-3d btn-3d-teal px-2.5 py-1 text-[11px]" title="Venduto, costi e margine">📊 Report economico</Link></td>}
+                        {vedeReport && <td className="py-1.5 pr-3 text-right whitespace-nowrap"><Link href={`/commesse/${p.id}/report`} className="btn-3d btn-3d-teal px-2.5 py-1 text-[11px] whitespace-nowrap" title="Venduto, costi e margine">📊 Report economico</Link></td>}
                       </tr>
                     );
                   })}
-                  {storico.progetti.map((pr) => (
-                    <tr key={`bc-${pr.numero}`} className="border-b border-neutral-100 text-neutral-700">
+                  {storico.progetti.filter((pr) => !praticaDelProgetto.has(pr.numero)).map((pr) => (
+                    <Fragment key={`bc-${pr.numero}`}>
+                    <tr className="border-b border-neutral-100 text-neutral-700">
                       <td className="px-3 py-1.5 font-semibold">{pr.numero} <span className="text-[10px] font-bold px-1 rounded bg-stone-200 text-stone-800">BConsole</span></td>
                       <td className="py-1.5">{pr.creatoIl ? pr.creatoIl.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" }) : "—"}</td>
                       <td className="py-1.5 pr-2">{pr.descrizione ?? "—"}</td>
@@ -350,6 +367,24 @@ export default async function SchedaClientePage({
                       <td className="py-1.5"><span className="text-[11px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-800">{pr.stato ?? "—"}</span></td>
                       {vedeReport && <td />}
                     </tr>
+                    {fasiFlusso.length > 0 && (
+                      <tr className="border-b border-neutral-100">
+                        <td colSpan={vedeReport ? 9 : 8} className="px-3 pb-2">
+                          <form action={prendiInCaricoOrdineBC} className="flex flex-wrap items-end gap-2 rounded-md border border-orange-200 bg-orange-50 p-2 text-xs">
+                            <input type="hidden" name="progettoId" value={pr.id} /><input type="hidden" name="clienteId" value={cliente.id} />
+                            <input type="hidden" name="ritorno" value={`/clienti/${cliente.id}?sez=progetti`} />
+                            <span className="font-semibold text-orange-900">Questo progetto è solo in BConsole: per aprirlo, segnare il fine lavori e vedere la parte economica, prendilo in carico.</span>
+                            <label className="font-semibold">A che punto è il lavoro? Riparte da
+                              <select name="fase" defaultValue="POSA" className="mt-0.5 block rounded border border-neutral-300 px-2 py-1 text-xs">
+                                {fasiFlusso.map((f) => <option key={f.chiave} value={f.chiave}>{f.nome}</option>)}
+                              </select>
+                            </label>
+                            <button className="btn-3d btn-3d-orange px-3 py-1.5 text-xs">🛠️ Prendi in carico nel CRM</button>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   ))}
                   {progetti.length + storico.progetti.length === 0 && (
                     <tr><td colSpan={vedeReport ? 9 : 8} className="px-3 py-6 text-center text-neutral-500">Nessun progetto: nasce quando si conferma un&apos;offerta.</td></tr>

@@ -421,7 +421,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       {c.ordineBC && (offerteAgganciabili.length > 0 ? (
           <form id="offerta-one" action={agganciaOffertaONE} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3">
             <input type="hidden" name="commessaId" value={c.id} />
-            <p className="text-sm text-amber-900 flex-1 min-w-[16rem]">🔗 <b>Pratica da BConsole (ordine n. {c.ordineBC}).</b> Scegli l&apos;offerta che hai già fatto in ONE: prodotti e prezzi vengono copiati qui e diventano il materiale della pratica (l&apos;offerta di ONE resta com&apos;è).</p>
+            <p className="text-sm text-amber-900 flex-1 min-w-[16rem]">🔗 <b>Pratica da BConsole ({c.progettoBC ? `progetto n. ${c.progettoBC}` : `ordine n. ${c.ordineBC}`}).</b> Scegli l&apos;offerta che hai già fatto in ONE: prodotti e prezzi vengono copiati qui e diventano il materiale della pratica (l&apos;offerta di ONE resta com&apos;è).</p>
             <select name="preventivoId" required className={inp}>
               <option value="">Scegli l&apos;offerta…</option>
               {offerteAgganciabili.map((o) => <option key={o.id} value={o.id}>{`${o.numeroOfferta ?? "senza numero"} · ${o.oggetto ?? "offerta"} · ${o.totaleNetto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}`}</option>)}
@@ -1352,27 +1352,34 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                           {eAperto(a.stato) && perFornitore.length > 0 && (
                             <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-2">
                               <p className="text-xs font-bold text-amber-900">① Da ordinare ({daOrdinare.length})</p>
-                              {perFornitore.map((g) => (
-                                <div key={g.fid || "senza"} className="mt-2 rounded border border-amber-200 bg-white p-2">
-                                  <p className="text-[11px] font-bold uppercase text-neutral-700">{g.fid ? g.nome || "Fornitore" : "Fornitore da scegliere"}</p>
-                                  <ul className="mt-1 divide-y divide-neutral-100">
-                                    {g.righe.map((r) => (
-                                      <li key={r.id} className="flex items-center gap-2 py-1 text-xs text-neutral-900">
-                                        <span className="min-w-0 flex-1">{r.descrizione} <b>× {r.quantita}</b>{r.costoPrevisto ? <span className="text-neutral-600"> · costo {r.costoPrevisto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}</span> : null}</span>
-                                        <form action={togliMaterialeIntervento} className="shrink-0"><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="rigaId" value={r.id} /><button className="btn-3d btn-3d-outline px-2 py-0.5 text-[11px] text-red-700" title="Togli questa riga">🗑 Togli</button></form>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                  <form action={creaOrdineDaRighe} className="mt-1.5 flex flex-wrap items-center gap-2">
-                                    <input type="hidden" name="commessaId" value={c.id} />
-                                    {g.righe.map((r) => <input key={r.id} type="hidden" name="riga" value={r.id} />)}
-                                    {g.fid ? <input type="hidden" name="fornitoreId" value={g.fid} /> : (
-                                      <select name="fornitoreId" required className={inp} defaultValue=""><option value="" disabled>Scegli il fornitore…</option>{fornitoriLista.map((f) => <option key={f.id} value={f.id}>{f.ragioneSociale}</option>)}</select>
-                                    )}
-                                    <button className="btn-3d btn-3d-orange px-3 py-1 text-xs">📦 Crea l&apos;ordine{g.fid && g.nome ? ` a ${g.nome}` : ""} ({g.righe.length}) e invialo</button>
-                                  </form>
+                              {/* stessa tabella con le spunte del materiale della pratica (Ugo 1/12/2026: «come nel progetto, così è tutto uguale») */}
+                              <form action={creaOrdineDaRighe} className="mt-2 rounded border border-amber-200 bg-white p-2">
+                                <input type="hidden" name="commessaId" value={c.id} />
+                                <div className="overflow-x-auto">
+                                  <table className="w-full text-sm">
+                                    <thead><tr className="text-left text-xs text-neutral-600 border-b border-neutral-200"><th className="py-1 w-6"></th><th>Descrizione</th><th className="text-right pr-3">Q.tà</th><th>Fornitore</th><th className="text-right">Costo previsto</th><th></th></tr></thead>
+                                    <tbody>
+                                      {perFornitore.flatMap((g) => g.righe.map((r, i) => (
+                                        <Fragment key={r.id}>
+                                          {i === 0 && <tr className="bg-neutral-100"><td colSpan={6} className="py-1 px-2 text-xs font-bold uppercase tracking-wide text-neutral-700">{g.fid ? g.nome || "Fornitore" : "Fornitore da scegliere"}</td></tr>}
+                                          <tr className="border-b border-neutral-100 align-top">
+                                            <td className="py-1.5"><input type="checkbox" name="riga" value={r.id} aria-label={`Spunta ${r.descrizione}`} /></td>
+                                            <td className="py-1.5 pr-2">{r.descrizione}{r.note ? <span className="text-xs text-neutral-600"> ({r.note})</span> : null}</td>
+                                            <td className="py-1.5 text-right pr-3">{r.quantita}</td>
+                                            <td className="py-1.5 text-xs">{puoGestireOrdini(utente)
+                                              ? <FornitoreRiga rigaId={r.id} fornitoreId={r.fornitoreId} fornitori={fornitoriLista} azione={impostaFornitoreRiga} />
+                                              : (r.fornitoreNome ?? <span className="text-amber-800">da scegliere</span>)}</td>
+                                            <td className="py-1.5 text-right text-xs">{r.costoPrevisto !== null ? eur(r.costoPrevisto) : ""}</td>
+                                            <td className="py-1.5 text-right">{r.complemento && <AzioniRigaMateriale rigaId={r.id} descrizione={r.descrizione} quantita={r.quantita} note={r.note} azioni={{ modifica: modificaComplementoRiga.bind(null, r.id), duplica: duplicaComplementoRiga.bind(null, r.id), elimina: eliminaComplementoRiga.bind(null, r.id) }} />}</td>
+                                          </tr>
+                                        </Fragment>
+                                      )))}
+                                    </tbody>
+                                  </table>
                                 </div>
-                              ))}
+                                <BarraAzioniMateriale fornitori={fornitoriLista} progetti={altriProgetti} uffici={UFFICI} puoOrdinare={puoGestireOrdini(utente)}
+                                  azioni={{ ordine: creaOrdineDaRighe, sposta: spostaRigheProgetto, task: taskDaRighe, elimina: eliminaRigheMateriale, rimanda: rimandaRighe }} />
+                              </form>
                               <div className="mt-2 flex flex-wrap gap-2">
                                 {doppioni > 0 && <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="doppioni" /><button className="btn-3d btn-3d-outline px-2 py-1 text-[11px] text-red-700">🧹 Togli i doppioni ({doppioni})</button></form>}
                                 <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="tutto" /><button className="btn-3d btn-3d-outline px-2 py-1 text-[11px] text-red-700">🗑 Togli tutto il materiale da ordinare ({daOrdinare.length})</button></form>
