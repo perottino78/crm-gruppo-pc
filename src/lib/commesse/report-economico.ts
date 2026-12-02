@@ -83,3 +83,40 @@ export async function reportEconomico(commessaId: string): Promise<ReportEconomi
     voci, perTipo, costiTotali, margine, marginePerc: c.totaleImponibile > 0 ? cent((margine / c.totaleImponibile) * 100) : 0, righeSenzaCosto: materiale.righeSenzaCosto, notaBC,
   };
 }
+
+/**
+ * Report economico di un progetto BConsole ancora senza pratica nel CRM (Ugo 2/12/2026: «il report economico per tutti i clienti
+ * importati da BConsole»): in sola lettura, senza creare la pratica né i task. Venduto = fatture di vendita del progetto (note di credito
+ * in meno) o, se non ce ne sono, il totale offerto; costi = fatture d'acquisto del progetto o i totali di BConsole, più il personale.
+ */
+export async function reportProgettoBC(progettoId: string): Promise<ReportEconomico | null> {
+  const pr = await prisma.progettoBC.findUnique({ where: { id: progettoId } });
+  if (!pr) return null;
+  const [fv, acq] = await Promise.all([
+    prisma.fatturaVendita.findMany({ where: { progetto: pr.numero }, select: { imponibile: true, totale: true, tipoDocumento: true, clienteId: true } }),
+    prisma.fatturaAcquisto.findMany({ where: { progetto: pr.numero, tipoDocumento: { not: "PROFORMA" }, stato: { not: "SOSTITUITA" } }, select: { numero: true, data: true, imponibile: true, fornitoreNome: true } }),
+  ]);
+  const segno = (t: string) => (t === "TD04" ? -1 : 1);
+  const impF = cent(fv.reduce((t, f) => t + segno(f.tipoDocumento) * f.imponibile, 0));
+  const totF = cent(fv.reduce((t, f) => t + segno(f.tipoDocumento) * f.totale, 0));
+  const venduto = fv.length ? impF : pr.totaleOfferto;
+  const quando = pr.creatoIl ?? new Date();
+  const voci: VoceCosto[] = acq.map((f) => ({ data: f.data, voce: `Fattura d'acquisto ${f.numero}${f.fornitoreNome ? ` · ${f.fornitoreNome}` : ""}`, tipo: "Fatture fornitori" as const, importo: f.imponibile }));
+  if (!acq.length && pr.fattureAcquisto > 0) voci.push({ data: quando, voce: `Fatture d'acquisto del progetto (totale di BConsole)`, tipo: "Fatture fornitori", importo: pr.fattureAcquisto });
+  if (pr.costiPersonale > 0) voci.push({ data: quando, voce: `Costi del personale del progetto (totale di BConsole)`, tipo: "Manodopera", importo: pr.costiPersonale });
+  voci.sort((a, b) => a.data.getTime() - b.data.getTime());
+  const perTipo: ReportEconomico["perTipo"] = { Manodopera: 0, Materiale: 0, "Fatture fornitori": 0, Altro: 0 };
+  for (const v of voci) perTipo[v.tipo] = cent(perTipo[v.tipo] + v.importo);
+  const costiTotali = cent(voci.reduce((t, v) => t + v.importo, 0));
+  const margine = cent(venduto - costiTotali);
+  const note = [
+    fv.length ? `Venduto = fatture di vendita del progetto (${fv.length}).` : "Nessuna fattura di vendita del progetto importata: il venduto è il totale offerto in BConsole.",
+    !voci.length ? "Il progetto non ha costi importati da BConsole (né fatture d'acquisto né totali)." : "",
+    "Per segnare il fine lavori o aggiungere costi, prendi in carico il progetto nel CRM.",
+  ].filter(Boolean).join(" ");
+  return {
+    id: pr.id, numero: `Progetto BConsole ${pr.numero}`, cliente: pr.clienteNome, clienteId: fv.find((f) => f.clienteId)?.clienteId ?? "", brand: pr.tipologia ?? "—",
+    stato: pr.stato ?? "—", oggetto: pr.descrizione, vendutoImponibile: venduto, vendutoIvaInclusa: fv.length ? totF : venduto, accontoIncassato: null,
+    voci, perTipo, costiTotali, margine, marginePerc: venduto > 0 ? cent((margine / venduto) * 100) : 0, righeSenzaCosto: 0, notaBC: note,
+  };
+}
