@@ -54,7 +54,10 @@ export function contoPerBanca(banca: string, conti: ContoMin[]): ContoMin | null
   const f = famigliaBanca(banca);
   if (!f) return null;
   const tra = conti.filter((c) => c.tipo !== "CASSA" && c.tipo !== "CARTA" && (famigliaBanca(c.banca) === f || famigliaBanca(c.nome) === f));
-  return tra.length === 1 ? tra[0] : null;
+  if (tra.length === 1) return tra[0];
+  // BConsole è la contabilità di P&C: fra più conti della stessa banca (es. Cariparma P&C e Cariparma W&S) vale quello di P&C
+  const pc = tra.filter((c) => /p\s*&\s*c/i.test(c.nome));
+  return pc.length === 1 ? pc[0] : null;
 }
 
 /** Movimento già in ONE che corrisponde: stesso importo, data entro `giorni`, il più vicino, non già preso. */
@@ -109,7 +112,7 @@ export async function importaPrimaNotaBC(elenco: MovimentoBC[], prova = false): 
 
       // già in ONE (estratto conto o registrato a mano)?
       const candidati = await prisma.movimentoFinanziario.findMany({
-        where: { contoId: conto.id, importo: { gte: m.importo - 0.005, lte: m.importo + 0.005 }, data: { gte: new Date(data.getTime() - 4 * 86400000), lte: new Date(data.getTime() + 4 * 86400000) }, NOT: { note: { contains: "[BC PN " } } },
+        where: { contoId: conto.id, importo: { gte: m.importo - 0.005, lte: m.importo + 0.005 }, data: { gte: new Date(data.getTime() - 4 * 86400000), lte: new Date(data.getTime() + 4 * 86400000) }, OR: [{ note: null }, { NOT: { note: { contains: "[BC PN " } } }] },
         select: { id: true, data: true, importo: true },
       });
       const stessoId = movimentoCorrispondente({ data, importo: m.importo }, candidati, usati);
