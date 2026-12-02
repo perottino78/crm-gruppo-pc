@@ -18,5 +18,8 @@ test("le misure definitive si aggiungono alla descrizione", () => {
 test("misure dalle vetrate e dalle pergole", () => {
   assert.equal(misureDaModulo({ larghezza_mm: "3200", altezza_mm: "2400", misure_riferite: "Interne" })[0].misure, "3200×2400 mm");
   const p = misureDaModulo({ tab_dimensioni_1_L: "4000", tab_dimensioni_1_S: "3500", tab_dimensioni_1_H: "2600", tab_qta_1_qta: "1" });
-  assert.equal(p[0].misure, "L 4000 × S 3500 × H 2600 mm");
+  assert.equal(p[0].misure, "L 4000 × S 3500 × H 2600 mm"); // schede di prima, in millimetri
+  const c = misureDaModulo({ tab_installazione_2_tipo: "Isola", tab_dimensioni_2_L: "600", tab_dimensioni_2_S: "400", tab_dimensioni_2_H: "317" });
+  assert.equal(c[0].misure, "L 600 × S 400 × H 317 cm");
+  assert.equal(c[0].etichetta, "Pergola 2 (isola)");
 });
