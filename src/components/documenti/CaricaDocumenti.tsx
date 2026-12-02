@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { canvasInWebpBlob } from "@/lib/immagini/webp-client";
+import { MAX_VIDEO, eVideo, prefissoBlob, tipoVideo } from "@/lib/documenti/video";
 
-type Riga = { nome: string; stato: "su" | "ok" | "err"; msg?: string };
+type Riga = { nome: string; stato: "su" | "ok" | "err"; msg?: string; pct?: number };
 
 /** Foto ridotte nel browser (1600 px, WebP) così anche quelle da 10 MB del telefono partono leggere. Se non si leggono, parte l'originale. */
 async function riduci(file: File): Promise<File> {
@@ -38,6 +39,30 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
     setRighe(files.map((x) => ({ nome: x.name, stato: "su" as const })));
     const agg = (i: number, x: Partial<Riga>) => setRighe((r) => r.map((y, j) => (j === i ? { ...y, ...x } : y)));
     for (let i = 0; i < files.length; i++) {
+      // video: direttamente nell'archivio Vercel Blob, a pezzi e con la percentuale (anche centinaia di MB)
+      if (eVideo(files[i].name, files[i].type)) {
+        const v = files[i];
+        if (v.size > MAX_VIDEO) { agg(i, { stato: "err", msg: `pesa ${Math.round(v.size / 1048576)} MB: il massimo è ${MAX_VIDEO / 1048576} MB` }); continue; }
+        try {
+          const st = await fetch("/api/documenti/video").then((r) => r.json()).catch(() => null) as { attivo?: boolean } | null;
+          if (!st?.attivo) { agg(i, { stato: "err", msg: "l'archivio dei video non è ancora attivo: avvisa l'amministratore (va creato in Vercel › Storage › Blob)" }); continue; }
+          const { upload } = await import("@vercel/blob/client");
+          const nomePulito = v.name.replace(/[^\w.\-]+/g, "_").slice(-80) || "video.mp4";
+          const b = await upload(`${prefissoBlob(entita, entitaId)}${nomePulito}`, v, {
+            access: "private", handleUploadUrl: "/api/documenti/video", clientPayload: JSON.stringify({ entita, entitaId }),
+            contentType: tipoVideo(v.name, v.type), multipart: v.size > 8 * 1048576,
+            onUploadProgress: ({ percentage }) => agg(i, { pct: Math.round(percentage) }),
+          });
+          const res = await fetch("/api/documenti/video/registra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entita, entitaId, cartella, pathname: b.pathname, nome: v.name, mime: v.type }) });
+          const j = await res.json().catch(() => null) as { ok?: boolean; errore?: string } | null;
+          if (res.ok && j?.ok) agg(i, { stato: "ok", pct: 100 });
+          else agg(i, { stato: "err", msg: j?.errore ?? `Errore ${res.status}` });
+        } catch (err) {
+          const m = err instanceof Error ? err.message : "";
+          agg(i, { stato: "err", msg: /client token/i.test(m) ? "permesso di caricamento negato (sessione scaduta o file non ammesso): riprova" : m || "Connessione interrotta" });
+        }
+        continue;
+      }
       try {
         const file = await riduci(files[i]);
         const fd = new FormData();
@@ -63,7 +88,7 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
           <input name="nuovaCartella" placeholder="es. Varianti" maxLength={60} className={`${inp} block w-40`} />
         </label>
       )}
-      <label className="text-xs font-semibold">File (foto, PDF, Word, Excel…): le foto si riducono da sole
+      <label className="text-xs font-semibold">File (foto, video, PDF, Word, Excel…): le foto si riducono da sole, i video fino a 500 MB
         <input type="file" name="file" multiple required className="block text-sm" />
       </label>
       <button disabled={inCorso} className="btn-3d btn-3d-blue text-sm px-3 py-1.5 disabled:opacity-50">{inCorso ? "Caricamento…" : "Carica"}</button>
@@ -71,7 +96,7 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
         <div className="w-full space-y-0.5">
           <p className="text-xs font-semibold text-neutral-700">{righe.filter((x) => x.stato === "ok").length} di {righe.length} file caricati{inCorso ? " — aspetta che finiscano" : righe.some((x) => x.stato === "err") ? " — alcuni non sono partiti" : " ✓"}</p>
           {righe.map((x, i) => (
-            <p key={i} className={`text-xs ${x.stato === "ok" ? "text-green-800" : x.stato === "err" ? "text-red-700" : "text-neutral-600"}`}>{x.stato === "ok" ? "✓" : x.stato === "err" ? "✗" : "⏳"} {x.nome}{x.msg ? ` — ${x.msg}` : ""}</p>
+            <p key={i} className={`text-xs ${x.stato === "ok" ? "text-green-800" : x.stato === "err" ? "text-red-700" : "text-neutral-600"}`}>{x.stato === "ok" ? "✓" : x.stato === "err" ? "✗" : "⏳"} {x.nome}{x.stato === "su" && x.pct != null ? ` — ${x.pct}%` : ""}{x.msg ? ` — ${x.msg}` : ""}</p>
           ))}
         </div>
       )}

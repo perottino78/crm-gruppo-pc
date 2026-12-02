@@ -5,7 +5,7 @@ import { eliminaDocumento, spostaDocumento } from "@/app/documenti-actions";
 import CaricaDocumenti from "./CaricaDocumenti";
 
 const dim = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB`);
-const icona = (m: string) => (m === "application/pdf" ? "📕" : m.startsWith("image/") ? "🖼️" : /sheet|excel|csv/.test(m) ? "📊" : /word/.test(m) ? "📝" : "📄");
+const icona = (m: string) => (m === "application/pdf" ? "📕" : m.startsWith("image/") ? "🖼️" : m.startsWith("video/") ? "🎬" : /sheet|excel|csv/.test(m) ? "📊" : /word/.test(m) ? "📝" : "📄");
 
 /** Cartelle documenti di un cliente, preventivo, commessa o ordine fornitore. */
 /** `soloCartelle`: mostra e fa caricare solo queste cartelle (es. «Rilievi misura» nell'appuntamento di rilievo; le altre restano nel progetto). */

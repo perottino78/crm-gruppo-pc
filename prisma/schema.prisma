@@ -1535,6 +1535,8 @@ model Documento {
   mime           String
   dimensione     Int
   contenuto      Bytes
+  // video e file grandi: stanno nell'archivio Vercel Blob (privato) e qui c'è solo il percorso; `contenuto` resta vuoto
+  blobPath       String?
   caricatoDaNome String?
   // Valori scritti nel modulo (solo per le schede di produzione compilate): servono a riprendere le misure definitive
   dati           Json?
