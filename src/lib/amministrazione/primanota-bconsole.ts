@@ -25,6 +25,7 @@ export type MovimentoBC = {
 export type EsitoPN = {
   nuovi: number; riconosciuti: number; giaImportati: number; primaDelSaldo: number; meseChiuso: number; senzaConto: number; scartati: number;
   abbinati: number; fattureNonTrovate: number; avvisi: string[];
+  conti?: { nome: string; banca: string | null; tipo: string; saldoDal: string; movimenti2026: number; daBConsole: number }[];
 };
 export const esitoPNVuoto = (): EsitoPN => ({ nuovi: 0, riconosciuti: 0, giaImportati: 0, primaDelSaldo: 0, meseChiuso: 0, senzaConto: 0, scartati: 0, abbinati: 0, fattureNonTrovate: 0, avvisi: [] });
 
@@ -141,6 +142,11 @@ export async function importaPrimaNotaBC(elenco: MovimentoBC[], prova = false): 
       if (e.avvisi.length < 30) e.avvisi.push(`PN ${m.bcId} ${m.data} ${m.importo}: ${(err as Error).message.slice(0, 200)}`);
     }
   }
+  if (prova) e.conti = await Promise.all(conti.map(async (c) => ({
+    nome: c.nome, banca: c.banca, tipo: c.tipo, saldoDal: c.dataSaldoIniziale.toISOString().slice(0, 10),
+    movimenti2026: await prisma.movimentoFinanziario.count({ where: { contoId: c.id, data: { gte: new Date("2026-01-01") } } }),
+    daBConsole: elenco.filter((m) => contoPerBanca(m.banca, conti)?.id === c.id).length,
+  })));
   for (const [b, n] of bancheIgnote) e.avvisi.push(`Banca BConsole «${b}» senza conto corrispondente in ONE: ${n} movimenti non importati`);
   return e;
 }
