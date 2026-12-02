@@ -2,6 +2,8 @@
 import TabellaLegno from "@/components/ordini/TabellaLegno";
 import TabellaAngolari from "@/components/ordini/TabellaAngolari";
 import TabellaSerramenti from "@/components/ordini/TabellaSerramenti";
+import TabellaLipari from "@/components/ordini/TabellaLipari";
+import { GRUPPI_LIPARI } from "@/lib/ordini/lipari";
 import { valoriDaRighe } from "@/lib/ordini/legno";
 import { descriviCampi, nomeCampo, raggruppaCampi } from "@/lib/ordini/scheda-produzione";
 
@@ -40,9 +42,12 @@ export default function ModuloScheda({ azione, nascosti, modello, righeLegno, an
         const descritti = descriviCampi(modelloScelto.html);
         const { singoli, tabelle } = raggruppaCampi(descritti.map((d) => d.nome));
         const tipoDi = new Map(descritti.map((d) => [d.nome, d]));
+        // pergola NEW LIPARI (modulo rifatto il 2/12/2026): una scheda per pergola con i disegni al posto delle tabelle
+        const lipari = descritti.some((d) => d.nome === "tab_installazione_1_tipo");
         const bloccoTabelle = (<>
             {tabelle.some((t) => t.gruppo === "fin") && <TabellaSerramenti righe={tabelle.find((t) => t.gruppo === "fin")!.righe} coprifili={tabelle.find((t) => t.gruppo === "cop")?.righe ?? []} />}
-            {tabelle.filter((t) => !(t.gruppo === "fin" || (t.gruppo === "cop" && tabelle.some((x) => x.gruppo === "fin")))).map((t) => t.gruppo === "ang" ? <TabellaAngolari key={t.gruppo} {...angolariIniziali} salva={salvaAngolari} modificabile={modificabile} dove={dove} /> : t.gruppo === "legno" ? <TabellaLegno key={t.gruppo} righe={t.righe} iniziali={valoriDaRighe(righeLegno)} salva={salvaLegno} modificabile={modificabile} dove={dove} /> : (
+            {lipari && <TabellaLipari righe={tabelle.find((t) => t.gruppo === "installazione")!.righe} />}
+            {tabelle.filter((t) => !(t.gruppo === "fin" || (t.gruppo === "cop" && tabelle.some((x) => x.gruppo === "fin")) || (lipari && GRUPPI_LIPARI.includes(t.gruppo)))).map((t) => t.gruppo === "ang" ? <TabellaAngolari key={t.gruppo} {...angolariIniziali} salva={salvaAngolari} modificabile={modificabile} dove={dove} /> : t.gruppo === "legno" ? <TabellaLegno key={t.gruppo} righe={t.righe} iniziali={valoriDaRighe(righeLegno)} salva={salvaLegno} modificabile={modificabile} dove={dove} /> : (
               <div key={t.gruppo} className="overflow-x-auto">
                 <p className="text-xs font-bold text-neutral-800 mb-0.5">{nomeCampo(t.gruppo)}</p>
                 <table className="text-xs border-collapse">
