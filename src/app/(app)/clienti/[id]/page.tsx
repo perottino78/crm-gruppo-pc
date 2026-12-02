@@ -365,7 +365,7 @@ export default async function SchedaClientePage({
                       <td className="py-1.5 text-right pr-3 text-neutral-400">—</td>
                       <td className="py-1.5 text-right pr-3">{pr.totaleOfferto ? eur(pr.totaleOfferto) : "—"}</td>
                       <td className="py-1.5"><span className="text-[11px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-800">{pr.stato ?? "—"}</span></td>
-                      {vedeReport && <td />}
+                      {vedeReport && <td className="py-1.5 pr-3 text-right whitespace-nowrap"><Link href={`/clienti/${cliente.id}/progetto-bc/${pr.id}`} className="btn-3d btn-3d-teal px-2.5 py-1 text-[11px] whitespace-nowrap" title="Venduto, costi e margine dai dati di BConsole">📊 Report economico</Link></td>}
                     </tr>
                     {fasiFlusso.length > 0 && (
                       <tr className="border-b border-neutral-100">

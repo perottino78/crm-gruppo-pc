@@ -54,7 +54,7 @@ export async function inviaOffertaEmail(fd: FormData) {
   // allegati: documenti già caricati nell'offerta o nella scheda cliente + file presi dal computer
   const idDoc = fd.getAll("documento").map(String).filter(Boolean);
   const documenti = idDoc.length
-    ? await prisma.documento.findMany({ where: { id: { in: idDoc }, OR: [{ entita: "PREVENTIVO", entitaId: offerta.id }, { entita: "CLIENTE", entitaId: offerta.clienteId }] } })
+    ? await prisma.documento.findMany({ where: { id: { in: idDoc }, blobPath: null, OR: [{ entita: "PREVENTIVO", entitaId: offerta.id }, { entita: "CLIENTE", entitaId: offerta.clienteId }] } })
     : [];
   const caricati = fd.getAll("file").filter((f): f is File => typeof f === "object" && f !== null && "arrayBuffer" in f && (f as File).size > 0);
   for (const f of caricati) if (f.size > MAX_DOCUMENTO) vai(torna, { errore: `«${f.name}» è troppo grande (massimo 4 MB per file)` });

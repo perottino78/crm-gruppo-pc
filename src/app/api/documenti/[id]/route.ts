@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { puoVedereEntita } from "@/lib/documenti/server";
 import { pdfDaScheda } from "@/lib/ordini/pdf-moduli";
+import { get } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const d = await prisma.documento.findUnique({ where: { id } });
   if (!d || !(await puoVedereEntita(u, d.entita, d.entitaId))) return new Response("Documento non trovato", { status: 404 });
+  // video nell'archivio Vercel Blob: si passa il flusso (anche a pezzi, «Range», così il video si può far scorrere)
+  if (d.blobPath) {
+    const range = req.headers.get("range");
+    const r = await get(d.blobPath, { access: "private", ...(range ? { headers: { range } } : {}) }).catch(() => null);
+    if (!r || r.statusCode !== 200) return new Response("Video non trovato nell'archivio", { status: 404 });
+    const scar = new URL(req.url).searchParams.has("scarica");
+    const h = new Headers({
+      "Content-Type": d.mime, "Content-Disposition": `${scar ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(d.nome)}`,
+      "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
+    });
+    for (const k of ["content-length", "content-range"]) { const v = r.headers.get(k); if (v) h.set(k, v); }
+    return new Response(r.stream, { status: r.headers.get("content-range") ? 206 : 200, headers: h });
+  }
   // scheda compilata con un PDF in verticale (porte interne): l'anteprima mostra il PDF
   if (d.mime === "text/html" && !new URL(req.url).searchParams.has("html")) {
     try {
