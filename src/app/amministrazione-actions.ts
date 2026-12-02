@@ -470,6 +470,80 @@ export async function stornaMovimento(fd: FormData) {
   aggiorna();
 }
 
+/**
+ * Giroconto fra due conti, come in BConsole (Data, Banca uscita, Banca entrata, Pagamento, Importo, Descrizione): due movimenti a mano
+ * già registrati come «Giroconto fra conti», l'uscita da un conto e l'entrata nell'altro. Sulle banche restano da confermare finché
+ * l'estratto conto li ritrova, come gli altri movimenti scritti a mano.
+ */
+export async function giroconto(fd: FormData) {
+  const u = await utenteAmministrazione();
+  if (!u) return;
+  const da = str(fd, "contoUscita"), a = str(fd, "contoEntrata"), data = dataDa(fd, "data"), valore = num(fd, "importo");
+  if (!da || !a || da === a || !data || !valore) return;
+  if (await eMeseChiuso(data)) return;
+  const conti = await prisma.contoFinanziario.findMany({ where: { id: { in: [da, a] } } });
+  const cDa = conti.find((c) => c.id === da), cA = conti.find((c) => c.id === a);
+  if (!cDa || !cA) return;
+  const importo = cent(Math.abs(valore));
+  const metodoScelto = str(fd, "metodo");
+  const metodo = metodoScelto && METODI_PAGAMENTO.some((x) => x.chiave === metodoScelto) ? metodoScelto : null;
+  const descrizione = str(fd, "descrizione") ?? "Giroconto";
+  const comune = { data, origine: "MANUALE", stato: "REGISTRATO", categoria: "Giroconto fra conti", metodo, creatoDaNome: u.nome, note: str(fd, "note") };
+  await prisma.$transaction([
+    prisma.movimentoFinanziario.create({ data: { ...comune, contoId: cDa.id, importo: -importo, descrizione: `${descrizione} → ${cA.nome}`.slice(0, 480), impronta: `GIR-${randomUUID()}`, divisione: cDa.divisione, daConfermare: cDa.tipo !== "CASSA" } }),
+    prisma.movimentoFinanziario.create({ data: { ...comune, contoId: cA.id, importo, descrizione: `${descrizione} ← ${cDa.nome}`.slice(0, 480), impronta: `GIR-${randomUUID()}`, divisione: cA.divisione, daConfermare: cA.tipo !== "CASSA" } }),
+  ]);
+  await registra("Movimento", cDa.id, "Giroconto", `${giorno(data)} ${eur(importo)} da ${cDa.nome} a ${cA.nome}`, u.nome);
+  aggiorna();
+}
+
+/** Duplica un movimento scritto a mano (menù ≡ di BConsole): stessa data (oggi se il mese è chiuso), senza fatture collegate. */
+export async function duplicaMovimento(fd: FormData) {
+  const u = await utenteAmministrazione();
+  if (!u) return;
+  const id = str(fd, "id");
+  if (!id) return;
+  const m = await prisma.movimentoFinanziario.findUnique({ where: { id } });
+  if (!m || m.origine !== "MANUALE" || m.commissioneDiId) return;
+  const data = (await eMeseChiuso(m.data)) ? new Date() : m.data;
+  if (await eMeseChiuso(data)) return;
+  const conto = await prisma.contoFinanziario.findUnique({ where: { id: m.contoId }, select: { tipo: true } });
+  const registrato = m.stato === "REGISTRATO" && !!m.categoria && !m.stornatoDaId;
+  const copia = await prisma.movimentoFinanziario.create({
+    data: {
+      contoId: m.contoId, data, dataValuta: m.dataValuta, importo: m.importo, descrizione: m.descrizione, origine: "MANUALE", impronta: `MAN-${randomUUID()}`,
+      stato: registrato ? "REGISTRATO" : "DA_ABBINARE", categoria: registrato ? m.categoria : null,
+      divisione: m.divisione, note: m.note, metodo: m.metodo, daConfermare: !!conto && conto.tipo !== "CASSA", creatoDaNome: u.nome,
+    },
+  });
+  await registra("Movimento", copia.id, "Duplicato", `${giorno(data)} ${eur(m.importo)} «${m.descrizione.slice(0, 60)}»`, u.nome);
+  aggiorna();
+}
+
+/**
+ * «Registra Costo» di BConsole: si spuntano più movimenti di uscita senza documento e si registrano tutti insieme nella stessa
+ * categoria (e divisione). Le entrate, quelli già abbinati o registrati e quelli dei mesi chiusi si saltano.
+ */
+export async function registraMovimentiInBlocco(fd: FormData) {
+  const u = await utenteAmministrazione();
+  if (!u) return;
+  const categoria = str(fd, "categoria");
+  const ids = [...new Set(fd.getAll("ids").filter((x): x is string => typeof x === "string" && !!x))];
+  if (!categoria || !ids.length) return;
+  const divisione = str(fd, "divisione"), nota = str(fd, "note");
+  const chiusi = await mesiChiusi();
+  const movimenti = await prisma.movimentoFinanziario.findMany({ where: { id: { in: ids }, stato: "DA_ABBINARE", importo: { lt: 0 }, abbinamenti: { none: {} } } });
+  let n = 0, tot = 0;
+  for (const m of movimenti) {
+    const { anno, mese } = meseDi(m.data);
+    if (chiusi.has(`${anno}-${mese}`)) continue;
+    await prisma.movimentoFinanziario.update({ where: { id: m.id }, data: { stato: "REGISTRATO", categoria, divisione: divisione ?? m.divisione, note: nota ? [m.note, nota].filter(Boolean).join(" · ") : m.note } });
+    n++; tot += m.importo;
+  }
+  if (n) await registra("Movimento", movimenti[0].id, "Registrati in blocco", `${n} movimenti per ${eur(cent(tot))} → ${categoria}${divisione ? " · " + divisione : ""}`, u.nome);
+  aggiorna();
+}
+
 // ======================= SCADENZE =======================
 
 export async function nuovaScadenza(fd: FormData) {
