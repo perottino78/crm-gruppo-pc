@@ -95,6 +95,11 @@ export async function registraPagamento(fd: FormData) {
   // incasso di una pratica: la trafila dei task va avanti da sola (acconto → ufficio successivo, saldo → posa)
   const pratica = incasso ? await praticaDiIncasso(s!.id) : null;
   const avanzate = pratica ? await avanzaDopoIncasso(pratica, data, { ringrazia: fd.get("ringrazia") === "1" }) : [];
+  // rata di un ordine al fornitore: con i pagamenti prima della spedizione fatti la pratica passa al magazzino (Ugo 2/12/2026)
+  if (!incasso && s!.ordineFornitoreId && s!.commessaId) {
+    const { verificaPagamentiFornitori } = await import("@/lib/ordini/pagamenti-fornitori-server");
+    if (await verificaPagamentiFornitori(s!.commessaId)) avanzate.push("Pagamento fornitori");
+  }
   const testo = `${incasso ? "Incasso" : "Pagamento"} ${eur(importo)}${ritenuta ? ` + ritenuta ${eur(ritenuta)}` : ""} · ${nomeMetodo(metodo)}${conto ? ` · ${conto.nome}` : ""} · ${giorno(data)}${commissione ? ` · commissione ${eur(commissione)}` : ""}${senzaPrimaNota ? " · senza movimento in prima nota" : ""}`;
   await registra("Scadenza", s!.id, incasso ? "Incasso registrato" : "Pagamento registrato", `${s!.controparte} · ${s!.descrizione} — ${testo}`, u!.nome);
   aggiorna();

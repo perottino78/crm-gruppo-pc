@@ -444,6 +444,9 @@ export async function registraConfermaFornitore(fd: FormData) {
     },
   });
   await logCommessa(o.commessaId, `Ordine ${numeroOrdine(o)} confermato dal fornitore${o.numeroConfermaFornitore ? ` (conferma n. ${o.numeroConfermaFornitore})` : ""}${consegna ? `, consegna prevista ${consegna.toLocaleDateString("it-IT")}` : ""}${totaleCambiato && o.totaleConfermato !== null ? `: totale confermato ${o.totaleConfermato.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean })} caricato nei costi della commessa` : ""}.`, u.nome);
+  // ordine confermato: se i pagamenti sono già a posto la pratica passa al magazzino
+  const { verificaPagamentiFornitori } = await import("@/lib/ordini/pagamenti-fornitori-server");
+  await verificaPagamentiFornitori(o.commessaId);
   aggiorna(id, o.commessaId);
 }
 
