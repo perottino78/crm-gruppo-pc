@@ -16,6 +16,9 @@ test("banca di BConsole → conto di ONE", () => {
   assert.equal(contoPerBanca("Banca BPER", conti)?.id, "bper");
   assert.equal(contoPerBanca("", conti)?.id, "cassa");
   assert.equal(contoPerBanca("Banca Sella", conti), null);
+  // due conti Cariparma: vale quello di P&C
+  const due = [{ id: "ws", nome: "Cariparma W&S", banca: "Cariparma (Crédit Agricole)", tipo: "BANCA" }, { id: "pc", nome: "Cariparma P&C", banca: "Cariparma (Crédit Agricole)", tipo: "BANCA" }];
+  assert.equal(contoPerBanca("Banca Crédit Agricole Cariparma", due)?.id, "pc");
 });
 
 test("movimento già in ONE: stesso importo, ±3 giorni, il più vicino, mai due volte", () => {
