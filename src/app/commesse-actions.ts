@@ -600,6 +600,7 @@ function datiSoggetto(fd: FormData) {
     metodoPagamento: str(fd, "metodoPagamento"),
     condizioniPagamento: str(fd, "condizioniPagamento"),
     centroCosto: str(fd, "centroCosto"),
+    ivaAcquisti: str(fd, "ivaAcquisti") === null ? null : Number(str(fd, "ivaAcquisti")),
     giorniPagamento: giorni === null ? null : Math.round(giorni),
     scontoFornitore: flt(fd, "scontoFornitore"),
     listiniForniti: str(fd, "listiniForniti"),

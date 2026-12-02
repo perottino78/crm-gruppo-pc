@@ -863,6 +863,8 @@ model Soggetto {
   giorniPagamento       Int?
   // Centro di costo abituale: le fatture di questo fornitore arrivano già con questo centro
   centroCosto           String?
+  // IVA sugli acquisti (Ugo 2/12/2026): vuota = automatica (0 se il fornitore è estero, altrimenti 22); 0 = senza IVA
+  ivaAcquisti           Float?
   // Fornitore
   scontoFornitore       Float?
   listiniForniti        String?

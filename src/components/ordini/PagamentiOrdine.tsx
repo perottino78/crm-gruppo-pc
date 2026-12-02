@@ -3,9 +3,9 @@
 import { prisma } from "@/lib/prisma";
 import RegistraPagamento from "@/components/amministrazione/RegistraPagamento";
 import { METODI_PAGAMENTO } from "@/lib/amministrazione/pagamenti";
-import { MODELLI_RATE, MOMENTI, STATI_PAGAMENTO, statoPagamentoOrdine, totaleConIva } from "@/lib/ordini/pagamenti-fornitori";
+import { MODELLI_RATE, MOMENTI, STATI_PAGAMENTO, ivaFornitore, statoPagamentoOrdine, totaleConIva } from "@/lib/ordini/pagamenti-fornitori";
 import { rateOrdine } from "@/lib/ordini/pagamenti-fornitori-server";
-import { impostaRateOrdine, aggiungiRataOrdine, togliRataOrdine, saltaPagamentoOrdine } from "@/app/pagamenti-fornitori-actions";
+import { impostaRateOrdine, aggiungiRataOrdine, togliRataOrdine, saltaPagamentoOrdine, modificaRataOrdine, modificaPrezzoOrdine, impostaIvaFornitore } from "@/app/pagamenti-fornitori-actions";
 
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean });
 const giorno = (d: Date | null) => (d ? d.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" }) : "—");
@@ -13,7 +13,7 @@ const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 const inp = "rounded border border-neutral-300 px-2 py-1 text-sm";
 
 export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare }: { ordineId: string; ritorno: string; puoRegistrare: boolean }) {
-  const o = await prisma.ordineFornitore.findUnique({ where: { id: ordineId }, select: { id: true, numero: true, anno: true, stato: true, totaleConfermato: true, consegnaConfermata: true, pagamentoSaltatoIl: true, pagamentoSaltatoMotivo: true, pagamentoSaltatoDaNome: true, fornitore: { select: { ragioneSociale: true } }, righe: { select: { costoPrevisto: true } } } });
+  const o = await prisma.ordineFornitore.findUnique({ where: { id: ordineId }, select: { id: true, numero: true, anno: true, stato: true, totaleConfermato: true, consegnaConfermata: true, pagamentoSaltatoIl: true, pagamentoSaltatoMotivo: true, pagamentoSaltatoDaNome: true, fornitore: { select: { id: true, ragioneSociale: true, partitaIva: true, ivaAcquisti: true } }, righe: { select: { costoPrevisto: true } } } });
   if (!o) return null;
   const [rate, conti] = await Promise.all([
     rateOrdine(o.id),
@@ -21,6 +21,7 @@ export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare
   ]);
   const st = statoPagamentoOrdine({ stato: o.stato, saltato: !!o.pagamentoSaltatoIl }, rate.map((r) => ({ momento: r.momentoPagamento, importo: r.importo, residuo: r.residuo, stato: r.stato })));
   const stato = STATI_PAGAMENTO[st.stato];
+  const iva = ivaFornitore(o.fornitore);
   const imponibile = o.totaleConfermato ?? o.righe.reduce((t, r) => t + (r.costoPrevisto ?? 0), 0);
   const nessunPagamento = rate.every((r) => r.abbinamenti.length === 0 && r.pagatoManuale === 0);
   const hidden = (<><input type="hidden" name="ordineId" value={o.id} /><input type="hidden" name="ritorno" value={ritorno} /></>);
@@ -32,7 +33,7 @@ export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${stato.cls}`}>{stato.nome}</span>
       </div>
       <p className="text-xs text-neutral-600">
-        Imponibile {o.totaleConfermato !== null ? "confermato" : "previsto (manca il totale confermato)"}: <b>{eur(imponibile)}</b> · con IVA 22% {eur(totaleConIva(imponibile, 22))}
+        Imponibile {o.totaleConfermato !== null ? "confermato" : "previsto (manca il totale confermato)"}: <b>{eur(imponibile)}</b> · {iva.iva === 0 ? <b className="text-sky-800">🌍 senza IVA ({iva.motivo})</b> : <>con IVA {iva.iva}% {eur(totaleConIva(imponibile, iva.iva))}</>}
         {o.consegnaConfermata ? <> · consegna confermata <b>{giorno(o.consegnaConfermata)}</b></> : null}
         {st.totale > 0 ? <> · rate {eur(st.totale)}, pagato <b>{eur(st.pagato)}</b>{st.daPagarePrima > 0 ? <>, <span className="font-bold text-red-700">da pagare prima della spedizione {eur(st.daPagarePrima)}</span></> : null}</> : null}
       </p>
@@ -61,6 +62,7 @@ export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare
                         <RegistraPagamento compatto conti={conti} ritorno={ritorno} metodoSuggerito={metodi.find((x) => x.nome === prevista)?.chiave ?? null}
                           scadenza={{ id: r.id, tipo: r.tipo, residuo: r.residuo, ritenuta: r.ritenuta, pagamenti: r.abbinamenti.map((a) => ({ abbinamentoId: a.id, importo: a.importo, movimento: a.movimento })) }} />
                       )}
+                      {puoRegistrare && r.stato !== "ANNULLATA" && <ModificaRata id={r.id} importo={r.importo} data={iso(r.dataScadenza)} ritorno={ritorno} />}
                       {r.abbinamenti.length === 0 && r.pagatoManuale === 0 && (
                         <form action={togliRataOrdine} className="mt-1"><input type="hidden" name="scadenzaId" value={r.id} /><input type="hidden" name="ritorno" value={ritorno} /><button className="text-xs text-red-700 underline">🗑 togli la rata</button></form>
                       )}
@@ -88,7 +90,7 @@ export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare
             </div>
             <div className="flex flex-wrap items-end gap-2 text-xs font-semibold text-neutral-700">
               <label className="flex flex-col gap-0.5">Imponibile €<input name="imponibile" inputMode="decimal" defaultValue={imponibile ? String(imponibile).replace(".", ",") : ""} className={`${inp} w-32`} /></label>
-              <label className="flex flex-col gap-0.5">IVA %<input name="iva" inputMode="decimal" defaultValue="22" className={`${inp} w-16`} /></label>
+              <label className="flex flex-col gap-0.5">IVA %<input name="iva" inputMode="decimal" defaultValue={String(iva.iva)} className={`${inp} w-16`} /></label>
               <label className="flex flex-col gap-0.5">Come si paga<select name="metodo" defaultValue="BONIFICO" className={inp}>{metodi.map((m) => <option key={m.chiave} value={m.chiave}>{m.nome}</option>)}</select></label>
               <button className="btn-3d btn-3d-blue px-3 py-1.5 text-sm">💳 Crea le rate</button>
             </div>
@@ -98,6 +100,29 @@ export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare
       )}
 
       <div className="flex flex-wrap gap-3">
+        <details className="rounded border border-amber-300 bg-amber-50/40 p-2">
+          <summary className="cursor-pointer text-sm font-semibold text-amber-900">✏️ Modifica il prezzo del fornitore</summary>
+          <form action={modificaPrezzoOrdine} className="mt-2 flex flex-wrap items-end gap-2 text-xs font-semibold text-neutral-700">
+            {hidden}
+            <label className="flex flex-col gap-0.5">Nuovo prezzo € (imponibile)<input name="totale" required inputMode="decimal" defaultValue={o.totaleConfermato !== null ? String(o.totaleConfermato).replace(".", ",") : ""} className={`${inp} w-32`} /></label>
+            <label className="flex min-w-[14rem] flex-1 flex-col gap-0.5">Perché cambia<input name="motivo" required placeholder="es. sconto sul trasporto, nuova offerta" className={inp} /></label>
+            <button className="btn-3d btn-3d-amber px-3 py-1.5 text-sm">💾 Salva il prezzo</button>
+          </form>
+          <p className="mt-1 text-[11px] font-normal text-neutral-600">Il prezzo va nei costi della pratica. Poi sistema le rate con «✏️ Modifica» o rifalle.</p>
+        </details>
+        <details className="rounded border border-sky-200 p-2">
+          <summary className="cursor-pointer text-sm font-semibold text-sky-900">🌍 IVA del fornitore: {iva.iva === 0 ? "senza IVA" : `${iva.iva}%`}</summary>
+          <form action={impostaIvaFornitore} className="mt-2 flex flex-wrap items-end gap-2 text-xs font-semibold text-neutral-700">
+            <input type="hidden" name="soggettoId" value={o.fornitore.id} /><input type="hidden" name="ritorno" value={ritorno} />
+            <label className="flex flex-col gap-0.5">Per {o.fornitore.ragioneSociale}
+              <select name="iva" defaultValue={o.fornitore.ivaAcquisti == null ? "auto" : String(o.fornitore.ivaAcquisti)} className={inp}>
+                <option value="auto">Automatica (ora: {iva.iva === 0 ? "senza IVA" : `${iva.iva}%`}, {iva.motivo})</option>
+                <option value="0">Senza IVA (fornitore estero)</option><option value="22">22%</option><option value="10">10%</option><option value="4">4%</option>
+              </select></label>
+            <button className="btn-3d btn-3d-outline px-3 py-1.5 text-sm">Salva</button>
+          </form>
+          <p className="mt-1 text-[11px] font-normal text-neutral-600">Vale per tutti gli ordini di questo fornitore. In automatico: P.IVA estera o società estera (S.L., GmbH, Ltd…) = senza IVA.</p>
+        </details>
         <details className="rounded border border-neutral-200 p-2">
           <summary className="cursor-pointer text-sm font-semibold">➕ Aggiungi una rata a mano</summary>
           <form action={aggiungiRataOrdine} className="mt-2 flex flex-wrap items-end gap-2 text-xs font-semibold text-neutral-700">
@@ -124,5 +149,21 @@ export default async function PagamentiOrdine({ ordineId, ritorno, puoRegistrare
         </details>
       </div>
     </section>
+  );
+}
+
+/** ✏️ Modifica di una rata: importo, scadenza e motivo (usato anche nell'elenco dei pagamenti ai fornitori). */
+export function ModificaRata({ id, importo, data, ritorno }: { id: string; importo: number; data: string; ritorno: string }) {
+  return (
+    <details className="mt-1 text-left">
+      <summary className="cursor-pointer text-xs font-semibold text-amber-800 underline">✏️ Modifica</summary>
+      <form action={modificaRataOrdine} className="mt-1 flex flex-wrap items-end gap-2 rounded border border-amber-200 bg-amber-50 p-2 text-xs font-semibold text-neutral-700">
+        <input type="hidden" name="scadenzaId" value={id} /><input type="hidden" name="ritorno" value={ritorno} />
+        <label className="flex flex-col gap-0.5">Importo €<input name="importo" required inputMode="decimal" defaultValue={String(importo).replace(".", ",")} className={`${inp} w-28`} /></label>
+        <label className="flex flex-col gap-0.5">Scadenza<input type="date" name="data" defaultValue={data} className={inp} /></label>
+        <label className="flex min-w-[12rem] flex-1 flex-col gap-0.5">Perché (facoltativo)<input name="motivo" placeholder="es. sconto sul trasporto" className={inp} /></label>
+        <button className="btn-3d btn-3d-amber px-3 py-1 text-xs">💾 Salva</button>
+      </form>
+    </details>
   );
 }

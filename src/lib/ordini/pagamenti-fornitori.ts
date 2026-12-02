@@ -76,3 +76,16 @@ export const pagamentiSbloccati = (stati: StatoPagamento[]) => stati.every((s) =
 
 /** Ordini che contano per i pagamenti: inviati o confermati, non bozze né annullati. */
 export const ordineDaPagare = (stato: string) => !["BOZZA", "ANNULLATO"].includes(stato);
+
+// IVA del fornitore (Ugo 2/12/2026: «alcuni fornitori esteri non hanno l'IVA»). Scelta a mano nella scheda del fornitore,
+// altrimenti automatica: P.IVA con un prefisso di paese diverso da IT (es. ESB12345678) o forma societaria estera nel nome → senza IVA.
+const FORME_ESTERE = /(?:^|[\s,.])(S\.?\s?L\.?(?:U\.?)?|GMBH|LTD|LIMITED|B\.?V\.?|SARL|S\.A\.R\.L\.?|SP\.?\s?Z\s?O\.?\s?O\.?|S\.R\.O\.?|D\.O\.O\.?|KFT|A\/S|APS|OY|AB|INC|LLC|E\.?I\.?R\.?L\.?)\.?\s*$/i;
+export function ivaFornitore(f: { partitaIva?: string | null; ragioneSociale?: string | null; ivaAcquisti?: number | null }): { iva: number; estero: boolean; motivo: string } {
+  if (f.ivaAcquisti != null && Number.isFinite(f.ivaAcquisti)) return { iva: f.ivaAcquisti, estero: f.ivaAcquisti === 0, motivo: "scelta nella scheda del fornitore" };
+  const piva = (f.partitaIva ?? "").replace(/[\s.-]/g, "").toUpperCase();
+  const paese = /^([A-Z]{2})[A-Z0-9]{2,}$/.exec(piva)?.[1];
+  if (paese && paese !== "IT") return { iva: 0, estero: true, motivo: `partita IVA estera (${paese})` };
+  if (/^\d{11}$/.test(piva) || paese === "IT") return { iva: 22, estero: false, motivo: "partita IVA italiana" };
+  if (!paese && FORME_ESTERE.test((f.ragioneSociale ?? "").trim())) return { iva: 0, estero: true, motivo: "società estera (dal nome)" };
+  return { iva: 22, estero: false, motivo: "fornitore italiano" };
+}

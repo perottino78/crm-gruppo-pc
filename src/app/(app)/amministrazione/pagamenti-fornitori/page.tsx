@@ -9,11 +9,12 @@ import { prisma } from "@/lib/prisma";
 import { residuoScadenza } from "@/lib/amministrazione/server";
 import { oggiUtc } from "@/lib/amministrazione/filtri";
 import { METODI_PAGAMENTO } from "@/lib/amministrazione/pagamenti";
-import { MOMENTI, STATI_PAGAMENTO, ordineDaPagare } from "@/lib/ordini/pagamenti-fornitori";
+import { MOMENTI, STATI_PAGAMENTO, ivaFornitore, ordineDaPagare } from "@/lib/ordini/pagamenti-fornitori";
 import { statiPagamentoOrdini } from "@/lib/ordini/pagamenti-fornitori-server";
 import { leggiOrdine, ordina, corrisponde, alfabetico } from "@/lib/ricerca/ordinamento";
 import CercaEOrdina from "@/components/CercaEOrdina";
 import RegistraPagamento from "@/components/amministrazione/RegistraPagamento";
+import { ModificaRata } from "@/components/ordini/PagamentiOrdine";
 
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean });
 const giorno = (d: Date | null) => (d ? d.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" }) : "—");
@@ -26,7 +27,7 @@ export default async function PagamentiFornitoriPage({ searchParams }: { searchP
   const p = await searchParams;
   const tuttiOrdini = (await prisma.ordineFornitore.findMany({
     where: { stato: { notIn: ["BOZZA", "ANNULLATO"] }, ...(p.commessa ? { commessaId: p.commessa } : {}) },
-    select: { id: true, numero: true, anno: true, stato: true, totaleConfermato: true, consegnaConfermata: true, pagamentoSaltatoIl: true, dataOrdine: true, totaleConfermatoDaNome: true, fornitore: { select: { ragioneSociale: true } }, commessa: { select: { id: true, numero: true, anno: true, cliente: { select: { nome: true } } } } },
+    select: { id: true, numero: true, anno: true, stato: true, totaleConfermato: true, consegnaConfermata: true, pagamentoSaltatoIl: true, dataOrdine: true, totaleConfermatoDaNome: true, fornitore: { select: { ragioneSociale: true, partitaIva: true, ivaAcquisti: true } }, commessa: { select: { id: true, numero: true, anno: true, cliente: { select: { nome: true } } } } },
     orderBy: [{ anno: "desc" }, { numero: "desc" }],
     take: 1000,
   })).filter((o) => ordineDaPagare(o.stato));
@@ -122,7 +123,7 @@ export default async function PagamentiFornitoriPage({ searchParams }: { searchP
                     <td className="whitespace-nowrap">{o.numero}/{o.anno}<div className="text-[11px] text-neutral-500">del {giorno(o.dataOrdine)}</div></td>
                     <td>{o.commessa ? <Link href={`/commesse/${o.commessa.id}`} className="underline">{o.commessa.numero}/{o.commessa.anno} · {o.commessa.cliente.nome}</Link> : "—"}</td>
                     <td className="whitespace-nowrap">{giorno(o.consegnaConfermata)}</td>
-                    <td className="whitespace-nowrap text-right font-semibold">{eur(o.totaleConfermato!)}<div className="text-[11px] font-normal text-neutral-500">+ IVA{o.totaleConfermatoDaNome ? ` · da ${o.totaleConfermatoDaNome}` : ""}</div></td>
+                    <td className="whitespace-nowrap text-right font-semibold">{eur(o.totaleConfermato!)}<div className="text-[11px] font-normal text-neutral-500">{ivaFornitore(o.fornitore).iva === 0 ? <span className="font-semibold text-sky-800">🌍 senza IVA</span> : `+ IVA ${ivaFornitore(o.fornitore).iva}%`}{o.totaleConfermatoDaNome ? ` · da ${o.totaleConfermatoDaNome}` : ""}</div></td>
                     <td className="text-right"><Link href={`/amministrazione/pagamenti-fornitori/${o.id}`} className="btn-3d btn-3d-amber whitespace-nowrap px-3 py-1 text-xs">📝 Imposta le rate</Link></td>
                   </tr>
                 ))}
@@ -145,7 +146,7 @@ export default async function PagamentiFornitoriPage({ searchParams }: { searchP
                 return (
                   <tr key={r.id} className={`border-b align-top [&>td]:px-2 [&>td]:py-1.5 ${r.scaduta ? "bg-red-50/60" : ""}`}>
                     <td className={`whitespace-nowrap ${r.scaduta ? "font-bold text-red-700" : ""}`}>{giorno(r.dataScadenza)}{r.scaduta && <div className="text-[11px]">scaduta</div>}</td>
-                    <td className="font-semibold">{r.o.fornitore.ragioneSociale}</td>
+                    <td className="font-semibold">{r.o.fornitore.ragioneSociale}{ivaFornitore(r.o.fornitore).iva === 0 && <div className="text-[10px] font-semibold text-sky-800">🌍 estero, senza IVA</div>}</td>
                     <td>
                       <Link href={`/amministrazione/pagamenti-fornitori/${r.o.id}`} className="underline">Ordine {r.o.numero}/{r.o.anno}</Link>
                       {r.o.commessa && <div className="text-[11px] text-neutral-600"><Link href={`/commesse/${r.o.commessa.id}`} className="underline">{r.o.commessa.numero}/{r.o.commessa.anno} · {r.o.commessa.cliente.nome}</Link></div>}
@@ -165,6 +166,7 @@ export default async function PagamentiFornitoriPage({ searchParams }: { searchP
                             scadenza={{ id: r.id, tipo: r.tipo, residuo: r.residuo, ritenuta: r.ritenuta, pagamenti: r.abbinamenti.map((a) => ({ abbinamentoId: a.id, importo: a.importo, movimento: a.movimento })) }} />
                         </div>
                       </details>
+                      <ModificaRata id={r.id} importo={r.importo} data={r.dataScadenza ? r.dataScadenza.toISOString().slice(0, 10) : ""} ritorno={ritorno} />
                     </td>
                   </tr>
                 );

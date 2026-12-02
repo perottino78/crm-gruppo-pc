@@ -8,9 +8,9 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { puo } from "@/lib/permessi/catalogo";
 import { leggiImporto } from "@/lib/amministrazione/estratto";
-import { registra } from "@/lib/amministrazione/server";
+import { registra, ricalcolaScadenza } from "@/lib/amministrazione/server";
 import { nomeMetodo, METODI_PAGAMENTO } from "@/lib/amministrazione/pagamenti";
-import { MODELLI_RATE, MOMENTI, dataProposta, eModello, eMomento, importiRate, totaleConIva, type Momento } from "@/lib/ordini/pagamenti-fornitori";
+import { MODELLI_RATE, MOMENTI, ivaFornitore, dataProposta, eModello, eMomento, importiRate, totaleConIva, type Momento } from "@/lib/ordini/pagamenti-fornitori";
 import { verificaPagamentiFornitori } from "@/lib/ordini/pagamenti-fornitori-server";
 
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === "string" && v.trim() ? v.trim() : null; };
@@ -36,7 +36,7 @@ async function permesso(fd: FormData) {
 }
 
 async function ordine(fd: FormData) {
-  const o = await prisma.ordineFornitore.findUnique({ where: { id: str(fd, "ordineId") ?? "" }, include: { fornitore: { select: { id: true, ragioneSociale: true } }, righe: { select: { costoPrevisto: true } }, commessa: { select: { id: true, numero: true, anno: true, brand: { select: { nome: true } } } } } });
+  const o = await prisma.ordineFornitore.findUnique({ where: { id: str(fd, "ordineId") ?? "" }, include: { fornitore: { select: { id: true, ragioneSociale: true, partitaIva: true, ivaAcquisti: true } }, righe: { select: { costoPrevisto: true } }, commessa: { select: { id: true, numero: true, anno: true, brand: { select: { nome: true } } } } } });
   if (!o || o.stato === "ANNULLATO" || o.stato === "BOZZA") torna(fd, { errore: "Ordine non trovato, ancora in bozza o annullato." });
   return o!;
 }
@@ -69,7 +69,9 @@ export async function impostaRateOrdine(fd: FormData) {
   if (!eModello(modello)) torna(fd, { errore: "Scegli come si paga il fornitore." });
   const imponibile = leggiImporto(str(fd, "imponibile")) ?? o.totaleConfermato ?? o.righe.reduce((t, r) => t + (r.costoPrevisto ?? 0), 0);
   if (!imponibile || imponibile <= 0) torna(fd, { errore: "Scrivi il totale confermato dal fornitore (imponibile) per calcolare le rate." });
-  const iva = leggiImporto(str(fd, "iva")) ?? 22;
+  // IVA: quella scritta nel modulo, altrimenti quella del fornitore (estero = senza IVA)
+  const ivaScritta = str(fd, "iva");
+  const iva = ivaScritta !== null ? (leggiImporto(ivaScritta) ?? 0) : ivaFornitore(o.fornitore).iva;
   const totale = totaleConIva(imponibile, iva);
   const metodo = str(fd, "metodo");
   if (metodo && !METODI_PAGAMENTO.some((m) => m.chiave === metodo)) torna(fd, { errore: "Modalità di pagamento non valida." });
@@ -131,4 +133,73 @@ export async function saltaPagamentoOrdine(fd: FormData) {
   await verificaPagamentiFornitori(o.commessaId);
   aggiorna(o);
   torna(fd, { ok: annulla ? "Il pagamento torna richiesto." : "L'ordine prosegue senza pagamento." });
+}
+
+/**
+ * ✏️ Modifica di una rata (Debora 2/12/2026: «se il fornitore diminuisce il prezzo per trasporto, offerta, richieste varie»):
+ * importo, scadenza, modalità prevista. L'importo non scende sotto quanto già pagato; il motivo resta nelle note e nel registro.
+ */
+export async function modificaRataOrdine(fd: FormData) {
+  const u = await permesso(fd);
+  const s = await prisma.scadenza.findUnique({ where: { id: str(fd, "scadenzaId") ?? "" }, include: { abbinamenti: { select: { importo: true } } } });
+  if (!s || !s.ordineFornitoreId || s.tipo !== "PAGAMENTO") torna(fd, { errore: "Rata non trovata." });
+  const r = s!;
+  const importo = leggiImporto(str(fd, "importo"));
+  if (importo === null || importo < 0) torna(fd, { errore: "Scrivi il nuovo importo della rata." });
+  const nuovo = Math.round(importo! * 100) / 100;
+  const pagato = Math.round((r.abbinamenti.reduce((t, a) => t + a.importo, 0) + r.pagatoManuale + r.ritenuta) * 100) / 100;
+  if (nuovo < pagato - 0.004) torna(fd, { errore: `Sulla rata sono già stati pagati ${eur(pagato)}: l'importo non può scendere sotto.` });
+  const data = dataDa(fd, "data") ?? r.dataScadenza;
+  const metodo = str(fd, "metodo");
+  const motivo = str(fd, "motivo");
+  const righe = (r.note ?? "").split("\n").filter((x) => !(metodo && x.startsWith("Modalità prevista: ")));
+  const cambi = [
+    Math.abs(nuovo - r.importo) > 0.004 ? `importo ${eur(r.importo)} → ${eur(nuovo)}` : null,
+    data && r.dataScadenza && data.toISOString().slice(0, 10) !== r.dataScadenza.toISOString().slice(0, 10) ? `scadenza ${r.dataScadenza.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })} → ${data.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}` : null,
+  ].filter(Boolean).join(", ");
+  const nota = [
+    ...(metodo && METODI_PAGAMENTO.some((m) => m.chiave === metodo) ? [`Modalità prevista: ${nomeMetodo(metodo)}`] : []),
+    ...righe,
+    ...(cambi ? [`Modificata da ${u.nome} il ${new Date().toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}: ${cambi}${motivo ? ` (${motivo})` : ""}`] : []),
+  ].filter(Boolean).join("\n");
+  await prisma.scadenza.update({ where: { id: r.id }, data: { importo: nuovo, dataScadenza: data, note: nota } });
+  await ricalcolaScadenza(r.id);
+  await registra("OrdineFornitore", r.ordineFornitoreId, "Rata modificata", `${r.controparte} · ${r.descrizione}: ${cambi || "modalità"}${motivo ? ` (${motivo})` : ""}`, u.nome);
+  if (r.commessaId && cambi) await prisma.commessaEvento.create({ data: { commessaId: r.commessaId, utenteNome: u.nome, testo: `Pagamento al fornitore ${r.controparte}, ${r.descrizione}: ${cambi}${motivo ? ` (${motivo})` : ""}.` } });
+  await verificaPagamentiFornitori(r.commessaId);
+  aggiorna({ id: r.ordineFornitoreId!, commessaId: r.commessaId });
+  torna(fd, { ok: cambi ? `Rata modificata: ${cambi}.` : "Rata salvata." });
+}
+
+/** ✏️ Nuovo prezzo del fornitore (imponibile) dopo la conferma: va nei costi della pratica; le rate si sistemano poi (o si rifanno se non pagate). */
+export async function modificaPrezzoOrdine(fd: FormData) {
+  const u = await permesso(fd);
+  const o = await ordine(fd);
+  const totale = leggiImporto(str(fd, "totale"));
+  if (totale === null || totale < 0) torna(fd, { errore: "Scrivi il nuovo prezzo del fornitore (imponibile)." });
+  const nuovo = Math.round(totale! * 100) / 100;
+  const motivo = str(fd, "motivo");
+  if (!motivo) torna(fd, { errore: "Scrivi perché cambia il prezzo (es. sconto sul trasporto, nuova offerta del fornitore)." });
+  const prima = o.totaleConfermato;
+  await prisma.ordineFornitore.update({ where: { id: o.id }, data: { totaleConfermato: nuovo, totaleConfermatoIl: new Date(), totaleConfermatoDaNome: u.nome } });
+  const testo = `Ordine ${numeroOrdine(o)} (${o.fornitore.ragioneSociale}): prezzo del fornitore ${prima !== null ? `${eur(prima)} → ` : ""}${eur(nuovo)} (${motivo}).`;
+  await registra("OrdineFornitore", o.id, "Prezzo del fornitore modificato", testo, u.nome);
+  if (o.commessaId) await prisma.commessaEvento.create({ data: { commessaId: o.commessaId, utenteNome: u.nome, testo } });
+  aggiorna(o);
+  const rate = await prisma.scadenza.count({ where: { ordineFornitoreId: o.id, tipo: "PAGAMENTO", stato: { not: "ANNULLATA" } } });
+  torna(fd, { ok: `Prezzo aggiornato a ${eur(nuovo)} + IVA.${rate ? " Ora sistema le rate: «✏️ Modifica» sulla rata, o «↺ Rifai le rate» se non c'è ancora nessun pagamento." : ""}` });
+}
+
+/** IVA del fornitore per i pagamenti: automatica, senza IVA (estero) o un'aliquota. */
+export async function impostaIvaFornitore(fd: FormData) {
+  const u = await permesso(fd);
+  const f = await prisma.soggetto.findUnique({ where: { id: str(fd, "soggettoId") ?? "" }, select: { id: true, ragioneSociale: true } });
+  if (!f) torna(fd, { errore: "Fornitore non trovato." });
+  const v = str(fd, "iva");
+  const iva = v === null || v === "auto" ? null : Number(v);
+  if (iva !== null && (!Number.isFinite(iva) || iva < 0 || iva > 30)) torna(fd, { errore: "Aliquota non valida." });
+  await prisma.soggetto.update({ where: { id: f!.id }, data: { ivaAcquisti: iva } });
+  await registra("Soggetto", f!.id, "IVA sugli acquisti", `${f!.ragioneSociale}: ${iva === null ? "automatica" : iva === 0 ? "senza IVA (estero)" : `${iva}%`}`, u.nome);
+  revalidatePath("/amministrazione", "layout");
+  torna(fd, { ok: `${f!.ragioneSociale}: ${iva === null ? "IVA automatica" : iva === 0 ? "senza IVA (fornitore estero)" : `IVA ${iva}%`}. Se le rate erano già fatte con l'IVA sbagliata, rifalle o modificale.` });
 }
