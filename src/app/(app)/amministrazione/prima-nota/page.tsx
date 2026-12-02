@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import CercaEOrdina from "@/components/CercaEOrdina";
+import { leggiOrdine, ordina } from "@/lib/ricerca/ordinamento";
 import { prisma } from "@/lib/prisma";
 import { residuoScadenza, residuoMovimento, mesiChiusi, meseDi, sincronizzaScadenzeCommesse } from "@/lib/amministrazione/server";
 import { whereMovimenti, type ParametriMovimenti } from "@/lib/amministrazione/filtri";
@@ -18,15 +20,16 @@ import {
 
 const inp = "border border-neutral-300 rounded px-2 py-1 text-xs bg-white";
 
-export default async function PrimaNotaPage({ searchParams }: { searchParams: Promise<ParametriMovimenti & { limite?: string }> }) {
+export default async function PrimaNotaPage({ searchParams }: { searchParams: Promise<ParametriMovimenti & { limite?: string; ordine?: string }> }) {
   const p = await searchParams;
   await sincronizzaScadenzeCommesse();
+  const ordine = leggiOrdine(p.ordine);
   const limite = Math.min(2000, Math.max(100, Number(p.limite) || 200));
   const where = whereMovimenti(p);
   const [conti, movimenti, totali, scadenzeAperte, chiusi, fattureDaCollegare] = await Promise.all([
     prisma.contoFinanziario.findMany({ orderBy: [{ attivo: "desc" }, { ordine: "asc" }, { nome: "asc" }] }),
     prisma.movimentoFinanziario.findMany({
-      where, orderBy: [{ data: "desc" }, { createdAt: "desc" }], take: limite,
+      where, orderBy: [{ data: ordine === "vecchi" ? "asc" : "desc" }, { createdAt: ordine === "vecchi" ? "asc" : "desc" }], take: limite,
       include: { conto: { select: { nome: true } }, abbinamenti: { include: { scadenza: true } } },
     }),
     prisma.movimentoFinanziario.groupBy({ by: ["stato"], where, _sum: { importo: true }, _count: true }),
@@ -48,7 +51,7 @@ export default async function PrimaNotaPage({ searchParams }: { searchParams: Pr
   const candidati = scadenzeAperte.map((s) => ({ ...s, residuo: residuoScadenza(s) }));
   const qs = (extra: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    Object.entries({ conto: p.conto, mese: p.mese, stato: p.stato, verso: p.verso, q: p.q, ...extra }).forEach(([k, v]) => v && u.set(k, v));
+    Object.entries({ conto: p.conto, mese: p.mese, stato: p.stato, verso: p.verso, q: p.q, ordine: p.ordine, ...extra }).forEach(([k, v]) => v && u.set(k, v));
     return `?${u.toString()}`;
   };
   const pill = (a: boolean) => `px-3 py-1 rounded-full text-xs font-semibold border ${a ? "bg-neutral-900 text-white border-neutral-900" : "bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50"}`;
@@ -84,9 +87,11 @@ export default async function PrimaNotaPage({ searchParams }: { searchParams: Pr
             {p.stato && <input type="hidden" name="stato" value={p.stato} />}
             {p.verso && <input type="hidden" name="verso" value={p.verso} />}
             <input type="month" name="mese" defaultValue={p.mese} className={`${inp} py-1.5`} />
-            <input name="q" defaultValue={p.q} placeholder="Cerca causale o importo" className={`${inp} py-1.5 w-40 sm:w-52`} />
-            <button className="btn-3d btn-3d-dark text-xs px-3">Filtra</button>
+            {p.q && <input type="hidden" name="q" value={p.q} />}
+            {p.ordine && <input type="hidden" name="ordine" value={p.ordine} />}
+            <button className="btn-3d btn-3d-dark text-xs px-3">Mese</button>
           </form>
+          <CercaEOrdina q={p.q} ordine={ordine} mantieni={{ conto: p.conto, stato: p.stato, verso: p.verso, mese: p.mese }} segnaposto="Causale o importo" />
         </div>
 
         <VisteSalvate pagina="/amministrazione/prima-nota" query={qs({})} />
@@ -133,7 +138,7 @@ export default async function PrimaNotaPage({ searchParams }: { searchParams: Pr
             </thead>
             <tbody>
               {movimenti.length === 0 && <tr><td colSpan={6} className="px-3 py-8 text-center text-neutral-500">Nessun movimento. Importa un estratto conto da «Banche e importazioni».</td></tr>}
-              {movimenti.map((m) => {
+              {ordina(movimenti, ordine, (m) => m.data, (m) => m.descrizione).map((m) => {
                 const { anno, mese } = meseDi(m.data);
                 const chiuso = chiusi.has(`${anno}-${mese}`);
                 const st = STATI_MOVIMENTO[m.stato];

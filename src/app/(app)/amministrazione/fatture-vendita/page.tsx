@@ -11,8 +11,10 @@ import { BRANDS } from "@/lib/brands";
 import { numeroCommessa } from "@/lib/commesse";
 import { creaFatturaVenditaManuale } from "@/app/vendite-actions";
 import CaricaFattureXml from "@/components/fatture/CaricaFattureXml";
+import CercaEOrdina from "@/components/CercaEOrdina";
+import { leggiOrdine, ordina } from "@/lib/ricerca/ordinamento";
 
-type P = { stato?: string; q?: string; anno?: string; brand?: string; detrazione?: string; ok?: string; errore?: string };
+type P = { stato?: string; q?: string; anno?: string; brand?: string; detrazione?: string; ordine?: string; ok?: string; errore?: string };
 const inp = "border border-neutral-300 rounded px-2 py-1.5 text-sm";
 const cent = (n: number) => Math.round(n * 100) / 100;
 
@@ -37,7 +39,8 @@ export default async function FattureVenditaPage({ searchParams }: { searchParam
     const prossima = sc.filter((s) => s.residuo > 0.004).map((s) => s.dataScadenza).filter(Boolean).sort((a, b) => a!.getTime() - b!.getTime())[0] ?? null;
     return { ...f, residuo, ritenuta: cent(sc.reduce((t, s) => t + s.ritenuta, 0)), prossima, stato: statoVendita(f, sc, oggi) };
   });
-  const visibili = p.stato === "da-incassare" ? righe.filter((r) => ["APERTA", "PARZIALE", "SCADUTA"].includes(r.stato)) : p.stato ? righe.filter((r) => r.stato === p.stato) : righe;
+  const ordine = leggiOrdine(p.ordine);
+  const visibili = ordina(p.stato === "da-incassare" ? righe.filter((r) => ["APERTA", "PARZIALE", "SCADUTA"].includes(r.stato)) : p.stato ? righe.filter((r) => r.stato === p.stato) : righe, ordine, (r) => r.data, (r) => r.clienteNome);
   const somma = (k: (r: (typeof righe)[number]) => number, l = righe) => cent(l.reduce((t, r) => t + k(r), 0));
   const fatturato = somma((r) => r.totale), daIncassare = somma((r) => r.residuo), scaduto = somma((r) => r.residuo, righe.filter((r) => r.stato === "SCADUTA")), ritenute = somma((r) => r.ritenuta);
   const qs = (x: Partial<P>) => `?${new URLSearchParams(Object.entries({ ...p, ok: undefined, errore: undefined, ...x }).filter(([, v]) => v) as [string, string][])}`;
@@ -90,9 +93,12 @@ export default async function FattureVenditaPage({ searchParams }: { searchParam
         {["SCADUTA", "PARZIALE", "SALDATA", "NOTA_CREDITO"].map((k) => <Link key={k} href={qs({ stato: k })} className={pill(p.stato === k)}>{STATI_VENDITA[k].nome} ({n(k)})</Link>)}
         <Link href={qs({ detrazione: p.detrazione === "1" ? undefined : "1" })} className={pill(p.detrazione === "1")}>Con detrazione</Link>
       </div>
+      <CercaEOrdina q={p.q} ordine={ordine} mantieni={{ stato: p.stato, brand: p.brand, anno: p.anno, detrazione: p.detrazione }} segnaposto="Cliente o numero…" />
       <form className="flex flex-wrap gap-2 items-end">
         {p.stato && <input type="hidden" name="stato" value={p.stato} />}
-        <input name="q" defaultValue={p.q ?? ""} placeholder="Cliente o numero…" className={inp} />
+        {p.q && <input type="hidden" name="q" value={p.q} />}
+        {p.ordine && <input type="hidden" name="ordine" value={p.ordine} />}
+        {p.detrazione && <input type="hidden" name="detrazione" value={p.detrazione} />}
         <select name="brand" defaultValue={p.brand ?? ""} className={inp}><option value="">Tutti i marchi</option>{BRANDS.map((b) => <option key={b.nome}>{b.nome}</option>)}</select>
         <select name="anno" defaultValue={String(anno)} className={inp}>{[0, 1, 2, 3].map((i) => <option key={i}>{new Date().getFullYear() - i}</option>)}</select>
         <button className="btn-3d btn-3d-dark text-sm px-3 py-1.5">Filtra</button>

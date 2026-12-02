@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic";
 import { praticheDaRingraziare } from "@/lib/pratica/ringraziamento";
 import { causaliIncassi } from "@/lib/amministrazione/causale-server";
 import Link from "next/link";
+import CercaEOrdina from "@/components/CercaEOrdina";
+import { leggiOrdine, ordina, alfabetico } from "@/lib/ricerca/ordinamento";
 import { prisma } from "@/lib/prisma";
 import { sincronizzaScadenzeCommesse, residuoScadenza } from "@/lib/amministrazione/server";
 import { whereScadenze, oggiUtc, type ParametriScadenze } from "@/lib/amministrazione/filtri";
@@ -21,7 +23,9 @@ export default async function ScadenzarioPage({ searchParams }: { searchParams: 
   await sincronizzaScadenzeCommesse();
   const oggi = oggiUtc();
   // ordine per data di scadenza (richiesta di Rocco): dalla più vicina (crescente) o dalla più lontana/recente (decrescente)
-  const verso = p.ordine === "desc" ? "desc" : "asc";
+  // poi (Ugo 2/12/2026) la stessa tendina di tutti gli elenchi: dal più vecchio, dal più recente, A→Z, Z→A per controparte
+  const ordine = leggiOrdine(p.ordine, "vecchi");
+  const verso = ordine === "recenti" ? "desc" : "asc";
   const [scadenze, fornitori, conti] = await Promise.all([
     prisma.scadenza.findMany({
       where: whereScadenze(p),
@@ -37,7 +41,7 @@ export default async function ScadenzarioPage({ searchParams }: { searchParams: 
   const fvDi = new Map(fv.map((f) => [f.id, f]));
   // incassi: spunta del ringraziamento al primo incasso di una pratica e causale «ACCONTO/SALDO FT n. …» già scritta (Ugo, 21/11/2026)
   const [ringraziare, causali] = await Promise.all([praticheDaRingraziare(scadenze.filter((x) => x.tipo === "INCASSO")), causaliIncassi(scadenze)]);
-  const righe = scadenze.map((s) => ({
+  const righe = ordina(scadenze, ordine, (s) => s.dataScadenza, (s) => s.controparte).map((s) => ({
     ...s, residuo: residuoScadenza(s), scaduta: !!s.dataScadenza && s.dataScadenza < oggi && ["APERTA", "PARZIALE"].includes(s.stato),
     ritenutaSuggerita: s.fatturaVenditaId && fvDi.has(s.fatturaVenditaId) && s.ritenuta === 0 ? ritenutaPrevista(residuoScadenza(s)) : 0,
     ringrazia: ringraziare.has(s.id), causale: causali.get(s.id),
@@ -49,10 +53,10 @@ export default async function ScadenzarioPage({ searchParams }: { searchParams: 
   // raggruppamento per mese
   const gruppi = new Map<string, typeof righe>();
   for (const r of righe) {
-    const k = r.dataScadenza ? r.dataScadenza.toISOString().slice(0, 7) : "senza-data";
+    const k = alfabetico(ordine) ? "alfabetico" : r.dataScadenza ? r.dataScadenza.toISOString().slice(0, 7) : "senza-data";
     gruppi.set(k, [...(gruppi.get(k) ?? []), r]);
   }
-  const nomeMese = (k: string) => k === "senza-data" ? "Senza data (es. saldi da incassare prima della posa)" : new Date(`${k}-15T12:00:00Z`).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+  const nomeMese = (k: string) => k === "alfabetico" ? (ordine === "az" ? "Dalla A alla Z" : "Dalla Z alla A") : k === "senza-data" ? "Senza data (es. saldi da incassare prima della posa)" : new Date(`${k}-15T12:00:00Z`).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 
   const qs = (extra: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
@@ -90,17 +94,7 @@ export default async function ScadenzarioPage({ searchParams }: { searchParams: 
       <div className="flex flex-wrap gap-2 items-center">
         {periodi.map(([v, l]) => <Link key={v} href={qs({ periodo: v })} className={pill((p.periodo ?? "tutte") === v)}>{l}</Link>)}
         <span className="w-px h-5 bg-neutral-300 mx-1" />
-        <span className="text-xs text-neutral-600">Ordine:</span>
-        <Link href={qs({ ordine: undefined })} className={pill(verso === "asc")} title="Dalla scadenza più vecchia alla più lontana">↑ Crescente</Link>
-        <Link href={qs({ ordine: "desc" })} className={pill(verso === "desc")} title="Dalla scadenza più lontana alla più vecchia">↓ Decrescente</Link>
-        <form className="ml-auto flex gap-2">
-          {p.tipo && <input type="hidden" name="tipo" value={p.tipo} />}
-          {p.periodo && <input type="hidden" name="periodo" value={p.periodo} />}
-          {p.stato && <input type="hidden" name="stato" value={p.stato} />}
-          {p.ordine && <input type="hidden" name="ordine" value={p.ordine} />}
-          <input name="q" defaultValue={p.q} placeholder="Cerca cliente, fornitore, n° doc…" className={`${inp} w-64`} />
-          <button className="btn-3d btn-3d-dark text-xs px-3">Cerca</button>
-        </form>
+        <CercaEOrdina className="ml-auto" q={p.q} ordine={ordine} mantieni={{ tipo: p.tipo, periodo: p.periodo, stato: p.stato }} segnaposto="Cerca cliente, fornitore, n° doc…" />
       </div>
 
       <VisteSalvate pagina="/amministrazione/scadenzario" query={qs({})} />
