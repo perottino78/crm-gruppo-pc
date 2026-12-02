@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { canvasInWebpBlob } from "@/lib/immagini/webp-client";
 import { MAX_VIDEO, eVideo, prefissoBlob, tipoVideo } from "@/lib/documenti/video";
+import { convertiInHevc } from "@/lib/documenti/hevc-client";
 
-type Riga = { nome: string; stato: "su" | "ok" | "err"; msg?: string; pct?: number };
+type Riga = { nome: string; stato: "su" | "ok" | "err"; msg?: string; pct?: number; fase?: string };
 
 /** Foto ridotte nel browser (1600 px, WebP) così anche quelle da 10 MB del telefono partono leggere. Se non si leggono, parte l'originale. */
 async function riduci(file: File): Promise<File> {
@@ -41,11 +42,16 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
     for (let i = 0; i < files.length; i++) {
       // video: direttamente nell'archivio Vercel Blob, a pezzi e con la percentuale (anche centinaia di MB)
       if (eVideo(files[i].name, files[i].type)) {
-        const v = files[i];
-        if (v.size > MAX_VIDEO) { agg(i, { stato: "err", msg: `pesa ${Math.round(v.size / 1048576)} MB: il massimo è ${MAX_VIDEO / 1048576} MB` }); continue; }
+        const orig = files[i];
+        if (orig.size > MAX_VIDEO) { agg(i, { stato: "err", msg: `pesa ${Math.round(orig.size / 1048576)} MB: il massimo è ${MAX_VIDEO / 1048576} MB` }); continue; }
         try {
           const st = await fetch("/api/documenti/video").then((r) => r.json()).catch(() => null) as { attivo?: boolean } | null;
           if (!st?.attivo) { agg(i, { stato: "err", msg: "l'archivio dei video non è ancora attivo: avvisa l'amministratore (va creato in Vercel › Storage › Blob)" }); continue; }
+          // prima si converte in HEVC sul dispositivo (più leggero); se non si può, parte l'originale
+          agg(i, { fase: "conversione in HEVC", pct: 0 });
+          const conv = await convertiInHevc(orig, (pct) => agg(i, { pct }));
+          const v = conv ?? orig;
+          agg(i, { fase: conv ? `caricamento (${Math.round(orig.size / 1048576)} → ${Math.round(v.size / 1048576)} MB in HEVC)` : "caricamento", pct: 0 });
           const { upload } = await import("@vercel/blob/client");
           const nomePulito = v.name.replace(/[^\w.\-]+/g, "_").slice(-80) || "video.mp4";
           const b = await upload(`${prefissoBlob(entita, entitaId)}${nomePulito}`, v, {
@@ -55,7 +61,7 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
           });
           const res = await fetch("/api/documenti/video/registra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entita, entitaId, cartella, pathname: b.pathname, nome: v.name, mime: v.type }) });
           const j = await res.json().catch(() => null) as { ok?: boolean; errore?: string } | null;
-          if (res.ok && j?.ok) agg(i, { stato: "ok", pct: 100 });
+          if (res.ok && j?.ok) agg(i, { stato: "ok", pct: 100, msg: conv ? `convertito in HEVC: ${Math.round(orig.size / 1048576)} → ${Math.round(v.size / 1048576)} MB` : undefined });
           else agg(i, { stato: "err", msg: j?.errore ?? `Errore ${res.status}` });
         } catch (err) {
           const m = err instanceof Error ? err.message : "";
@@ -88,7 +94,7 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
           <input name="nuovaCartella" placeholder="es. Varianti" maxLength={60} className={`${inp} block w-40`} />
         </label>
       )}
-      <label className="text-xs font-semibold">File (foto, video, PDF, Word, Excel…): le foto si riducono da sole, i video fino a 500 MB
+      <label className="text-xs font-semibold">File (foto, video, PDF, Word, Excel…): le foto si riducono da sole, i video fino a 500 MB (convertiti in HEVC per pesare meno)
         <input type="file" name="file" multiple required className="block text-sm" />
       </label>
       <button disabled={inCorso} className="btn-3d btn-3d-blue text-sm px-3 py-1.5 disabled:opacity-50">{inCorso ? "Caricamento…" : "Carica"}</button>
@@ -96,7 +102,7 @@ export default function CaricaDocumenti({ entita, entitaId, cartelle, nuovaCarte
         <div className="w-full space-y-0.5">
           <p className="text-xs font-semibold text-neutral-700">{righe.filter((x) => x.stato === "ok").length} di {righe.length} file caricati{inCorso ? " — aspetta che finiscano" : righe.some((x) => x.stato === "err") ? " — alcuni non sono partiti" : " ✓"}</p>
           {righe.map((x, i) => (
-            <p key={i} className={`text-xs ${x.stato === "ok" ? "text-green-800" : x.stato === "err" ? "text-red-700" : "text-neutral-600"}`}>{x.stato === "ok" ? "✓" : x.stato === "err" ? "✗" : "⏳"} {x.nome}{x.stato === "su" && x.pct != null ? ` — ${x.pct}%` : ""}{x.msg ? ` — ${x.msg}` : ""}</p>
+            <p key={i} className={`text-xs ${x.stato === "ok" ? "text-green-800" : x.stato === "err" ? "text-red-700" : "text-neutral-600"}`}>{x.stato === "ok" ? "✓" : x.stato === "err" ? "✗" : "⏳"} {x.nome}{x.stato === "su" && x.fase ? ` — ${x.fase}` : ""}{x.stato === "su" && x.pct != null ? ` ${x.pct}%` : ""}{x.msg ? ` — ${x.msg}` : ""}</p>
           ))}
         </div>
       )}

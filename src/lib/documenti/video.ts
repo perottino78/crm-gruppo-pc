@@ -25,3 +25,30 @@ export function prefissoBlob(entita: string, entitaId: string): string {
 export function archivioAttivo(): boolean {
   return !!process.env.BLOB_READ_WRITE_TOKEN;
 }
+
+// Video convertiti in HEVC (H.265) nel browser prima del caricamento (Ugo 2/12/2026: «tutti i video devono essere trasformati
+// per essere leggeri in HEVC»): pesano circa la metà e il lato lungo si riduce a 1920 px (Full HD), che basta per vederli.
+// Se il dispositivo non sa codificare in HEVC o la conversione non riesce, parte il video originale.
+export const LATO_MAX_VIDEO = 1920;
+
+/** Misure in uscita: lato lungo al massimo 1920 px, proporzioni uguali, numeri pari (l'HEVC li vuole pari). */
+export function misuraHevc(larghezza: number, altezza: number): { larghezza: number; altezza: number } {
+  const k = Math.min(1, LATO_MAX_VIDEO / Math.max(larghezza, altezza, 1));
+  const pari = (n: number) => Math.max(2, Math.round((n * k) / 2) * 2);
+  return { larghezza: pari(larghezza), altezza: pari(altezza) };
+}
+
+/** Un video già in HEVC e non più grande del Full HD (es. quelli dell'iPhone in 1080p) parte così com'è. */
+export function daConvertire(codec: string | null, larghezza: number, altezza: number): boolean {
+  return !(codec === "hevc" && Math.max(larghezza, altezza) <= LATO_MAX_VIDEO);
+}
+
+/** Si tiene il convertito solo se pesa almeno il 5% in meno dell'originale. */
+export function convieneConvertito(byteOriginale: number, byteConvertito: number): boolean {
+  return byteConvertito > 0 && byteConvertito < byteOriginale * 0.95;
+}
+
+/** Nome del file convertito: stessa base, estensione .mp4. */
+export function nomeHevc(nome: string): string {
+  return (nome.replace(/\.[^.]+$/, "") || "video") + ".mp4";
+}
