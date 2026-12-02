@@ -23,11 +23,12 @@ export type MovimentoBC = {
 };
 
 export type EsitoPN = {
-  nuovi: number; riconosciuti: number; giaImportati: number; primaDelSaldo: number; meseChiuso: number; senzaConto: number; scartati: number;
+  nuovi: number; riconosciuti: number; giaImportati: number; primaDelSaldo: number; meseChiuso: number; senzaConto: number; scartati: number; nonInEstratto: number;
+  esempiNonInEstratto?: string[];
   abbinati: number; fattureNonTrovate: number; avvisi: string[];
   conti?: { nome: string; banca: string | null; tipo: string; saldoDal: string; movimenti2026: number; daBConsole: number }[];
 };
-export const esitoPNVuoto = (): EsitoPN => ({ nuovi: 0, riconosciuti: 0, giaImportati: 0, primaDelSaldo: 0, meseChiuso: 0, senzaConto: 0, scartati: 0, abbinati: 0, fattureNonTrovate: 0, avvisi: [] });
+export const esitoPNVuoto = (): EsitoPN => ({ nuovi: 0, riconosciuti: 0, giaImportati: 0, primaDelSaldo: 0, meseChiuso: 0, senzaConto: 0, scartati: 0, nonInEstratto: 0, abbinati: 0, fattureNonTrovate: 0, avvisi: [] });
 
 type ContoMin = { id: string; nome: string; banca: string | null; tipo: string };
 
@@ -96,6 +97,12 @@ export async function importaPrimaNotaBC(elenco: MovimentoBC[], prova = false): 
   const saldoDa = new Map(conti.map((c) => [c.id, c.dataSaldoIniziale]));
   const chiusi = await mesiChiusi();
   const usati = new Set<string>();
+  // fin dove arriva l'estratto conto della banca: lì l'estratto fa fede, BConsole aggiunge solo i giorni dopo
+  const ultimoEstratto = new Map<string, Date>();
+  for (const c of conti) {
+    const u = await prisma.movimentoFinanziario.findFirst({ where: { contoId: c.id, origine: { in: ["IMPORT", "FOGLIO"] } }, orderBy: { data: "desc" }, select: { data: true } });
+    if (u) ultimoEstratto.set(c.id, u.data);
+  }
   const bancheIgnote = new Map<string, number>();
 
   for (const m of elenco) {
@@ -125,6 +132,13 @@ export async function importaPrimaNotaBC(elenco: MovimentoBC[], prova = false): 
         await prisma.movimentoFinanziario.update({ where: { id: stessoId }, data: { note: [esistente.note, `BConsole: ${m.descrizione}${m.anagrafica ? ` · ${m.anagrafica}` : ""} ${tag(m.bcId)}`].filter(Boolean).join("\n") } });
         if (esistente.stato === "DA_ABBINARE" && !esistente.abbinamenti.length) movimentoId = stessoId;
       } else {
+        const fine = ultimoEstratto.get(conto.id);
+        if (fine && data.getTime() <= fine.getTime() + 86400000) {
+          // il giorno è già coperto dall'estratto conto ma lì il movimento non c'è (importo diverso, data lontana, raggruppato…): non si inventa
+          e.nonInEstratto++;
+          if (prova && (e.esempiNonInEstratto ??= []).length < 40) e.esempiNonInEstratto.push(`${conto.nome} ${m.data} ${m.importo} ${m.descrizione.slice(0, 60)}${m.anagrafica ? ` · ${m.anagrafica}` : ""}`);
+          continue;
+        }
         e.nuovi++;
         if (prova) { if (m.fatture?.length) await contaFatture(m, e); continue; }
         const spese = m.tipo === "spese";

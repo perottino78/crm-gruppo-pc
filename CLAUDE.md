@@ -196,7 +196,7 @@ login nel `matcher` del middleware.
   movimenti della lista JSON `primanota` di BConsole → `MovimentoFinanziario` origine `BCONSOLE` (etichetta «BConsole» in prima nota), impronta
   `BCPN:<id>`, conto dalla banca (`contoPerBanca`: BPER, Cariparma/Crédit Agricole, Intesa; senza banca → la cassa), `daConfermare` sui conti in
   banca (l'estratto li conferma). Saltati quelli fino al saldo iniziale del conto e nei mesi chiusi. Già in ONE (stesso conto e importo, ±3 giorni)
-  → non duplicato, nota `[BC PN <id>]`. Spese bancarie → REGISTRATO «Commissioni e spese bancarie». Fatture indicate da BConsole (`arrFatture`,
+  → non duplicato, nota `[BC PN <id>]`. Nei giorni già coperti dall'estratto conto (fino all'ultimo movimento IMPORT/FOGLIO del conto +1 giorno) un movimento BConsole non ritrovato NON si crea (`nonInEstratto`, esempi in `?prova=1`): si creano solo quelli dopo l'estratto. Spese bancarie → REGISTRATO «Commissioni e spese bancarie». Fatture indicate da BConsole (`arrFatture`,
   `BCV|`/`BCA|`) abbinate: l'abbinamento prende il posto del `pagatoManuale` «Saldata in BConsole» (`quotaScadenza`). `?prova=1` conta soltanto.
   Test `tests/amministrazione/primanota-bconsole.test.ts`.
 - **Report** (`/report`, solo amministrazione; `src/lib/report/`: `categorie.ts` linea di prodotto dal testo, `calcoli.ts` puro e testato,
