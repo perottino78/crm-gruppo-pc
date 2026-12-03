@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { permessiPredefiniti, permessiDi, puo, visibilitaDi, permessoPagina, TUTTI_PERMESSI, PROFILI_INIZIALI } from "../../src/lib/permessi/catalogo";
+import { permessiPredefiniti, permessiDi, puo, puoSbloccareRilievo, visibilitaDi, permessoPagina, TUTTI_PERMESSI, PROFILI_INIZIALI } from "../../src/lib/permessi/catalogo";
 import { siglaProvincia, regioneDi, provinceDi, varianti, REGIONI } from "../../src/lib/zone/regioni";
 import { scopeClienteWhere, scopeLeadWhere, scopePreventivoWhere } from "../../src/lib/scope";
 import { vedeTutti } from "../../src/lib/calendario/eventi";
@@ -66,4 +66,15 @@ test("visibilità dei dati: suoi, zona, tutto", () => {
   assert.deepEqual(scopeLeadWhere({ ...zona, visibileUtenti: [] }), { OR: [{ telefonistaId: { in: ["r1"] } }, { venditoreId: { in: ["r1"] } }] });
   assert.deepEqual(scopeClienteWhere({ id: "m", ruolo: "MARKETING" }), {});
   assert.deepEqual(scopeClienteWhere({ id: "x", ruolo: "COMMERCIALE", profiloId: "t", permessi: [], visibilita: "TUTTI" }), {});
+});
+
+test("sblocco del rilievo senza pagamento: amministratore e amministrazione sì, gli altri solo con il permesso", () => {
+  assert.ok(puoSbloccareRilievo({ ruolo: "AMMINISTRATORE" }));
+  assert.ok(puoSbloccareRilievo({ ruolo: "AMMINISTRATIVO", ufficio: "AMMINISTRAZIONE" }));
+  // profilo creato prima della voce: l'ufficio basta
+  assert.ok(puoSbloccareRilievo({ ruolo: "AMMINISTRATIVO", ufficio: "AMMINISTRAZIONE", profiloId: "p", permessi: ["amministrazione"] }));
+  assert.ok(!puoSbloccareRilievo({ ruolo: "TELEFONISTA", ufficio: "CENTRALINO" }));
+  assert.ok(!puoSbloccareRilievo({ ruolo: "AMMINISTRATIVO", ufficio: "FATTURAZIONE" }));
+  assert.ok(puoSbloccareRilievo({ ruolo: "TELEFONISTA", profiloId: "p", permessi: ["rilievo.sblocca"] }));
+  assert.ok(!puoSbloccareRilievo(null));
 });
