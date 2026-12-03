@@ -19,6 +19,8 @@ import { tendinaDi } from "@/lib/listini/serramenti-comuni";
 import { assicuraCoprifili } from "@/lib/listini/coprifili-server";
 import { assicuraVeranda, assicuraNomePanarea } from "@/lib/listini/veranda-server";
 import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
+import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
+import { listiniEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { assicuraOptionalSerramenti } from "@/lib/listini/allinea-optional";
 import { assicuraColoriCompsfusi } from "@/lib/listini/compsfusi-server";
 import { listiniPlasma30, GUIDA_PLASMA30, CATALOGHI_PLASMA30, ePlasma30 } from "@/lib/listini/plasma30";
@@ -139,7 +141,7 @@ export default async function PreventivoPage({
   await assicuraOptionalSerramenti();
   await assicuraCoprifili();
   await assicuraVeranda();
-  await assicuraCambiTeli();
+  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden()]);
   await assicuraNomePanarea();
   await assicuraColoriCompsfusi();
   const [optionaliDisponibili, prodottiTrovati, tassonomia] = await Promise.all([
@@ -614,7 +616,7 @@ export default async function PreventivoPage({
               <FinestraOptional rigaId={r.id} titolo={labelBreveTipologia(prodotto.tipologia)} scelti={r.optionali.length}>
               {(() => {
                 const optionaliRigaFiltrati = optionaliDisponibili
-                  .filter((o) => o.listino === null || optionalSeraFrangisoleApplicabile(o.listino, prodotto.tipologia) || o.listino === listinoDiTipologia(prodotto.tipologia) || o.listino === prodotto.tipologia || o.listino === famigliaColoreStruttura(prodotto.tipologia) || listiniRasomuro(prodotto.tipologia).includes(o.listino ?? "") || listiniFidra(prodotto.tipologia).includes(o.listino ?? "") || listiniOptima(prodotto.tipologia).includes(o.listino ?? "") || listiniZenith(prodotto.tipologia).includes(o.listino ?? "") || listiniPlasma30(prodotto.tipologia).includes(o.listino ?? "") || listiniPavgal(prodotto.tipologia).includes(o.listino ?? ""))
+                  .filter((o) => o.listino === null || optionalSeraFrangisoleApplicabile(o.listino, prodotto.tipologia) || o.listino === listinoDiTipologia(prodotto.tipologia) || o.listino === prodotto.tipologia || o.listino === famigliaColoreStruttura(prodotto.tipologia) || listiniRasomuro(prodotto.tipologia).includes(o.listino ?? "") || listiniFidra(prodotto.tipologia).includes(o.listino ?? "") || listiniOptima(prodotto.tipologia).includes(o.listino ?? "") || listiniZenith(prodotto.tipologia).includes(o.listino ?? "") || listiniPlasma30(prodotto.tipologia).includes(o.listino ?? "") || listiniPavgal(prodotto.tipologia).includes(o.listino ?? "") || listiniEclypserFoxGarden(prodotto.tipologia).includes(o.listino ?? ""))
                   /* Porte raso muro, serramenti Fidra e porte a vetro: solo le voci del proprio listino (non quelle Isomax senza listino del gruppo PORTE INTERNE). */
                   .filter((o) => !(prodotto.tipologia.startsWith("RASOMURO_") || prodotto.tipologia.startsWith("FIDRA_") || prodotto.tipologia.startsWith("OPTIMA_") || prodotto.tipologia.startsWith("ZENITH_") || ePlasma30(prodotto.tipologia) || prodotto.tipologia.startsWith("PORTAVETRO_") || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("PAVGAL_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || eCambioTelo(prodotto.tipologia)) || o.listino !== null || o.gruppiApplicabili.length === 0 || o.categoria.endsWith("(Work&Service)"))
                   .filter((o) => o.gruppiApplicabili.length === 0 || (modello?.gruppo && o.gruppiApplicabili.includes(modello.gruppo)))

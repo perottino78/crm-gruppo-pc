@@ -13,6 +13,7 @@ import { sottogruppoLatt, labelLatt } from "@/lib/listini/lattoneria";
 import { sottogruppoCoprifilo, labelCoprifilo } from "@/lib/listini/coprifili";
 import { sottogruppoRasomuro, labelRasomuro, assiSelezioneRasomuro } from "@/lib/listini/rasomuro";
 import { eChirenti, labelChirenti } from "@/lib/listini/chirenti";
+import { eEclypserFoxGarden, sottogruppoEclypserFoxGarden, assiEclypserFoxGarden, labelEclypserFoxGarden, slugColoriEclypserFoxGarden, listinoEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { posizioneSolarisBC, labelSolarisBC, PREFISSO_SOLARIS_BC } from "@/lib/listini/solaris-bconsole";
 // Le tipologie delle strutture da esterno (pergole, tende, ombreggianti) usano
 // come unità di misura il centimetro nei listini fornitore; i serramenti (Illumia)
@@ -58,6 +59,8 @@ const TIPOLOGIE_IN_CM = ["LUCILLA_", "NUVOLA_", "PANAREA_", "COMPSFUSI_", "WAWE_
   // Tende a rullo da interno (P&C): griglia larghezza x altezza in cm come da listino
   // fornitore (RULLO A CATENA, RULLO XS, LOOK IN, TAGLI TESSUTO — vedi task #283).
   "RULLOCATENA_", "RULLOXS_", "LOOKIN_", "TAGLIOTESSUTO_",
+  // Tende plissé Eclypser (su vetro) e Fox Garden (lucernari): griglia in cm (Ugo 3/12/2026).
+  "ECLYPSER_", "FOXGARDEN_",
   // Vetrate a copertura fissa/mobile per pergole (Nesos/Nubes/Ermes): stessa convenzione
   // cm delle altre pergole (Lucilla/Nuvola/Panarea).
   "NUBES_", "NESOS_", "ERMES_",
@@ -76,6 +79,8 @@ export function formatDimensioni(tipologia: string, larghezza: number, altezza: 
 }
 
 export function listinoDiTipologia(tipologia: string): string | null {
+  // Plissé Eclypser / Fox Garden: optional comuni della linea (gli altri da listiniEclypserFoxGarden).
+  if (eEclypserFoxGarden(tipologia)) return listinoEclypserFoxGarden(tipologia);
   // Serramenti Fidra: optional comuni a tutte le tipologie (gli altri listini FIDRA_F/FIDRA_PF/FIDRA_WAS da listiniFidra).
   if (tipologia.startsWith("FIDRA_")) return "FIDRA";
   // Serramenti PVC Optima 70: optional comuni (gli altri listini OPTIMA_F/OPTIMA_PF/OPTIMA_WAS da listiniOptima).
@@ -888,6 +893,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("RULLOXS_")) return "Rullo XS";
   if (tipologia.startsWith("LOOKIN_")) return "Look In";
   if (tipologia.startsWith("TAGLIOTESSUTO_")) return "Tagli Tessuto";
+  if (eEclypserFoxGarden(tipologia)) return sottogruppoEclypserFoxGarden(tipologia);
   if (tipologia === "PORTEPC_PLACEHOLDER") return "Porte P&C";
   // Serramenti: segnaposto "in arrivo" per i materiali oltre al PVC (gia' a listino
   // come Zenith) — ciascuno appare come proprio sottogruppo dentro SERRAMENTI, cosi'
@@ -1311,6 +1317,7 @@ export const RULLO_TESSUTO_LABELS: Record<string, string> = {
 export type AssiRullo = { tessuto: AsseSelezione; variante?: AsseSelezione };
 
 export function assiSelezioneRullo(tipologia: string): AssiRullo | null {
+  if (eEclypserFoxGarden(tipologia)) return assiEclypserFoxGarden(tipologia);
   let m = tipologia.match(/^RULLOCATENA_([A-Z0-9]+?)(_CASSONETTO)?$/);
   if (m) {
     const [, slug, cassonetto] = m;
@@ -1348,6 +1355,7 @@ export function assiSelezioneRullo(tipologia: string): AssiRullo | null {
 // Slug tessuto per una qualunque tipologia Rullo/Look In/Tagli Tessuto — usato per
 // scoperire la tendina colore ("Colore - <slug>") in base al prodotto gia' scelto.
 export function slugTessutoRullo(tipologia: string): string | null {
+  if (eEclypserFoxGarden(tipologia)) return slugColoriEclypserFoxGarden(tipologia);
   return assiSelezioneRullo(tipologia)?.tessuto.valore ?? null;
 }
 
@@ -2095,6 +2103,7 @@ export function notaInArrivo(tipologia: string): string | null {
 }
 
 export function labelBreveTipologia(tipologia: string): string {
+  if (eEclypserFoxGarden(tipologia)) { const l = labelEclypserFoxGarden(tipologia); if (l) return l; }
   if (tipologia.startsWith("SERAFRANG_")) {
     const a = assiSelezioneSeraFrangisole(tipologia);
     if (a) return a.materiale.valore === "VEL" ? `${a.materiale.label} — ${a.modello.label}` : `${a.materiale.label} — ${a.modello.label} — ${a.colore.label}`;
