@@ -14,6 +14,7 @@ import { PREFISSO_PANAREA, DESCRIZIONE_CLIENTE_PANAREA, CATALOGHI_PANAREA } from
 import { PREFISSO_VERANDA, DESCRIZIONE_CLIENTE_VERANDA, CATALOGHI_VERANDA } from "../listini/veranda";
 import { PREFISSO_TEMPRA, DESCRIZIONE_CLIENTE_TEMPRA, CATALOGHI_TEMPRA } from "../listini/tempra";
 import { PREFISSO_PAVGAL, DESCRIZIONE_CLIENTE_PAVGAL, CATALOGHI_PAVGAL } from "../listini/pavimenti-galleggianti";
+import { PREFISSO_CELINI, DESCRIZIONE_CLIENTE_CELINI, CATALOGHI_CELINI } from "../listini/celini";
 import { PREFISSO_ECLYPSER, PREFISSO_FOXGARDEN, DESCRIZIONE_CLIENTE_ECLYPSER, DESCRIZIONE_CLIENTE_FOXGARDEN, CATALOGHI_ECLYPSER, CATALOGHI_FOXGARDEN } from "../listini/eclypser-foxgarden";
 import { PREFISSO_PLASMA30, PREFISSO_PLASMA30_TV, DESCRIZIONE_CLIENTE_PLASMA30, DESCRIZIONE_CLIENTE_PLASMA30_TV, CATALOGHI_PLASMA30 } from "../listini/plasma30";
 
@@ -31,6 +32,10 @@ export type SchedaCliente = {
 const pagine = (cartella: string, n: number) => Array.from({ length: n }, (_, i) => `${cartella}/pagine/p-${i + 1}.jpg`);
 
 const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
+  {
+    prefisso: PREFISSO_CELINI,
+    scheda: { chiave: "CELINI", nome: CATALOGHI_CELINI[0].nome, descrizione: DESCRIZIONE_CLIENTE_CELINI, pdf: CATALOGHI_CELINI[0].url, pagine: pagine("/cataloghi/celini", 1) },
+  },
   {
     prefisso: PREFISSO_ECLYPSER,
     scheda: { chiave: "ECLYPSER", nome: CATALOGHI_ECLYPSER[0].nome, descrizione: DESCRIZIONE_CLIENTE_ECLYPSER, pdf: CATALOGHI_ECLYPSER[0].url, pagine: pagine("/cataloghi/eclypser", 2) },
