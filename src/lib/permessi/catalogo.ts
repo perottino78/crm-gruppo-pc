@@ -8,7 +8,7 @@ export type Visibilita = "PROPRI" | "ZONA" | "TUTTI";
 
 export const AREE: { area: string; voci: [Permesso, string][] }[] = [
   { area: "Contatti", voci: [["lead", "Lead da lavorare"], ["clienti", "Clienti"], ["clienti.esporta", "Esportare i clienti (Excel, pubblici Meta)"], ["clienti.elimina", "Eliminare lead e clienti"], ["lead.importa", "Importare lead da un file (CSV)"], ["lead.esiti", "Regole sull'esito degli appuntamenti (promemoria, blocco, sblocco)"]] },
-  { area: "Vendite", voci: [["preventivi", "Preventivi"], ["commesse", "Commesse e pratiche"], ["task", "Task pratiche"]] },
+  { area: "Vendite", voci: [["preventivi", "Preventivi"], ["commesse", "Commesse e pratiche"], ["task", "Task pratiche"], ["rilievo.sblocca", "Fissare il rilievo senza il pagamento arrivato (gli altri lo chiedono)"]] },
   { area: "Calendario", voci: [["calendario", "Calendario"], ["calendario.tutti", "Vede e organizza il calendario di tutti"], ["calendario.nextcloud", "Collegare i calendari Nextcloud"], ["calendario.google", "Collegare Google Calendar"]] },
   { area: "Ordini e magazzino", voci: [["ordini", "Ordini ai fornitori"], ["magazzino", "Magazzino"]] },
   { area: "Lavori e assistenza", voci: [["lavori", "Lavori e squadre"], ["assistenza", "Assistenza"]] },
@@ -37,6 +37,7 @@ export function permessiPredefiniti(ruolo: string, ufficio?: string | null): Per
   if (!["COMMERCIALE", "POSATORE"].includes(ruolo)) p.add("calendario.tutti");
   if (ruolo === "AMMINISTRATIVO") { p.add("amministrazione"); p.add("fatturazione"); p.add("report"); p.add("provvigioni"); }
   if (ufficio === "FATTURAZIONE" || ufficio === "AMMINISTRAZIONE") { p.add("provvigioni"); p.add("fatturazione"); }
+  if (ufficio === "AMMINISTRAZIONE") p.add("rilievo.sblocca");
   if (ruolo === "MARKETING" || ufficio === "MARKETING") MARKETING.forEach((x) => p.add(x));
   return TUTTI_PERMESSI.filter((x) => p.has(x));
 }
@@ -61,6 +62,14 @@ export function permessiDi(u: ConPermessi | null | undefined): Set<Permesso> {
 export function puo(u: ConPermessi | null | undefined, p: Permesso): boolean {
   if (!u?.ruolo) return false;
   return u.ruolo === "AMMINISTRATORE" || permessiDi(u).has(p);
+}
+
+/**
+ * Sblocco del rilievo senza il pagamento (Ugo, 03/12/2026): lo fanno l'amministratore e l'amministrazione (Debora), anche se ha un profilo
+ * creato prima di questa voce; gli altri vedono il pulsante ma mandano la richiesta.
+ */
+export function puoSbloccareRilievo(u: ConPermessi | null | undefined): boolean {
+  return u?.ufficio === "AMMINISTRAZIONE" || puo(u, "rilievo.sblocca");
 }
 
 export function visibilitaDi(u: ConPermessi | null | undefined): Visibilita {

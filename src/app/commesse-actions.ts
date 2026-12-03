@@ -1,7 +1,7 @@
 "use server";
 
 import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
-import { puo } from "@/lib/permessi/catalogo";
+import { puo, puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { daOraRoma } from "@/lib/calendario/tempo";
 import { inviaInvito } from "@/lib/calendario/server";
@@ -375,9 +375,16 @@ export async function ricalcolaScadenzarioPratica(formData: FormData) {
   revalidatePath(`/commesse/${id}`);
 }
 
-const TITOLO_SBLOCCO = "Sbloccare il rilievo senza il 50% incassato";
+const TITOLO_SBLOCCO = "Sbloccare il rilievo senza il pagamento arrivato";
+const TITOLI_SBLOCCO = [TITOLO_SBLOCCO, "Sbloccare il rilievo senza il 50% incassato"]; // il secondo: task aperti prima del 03/12/2026
 
-/** Sotto il 50% il rilievo non parte: si chiede all'amministratore (email e task) di farlo partire lo stesso. */
+/** Chi può sbloccare il rilievo (amministratori, amministrazione, chi ha il permesso): ricevono la richiesta. */
+async function chiSbloccaRilievo() {
+  const attivi = await prisma.utente.findMany({ where: { stato: "ATTIVO" }, select: { id: true, nome: true, email: true, ruolo: true, ufficio: true, profiloId: true, permessi: true }, orderBy: { nome: "asc" } });
+  return attivi.filter((u) => puoSbloccareRilievo(u)).sort((a, b) => Number(b.ruolo === "AMMINISTRATORE") - Number(a.ruolo === "AMMINISTRATORE"));
+}
+
+/** Pagamento non arrivato: il rilievo non parte e chi non può sbloccarlo chiede (email e task) agli amministratori di farlo partire lo stesso. */
 export async function chiediSbloccoRilievo(formData: FormData) {
   const u = await getCurrentUser();
   if (!u) redirect("/login");
@@ -388,25 +395,31 @@ export async function chiediSbloccoRilievo(formData: FormData) {
   if (!c || c.rilievoSbloccatoIl) return;
   const st = await statoSogliaRilievo(id);
   await prisma.commessa.update({ where: { id }, data: { rilievoSbloccoRichiestoIl: new Date(), rilievoSbloccoMotivo: motivo } });
-  const admin = await prisma.utente.findMany({ where: { ruolo: "AMMINISTRATORE", stato: "ATTIVO" }, select: { id: true, nome: true, email: true }, orderBy: { nome: "asc" } });
+  const chi = await chiSbloccaRilievo();
   const nr = `C${c.anno}-${String(c.numero).padStart(3, "0")}`;
-  const testo = `Pratica ${nr} di ${c.cliente.nome}: incassati ${(st?.incassato ?? 0).toFixed(2)} € su ${c.totaleVendita.toFixed(2)} € (serve il 50% = ${(st?.soglia ?? 0).toFixed(2)} €). ${u.nome} chiede di far partire lo stesso il rilievo${motivo ? `: ${motivo}` : "."} Nella pratica, riquadro Acconto: «🔓 Sblocca il rilievo».`;
-  await prisma.taskPratica.create({ data: { commessaId: id, ufficio: "AMMINISTRAZIONE", titolo: TITOLO_SBLOCCO, descrizione: testo, creatoDa: u.nome, assegnatoUtenteId: admin[0]?.id ?? null, assegnatoNome: admin[0]?.nome ?? null } });
+  const pagamento = c.accontoTipo === "FINANZIAMENTO"
+    ? `finanziamento non ancora approvato (${(c.finanziamentoStato ?? "IN_ISTRUTTORIA").replace("_", " ").toLowerCase()})`
+    : `incassati ${(st?.incassato ?? 0).toFixed(2)} € su ${c.totaleVendita.toFixed(2)} € (serve il 50% = ${(st?.soglia ?? 0).toFixed(2)} €)`;
+  const testo = `Pratica ${nr} di ${c.cliente.nome}: ${pagamento}. ${u.nome} chiede di fissare lo stesso l'appuntamento di rilievo${motivo ? `: ${motivo}` : "."} Nella pratica, sezione Rilievo misure: «🔓 Sblocca il rilievo».`;
+  await prisma.taskPratica.create({ data: { commessaId: id, ufficio: "AMMINISTRAZIONE", titolo: TITOLO_SBLOCCO, descrizione: testo, creatoDa: u.nome, assegnatoUtenteId: chi[0]?.id ?? null, assegnatoNome: chi[0]?.nome ?? null } });
   const { inviaMail, APP_URL } = await import("@/lib/mail/invio");
-  await inviaMail({ a: admin.map((a) => a.email).filter(Boolean) as string[], oggetto: `[CRM P&C] Richiesta: rilievo senza il 50% — ${c.cliente.nome}`, testo: `${testo}\n\n${APP_URL}/commesse/${id}#acconto`, rispondiA: u.email, daUtenteId: u.id });
-  await log(id, `Chiesto all'amministratore di far partire il rilievo senza il 50% incassato (${u.nome})${motivo ? `: ${motivo}` : ""}.`);
+  await inviaMail({ a: chi.map((a) => a.email).filter(Boolean) as string[], oggetto: `[CRM P&C] Richiesta: rilievo senza pagamento — ${c.cliente.nome}`, testo: `${testo}\n\n${APP_URL}/commesse/${id}#rilievo`, rispondiA: u.email, daUtenteId: u.id });
+  await log(id, `Chiesto agli amministratori di fissare il rilievo senza il pagamento arrivato (${u.nome})${motivo ? `: ${motivo}` : ""}.`);
   revalidatePath(`/commesse/${id}`);
 }
 
-/** L'amministratore fa partire il rilievo anche sotto il 50%. */
+/** Amministratore o amministrazione (Debora): il rilievo si fissa anche senza il pagamento arrivato. */
 export async function sbloccaRilievo(formData: FormData) {
   const u = await getCurrentUser();
-  if (!isAmministratore(u)) return;
+  if (!puoSbloccareRilievo(u)) return;
   const id = str(formData, "commessaId");
   if (!id) return;
-  await prisma.commessa.update({ where: { id }, data: { rilievoSbloccatoIl: new Date(), rilievoSbloccatoDaNome: u!.nome } });
-  await prisma.taskPratica.updateMany({ where: { commessaId: id, titolo: TITOLO_SBLOCCO, completatoIl: null }, data: { stato: "COMPLETATO", completatoIl: new Date(), completatoDaNome: u!.nome } });
-  await log(id, `Rilievo sbloccato dall'amministratore (${u!.nome}) anche senza il 50% incassato.`);
+  const motivo = str(formData, "motivo");
+  const c = await prisma.commessa.findUnique({ where: { id }, select: { rilievoSbloccoMotivo: true } });
+  if (!c) return;
+  await prisma.commessa.update({ where: { id }, data: { rilievoSbloccatoIl: new Date(), rilievoSbloccatoDaNome: u!.nome, ...(motivo && !c.rilievoSbloccoMotivo ? { rilievoSbloccoMotivo: motivo } : {}) } });
+  await prisma.taskPratica.updateMany({ where: { commessaId: id, titolo: { in: TITOLI_SBLOCCO }, completatoIl: null }, data: { stato: "COMPLETATO", completatoIl: new Date(), completatoDaNome: u!.nome } });
+  await log(id, `Rilievo sbloccato da ${u!.nome} senza il pagamento arrivato${motivo ? `: ${motivo}` : ""}.`);
   await ricalcolaStato(id);
   await avviaRilievoSePronto(id);
   revalidatePath(`/commesse/${id}`);

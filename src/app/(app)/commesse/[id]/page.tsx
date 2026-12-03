@@ -39,6 +39,7 @@ import { passoDaMostrare, passoPrecedente, type ChiavePasso } from "@/lib/pratic
 import { BarraPassi, TestataPasso } from "@/components/commesse/PercorsoPratica";
 import PannelloApertura from "@/components/commesse/PannelloApertura";
 import { getCurrentUser, isAmministratore } from "@/lib/auth";
+import { puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import {
   aggiornaCondizioniAcconto,
   registraIncassoAcconto,
@@ -223,6 +224,27 @@ export default async function CommessaPage({ params, searchParams }: { params: P
   // il rilievo parte con il 50% incassato, il finanziamento approvato o lo sblocco dell'amministratore (Debora 21/11/2026)
   const soglia = await statoSogliaRilievo(c.id);
   const viaLibera = !!soglia?.viaLibera;
+  // pagamento non arrivato, casi estremi (Ugo 03/12/2026): amministratore e Debora sbloccano subito, gli altri vedono il pulsante ma chiedono a loro
+  const puoSblocco = puoSbloccareRilievo(utente);
+  const dataIt = (d: Date) => d.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" });
+  const sbloccoRilievo = viaLibera ? null : (
+    <div className="mt-2 flex flex-col gap-1">
+      {c.rilievoSbloccoRichiestoIl && <span>🔓 Sblocco chiesto il {dataIt(c.rilievoSbloccoRichiestoIl)}{c.rilievoSbloccoMotivo ? `: ${c.rilievoSbloccoMotivo}` : ""}.{!puoSblocco && " In attesa dell'amministratore."}</span>}
+      {puoSblocco ? (
+        <form action={sbloccaRilievo} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="commessaId" value={c.id} />
+          {!c.rilievoSbloccoRichiestoIl && <input name="motivo" placeholder="Motivo (facoltativo), es. cliente storico, paga alla consegna" className={`${inp} flex-1 min-w-56`} />}
+          <button className="btn-3d btn-3d-orange text-xs px-3 py-1.5">🔓 Sblocca il rilievo senza pagamento</button>
+        </form>
+      ) : !c.rilievoSbloccoRichiestoIl && (
+        <form action={chiediSbloccoRilievo} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="commessaId" value={c.id} />
+          <input name="motivo" required placeholder="Perché fissare il rilievo lo stesso? es. cliente storico, paga alla consegna" className={`${inp} flex-1 min-w-56`} />
+          <button className="btn-3d btn-3d-outline text-xs px-3 py-1.5">🔓 Sblocca il rilievo senza pagamento (chiedi agli amministratori)</button>
+        </form>
+      )}
+    </div>
+  );
   // incasso arrivato da una strada che non ha riallineato lo stato (scadenzario, fattura agganciata…): «In attesa acconto» → «Rilievo da programmare»
   let statoCommessa = c.stato;
   if (c.stato === "IN_ATTESA_ACCONTO" && viaLibera) {
@@ -614,23 +636,8 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         </p>
         {!finanz && soglia && (
           <div className={`mb-3 rounded border px-3 py-2 text-sm ${viaLibera ? "border-green-200 bg-green-50 text-green-900" : "border-amber-300 bg-amber-50 text-amber-950"}`}>
-            <p><b>Incassato finora {eur(soglia.incassato)}</b> su {eur(soglia.totale)} ({soglia.totale > 0 ? Math.round((soglia.incassato / soglia.totale) * 100) : 0}%). Il rilievo parte con il 50% incassato = <b>{eur(soglia.soglia)}</b>{soglia.sbloccato ? <> · <b>sbloccato dall&apos;amministratore</b>{c.rilievoSbloccatoDaNome ? ` (${c.rilievoSbloccatoDaNome})` : ""}</> : !viaLibera ? <> · mancano <b>{eur(mancaAllaSoglia(soglia.totale, soglia.incassato))}</b></> : null}.</p>
-            {!viaLibera && (
-              c.rilievoSbloccoRichiestoIl ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span>🔓 Sblocco chiesto all&apos;amministratore il {c.rilievoSbloccoRichiestoIl.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}{c.rilievoSbloccoMotivo ? `: ${c.rilievoSbloccoMotivo}` : ""}.</span>
-                  {admin && <form action={sbloccaRilievo}><input type="hidden" name="commessaId" value={c.id} /><button className="btn-3d btn-3d-orange text-xs px-3 py-1.5">🔓 Sblocca il rilievo</button></form>}
-                </div>
-              ) : (
-                <form action={chiediSbloccoRilievo} className="mt-2 flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="commessaId" value={c.id} />
-                  <input name="motivo" placeholder="Perché partire lo stesso? es. cliente storico, paga il resto alla consegna" className={`${inp} flex-1 min-w-56`} />
-                  <button className="btn-3d btn-3d-outline text-xs px-3 py-1.5">🔓 Chiedi all&apos;amministratore di partire col rilievo</button>
-                  {admin && <span className="text-xs">oppure</span>}
-                </form>
-              )
-            )}
-            {!viaLibera && admin && !c.rilievoSbloccoRichiestoIl && <form action={sbloccaRilievo} className="mt-1"><input type="hidden" name="commessaId" value={c.id} /><button className="btn-3d btn-3d-orange text-xs px-3 py-1.5">🔓 Sblocca subito il rilievo (amministratore)</button></form>}
+            <p><b>Incassato finora {eur(soglia.incassato)}</b> su {eur(soglia.totale)} ({soglia.totale > 0 ? Math.round((soglia.incassato / soglia.totale) * 100) : 0}%). Il rilievo parte con il 50% incassato = <b>{eur(soglia.soglia)}</b>{soglia.sbloccato ? <> · <b>sbloccato senza pagamento</b>{c.rilievoSbloccatoDaNome ? ` (${c.rilievoSbloccatoDaNome})` : ""}</> : !viaLibera ? <> · mancano <b>{eur(mancaAllaSoglia(soglia.totale, soglia.incassato))}</b></> : null}.</p>
+            {sbloccoRilievo}
           </div>
         )}
         {!finanz && (rateIntermedie.length > 0 || puoFinanziamento) && (
@@ -764,11 +771,12 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         {(mostra("RILIEVO_APP") || (apre("RILIEVO") && !c.rilievi.some((r) => r.stato !== "ANNULLATO"))) && (
           <>
           {!viaLibera || (percorsoProg && !percorsoProg.progettoCreatoIl && !percorsoProg.legacy) ? (
-          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+          <div className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2">
             {!viaLibera
               ? <>Il rilievo si sblocca dopo l&apos;incasso dell&apos;acconto{finanz ? " (finanziamento approvato)" : ""}.</>
               : <>Il cliente ha pagato: <a href="#progetto" className="underline font-bold">crea il progetto</a> per fissare il rilievo.</>}
-          </p>
+            {sbloccoRilievo}
+          </div>
         ) : (
           <form action={programmaRilievo} className="flex flex-wrap items-end gap-2 mb-4">
             <input type="hidden" name="commessaId" value={c.id} />
