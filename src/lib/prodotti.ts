@@ -13,6 +13,7 @@ import { sottogruppoLatt, labelLatt } from "@/lib/listini/lattoneria";
 import { sottogruppoCoprifilo, labelCoprifilo } from "@/lib/listini/coprifili";
 import { sottogruppoRasomuro, labelRasomuro, assiSelezioneRasomuro } from "@/lib/listini/rasomuro";
 import { eChirenti, labelChirenti } from "@/lib/listini/chirenti";
+import { eCelino, sottogruppoCelino, assiSelezioneCelini, labelCelino } from "@/lib/listini/celini";
 import { eEclypserFoxGarden, sottogruppoEclypserFoxGarden, assiEclypserFoxGarden, labelEclypserFoxGarden, slugColoriEclypserFoxGarden, listinoEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { posizioneSolarisBC, labelSolarisBC, PREFISSO_SOLARIS_BC } from "@/lib/listini/solaris-bconsole";
 // Le tipologie delle strutture da esterno (pergole, tende, ombreggianti) usano
@@ -894,6 +895,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("LOOKIN_")) return "Look In";
   if (tipologia.startsWith("TAGLIOTESSUTO_")) return "Tagli Tessuto";
   if (eEclypserFoxGarden(tipologia)) return sottogruppoEclypserFoxGarden(tipologia);
+  if (eCelino(tipologia)) return sottogruppoCelino(tipologia);
   if (tipologia === "PORTEPC_PLACEHOLDER") return "Porte P&C";
   // Serramenti: segnaposto "in arrivo" per i materiali oltre al PVC (gia' a listino
   // come Zenith) — ciascuno appare come proprio sottogruppo dentro SERRAMENTI, cosi'
@@ -1274,6 +1276,8 @@ export function assiSelezioneIsomax(tipologia: string): AssiIsomax | null {
   if (tipologia.startsWith("TAGLIOFREDDO_")) return assiSelezioneTaglioFreddo(tipologia);
   // Cambi teli e tessuti: 2 tendine (tessuto -> telo/volant/tessuto e lavorazione).
   if (tipologia.startsWith("CAMBIOTELO_")) return assiSelezioneCambiTeli(tipologia);
+  // Celini in PVC: 2 tendine (celino -> colore).
+  if (eCelino(tipologia)) return assiSelezioneCelini(tipologia);
   if (!tipologia.startsWith("ISOMAX_")) return null;
   const match = tipologia.match(/^ISOMAX_([A-Z0-9]+)_([A-Z0-9]+)$/);
   if (!match) return null;
@@ -2104,6 +2108,7 @@ export function notaInArrivo(tipologia: string): string | null {
 
 export function labelBreveTipologia(tipologia: string): string {
   if (eEclypserFoxGarden(tipologia)) { const l = labelEclypserFoxGarden(tipologia); if (l) return l; }
+  if (eCelino(tipologia)) { const l = labelCelino(tipologia); if (l) return l; }
   if (tipologia.startsWith("SERAFRANG_")) {
     const a = assiSelezioneSeraFrangisole(tipologia);
     if (a) return a.materiale.valore === "VEL" ? `${a.materiale.label} — ${a.modello.label}` : `${a.materiale.label} — ${a.modello.label} — ${a.colore.label}`;
@@ -2235,6 +2240,7 @@ export function etichetteDimensioni(tipologia: string): { larghezza: string; alt
   // cambi teli: altezza del telo (con il volant dello stesso tessuto) o altezza del volant
   if (tipologia.startsWith("CAMBIOTELO_")) return { larghezza: "Larghezza", altezza: /_V(SUN|TEN|SAL)$/.test(tipologia) ? "Altezza volant" : "Altezza (con volant)" };
   if (tipologia.startsWith("SCATOLATO_")) return { larghezza: "Lunghezza", altezza: "Non utilizzato — inserire 1" };
+  if (eCelino(tipologia)) return { larghezza: "Lunghezza (L)", altezza: "Profondità (P)" };
   if (tipologia.startsWith("TAPPARELLE_GUIDA_") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_SPAZZOLINO") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_GUARNIZIONE")) return { larghezza: "Lunghezza", altezza: "Non utilizzato — inserire 1" };
   if (tipologia.startsWith("KOPEN_") || tipologia.startsWith("BLINDATI_") || tipologia.startsWith("PERSIANEBLINDATE_") || tipologia.startsWith("ACCIAIO_") || tipologia.startsWith("TAPPARELLE_") || tipologia.startsWith("ISOMAX_") || tipologia.startsWith("RASOMURO_") || tipologia.startsWith("PERSIANEGOCCIA_")) return { larghezza: "Larghezza", altezza: "Altezza" };
   if (unitaMisura(tipologia) === "cm") return { larghezza: "Larghezza", altezza: "Sporgenza" };
