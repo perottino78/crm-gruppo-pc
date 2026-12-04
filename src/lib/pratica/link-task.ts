@@ -8,9 +8,11 @@ const AZIONI: Record<string, { passo: string; ancora: string; testo: string }> =
 
 /** Link alla pratica nel punto giusto per la fase del task (senza fase: in cima alla pratica). */
 export function linkTask(commessaId: string, faseChiave: string | null): string {
+  // pagamento dei fornitori: la pagina dell'amministrazione con gli ordini di questa pratica
+  if (faseChiave === "PAG_FORNITORI") return `/amministrazione/pagamenti-fornitori?commessa=${commessaId}`;
   const a = faseChiave ? AZIONI[faseChiave] : undefined;
   return `/commesse/${commessaId}${a ? `?passo=${a.passo}#${a.ancora}` : ""}`;
 }
 
 /** Testo del pulsante d'azione del task, se la sua fase ne ha uno. */
-export const azioneTask = (faseChiave: string | null) => (faseChiave ? AZIONI[faseChiave]?.testo ?? null : null);
+export const azioneTask = (faseChiave: string | null) => (faseChiave === "PAG_FORNITORI" ? "💳 Pagamenti fornitori" : faseChiave ? AZIONI[faseChiave]?.testo ?? null : null);

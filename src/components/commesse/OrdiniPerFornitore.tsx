@@ -56,7 +56,7 @@ export default async function OrdiniPerFornitore({ commessaId, puoGestire, conAr
                     <input type="hidden" name="id" value={o.id} />
                     <label className="text-[11px] font-bold text-neutral-800">N° conferma<br /><input name="numeroConfermaFornitore" placeholder="facoltativo" className={`${inp} w-32`} /></label>
                     <label className="text-[11px] font-bold text-neutral-800">Consegna prevista<br /><input type="date" name="consegnaConfermata" className={inp} /></label>
-                    <label className="text-[11px] font-bold text-neutral-800">Totale dell&apos;ordine € (imponibile)<br /><input name="totaleConfermato" inputMode="decimal" placeholder="es. 2.350,00" className={`${inp} w-40 border-amber-400`} /></label>
+                    <label className="text-[11px] font-bold text-neutral-800">Prezzo del fornitore € (imponibile) *<br /><input name="totaleConfermato" required inputMode="decimal" placeholder="es. 2.350,00" title="Serve all'amministrazione per pagare il fornitore" className={`${inp} w-40 border-amber-400`} /></label>
                     <button className="btn-3d btn-3d-green text-sm px-4 py-2">✅ Il fornitore ha confermato</button>
                   </form>
                 )}
@@ -104,7 +104,7 @@ export default async function OrdiniPerFornitore({ commessaId, puoGestire, conAr
                       <input type="hidden" name="id" value={o.id} />
                       <label className="text-[11px] font-bold text-neutral-800">N° conferma<br /><input name="numeroConfermaFornitore" defaultValue={o.numeroConfermaFornitore ?? ""} className={`${inp} w-28`} /></label>
                       <label className="text-[11px] font-bold text-neutral-800">Consegna<br /><input type="date" name="consegnaConfermata" defaultValue={isoGiorno(o.consegnaConfermata)} className={inp} /></label>
-                      <label className="text-[11px] font-bold text-neutral-800">Costo totale € (imponibile)<br /><input name="totaleConfermato" inputMode="decimal" defaultValue={o.totaleConfermato ?? ""} className={`${inp} w-36 border-green-500`} /></label>
+                      <label className="text-[11px] font-bold text-neutral-800">Costo totale € (imponibile)<br /><input name="totaleConfermato" required inputMode="decimal" defaultValue={o.totaleConfermato ?? ""} className={`${inp} w-36 border-green-500`} /></label>
                       <button className="btn-3d btn-3d-outline text-xs px-3 py-1.5">💾 Salva</button>
                       <Link href={`/ordini-fornitori/${o.id}`} className="ml-auto text-xs text-purple-800 underline">apri l&apos;ordine</Link>
                     </form>

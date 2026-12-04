@@ -39,6 +39,7 @@ import { passoDaMostrare, passoPrecedente, type ChiavePasso } from "@/lib/pratic
 import { BarraPassi, TestataPasso } from "@/components/commesse/PercorsoPratica";
 import PannelloApertura from "@/components/commesse/PannelloApertura";
 import { getCurrentUser, isAmministratore } from "@/lib/auth";
+import { puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import {
   aggiornaCondizioniAcconto,
   registraIncassoAcconto,
@@ -223,6 +224,27 @@ export default async function CommessaPage({ params, searchParams }: { params: P
   // il rilievo parte con il 50% incassato, il finanziamento approvato o lo sblocco dell'amministratore (Debora 21/11/2026)
   const soglia = await statoSogliaRilievo(c.id);
   const viaLibera = !!soglia?.viaLibera;
+  // pagamento non arrivato, casi estremi (Ugo 03/12/2026): amministratore e Debora sbloccano subito, gli altri vedono il pulsante ma chiedono a loro
+  const puoSblocco = puoSbloccareRilievo(utente);
+  const dataIt = (d: Date) => d.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" });
+  const sbloccoRilievo = viaLibera ? null : (
+    <div className="mt-2 flex flex-col gap-1">
+      {c.rilievoSbloccoRichiestoIl && <span>🔓 Sblocco chiesto il {dataIt(c.rilievoSbloccoRichiestoIl)}{c.rilievoSbloccoMotivo ? `: ${c.rilievoSbloccoMotivo}` : ""}.{!puoSblocco && " In attesa dell'amministratore."}</span>}
+      {puoSblocco ? (
+        <form action={sbloccaRilievo} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="commessaId" value={c.id} />
+          {!c.rilievoSbloccoRichiestoIl && <input name="motivo" placeholder="Motivo (facoltativo), es. cliente storico, paga alla consegna" className={`${inp} flex-1 min-w-56`} />}
+          <button className="btn-3d btn-3d-orange text-xs px-3 py-1.5">🔓 Sblocca il rilievo senza pagamento</button>
+        </form>
+      ) : !c.rilievoSbloccoRichiestoIl && (
+        <form action={chiediSbloccoRilievo} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="commessaId" value={c.id} />
+          <input name="motivo" required placeholder="Perché fissare il rilievo lo stesso? es. cliente storico, paga alla consegna" className={`${inp} flex-1 min-w-56`} />
+          <button className="btn-3d btn-3d-outline text-xs px-3 py-1.5">🔓 Sblocca il rilievo senza pagamento (chiedi agli amministratori)</button>
+        </form>
+      )}
+    </div>
+  );
   // incasso arrivato da una strada che non ha riallineato lo stato (scadenzario, fattura agganciata…): «In attesa acconto» → «Rilievo da programmare»
   let statoCommessa = c.stato;
   if (c.stato === "IN_ATTESA_ACCONTO" && viaLibera) {
@@ -421,7 +443,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       {c.ordineBC && (offerteAgganciabili.length > 0 ? (
           <form id="offerta-one" action={agganciaOffertaONE} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3">
             <input type="hidden" name="commessaId" value={c.id} />
-            <p className="text-sm text-amber-900 flex-1 min-w-[16rem]">🔗 <b>Pratica da BConsole (ordine n. {c.ordineBC}).</b> Scegli l&apos;offerta che hai già fatto in ONE: prodotti e prezzi vengono copiati qui e diventano il materiale della pratica (l&apos;offerta di ONE resta com&apos;è).</p>
+            <p className="text-sm text-amber-900 flex-1 min-w-[16rem]">🔗 <b>Pratica da BConsole ({c.progettoBC ? `progetto n. ${c.progettoBC}` : `ordine n. ${c.ordineBC}`}).</b> Scegli l&apos;offerta che hai già fatto in ONE: prodotti e prezzi vengono copiati qui e diventano il materiale della pratica (l&apos;offerta di ONE resta com&apos;è).</p>
             <select name="preventivoId" required className={inp}>
               <option value="">Scegli l&apos;offerta…</option>
               {offerteAgganciabili.map((o) => <option key={o.id} value={o.id}>{`${o.numeroOfferta ?? "senza numero"} · ${o.oggetto ?? "offerta"} · ${o.totaleNetto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}`}</option>)}
@@ -614,23 +636,8 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         </p>
         {!finanz && soglia && (
           <div className={`mb-3 rounded border px-3 py-2 text-sm ${viaLibera ? "border-green-200 bg-green-50 text-green-900" : "border-amber-300 bg-amber-50 text-amber-950"}`}>
-            <p><b>Incassato finora {eur(soglia.incassato)}</b> su {eur(soglia.totale)} ({soglia.totale > 0 ? Math.round((soglia.incassato / soglia.totale) * 100) : 0}%). Il rilievo parte con il 50% incassato = <b>{eur(soglia.soglia)}</b>{soglia.sbloccato ? <> · <b>sbloccato dall&apos;amministratore</b>{c.rilievoSbloccatoDaNome ? ` (${c.rilievoSbloccatoDaNome})` : ""}</> : !viaLibera ? <> · mancano <b>{eur(mancaAllaSoglia(soglia.totale, soglia.incassato))}</b></> : null}.</p>
-            {!viaLibera && (
-              c.rilievoSbloccoRichiestoIl ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span>🔓 Sblocco chiesto all&apos;amministratore il {c.rilievoSbloccoRichiestoIl.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}{c.rilievoSbloccoMotivo ? `: ${c.rilievoSbloccoMotivo}` : ""}.</span>
-                  {admin && <form action={sbloccaRilievo}><input type="hidden" name="commessaId" value={c.id} /><button className="btn-3d btn-3d-orange text-xs px-3 py-1.5">🔓 Sblocca il rilievo</button></form>}
-                </div>
-              ) : (
-                <form action={chiediSbloccoRilievo} className="mt-2 flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="commessaId" value={c.id} />
-                  <input name="motivo" placeholder="Perché partire lo stesso? es. cliente storico, paga il resto alla consegna" className={`${inp} flex-1 min-w-56`} />
-                  <button className="btn-3d btn-3d-outline text-xs px-3 py-1.5">🔓 Chiedi all&apos;amministratore di partire col rilievo</button>
-                  {admin && <span className="text-xs">oppure</span>}
-                </form>
-              )
-            )}
-            {!viaLibera && admin && !c.rilievoSbloccoRichiestoIl && <form action={sbloccaRilievo} className="mt-1"><input type="hidden" name="commessaId" value={c.id} /><button className="btn-3d btn-3d-orange text-xs px-3 py-1.5">🔓 Sblocca subito il rilievo (amministratore)</button></form>}
+            <p><b>Incassato finora {eur(soglia.incassato)}</b> su {eur(soglia.totale)} ({soglia.totale > 0 ? Math.round((soglia.incassato / soglia.totale) * 100) : 0}%). Il rilievo parte con il 50% incassato = <b>{eur(soglia.soglia)}</b>{soglia.sbloccato ? <> · <b>sbloccato senza pagamento</b>{c.rilievoSbloccatoDaNome ? ` (${c.rilievoSbloccatoDaNome})` : ""}</> : !viaLibera ? <> · mancano <b>{eur(mancaAllaSoglia(soglia.totale, soglia.incassato))}</b></> : null}.</p>
+            {sbloccoRilievo}
           </div>
         )}
         {!finanz && (rateIntermedie.length > 0 || puoFinanziamento) && (
@@ -764,11 +771,12 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         {(mostra("RILIEVO_APP") || (apre("RILIEVO") && !c.rilievi.some((r) => r.stato !== "ANNULLATO"))) && (
           <>
           {!viaLibera || (percorsoProg && !percorsoProg.progettoCreatoIl && !percorsoProg.legacy) ? (
-          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+          <div className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2">
             {!viaLibera
               ? <>Il rilievo si sblocca dopo l&apos;incasso dell&apos;acconto{finanz ? " (finanziamento approvato)" : ""}.</>
               : <>Il cliente ha pagato: <a href="#progetto" className="underline font-bold">crea il progetto</a> per fissare il rilievo.</>}
-          </p>
+            {sbloccoRilievo}
+          </div>
         ) : (
           <form action={programmaRilievo} className="flex flex-wrap items-end gap-2 mb-4">
             <input type="hidden" name="commessaId" value={c.id} />
@@ -1300,45 +1308,119 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                   <details className="mt-2 rounded border border-neutral-200 bg-white/70 px-2 py-1.5" open={eAperto(a.stato)}>
                     <summary className="cursor-pointer text-xs font-bold text-neutral-800">📦 Materiale ({mat.length}) e 📷 foto dell&apos;intervento</summary>
                     {mat.length > 0 && (() => {
-                      const daOrd = mat.filter((r) => !r.ordinato).length;
-                      const inAttesa = mat.filter((r) => r.ordinato && !r.arrivato && r.ordineFornitore?.stato === "INVIATO").length;
-                      const confermati = mat.filter((r) => r.ordinato && !r.arrivato && r.ordineFornitore && r.ordineFornitore.stato !== "INVIATO").length;
-                      const arrivati = mat.filter((r) => r.arrivato).length;
-                      const doppioni = (() => { const v = new Set<string>(); let n = 0; for (const r of mat.filter((x) => !x.ordinato)) { const k = `${r.descrizione}|${r.fornitoreId ?? ""}|${r.costoPrevisto ?? ""}`; if (v.has(k)) n++; else v.add(k); } return n; })();
-                      const prossimo = daOrd > 0 ? "L’ufficio ordini deve ordinarlo (fornitore per fornitore)." : inAttesa > 0 ? "Aspettiamo la conferma del fornitore." : confermati > 0 ? "Confermato: aspettiamo che arrivi in magazzino." : arrivati === mat.length ? "Tutto arrivato: fissa chi va e il giorno qui sotto." : "";
-                      const passo = (n: number, t: string, c: string) => <span className={`rounded border px-1.5 py-0.5 text-[11px] font-bold ${n ? c : "border-neutral-200 bg-neutral-50 text-neutral-500"}`}>{t}: {n}</span>;
+                      // Strada del materiale dell'intervento (Ugo 1/12/2026: pulsanti colorati e ordini fatti da qui, senza cercare nella pratica)
+                      const statoRiga = (r: (typeof mat)[number]) => r.arrivato ? 4 : r.ordinato || (r.ordineFornitore && r.ordineFornitore.stato !== "BOZZA" && r.ordineFornitore.stato !== "ANNULLATO") ? (r.ordineFornitore?.stato === "INVIATO" ? 2 : 3) : 1;
+                      const conta = [0, 0, 0, 0, 0];
+                      for (const r of mat) conta[statoRiga(r)]++;
+                      const [, daOrd, inAttesa, confermati, arrivati] = conta;
+                      const adesso = daOrd ? 1 : inAttesa ? 2 : confermati ? 3 : 5;
+                      const doppioni = (() => { const v = new Set<string>(); let n = 0; for (const r of mat.filter((x) => statoRiga(x) === 1)) { const k = `${r.descrizione}|${r.fornitoreId ?? ""}|${r.costoPrevisto ?? ""}`; if (v.has(k)) n++; else v.add(k); } return n; })();
+                      const prossimo = daOrd ? "Ordina il materiale: un pulsante per ogni fornitore qui sotto." : inAttesa ? "Aspettiamo la conferma del fornitore: quando arriva premi «Conferma»." : confermati ? "Confermato: quando arriva in magazzino premi «Segna arrivato»." : "Tutto arrivato: fissa chi va e il giorno qui sotto, poi chiudi con il report.";
+                      const passi: [number, string, number | null, string][] = [
+                        [1, "Da ordinare", daOrd, "btn-3d-amber"], [2, "In attesa di conferma", inAttesa, "btn-3d-purple"],
+                        [3, "Confermato", confermati, "btn-3d-blue"], [4, "Arrivato", arrivati, "btn-3d-green"], [5, "Fissa il giorno e chiudi con il report", null, "btn-3d-teal"],
+                      ];
+                      // da ordinare, per fornitore (le righe senza fornitore insieme, con la tendina)
+                      const daOrdinare = mat.filter((r) => statoRiga(r) === 1 && !r.ordineFornitore);
+                      // ordine già creato ma non ancora inviato al fornitore (bozza): si apre l'invio
+                      const bozze = [...new Map(mat.filter((r) => statoRiga(r) === 1 && r.ordineFornitore).map((r) => [r.ordineFornitore!.id, { ...r.ordineFornitore!, fornitore: r.fornitoreNome ?? "", n: mat.filter((x) => x.ordineFornitore?.id === r.ordineFornitore!.id).length }])).values()];
+                      const perFornitore = [...new Set(daOrdinare.map((r) => r.fornitoreId ?? ""))].map((fid) => ({ fid, nome: daOrdinare.find((r) => (r.fornitoreId ?? "") === fid)?.fornitoreNome ?? "", righe: daOrdinare.filter((r) => (r.fornitoreId ?? "") === fid) }));
+                      const ordini = [...new Map(mat.filter((r) => r.ordineFornitore && statoRiga(r) > 1 && statoRiga(r) < 4).map((r) => [r.ordineFornitore!.id, { ...r.ordineFornitore!, fornitore: r.fornitoreNome ?? "", n: mat.filter((x) => x.ordineFornitore?.id === r.ordineFornitore!.id).length }])).values()];
                       return (
-                        <div className="mt-2 rounded border border-neutral-200 bg-neutral-50 p-2">
-                          <p className="text-[11px] font-bold text-neutral-800">Strada del materiale</p>
-                          <div className="mt-1 flex flex-wrap items-center gap-1">
-                            {passo(daOrd, "1 · Da ordinare", "border-amber-300 bg-amber-50 text-amber-900")}<span className="text-neutral-400">→</span>
-                            {passo(inAttesa, "2 · In attesa di conferma", "border-purple-300 bg-purple-50 text-purple-900")}<span className="text-neutral-400">→</span>
-                            {passo(confermati, "3 · Confermato", "border-blue-300 bg-blue-50 text-blue-900")}<span className="text-neutral-400">→</span>
-                            {passo(arrivati, "4 · Arrivato", "border-green-300 bg-green-50 text-green-900")}<span className="text-neutral-400">→</span>
-                            <span className="rounded border border-neutral-200 bg-white px-1.5 py-0.5 text-[11px] font-bold text-neutral-700">5 · Si fissa il giorno e si chiude con il report</span>
+                        <div className="mt-2 space-y-2">
+                          <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-2">
+                            <p className="text-xs font-bold text-neutral-800">🚚 Strada del materiale</p>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              {passi.map(([n, t, q, col], i) => (
+                                <span key={n} className="flex items-center gap-1.5">
+                                  {i > 0 && <span className="text-neutral-400">→</span>}
+                                  <span className={`btn-3d ${n === adesso ? col : n < adesso ? "btn-3d-outline opacity-70" : "btn-3d-outline"} pointer-events-none px-2 py-1 text-[11px]`}>
+                                    {n < adesso ? "✓" : `${n}`} · {t}{q !== null ? `: ${q}` : ""}
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                            <p className="mt-1.5 text-xs font-semibold text-neutral-900">👉 Adesso: {prossimo}</p>
                           </div>
-                          {prossimo && <p className="mt-1 text-xs font-semibold text-neutral-900">👉 {prossimo}</p>}
-                          <div className="mt-1 flex flex-wrap gap-2 text-xs">
-                            <a href={`/commesse/${c.id}?passo=MATERIALE#materiale-pratica`} className="text-blue-800 underline">📦 Vai a ordinare, confermare e segnare gli arrivi</a>
-                            {eAperto(a.stato) && daOrd > 0 && doppioni > 0 && (
-                              <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="doppioni" /><button className="rounded border border-red-300 bg-white px-1.5 font-bold text-red-800 hover:bg-red-50">🧹 Togli i doppioni ({doppioni}) e tieni una riga per tipo</button></form>
-                            )}
-                            {eAperto(a.stato) && daOrd > 0 && (
-                              <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="tutto" /><button className="rounded border border-red-300 bg-white px-1.5 font-bold text-red-800 hover:bg-red-50">🗑 Togli tutto il materiale da ordinare ({daOrd})</button></form>
-                            )}
-                          </div>
+
+                          {bozze.length > 0 && (
+                            <div className="rounded-lg border border-orange-200 bg-orange-50/60 p-2">
+                              <p className="text-xs font-bold text-orange-900">✉️ Ordini creati, da inviare al fornitore</p>
+                              <ul className="mt-1 space-y-1">
+                                {bozze.map((o) => (
+                                  <li key={o.id} className="flex flex-wrap items-center gap-2 rounded border border-orange-100 bg-white px-2 py-1 text-xs text-neutral-900">
+                                    <span className="min-w-0 flex-1"><b>Ordine {o.numero}/{o.anno}</b> · {o.fornitore} · {o.n} {o.n === 1 ? "riga" : "righe"} · <b className="text-orange-800">non ancora inviato</b></span>
+                                    <a href={`/ordini-fornitori/${o.id}?passo=invio`} className="btn-3d btn-3d-orange px-2 py-1 text-[11px]">✉️ Invia l&apos;ordine</a>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {eAperto(a.stato) && perFornitore.length > 0 && (
+                            <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-2">
+                              <p className="text-xs font-bold text-amber-900">① Da ordinare ({daOrdinare.length})</p>
+                              {/* stessa tabella con le spunte del materiale della pratica (Ugo 1/12/2026: «come nel progetto, così è tutto uguale») */}
+                              <form action={creaOrdineDaRighe} className="mt-2 rounded border border-amber-200 bg-white p-2">
+                                <input type="hidden" name="commessaId" value={c.id} />
+                                <div className="overflow-x-auto">
+                                  <table className="w-full text-sm">
+                                    <thead><tr className="text-left text-xs text-neutral-600 border-b border-neutral-200"><th className="py-1 w-6"></th><th>Descrizione</th><th className="text-right pr-3">Q.tà</th><th>Fornitore</th><th className="text-right">Costo previsto</th><th></th></tr></thead>
+                                    <tbody>
+                                      {perFornitore.flatMap((g) => g.righe.map((r, i) => (
+                                        <Fragment key={r.id}>
+                                          {i === 0 && <tr className="bg-neutral-100"><td colSpan={6} className="py-1 px-2 text-xs font-bold uppercase tracking-wide text-neutral-700">{g.fid ? g.nome || "Fornitore" : "Fornitore da scegliere"}</td></tr>}
+                                          <tr className="border-b border-neutral-100 align-top">
+                                            <td className="py-1.5"><input type="checkbox" name="riga" value={r.id} aria-label={`Spunta ${r.descrizione}`} /></td>
+                                            <td className="py-1.5 pr-2">{r.descrizione}{r.note ? <span className="text-xs text-neutral-600"> ({r.note})</span> : null}</td>
+                                            <td className="py-1.5 text-right pr-3">{r.quantita}</td>
+                                            <td className="py-1.5 text-xs">{puoGestireOrdini(utente)
+                                              ? <FornitoreRiga rigaId={r.id} fornitoreId={r.fornitoreId} fornitori={fornitoriLista} azione={impostaFornitoreRiga} />
+                                              : (r.fornitoreNome ?? <span className="text-amber-800">da scegliere</span>)}</td>
+                                            <td className="py-1.5 text-right text-xs">{r.costoPrevisto !== null ? eur(r.costoPrevisto) : ""}</td>
+                                            <td className="py-1.5 text-right">{r.complemento && <AzioniRigaMateriale rigaId={r.id} descrizione={r.descrizione} quantita={r.quantita} note={r.note} azioni={{ modifica: modificaComplementoRiga.bind(null, r.id), duplica: duplicaComplementoRiga.bind(null, r.id), elimina: eliminaComplementoRiga.bind(null, r.id) }} />}</td>
+                                          </tr>
+                                        </Fragment>
+                                      )))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                                <BarraAzioniMateriale fornitori={fornitoriLista} progetti={altriProgetti} uffici={UFFICI} puoOrdinare={puoGestireOrdini(utente)}
+                                  azioni={{ ordine: creaOrdineDaRighe, sposta: spostaRigheProgetto, task: taskDaRighe, elimina: eliminaRigheMateriale, rimanda: rimandaRighe }} />
+                              </form>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                {doppioni > 0 && <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="doppioni" /><button className="btn-3d btn-3d-outline px-2 py-1 text-[11px] text-red-700">🧹 Togli i doppioni ({doppioni})</button></form>}
+                                <form action={togliMaterialeIntervento}><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="modo" value="tutto" /><button className="btn-3d btn-3d-outline px-2 py-1 text-[11px] text-red-700">🗑 Togli tutto il materiale da ordinare ({daOrdinare.length})</button></form>
+                              </div>
+                            </div>
+                          )}
+
+                          {ordini.length > 0 && (
+                            <div className="rounded-lg border border-purple-200 bg-purple-50/50 p-2">
+                              <p className="text-xs font-bold text-purple-900">②③ Ordini di questo intervento</p>
+                              <ul className="mt-1 space-y-1">
+                                {ordini.map((o) => (
+                                  <li key={o.id} className="flex flex-wrap items-center gap-2 rounded border border-purple-100 bg-white px-2 py-1 text-xs text-neutral-900">
+                                    <span className="min-w-0 flex-1"><b>Ordine {o.numero}/{o.anno}</b> · {o.fornitore} · {o.n} {o.n === 1 ? "riga" : "righe"} · <b className={o.stato === "INVIATO" ? "text-purple-800" : "text-blue-800"}>{o.stato === "INVIATO" ? "in attesa di conferma" : "confermato, aspettiamo l'arrivo"}</b></span>
+                                    {o.stato === "INVIATO"
+                                      ? <a href={`/ordini-fornitori/${o.id}?passo=conferma`} className="btn-3d btn-3d-purple px-2 py-1 text-[11px]">✅ Conferma del fornitore</a>
+                                      : <a href={`/ordini-fornitori/${o.id}?passo=arrivo`} className="btn-3d btn-3d-blue px-2 py-1 text-[11px]">📦 Segna arrivato</a>}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {mat.some((r) => statoRiga(r) === 4) && (
+                            <div className="rounded-lg border border-green-200 bg-green-50/50 p-2">
+                              <p className="text-xs font-bold text-green-900">④ Arrivato ({arrivati})</p>
+                              <ul className="mt-1 text-xs text-neutral-900">{mat.filter((r) => statoRiga(r) === 4).map((r) => <li key={r.id}>✓ {r.descrizione} × {r.quantita}{r.fornitoreNome ? ` · ${r.fornitoreNome}` : ""}</li>)}</ul>
+                            </div>
+                          )}
+                          <a href={`/commesse/${c.id}?passo=MATERIALE#materiale-pratica`} className="inline-block text-[11px] text-blue-800 underline">Vedi tutto il materiale della pratica</a>
                         </div>
                       );
                     })()}
-                    {mat.length > 0 && (
-                      <ul className="mt-2 space-y-0.5 text-xs text-neutral-900">
-                        {mat.map((r) => (
-                          <li key={r.id}>• {r.descrizione} × {r.quantita}{r.fornitoreNome ? ` · ${r.fornitoreNome}` : ""} · <b className={r.arrivato ? "text-green-800" : r.ordinato ? "text-purple-800" : "text-amber-800"}>{r.arrivato ? "arrivato" : r.ordinato ? `ordinato${r.ordineFornitore ? ` (${r.ordineFornitore.numero}/${r.ordineFornitore.anno})` : ""}` : "da ordinare"}</b>{r.costoPrevisto ? ` · costo ${r.costoPrevisto.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}` : ""}{eAperto(a.stato) && !r.ordinato && (
-                            <form action={togliMaterialeIntervento} className="ml-2 inline"><input type="hidden" name="assistenzaId" value={a.id} /><input type="hidden" name="rigaId" value={r.id} /><button className="rounded border border-red-300 bg-white px-1.5 text-[11px] font-bold text-red-800 hover:bg-red-50" title="Togli questa riga">🗑 Togli</button></form>
-                          )}</li>
-                        ))}
-                      </ul>
-                    )}
                     {eAperto(a.stato) && <MaterialeIntervento salvato={intSel === a.id && intOk ? intT ?? intOk : null} nonSalvato={intSel === a.id && !!intErr && !intOk} azione={aggiungiMaterialeIntervento} assistenzaId={a.id} brandId={c.brandId} fornitori={fornitoriLista} />}
                     {(fileRilievoProgetto.length > 0 || c.rilievi.some((r) => r.allegati.length)) && (
                       <details className="mt-2 rounded border border-sky-200 bg-sky-50/50 px-2 py-1.5">

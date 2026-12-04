@@ -43,12 +43,14 @@ export async function caricaDocumenti(_: EsitoDocumenti | null, fd: FormData): P
 export async function eliminaDocumento(fd: FormData) {
   const u = await getCurrentUser();
   if (!u) return;
-  const d = await prisma.documento.findUnique({ where: { id: String(fd.get("id") ?? "") }, select: { id: true, entita: true, entitaId: true, caricatoDaNome: true } });
+  const d = await prisma.documento.findUnique({ where: { id: String(fd.get("id") ?? "") }, select: { id: true, entita: true, entitaId: true, caricatoDaNome: true, blobPath: true } });
   if (!d) return;
   // può eliminare chi l'ha caricato oppure un amministratore
   if (u.ruolo !== "AMMINISTRATORE" && d.caricatoDaNome !== u.nome) return;
   if (!(await puoVedereEntita(u, d.entita, d.entitaId))) return;
   await prisma.documento.delete({ where: { id: d.id } });
+  // un video sta nell'archivio Vercel Blob: si toglie anche da lì (se non riesce resta solo il file, il documento è già tolto)
+  if (d.blobPath) await import("@vercel/blob").then(({ del }) => del(d.blobPath!)).catch((e) => console.error("eliminaDocumento video", e));
   const p = percorso(d.entita, d.entitaId);
   if (p) revalidatePath(p);
 }

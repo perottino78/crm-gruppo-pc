@@ -58,12 +58,21 @@ export default async function FatturaAcquistoPage({ params, searchParams }: { pa
   const rate = ratePagamento(f, forn?.giorniPagamento ?? null);
   const senzaCommessa = f.righe.filter((r) => !r.commessaId);
   const totRighe = f.righe.reduce((t, r) => t + r.importo, 0);
+  // pagamenti già fatti sugli ordini di questo fornitore (acconti e saldi prima della spedizione, Ugo 2/12/2026): non vanno pagati di nuovo con la fattura
+  const rateOrdini = f.fornitoreId ? await prisma.scadenza.findMany({ where: { tipo: "PAGAMENTO", soggettoId: f.fornitoreId, ordineFornitoreId: { not: null }, stato: { not: "ANNULLATA" } }, select: { importo: true, pagatoManuale: true, abbinamenti: { select: { importo: true } }, numeroDocumento: true, descrizione: true, ordineFornitoreId: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 60 }) : [];
+  const giaPagatiOrdini = rateOrdini.map((r) => ({ ...r, pagato: Math.round((r.pagatoManuale + r.abbinamenti.reduce((t, a) => t + a.importo, 0)) * 100) / 100 })).filter((r) => r.pagato > 0);
   const etichettaRiga = (r: (typeof righeOrdine)[number]) => `${r.ordineFornitore ? `ord. ${r.ordineFornitore.numero}/${r.ordineFornitore.anno} · ` : ""}${r.codiceFornitore ? r.codiceFornitore + " " : ""}${r.descrizione}`.slice(0, 90);
 
   return (
     <div className="space-y-4">
       {msg.ok && <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">✅ {msg.ok}</p>}
       {msg.errore && <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{msg.errore}</p>}
+      {giaPagatiOrdini.length > 0 && (
+        <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <b>⚠️ A questo fornitore sono già stati pagati degli anticipi sugli ordini</b> (non pagarli di nuovo con questa fattura: riduci o chiudi le sue rate):
+          <ul className="ml-5 list-disc text-xs">{giaPagatiOrdini.slice(0, 8).map((r, i) => <li key={i}>{r.numeroDocumento ?? "Ordine"} · {r.descrizione}: pagati <b>{r.pagato.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}</b>{r.ordineFornitoreId && <> · <Link href={`/amministrazione/pagamenti-fornitori/${r.ordineFornitoreId}`} className="underline">vedi</Link></>}</li>)}</ul>
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link href="/amministrazione/fatture-acquisto" className="btn-indietro">← Fatture d&apos;acquisto</Link>

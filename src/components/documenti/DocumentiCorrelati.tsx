@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Gruppo } from "@/lib/documenti/correlati";
 
 const dim = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB`);
-const icona = (m: string) => (m === "application/pdf" ? "📕" : m.startsWith("image/") ? "🖼️" : /sheet|excel|csv/.test(m) ? "📊" : /word/.test(m) ? "📝" : /xml/.test(m) ? "🧾" : "📄");
+const icona = (m: string) => (m === "application/pdf" ? "📕" : m.startsWith("image/") ? "🖼️" : m.startsWith("video/") ? "🎬" : /sheet|excel|csv/.test(m) ? "📊" : /word/.test(m) ? "📝" : /xml/.test(m) ? "🧾" : "📄");
 
 /** Tutti i documenti collegati a un cliente, raggruppati per pratica (preventivo, commessa, ordini, bolle, fatture). */
 export default function DocumentiCorrelati({ gruppi, titolo = "Tutti i documenti correlati" }: { gruppi: Gruppo[]; titolo?: string }) {

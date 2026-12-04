@@ -3,7 +3,8 @@ import { prisma } from "../../src/lib/prisma";
 import * as A from "../../src/app/schede-produzione-actions";
 import { assicuraModelliPronti } from "../../src/lib/ordini/schede-server";
 import { assicuraArticoliLegno } from "../../src/lib/ordini/legno-server";
-import { MODELLO_PREDEFINITO, MODELLO_SEEGLASS } from "../../src/lib/ordini/scheda-produzione";
+import { MODELLO_LIPARI, MODELLO_PREDEFINITO, MODELLO_SEEGLASS } from "../../src/lib/ordini/scheda-produzione";
+import { pdfDaScheda } from "../../src/lib/ordini/pdf-moduli";
 let ok = 0, ko = 0;
 const verifica = (c: unknown, m: string, x?: unknown) => { if (c) { ok++; console.log("  ✓", m); } else { ko++; console.log("  ✗", m, x ?? ""); } };
 const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
@@ -49,9 +50,9 @@ const redir = async (p: Promise<unknown>) => { try { await p; return ""; } catch
   await prisma.configurazione.deleteMany({ where: { chiave: "schede_pronte_versione" } });
   const creati = await assicuraModelliPronti();
   const nomi = (await prisma.schedaProduzioneModello.findMany({ select: { nome: true } })).map((x) => x.nome);
-  verifica(creati === 6 && nomi.some((n) => n.includes("serramenti PVC")) && nomi.some((n) => n.includes("angolari in alluminio")) && nomi.some((n) => n.includes("legno piallato")) && nomi.some((n) => n.includes("NEW LIPARI")) && nomi.some((n) => n.includes("SEEGLASS")), "i moduli pronti (standard, NEW LIPARI, SEEGLASS, legno piallato) compaiono da soli", nomi);
+  verifica(creati === 8 && nomi.some((n) => n.includes("serramenti PVC")) && nomi.some((n) => n.includes("angolari in alluminio")) && nomi.some((n) => n.includes("legno piallato")) && nomi.some((n) => n.includes("NEW LIPARI")) && nomi.some((n) => n.includes("SEEGLASS")), "i moduli pronti (standard, NEW LIPARI, SEEGLASS, legno piallato) compaiono da soli", nomi);
   await prisma.schedaProduzioneModello.deleteMany({ where: { nome: { contains: "SEEGLASS" } } });
-  verifica((await assicuraModelliPronti()) === 0 && (await prisma.schedaProduzioneModello.count()) === 5, "una volta sola: un modello tolto a mano non torna");
+  verifica((await assicuraModelliPronti()) === 0 && (await prisma.schedaProduzioneModello.count()) === 7, "una volta sola: un modello tolto a mano non torna");
   // produzione già alla versione 1 (senza legno): al rilascio arriva solo il modulo nuovo, il SEEGLASS tolto non torna
   await prisma.schedaProduzioneModello.deleteMany({ where: { nome: { contains: "legno piallato" } } });
   await prisma.configurazione.update({ where: { chiave: "schede_pronte_versione" }, data: { valore: "1" } });
@@ -59,6 +60,20 @@ const redir = async (p: Promise<unknown>) => { try { await p; return ""; } catch
   const agg = await assicuraModelliPronti();
   const dopo = (await prisma.schedaProduzioneModello.findMany({ select: { nome: true } })).map((x) => x.nome);
   verifica(agg === 2 && dopo.some((n) => n.includes("legno piallato")) && dopo.some((n) => n.includes("angolari in alluminio")) && !dopo.some((n) => n.includes("SEEGLASS")), "aggiornamento dalla versione 1: arrivano solo legno e angolari", dopo);
+  // modulo NEW LIPARI rifatto (Ugo 2/12/2026): alla versione 7 l'HTML del modello già salvato si sostituisce, senza doppioni
+  const nomeLipari = "Modulo d'ordine NEW LIPARI (pergola Lucilla)";
+  await prisma.schedaProduzioneModello.updateMany({ where: { nome: nomeLipari }, data: { html: "<html>vecchio {{tab_dimensioni_1_L}}</html>" } });
+  await prisma.configurazione.update({ where: { chiave: "schede_pronte_versione" }, data: { valore: "6" } });
+  await assicuraModelliPronti();
+  const lip = await prisma.schedaProduzioneModello.findMany({ where: { nome: nomeLipari } });
+  verifica(lip.length === 1 && lip[0].html === MODELLO_LIPARI && (await assicuraModelliPronti()) === 0, "versione 7: il modulo NEW LIPARI salvato prende il nuovo HTML, una volta sola e senza doppioni");
+  const fl = fd({ ordineId: ord.id, modelloId: lip[0].id, campo_tab_installazione_1_tipo: "Isola", campo_tab_dimensioni_1_L: "600", campo_tab_dimensioni_1_S: "400", campo_tab_dimensioni_1_H: "320", campo_tab_dimensioni_1_H1: "250", campo_tab_motore_1_lato: "DX", campo_tab_optional_1_SP: "SI", campo_tab_traversi_1_T1: "SI", campo_note_produzione: "Telo grigio" });
+  await redir(A.creaSchedaProduzione(fl));
+  const dl = (await prisma.documento.findMany({ where: { entita: "COMMESSA", entitaId: com.id, nome: { contains: "Scheda produzione" } }, orderBy: { createdAt: "desc" } }))[0];
+  const hl = dl.contenuto.toString("utf-8");
+  verifica(hl.includes("Pergola 1 · installazione ISOLA") && hl.includes("L = 600") && hl.includes("H1 = 250") && hl.includes("Sensore pioggia (SP)") && !hl.includes("Pergola 2") && !/\{\{/.test(hl), "scheda NEW LIPARI: una pergola con disegni quotati, nessuna pergola vuota né segnaposto", hl.slice(0, 300));
+  const pl = pdfDaScheda(dl.nome, dl.dati, hl);
+  verifica(!!pl && Buffer.from(pl).toString("latin1").includes("/MediaBox [0 0 841.89 595.28]") && Buffer.from(pl).toString("latin1").includes("(Mario Rossi)"), "PDF della pergola in A4 orizzontale con il cliente");
   // legno piallato collegato agli articoli e alle righe dell'ordine (richiesta di Ugo 20/11/2026)
   await prisma.articolo.deleteMany({ where: { codice: { startsWith: "LEGNO-" } } });
   await prisma.configurazione.deleteMany({ where: { chiave: "legno_articoli_versione" } });

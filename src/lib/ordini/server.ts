@@ -171,7 +171,7 @@ export async function documentiProgetto(commessaId: string | null | undefined, c
   const c = await prisma.commessa.findUnique({ where: { id: commessaId }, select: { preventivoId: true } });
   if (!c) return [];
   const docs = await prisma.documento.findMany({
-    where: { OR: [{ entita: "COMMESSA", entitaId: commessaId }, { entita: "PREVENTIVO", entitaId: c.preventivoId }], ...(soloId ? { id: { in: soloId } } : {}) },
+    where: { blobPath: null, OR: [{ entita: "COMMESSA", entitaId: commessaId }, { entita: "PREVENTIVO", entitaId: c.preventivoId }], ...(soloId ? { id: { in: soloId } } : {}) },
     select: { id: true, nome: true, cartella: true, mime: true, entita: true, ...(conContenuto ? { contenuto: true, dati: true } : {}) },
     orderBy: [{ cartella: "asc" }, { createdAt: "asc" }],
   });

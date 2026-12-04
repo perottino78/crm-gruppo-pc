@@ -786,6 +786,7 @@ model Commessa {
   consegnaPrevista        DateTime?
   // Pratica presa in carico da un ordine BConsole (n. ordine): incassi dalle fatture BConsole agganciate, niente rate di acconto/saldo automatiche
   ordineBC                String?
+  progettoBC              String? // numero del progetto BConsole (es. "51/26") quando la pratica è presa dal progetto
 
   @@unique([anno, numero])
 }
@@ -862,6 +863,8 @@ model Soggetto {
   giorniPagamento       Int?
   // Centro di costo abituale: le fatture di questo fornitore arrivano già con questo centro
   centroCosto           String?
+  // IVA sugli acquisti (Ugo 2/12/2026): vuota = automatica (0 se il fornitore è estero, altrimenti 22); 0 = senza IVA
+  ivaAcquisti           Float?
   // Fornitore
   scontoFornitore       Float?
   listiniForniti        String?
@@ -1397,6 +1400,10 @@ model Scadenza {
   brand            String?
   note             String?
   // Pagamento segnato a mano senza movimento in prima nota: da controllare con l'estratto conto (lista e promemoria, Debora 21/11/2026)
+  // Rata di pagamento di un ordine al fornitore (Ugo 2/12/2026: acconto alla conferma, saldo prima della spedizione)
+  ordineFornitoreId String?
+  // ORDINE (acconto alla conferma) | PRIMA_SPEDIZIONE (saldo prima che spediscano) | DOPO_CONSEGNA (a fattura, RiBa…)
+  momentoPagamento String?
   manualeDaControllare Boolean            @default(false)
   controllatoEstrattoIl DateTime?
   controllatoDaNome String?
@@ -1408,6 +1415,7 @@ model Scadenza {
   @@index([stato, dataScadenza])
   @@index([chiaveImport])
   @@index([fatturaVenditaId])
+  @@index([ordineFornitoreId])
 }
 
 // Collegamento movimento ↔ scadenza (un bonifico può saldare più fatture e viceversa)
@@ -1511,6 +1519,10 @@ model OrdineFornitore {
   // Spunta «il fornitore ha ricevuto l'ordine» (richiesta di Ugo 20/11/2026)
   ricevutoIl              DateTime?
   ricevutoDaNome          String?
+  // «Prosegui senza pagamento» (Ugo 2/12/2026): il passaggio dei pagamenti si sblocca anche senza pagare (es. conto aperto col fornitore)
+  pagamentoSaltatoIl      DateTime?
+  pagamentoSaltatoMotivo  String?
+  pagamentoSaltatoDaNome  String?
   creatoDaNome            String?
   righe                   RigaOrdine[]
   emailInviate            EmailOrdine[]
@@ -1534,6 +1546,8 @@ model Documento {
   mime           String
   dimensione     Int
   contenuto      Bytes
+  // video e file grandi: stanno nell'archivio Vercel Blob (privato) e qui c'è solo il percorso; `contenuto` resta vuoto
+  blobPath       String?
   caricatoDaNome String?
   // Valori scritti nel modulo (solo per le schede di produzione compilate): servono a riprendere le misure definitive
   dati           Json?

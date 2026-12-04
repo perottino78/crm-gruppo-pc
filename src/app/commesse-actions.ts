@@ -1,7 +1,7 @@
 "use server";
 
 import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
-import { puo } from "@/lib/permessi/catalogo";
+import { puo, puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { daOraRoma } from "@/lib/calendario/tempo";
 import { inviaInvito } from "@/lib/calendario/server";
@@ -375,9 +375,16 @@ export async function ricalcolaScadenzarioPratica(formData: FormData) {
   revalidatePath(`/commesse/${id}`);
 }
 
-const TITOLO_SBLOCCO = "Sbloccare il rilievo senza il 50% incassato";
+const TITOLO_SBLOCCO = "Sbloccare il rilievo senza il pagamento arrivato";
+const TITOLI_SBLOCCO = [TITOLO_SBLOCCO, "Sbloccare il rilievo senza il 50% incassato"]; // il secondo: task aperti prima del 03/12/2026
 
-/** Sotto il 50% il rilievo non parte: si chiede all'amministratore (email e task) di farlo partire lo stesso. */
+/** Chi può sbloccare il rilievo (amministratori, amministrazione, chi ha il permesso): ricevono la richiesta. */
+async function chiSbloccaRilievo() {
+  const attivi = await prisma.utente.findMany({ where: { stato: "ATTIVO" }, select: { id: true, nome: true, email: true, ruolo: true, ufficio: true, profiloId: true, permessi: true }, orderBy: { nome: "asc" } });
+  return attivi.filter((u) => puoSbloccareRilievo(u)).sort((a, b) => Number(b.ruolo === "AMMINISTRATORE") - Number(a.ruolo === "AMMINISTRATORE"));
+}
+
+/** Pagamento non arrivato: il rilievo non parte e chi non può sbloccarlo chiede (email e task) agli amministratori di farlo partire lo stesso. */
 export async function chiediSbloccoRilievo(formData: FormData) {
   const u = await getCurrentUser();
   if (!u) redirect("/login");
@@ -388,25 +395,31 @@ export async function chiediSbloccoRilievo(formData: FormData) {
   if (!c || c.rilievoSbloccatoIl) return;
   const st = await statoSogliaRilievo(id);
   await prisma.commessa.update({ where: { id }, data: { rilievoSbloccoRichiestoIl: new Date(), rilievoSbloccoMotivo: motivo } });
-  const admin = await prisma.utente.findMany({ where: { ruolo: "AMMINISTRATORE", stato: "ATTIVO" }, select: { id: true, nome: true, email: true }, orderBy: { nome: "asc" } });
+  const chi = await chiSbloccaRilievo();
   const nr = `C${c.anno}-${String(c.numero).padStart(3, "0")}`;
-  const testo = `Pratica ${nr} di ${c.cliente.nome}: incassati ${(st?.incassato ?? 0).toFixed(2)} € su ${c.totaleVendita.toFixed(2)} € (serve il 50% = ${(st?.soglia ?? 0).toFixed(2)} €). ${u.nome} chiede di far partire lo stesso il rilievo${motivo ? `: ${motivo}` : "."} Nella pratica, riquadro Acconto: «🔓 Sblocca il rilievo».`;
-  await prisma.taskPratica.create({ data: { commessaId: id, ufficio: "AMMINISTRAZIONE", titolo: TITOLO_SBLOCCO, descrizione: testo, creatoDa: u.nome, assegnatoUtenteId: admin[0]?.id ?? null, assegnatoNome: admin[0]?.nome ?? null } });
+  const pagamento = c.accontoTipo === "FINANZIAMENTO"
+    ? `finanziamento non ancora approvato (${(c.finanziamentoStato ?? "IN_ISTRUTTORIA").replace("_", " ").toLowerCase()})`
+    : `incassati ${(st?.incassato ?? 0).toFixed(2)} € su ${c.totaleVendita.toFixed(2)} € (serve il 50% = ${(st?.soglia ?? 0).toFixed(2)} €)`;
+  const testo = `Pratica ${nr} di ${c.cliente.nome}: ${pagamento}. ${u.nome} chiede di fissare lo stesso l'appuntamento di rilievo${motivo ? `: ${motivo}` : "."} Nella pratica, sezione Rilievo misure: «🔓 Sblocca il rilievo».`;
+  await prisma.taskPratica.create({ data: { commessaId: id, ufficio: "AMMINISTRAZIONE", titolo: TITOLO_SBLOCCO, descrizione: testo, creatoDa: u.nome, assegnatoUtenteId: chi[0]?.id ?? null, assegnatoNome: chi[0]?.nome ?? null } });
   const { inviaMail, APP_URL } = await import("@/lib/mail/invio");
-  await inviaMail({ a: admin.map((a) => a.email).filter(Boolean) as string[], oggetto: `[CRM P&C] Richiesta: rilievo senza il 50% — ${c.cliente.nome}`, testo: `${testo}\n\n${APP_URL}/commesse/${id}#acconto`, rispondiA: u.email, daUtenteId: u.id });
-  await log(id, `Chiesto all'amministratore di far partire il rilievo senza il 50% incassato (${u.nome})${motivo ? `: ${motivo}` : ""}.`);
+  await inviaMail({ a: chi.map((a) => a.email).filter(Boolean) as string[], oggetto: `[CRM P&C] Richiesta: rilievo senza pagamento — ${c.cliente.nome}`, testo: `${testo}\n\n${APP_URL}/commesse/${id}#rilievo`, rispondiA: u.email, daUtenteId: u.id });
+  await log(id, `Chiesto agli amministratori di fissare il rilievo senza il pagamento arrivato (${u.nome})${motivo ? `: ${motivo}` : ""}.`);
   revalidatePath(`/commesse/${id}`);
 }
 
-/** L'amministratore fa partire il rilievo anche sotto il 50%. */
+/** Amministratore o amministrazione (Debora): il rilievo si fissa anche senza il pagamento arrivato. */
 export async function sbloccaRilievo(formData: FormData) {
   const u = await getCurrentUser();
-  if (!isAmministratore(u)) return;
+  if (!puoSbloccareRilievo(u)) return;
   const id = str(formData, "commessaId");
   if (!id) return;
-  await prisma.commessa.update({ where: { id }, data: { rilievoSbloccatoIl: new Date(), rilievoSbloccatoDaNome: u!.nome } });
-  await prisma.taskPratica.updateMany({ where: { commessaId: id, titolo: TITOLO_SBLOCCO, completatoIl: null }, data: { stato: "COMPLETATO", completatoIl: new Date(), completatoDaNome: u!.nome } });
-  await log(id, `Rilievo sbloccato dall'amministratore (${u!.nome}) anche senza il 50% incassato.`);
+  const motivo = str(formData, "motivo");
+  const c = await prisma.commessa.findUnique({ where: { id }, select: { rilievoSbloccoMotivo: true } });
+  if (!c) return;
+  await prisma.commessa.update({ where: { id }, data: { rilievoSbloccatoIl: new Date(), rilievoSbloccatoDaNome: u!.nome, ...(motivo && !c.rilievoSbloccoMotivo ? { rilievoSbloccoMotivo: motivo } : {}) } });
+  await prisma.taskPratica.updateMany({ where: { commessaId: id, titolo: { in: TITOLI_SBLOCCO }, completatoIl: null }, data: { stato: "COMPLETATO", completatoIl: new Date(), completatoDaNome: u!.nome } });
+  await log(id, `Rilievo sbloccato da ${u!.nome} senza il pagamento arrivato${motivo ? `: ${motivo}` : ""}.`);
   await ricalcolaStato(id);
   await avviaRilievoSePronto(id);
   revalidatePath(`/commesse/${id}`);
@@ -600,6 +613,7 @@ function datiSoggetto(fd: FormData) {
     metodoPagamento: str(fd, "metodoPagamento"),
     condizioniPagamento: str(fd, "condizioniPagamento"),
     centroCosto: str(fd, "centroCosto"),
+    ivaAcquisti: str(fd, "ivaAcquisti") === null ? null : Number(str(fd, "ivaAcquisti")),
     giorniPagamento: giorni === null ? null : Math.round(giorni),
     scontoFornitore: flt(fd, "scontoFornitore"),
     listiniForniti: str(fd, "listiniForniti"),
@@ -1250,7 +1264,7 @@ export async function togliMaterialeIntervento(formData: FormData) {
   const a = id ? await prisma.assistenza.findUnique({ where: { id } }) : null;
   if (!a) return;
   const modo = str(formData, "modo") ?? "riga";
-  const righe = await prisma.rigaOrdine.findMany({ where: { assistenzaId: a.id, ordinato: false }, orderBy: { createdAt: "asc" } });
+  const righe = await prisma.rigaOrdine.findMany({ where: { assistenzaId: a.id, ordinato: false, ordineFornitoreId: null }, orderBy: { createdAt: "asc" } });
   let daTogliere: string[] = [];
   if (modo === "tutto") daTogliere = righe.map((r) => r.id);
   else if (modo === "doppioni") {
@@ -1259,12 +1273,12 @@ export async function togliMaterialeIntervento(formData: FormData) {
   } else { const r = righe.find((x) => x.id === str(formData, "rigaId")); if (r) daTogliere = [r.id]; }
   let n = 0;
   if (daTogliere.length) {
-    const r = await prisma.rigaOrdine.deleteMany({ where: { assistenzaId: a.id, ordinato: false, OR: [{ id: { in: daTogliere } }, { kitDiId: { in: daTogliere } }] } });
+    const r = await prisma.rigaOrdine.deleteMany({ where: { assistenzaId: a.id, ordinato: false, ordineFornitoreId: null, OR: [{ id: { in: daTogliere } }, { kitDiId: { in: daTogliere } }] } });
     n = r.count;
     await log(a.commessaId, `Intervento n.${a.numero}: ${u.nome} ha tolto ${n} ${n === 1 ? "riga" : "righe"} di materiale (${modo === "tutto" ? "tutto il da ordinare" : modo === "doppioni" ? "doppioni" : "una riga"}).`);
   }
   revalidatePath(`/commesse/${a.commessaId}`);
-  const m = n ? `Tolte ${n} ${n === 1 ? "riga" : "righe"} di materiale` : "Niente da togliere (le righe già ordinate non si toccano)";
+  const m = n ? `Tolte ${n} ${n === 1 ? "riga" : "righe"} di materiale` : "Niente da togliere (le righe già in un ordine non si toccano)";
   redirect(`/commesse/${a.commessaId}?${new URLSearchParams({ int: a.id, intOk: m, t: String(Date.now()) })}#intervento-${a.id}`);
 }
 
@@ -1369,45 +1383,82 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
   if (!u) redirect("/login");
   const { puo } = await import("@/lib/permessi/catalogo");
   const docId = str(formData, "docId") ?? "";
+  const progettoId = str(formData, "progettoId") ?? "";
   const fase = str(formData, "fase") ?? "FATT_ACCONTO";
   const ritorno = str(formData, "ritorno") ?? "/clienti";
   const dove = (p: Record<string, string>) => redirect(`${ritorno}${ritorno.includes("?") ? "&" : "?"}${new URLSearchParams(p)}`);
   // la presa in carico la fa l'ufficio (amministrazione / fatturazione), non tecnici o posatori
   if (!puo(u, "amministrazione") && !puo(u, "provvigioni")) dove({ errore: "Non hai il permesso di prendere in carico i lavori di BConsole" });
-  const d = await prisma.documentoBC.findUnique({ where: { id: docId } });
-  if (!d || d.tipo !== "ORDINE") dove({ errore: "Ordine BConsole non trovato" });
-  if (d!.commessaId) redirect(`/commesse/${d!.commessaId}`);
-  if (!d!.clienteId) dove({ errore: "L'ordine non è collegato a un cliente del CRM" });
+
+  // Fonte: l'ordine cliente BConsole oppure, se l'ordine non è stato importato, il progetto BConsole (Ugo 2/12/2026, Paola Vicini:
+  // «ho il progetto importato ma non posso aprirlo e aggiungere il fine lavori e la parte economica»).
+  type Fonte = {
+    docId: string | null; numero: string; progetto: string | null; clienteId: string | null; agente: string | null; marchio: string | null;
+    riferimento: string | null; offertaRif: string | null; pagamento: string | null; imponibile: number; totale: number;
+    righe: { dsc?: string; qta?: number | null; imponibile?: number | null }[]; daProgetto: boolean;
+  };
+  let src: Fonte;
+  if (docId) {
+    const d = await prisma.documentoBC.findUnique({ where: { id: docId } });
+    if (!d || d.tipo !== "ORDINE") return dove({ errore: "Ordine BConsole non trovato" });
+    if (d.commessaId) redirect(`/commesse/${d.commessaId}`);
+    src = {
+      docId: d.id, numero: d.numero, progetto: d.progetto, clienteId: d.clienteId, agente: d.agente, marchio: d.marchio, riferimento: d.riferimento,
+      offertaRif: d.offertaRif, pagamento: d.pagamento, imponibile: d.imponibile, totale: d.totale,
+      righe: (Array.isArray(d.righe) ? d.righe : []) as Fonte["righe"], daProgetto: false,
+    };
+  } else {
+    const pr = await prisma.progettoBC.findUnique({ where: { id: progettoId } });
+    if (!pr) return dove({ errore: "Progetto BConsole non trovato" });
+    const giaPresa = await prisma.commessa.findFirst({ where: { progettoBC: pr.numero }, select: { id: true } });
+    if (giaPresa) redirect(`/commesse/${giaPresa.id}`);
+    // se c'è un ordine importato dello stesso progetto, si usa quello
+    const ord = await prisma.documentoBC.findFirst({ where: { tipo: "ORDINE", progetto: pr.numero }, select: { id: true, commessaId: true } });
+    if (ord?.commessaId) redirect(`/commesse/${ord.commessaId}`);
+    const fv = await prisma.fatturaVendita.findMany({ where: { progetto: pr.numero }, select: { imponibile: true, totale: true, venditore: true, brand: true } });
+    const impF = fv.reduce((t, f) => t + f.imponibile, 0), totF = fv.reduce((t, f) => t + f.totale, 0);
+    const imponibile = pr.totaleOfferto || impF;
+    src = {
+      docId: ord?.id ?? null, numero: pr.numero, progetto: pr.numero, clienteId: str(formData, "clienteId") ?? null,
+      agente: fv.find((f) => f.venditore)?.venditore ?? null, marchio: pr.tipologia ?? fv.find((f) => f.brand)?.brand ?? null,
+      riferimento: pr.descrizione, offertaRif: null, pagamento: null, imponibile,
+      totale: impF > 0 && totF > 0 ? Math.round(imponibile * (totF / impF) * 100) / 100 : imponibile,
+      righe: [{ dsc: pr.descrizione ?? `Progetto BConsole ${pr.numero}`, qta: 1, imponibile }], daProgetto: true,
+    };
+  }
+  if (!src.clienteId) dove({ errore: "Il lavoro BConsole non è collegato a un cliente del CRM" });
   await assicuraFlusso();
   const f = await prisma.flussoFase.findUnique({ where: { chiave: fase } });
   if (!f) dove({ errore: "Fase non valida" });
-  const cliente = (await prisma.cliente.findUnique({ where: { id: d!.clienteId! } }))!;
+  const cliente = await prisma.cliente.findUnique({ where: { id: src.clienteId! } });
+  if (!cliente) return dove({ errore: "Cliente non trovato" });
+  const etichetta = src.daProgetto ? `progetto BConsole n. ${src.numero}` : `ordine BConsole n. ${src.numero}`;
 
   // commerciale dalla sigla BConsole, marchio dal nome
   const { SIGLE_COMMERCIALI } = await import("@/lib/clienti/bconsole");
-  const username = d!.agente ? SIGLE_COMMERCIALI[d!.agente.toUpperCase()] : undefined;
+  const username = src.agente ? SIGLE_COMMERCIALI[src.agente.toUpperCase()] : undefined;
   const commerciale = (username && (await prisma.utente.findFirst({ where: { username } }))) || u;
-  const brand = (d!.marchio && (await prisma.brand.findFirst({ where: { nome: { equals: d!.marchio, mode: "insensitive" } } }))) || { id: cliente.brandId };
-  const righe = (Array.isArray(d!.righe) ? d!.righe : []) as { dsc?: string; qta?: number | null; imponibile?: number | null }[];
-  const imponibile = d!.imponibile || righe.reduce((t, r) => t + (r.imponibile ?? 0), 0);
-  const totale = d!.totale || imponibile;
+  const brand = (src.marchio && (await prisma.brand.findFirst({ where: { nome: { equals: src.marchio, mode: "insensitive" } } }))) || { id: cliente.brandId };
+  const righe = src.righe;
+  const imponibile = src.imponibile || righe.reduce((t, r) => t + (r.imponibile ?? 0), 0);
+  const totale = src.totale || imponibile;
 
   // fatture BConsole dello stesso progetto (non ancora agganciate ad altre pratiche)
-  const fatture = d!.progetto
-    ? await prisma.fatturaVendita.findMany({ where: { progetto: d!.progetto, commessaId: null } })
+  const fatture = src.progetto
+    ? await prisma.fatturaVendita.findMany({ where: { progetto: src.progetto, commessaId: null } })
     : [];
   const scadenze = fatture.length ? await prisma.scadenza.findMany({ where: { tipo: "INCASSO", fatturaVenditaId: { in: fatture.map((x) => x.id) } }, include: { abbinamenti: true } }) : [];
   const { residuoScadenza } = await import("@/lib/amministrazione/server");
   const pagato = scadenze.filter((s) => !["ANNULLATA", "SOSTITUITA"].includes(s.stato)).reduce((t, s) => t + Math.max(0, s.importo - residuoScadenza(s)), 0);
   const acconto = fatture.filter((x) => /acconto/i.test(`${x.descrizione ?? ""} ${x.causale ?? ""}`)).reduce((t, x) => t + x.totale, 0);
-  const finanziamento = /finanz/i.test(d!.pagamento ?? "");
+  const finanziamento = /finanz/i.test(src.pagamento ?? "");
 
   const p = await prisma.preventivo.create({
     data: {
       clienteId: cliente.id, brandId: brand.id, commercialeId: commerciale.id, stato: "ACCETTATO", confermatoIl: new Date(),
-      oggetto: [d!.riferimento, `ordine BConsole n. ${d!.numero}${d!.offertaRif ? `, offerta ${d!.offertaRif}` : ""}`].filter(Boolean).join(" · ").slice(0, 300),
+      oggetto: [src.riferimento, `${etichetta}${src.offertaRif ? `, offerta ${src.offertaRif}` : ""}`].filter(Boolean).join(" · ").slice(0, 300),
       totaleNetto: Math.round(imponibile * 100) / 100, totaleIva: Math.round(Math.max(0, totale - imponibile) * 100) / 100,
-      righe: { create: (righe.length ? righe : [{ dsc: d!.riferimento ?? `Ordine BConsole ${d!.numero}`, qta: 1, imponibile }]).map((r, i) => ({
+      righe: { create: (righe.length ? righe : [{ dsc: src.riferimento ?? etichetta, qta: 1, imponibile }]).map((r, i) => ({
         testoLibero: (r.dsc || "—").slice(0, 2000), quantita: Math.max(1, Math.round(r.qta ?? 1)), prezzoUnitario: Math.round(((r.imponibile ?? 0) / Math.max(1, Math.round(r.qta ?? 1))) * 100) / 100, ordine: i,
       })) },
     },
@@ -1420,18 +1471,18 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
       totaleVendita: Math.round(totale * 100) / 100, totaleImponibile: Math.round(imponibile * 100) / 100,
       accontoTipo: finanziamento ? "FINANZIAMENTO" : "ACCONTO", accontoPercentuale: totale > 0 ? Math.round((acconto / totale) * 100) : 0, accontoImporto: Math.round(acconto * 100) / 100,
       accontoIncassato: pagato > 0.5, accontoIncassatoIl: pagato > 0.5 ? new Date() : null, accontoImportoIncassato: pagato > 0.5 ? Math.round(pagato * 100) / 100 : null,
-      finanziamentoStato: finanziamento ? "APPROVATO" : null, stato: STATO_PER_FASE[fase] ?? "IN_ATTESA_ACCONTO", ordineBC: d!.numero,
+      finanziamentoStato: finanziamento ? "APPROVATO" : null, stato: STATO_PER_FASE[fase] ?? "IN_ATTESA_ACCONTO", ordineBC: src.numero, progettoBC: src.daProgetto ? src.numero : null,
       // il progetto nasce da solo all'importazione e i passi prima di quello scelto sono già fatti (Ugo 1/12/2026)
       progettoCreatoIl: new Date(), progettoCreatoDaNome: `${u.nome} (da BConsole)`, inizioBC: passoDaFaseBC(fase),
       ...(["POSA_APP", "POSA", "KIT"].includes(fase) ? { materialeCompletoIl: new Date(), materialeConfermatoIl: new Date() } : {}),
     },
   });
   // preso «in posa»: la posa è già in corso, così si chiude subito con «Fine lavori» (finita o parziale → intervento)
-  if (fase === "POSA") await prisma.posa.create({ data: { commessaId: c.id, dataInizio: new Date(), stato: "IN_CORSO", avviataIl: new Date(), note: `Lavoro preso da BConsole già in posa (ordine n. ${d!.numero})` } });
+  if (fase === "POSA") await prisma.posa.create({ data: { commessaId: c.id, dataInizio: new Date(), stato: "IN_CORSO", avviataIl: new Date(), note: `Lavoro preso da BConsole già in posa (${etichetta})` } });
   if (fatture.length) await prisma.fatturaVendita.updateMany({ where: { id: { in: fatture.map((x) => x.id) } }, data: { commessaId: c.id } });
-  await prisma.documentoBC.update({ where: { id: d!.id }, data: { commessaId: c.id } });
+  if (src.docId) await prisma.documentoBC.update({ where: { id: src.docId }, data: { commessaId: c.id } });
   await creaFasiStandard(c.id);
-  await log(c.id, `Pratica presa in carico da BConsole (ordine n. ${d!.numero}${d!.progetto ? `, progetto ${d!.progetto}` : ""}) da ${u.nome}. ${fatture.length ? `Fatture agganciate: ${fatture.map((x) => x.numero).join(", ")} (pagato ${pagato.toFixed(2)} €).` : "Nessuna fattura BConsole agganciata."} Si riparte dalla fase «${f!.nome}».`);
+  await log(c.id, `Pratica presa in carico da BConsole (${etichetta}${src.progetto && !src.daProgetto ? `, progetto ${src.progetto}` : ""}) da ${u.nome}. ${fatture.length ? `Fatture agganciate: ${fatture.map((x) => x.numero).join(", ")} (pagato ${pagato.toFixed(2)} €).` : "Nessuna fattura BConsole agganciata."} Si riparte dalla fase «${f!.nome}».`);
   await avviaFaseFlusso(c.id, fase, null, u.nome);
   if (fase === "FATT_ACCONTO" || fase === "FATT_SALDO") await avanzaDopoIncasso(c.id);
   revalidatePath(`/clienti/${cliente.id}`);

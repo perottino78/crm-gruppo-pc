@@ -13,7 +13,7 @@ export type DocumentoStorico = {
   marchio: string | null; agente: string | null; pagamento: string | null; offertaRif: string | null; progetto: string | null; commessaId: string | null;
   righe: { dsc: string; qta?: number | null; imponibile?: number | null; iva?: string | null }[];
 };
-export type ProgettoStorico = { numero: string; descrizione: string | null; tipologia: string | null; stato: string | null; capoProgetto: string | null; totaleOfferto: number; creatoIl: Date | null };
+export type ProgettoStorico = { id: string; numero: string; descrizione: string | null; tipologia: string | null; stato: string | null; capoProgetto: string | null; totaleOfferto: number; creatoIl: Date | null };
 
 /** "Luca Armentano" e "ARMENTANO LUCA" sono la stessa persona: varianti del nome per la ricerca. */
 export function variantiNome(nome: string): string[] {
@@ -70,7 +70,7 @@ export async function storicoBConsole(c: { id: string; nome: string; piva?: stri
     offerte: documenti.filter((d) => d.tipo === "OFFERTA").map(doc),
     ordini: documenti.filter((d) => d.tipo === "ORDINE").map(doc),
     fatture: righe,
-    progetti: progetti.map((p): ProgettoStorico => ({ numero: p.numero, descrizione: p.descrizione, tipologia: p.tipologia, stato: p.stato, capoProgetto: p.capoProgetto, totaleOfferto: p.totaleOfferto, creatoIl: p.creatoIl })),
+    progetti: progetti.map((p): ProgettoStorico => ({ id: p.id, numero: p.numero, descrizione: p.descrizione, tipologia: p.tipologia, stato: p.stato, capoProgetto: p.capoProgetto, totaleOfferto: p.totaleOfferto, creatoIl: p.creatoIl })),
     totali: { fatturato: cent(righe.reduce((t, f) => t + f.totale, 0)), incassato: cent(righe.reduce((t, f) => t + f.incassato, 0)), residuo: cent(righe.reduce((t, f) => t + f.residuo, 0)) },
   };
 }

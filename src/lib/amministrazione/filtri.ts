@@ -40,27 +40,55 @@ export function whereScadenze(p: ParametriScadenze): Prisma.ScadenzaWhereInput {
   return w;
 }
 
-export type ParametriMovimenti = { conto?: string; mese?: string; stato?: string; verso?: string; q?: string };
+export type ParametriMovimenti = {
+  conto?: string; mese?: string; stato?: string; verso?: string; q?: string;
+  // filtri come in BConsole (Debora): periodo dal/al, anagrafica, importo, movimenti senza documenti
+  dal?: string; al?: string; ana?: string; importo?: string; doc?: string;
+};
+
+const giornoIso = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00Z`) : null);
+const numero = (v?: string) => {
+  if (!v?.trim()) return null;
+  const n = Number(v.trim().replace(/[€\s]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+  return isFinite(n) && n !== 0 ? Math.abs(n) : null;
+};
 
 export function whereMovimenti(p: ParametriMovimenti): Prisma.MovimentoFinanziarioWhereInput {
   const w: Prisma.MovimentoFinanziarioWhereInput = {};
+  const e: Prisma.MovimentoFinanziarioWhereInput[] = [];
   if (p.conto) w.contoId = p.conto;
   if (p.stato && ["DA_ABBINARE", "ABBINATO", "REGISTRATO"].includes(p.stato)) w.stato = p.stato;
   if (p.verso === "entrate") w.importo = { gt: 0 };
   if (p.verso === "uscite") w.importo = { lt: 0 };
-  if (p.mese && /^\d{4}-\d{2}$/.test(p.mese)) {
+  const dal = giornoIso(p.dal), al = giornoIso(p.al);
+  if (dal || al) {
+    w.data = { ...(dal ? { gte: dal } : {}), ...(al ? { lt: new Date(al.getTime() + GIORNO) } : {}) };
+  } else if (p.mese && /^\d{4}-\d{2}$/.test(p.mese)) {
     const [a, m] = p.mese.split("-").map(Number);
     w.data = { gte: new Date(Date.UTC(a, m - 1, 1)), lt: new Date(Date.UTC(a, m, 1)) };
+  }
+  const imp = numero(p.importo);
+  if (imp) e.push({ OR: [{ importo: { gte: imp - 0.005, lte: imp + 0.005 } }, { importo: { gte: -imp - 0.005, lte: -imp + 0.005 } }] });
+  if (p.doc === "senza") e.push({ abbinamenti: { none: {} } });
+  if (p.doc === "con") e.push({ abbinamenti: { some: {} } });
+  if (p.ana?.trim()) {
+    const a = p.ana.trim();
+    e.push({ OR: [
+      { abbinamenti: { some: { scadenza: { controparte: { contains: a, mode: "insensitive" } } } } },
+      { note: { contains: a, mode: "insensitive" } },
+      { descrizione: { contains: a, mode: "insensitive" } },
+    ] });
   }
   if (p.q?.trim()) {
     const q = p.q.trim();
     const n = Number(q.replace(/\./g, "").replace(",", "."));
-    w.OR = [
+    e.push({ OR: [
       { descrizione: { contains: q, mode: "insensitive" } },
       { categoria: { contains: q, mode: "insensitive" } },
       { note: { contains: q, mode: "insensitive" } },
       ...(isFinite(n) && n !== 0 ? [{ importo: n }, { importo: -n }] : []),
-    ];
+    ] });
   }
+  if (e.length) w.AND = e;
   return w;
 }

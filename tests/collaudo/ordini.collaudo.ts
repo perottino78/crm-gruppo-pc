@@ -108,6 +108,8 @@ async function main() {
 
   console.log("7. Conferma, arrivi, annullamento");
   await A.registraConfermaFornitore(fd({ id: o1.id, numeroConfermaFornitore: "OF/26/10014", consegnaConfermata: "2026-11-20" }));
+  verifica((await prisma.ordineFornitore.findUniqueOrThrow({ where: { id: o1.id } })).stato !== "CONFERMATO", "senza il prezzo del fornitore la conferma non si registra");
+  await A.registraConfermaFornitore(fd({ id: o1.id, numeroConfermaFornitore: "OF/26/10014", consegnaConfermata: "2026-11-20", totaleConfermato: "1.000,00" }));
   const o1c = await prisma.ordineFornitore.findUniqueOrThrow({ where: { id: o1.id }, include: { righe: true } });
   verifica(o1c.stato === "CONFERMATO" && o1c.numeroConfermaFornitore === "OF/26/10014" && o1c.consegnaConfermata?.toISOString().startsWith("2026-11-20"), "confermato dal fornitore");
   await A.registraArrivi(fd({ id: o1.id, arrivata: [rf.id] }));

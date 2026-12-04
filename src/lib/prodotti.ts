@@ -13,6 +13,8 @@ import { sottogruppoLatt, labelLatt } from "@/lib/listini/lattoneria";
 import { sottogruppoCoprifilo, labelCoprifilo } from "@/lib/listini/coprifili";
 import { sottogruppoRasomuro, labelRasomuro, assiSelezioneRasomuro } from "@/lib/listini/rasomuro";
 import { eChirenti, labelChirenti } from "@/lib/listini/chirenti";
+import { eCelino, sottogruppoCelino, assiSelezioneCelini, labelCelino } from "@/lib/listini/celini";
+import { eEclypserFoxGarden, sottogruppoEclypserFoxGarden, assiEclypserFoxGarden, labelEclypserFoxGarden, slugColoriEclypserFoxGarden, listinoEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { posizioneSolarisBC, labelSolarisBC, PREFISSO_SOLARIS_BC } from "@/lib/listini/solaris-bconsole";
 // Le tipologie delle strutture da esterno (pergole, tende, ombreggianti) usano
 // come unità di misura il centimetro nei listini fornitore; i serramenti (Illumia)
@@ -58,6 +60,8 @@ const TIPOLOGIE_IN_CM = ["LUCILLA_", "NUVOLA_", "PANAREA_", "COMPSFUSI_", "WAWE_
   // Tende a rullo da interno (P&C): griglia larghezza x altezza in cm come da listino
   // fornitore (RULLO A CATENA, RULLO XS, LOOK IN, TAGLI TESSUTO — vedi task #283).
   "RULLOCATENA_", "RULLOXS_", "LOOKIN_", "TAGLIOTESSUTO_",
+  // Tende plissé Eclypser (su vetro) e Fox Garden (lucernari): griglia in cm (Ugo 3/12/2026).
+  "ECLYPSER_", "FOXGARDEN_",
   // Vetrate a copertura fissa/mobile per pergole (Nesos/Nubes/Ermes): stessa convenzione
   // cm delle altre pergole (Lucilla/Nuvola/Panarea).
   "NUBES_", "NESOS_", "ERMES_",
@@ -76,6 +80,8 @@ export function formatDimensioni(tipologia: string, larghezza: number, altezza: 
 }
 
 export function listinoDiTipologia(tipologia: string): string | null {
+  // Plissé Eclypser / Fox Garden: optional comuni della linea (gli altri da listiniEclypserFoxGarden).
+  if (eEclypserFoxGarden(tipologia)) return listinoEclypserFoxGarden(tipologia);
   // Serramenti Fidra: optional comuni a tutte le tipologie (gli altri listini FIDRA_F/FIDRA_PF/FIDRA_WAS da listiniFidra).
   if (tipologia.startsWith("FIDRA_")) return "FIDRA";
   // Serramenti PVC Optima 70: optional comuni (gli altri listini OPTIMA_F/OPTIMA_PF/OPTIMA_WAS da listiniOptima).
@@ -89,7 +95,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   // Taglio freddo e verande: supplementi, colori e sconti comuni a tutti i sistemi.
   if (tipologia.startsWith("TAGLIOFREDDO_")) return "TAGLIOFREDDO";
   // Cambi teli: supplementi (rullo, guaina, zip, lavorazioni, finestre) solo sui teli confezionati
-  if (tipologia.startsWith("CAMBIOTELO_")) return partiCambiTeli(tipologia)?.voce.startsWith("T") && !partiCambiTeli(tipologia)?.voce.startsWith("TA") ? LISTINO_CAMBI_TELI : "CAMBITELI_NESSUNO";
+  // cambi teli: tutte le voci (telo, volant, tessuto al taglio e pezze) hanno rullo, guaina, zip, velcro, borchie… (Ugo 1/12/2026)
+  if (tipologia.startsWith("CAMBIOTELO_")) return partiCambiTeli(tipologia) ? LISTINO_CAMBI_TELI : "CAMBITELI_NESSUNO";
   if (tipologia.startsWith("FRANGISOLE_")) return "FRANGISOLE_VERT";
   if (tipologia.startsWith("SERAFRANG_")) return "SERAFRANG";
   if (tipologia.startsWith("WPC_")) return tipologia.split("_").slice(0, 2).join("_");
@@ -887,6 +894,8 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("RULLOXS_")) return "Rullo XS";
   if (tipologia.startsWith("LOOKIN_")) return "Look In";
   if (tipologia.startsWith("TAGLIOTESSUTO_")) return "Tagli Tessuto";
+  if (eEclypserFoxGarden(tipologia)) return sottogruppoEclypserFoxGarden(tipologia);
+  if (eCelino(tipologia)) return sottogruppoCelino(tipologia);
   if (tipologia === "PORTEPC_PLACEHOLDER") return "Porte P&C";
   // Serramenti: segnaposto "in arrivo" per i materiali oltre al PVC (gia' a listino
   // come Zenith) — ciascuno appare come proprio sottogruppo dentro SERRAMENTI, cosi'
@@ -1267,6 +1276,8 @@ export function assiSelezioneIsomax(tipologia: string): AssiIsomax | null {
   if (tipologia.startsWith("TAGLIOFREDDO_")) return assiSelezioneTaglioFreddo(tipologia);
   // Cambi teli e tessuti: 2 tendine (tessuto -> telo/volant/tessuto e lavorazione).
   if (tipologia.startsWith("CAMBIOTELO_")) return assiSelezioneCambiTeli(tipologia);
+  // Celini in PVC: 2 tendine (celino -> colore).
+  if (eCelino(tipologia)) return assiSelezioneCelini(tipologia);
   if (!tipologia.startsWith("ISOMAX_")) return null;
   const match = tipologia.match(/^ISOMAX_([A-Z0-9]+)_([A-Z0-9]+)$/);
   if (!match) return null;
@@ -1310,6 +1321,7 @@ export const RULLO_TESSUTO_LABELS: Record<string, string> = {
 export type AssiRullo = { tessuto: AsseSelezione; variante?: AsseSelezione };
 
 export function assiSelezioneRullo(tipologia: string): AssiRullo | null {
+  if (eEclypserFoxGarden(tipologia)) return assiEclypserFoxGarden(tipologia);
   let m = tipologia.match(/^RULLOCATENA_([A-Z0-9]+?)(_CASSONETTO)?$/);
   if (m) {
     const [, slug, cassonetto] = m;
@@ -1347,6 +1359,7 @@ export function assiSelezioneRullo(tipologia: string): AssiRullo | null {
 // Slug tessuto per una qualunque tipologia Rullo/Look In/Tagli Tessuto — usato per
 // scoperire la tendina colore ("Colore - <slug>") in base al prodotto gia' scelto.
 export function slugTessutoRullo(tipologia: string): string | null {
+  if (eEclypserFoxGarden(tipologia)) return slugColoriEclypserFoxGarden(tipologia);
   return assiSelezioneRullo(tipologia)?.tessuto.valore ?? null;
 }
 
@@ -2094,6 +2107,8 @@ export function notaInArrivo(tipologia: string): string | null {
 }
 
 export function labelBreveTipologia(tipologia: string): string {
+  if (eEclypserFoxGarden(tipologia)) { const l = labelEclypserFoxGarden(tipologia); if (l) return l; }
+  if (eCelino(tipologia)) { const l = labelCelino(tipologia); if (l) return l; }
   if (tipologia.startsWith("SERAFRANG_")) {
     const a = assiSelezioneSeraFrangisole(tipologia);
     if (a) return a.materiale.valore === "VEL" ? `${a.materiale.label} — ${a.modello.label}` : `${a.materiale.label} — ${a.modello.label} — ${a.colore.label}`;
@@ -2225,6 +2240,7 @@ export function etichetteDimensioni(tipologia: string): { larghezza: string; alt
   // cambi teli: altezza del telo (con il volant dello stesso tessuto) o altezza del volant
   if (tipologia.startsWith("CAMBIOTELO_")) return { larghezza: "Larghezza", altezza: /_V(SUN|TEN|SAL)$/.test(tipologia) ? "Altezza volant" : "Altezza (con volant)" };
   if (tipologia.startsWith("SCATOLATO_")) return { larghezza: "Lunghezza", altezza: "Non utilizzato — inserire 1" };
+  if (eCelino(tipologia)) return { larghezza: "Lunghezza (L)", altezza: "Profondità (P)" };
   if (tipologia.startsWith("TAPPARELLE_GUIDA_") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_SPAZZOLINO") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_GUARNIZIONE")) return { larghezza: "Lunghezza", altezza: "Non utilizzato — inserire 1" };
   if (tipologia.startsWith("KOPEN_") || tipologia.startsWith("BLINDATI_") || tipologia.startsWith("PERSIANEBLINDATE_") || tipologia.startsWith("ACCIAIO_") || tipologia.startsWith("TAPPARELLE_") || tipologia.startsWith("ISOMAX_") || tipologia.startsWith("RASOMURO_") || tipologia.startsWith("PERSIANEGOCCIA_")) return { larghezza: "Larghezza", altezza: "Altezza" };
   if (unitaMisura(tipologia) === "cm") return { larghezza: "Larghezza", altezza: "Sporgenza" };

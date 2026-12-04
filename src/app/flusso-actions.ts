@@ -23,9 +23,7 @@ export async function assicuraFlusso() {
   const esistenti = new Set((await prisma.flussoFase.findMany({ select: { chiave: true } })).map((f) => f.chiave));
   // di partenza tutte le fasi; poi solo quelle che mancano (le fasi già modificate dall'amministratore non si toccano)
   const mancanti = FASI_DEFAULT.map((f, i) => ({ f, i })).filter(({ f }) => !esistenti.has(f.chiave));
-  await allineaTestiFlusso();
-  if (!mancanti.length) return;
-  await prisma.flussoFase.createMany({
+  if (mancanti.length) await prisma.flussoFase.createMany({
     skipDuplicates: true,
     data: mancanti.map(({ f, i }) => ({
       chiave: f.chiave, ordine: i + 1, nome: f.nome, ufficio: f.ufficio, prossimaChiave: f.prossimaChiave,
@@ -34,6 +32,7 @@ export async function assicuraFlusso() {
       mailOggetto: f.mailOggetto ?? null, mailTesto: f.mailTesto ?? null,
     })),
   });
+  await allineaTestiFlusso();
 }
 
 /** Una volta per versione: nome e testi del task delle fasi cambiate (es. Giorgia: prima il progetto, poi fattura e chiamata). Uffici, catena e mail non si toccano. */
@@ -44,6 +43,8 @@ async function allineaTestiFlusso() {
   for (const f of FASI_DEFAULT.filter((x) => FASI_TESTI_AGGIORNATI.includes(x.chiave))) {
     await prisma.flussoFase.updateMany({ where: { chiave: f.chiave }, data: { nome: f.nome, taskTitolo: f.taskTitolo, taskTesto: f.taskTesto } });
   }
+  // pagamento fornitori fra ordini e magazzino (Ugo 2/12/2026): la catena salvata ORDINI → MAGAZZINO passa da PAG_FORNITORI (solo se non è stata cambiata a mano)
+  await prisma.flussoFase.updateMany({ where: { chiave: "ORDINI", prossimaChiave: "MAGAZZINO" }, data: { prossimaChiave: "PAG_FORNITORI" } });
   await prisma.configurazione.upsert({ where: { chiave }, create: { chiave, valore: VERSIONE_TESTI_FLUSSO }, update: { valore: VERSIONE_TESTI_FLUSSO } });
 }
 
