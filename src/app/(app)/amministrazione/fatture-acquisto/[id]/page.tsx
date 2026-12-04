@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { TIPI_DOCUMENTO } from "@/lib/fatture/fatturapa";
 import { ratePagamento, proformeAperte } from "@/lib/fatture/server";
 import { residuoScadenza } from "@/lib/amministrazione/server";
+import { STATI_BCONSOLE } from "@/lib/amministrazione/costanti";
+import { impostaStatoScadenza } from "@/app/amministrazione-actions";
 import RegistraPagamento from "@/components/amministrazione/RegistraPagamento";
 import { numeroBolla, statoBolla } from "@/lib/magazzino/calcoli";
 import { numeroCommessa } from "@/lib/commesse";
@@ -300,6 +302,17 @@ export default async function FatturaAcquistoPage({ params, searchParams }: { pa
                   {!s.pagataIl && !s.metodoPagamento && s.note ? ` · ${s.note}` : ""}
                 </p>
               )}
+              {s.statoEtichetta && <p className="text-xs font-bold text-purple-800">Stato: {s.statoEtichetta}</p>}
+              <form action={impostaStatoScadenza} className="mt-1 flex flex-wrap items-end gap-2">
+                <input type="hidden" name="id" value={s.id} />
+                <label className="text-[11px] font-semibold">Stato (come in BConsole)
+                  <select name="stato" defaultValue={s.statoEtichetta ?? (s.stato === "PAGATA" ? "Saldata" : s.stato === "PARZIALE" ? "Saldata parzialmente" : s.stato === "ANNULLATA" ? "Stornata" : "Aperta")} className={`${inp} block w-56`}>
+                    {STATI_BCONSOLE.map((x) => <option key={x.nome}>{x.nome}</option>)}
+                  </select>
+                </label>
+                <button className="btn-3d btn-3d-purple text-xs px-3 py-1.5">Cambia stato</button>
+                <span className="text-[10px] text-neutral-500 w-full">Saldata, Chiusa, Compensata chiudono la rata; Stornata la annulla (solo senza pagamenti); «Aperta» la riapre. Insoluta, Anticipata… sono solo etichette.</span>
+              </form>
               {s.stato !== "ANNULLATA" && <RegistraPagamento conti={contiOrdinati} ritorno={`/amministrazione/fatture-acquisto/${f.id}`} metodoSuggerito={f.modoPagamento}
                 scadenza={{ id: s.id, tipo: s.tipo, residuo: residuoScadenza(s), ritenuta: s.ritenuta, pagamenti: s.abbinamenti.map((a) => ({ abbinamentoId: a.id, importo: a.importo, movimento: a.movimento })) }} />}
             </div>
