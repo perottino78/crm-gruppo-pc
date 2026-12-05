@@ -46,14 +46,16 @@ test("giorni alla scadenza e urgenza", () => {
 });
 
 test("email al cliente: tre testi con la data e il numero dell'ufficio", () => {
-  const base = { cliente: "Mario Rossi", scadenza: "2027-12-05", telefono: "011 19887497" };
+  const base = { cliente: "Mario Rossi", scadenza: "2027-12-05" };
   const a = mailClienteFiltri({ ...base, numeroAvviso: 1 });
   const b = mailClienteFiltri({ ...base, numeroAvviso: 2 });
   const c = mailClienteFiltri({ ...base, numeroAvviso: 3 });
   for (const m of [a, b, c]) {
     assert.match(m.testo, /Gentile Mario Rossi/);
     assert.match(m.testo, /5 dicembre 2027/);
-    assert.match(m.testo, /011 19887497/);
+    assert.match(m.testo, /011 016 3002/);
+    assert.match(m.testo, /393 138 8207/);
+    assert.match(m.testo, /info@purafonte\.com/);
     assert.match(m.testo, /Purafonte/);
   }
   assert.match(a.oggetto, /è ora di cambiare i filtri/);

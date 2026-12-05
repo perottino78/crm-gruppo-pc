@@ -87,7 +87,7 @@ async function main() {
   e = await controllaCambioFiltri(roma("2027-11-05T10:00"));
   verifica(e.mailCliente === 1 && mailA("mario@cliente.it").length === 1, "5 novembre: primo avviso al cliente", e);
   const m1 = mailA("mario@cliente.it")[0]?.t ?? "";
-  verifica(/Gentile Mario Rossi/.test(m1) && /tra circa un mese/.test(m1) && /5 dicembre 2027/.test(m1) && /011 19887497/.test(m1) && /Purafonte/.test(m1), "testo: cliente, un mese, data e numero ufficio", m1.slice(0, 400));
+  verifica(/Gentile Mario Rossi/.test(m1) && /tra circa un mese/.test(m1) && /5 dicembre 2027/.test(m1) && /011 016 3002/.test(m1) && /^From: .*info@purafonte\.com/m.test(mailA("mario@cliente.it")[0]?.t ?? "") && /Purafonte/.test(m1), "testo: cliente, un mese, data e numero ufficio", m1.slice(0, 400));
   await controllaCambioFiltri(roma("2027-11-05T11:00"));
   verifica(mailA("mario@cliente.it").length === 1, "lo stesso giorno non si manda due volte");
   await controllaCambioFiltri(roma("2027-11-19T10:00"));

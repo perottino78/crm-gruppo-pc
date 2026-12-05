@@ -5,8 +5,7 @@ import { inviaMail, APP_URL } from "@/lib/mail/invio";
 import { chiaveGiorno, inizioGiorno, partiRoma } from "@/lib/calendario/tempo";
 import { numeroCommessa } from "@/lib/commesse";
 import { inviaMailPratica } from "@/lib/pratica/mail-cliente-server";
-import { CONTATTI } from "@/lib/automazioni/email";
-import { avvisiDovuti, mailClienteFiltri, ORA_INIZIO_AVVISI, scadenzaFiltri, testoUfficioFiltri, TITOLO_TASK_FILTRI, GIORNI_AVVISO_UFFICIO } from "./filtri";
+import { CONTATTI_PURAFONTE, avvisiDovuti, mailClienteFiltri, ORA_INIZIO_AVVISI, scadenzaFiltri, testoUfficioFiltri, TITOLO_TASK_FILTRI, GIORNI_AVVISO_UFFICIO } from "./filtri";
 
 /** Uffici che devono sapere della scadenza: ordini (Laura) e amministrazione. */
 export const UFFICI_FILTRI = ["ORDINI", "AMMINISTRAZIONE"] as const;
@@ -39,6 +38,13 @@ export async function avviaCicloFiltri(commessaId: string, opz: { base?: string;
     console.error("avviaCicloFiltri", e);
     return false;
   }
+}
+
+/** Gli avvisi al cliente partono da info@purafonte: dalla casella dell'utente con quell'email se è collegata, altrimenti dall'aziendale con quel mittente e «rispondi a». */
+async function mittentePurafonte() {
+  const email = CONTATTI_PURAFONTE.email;
+  const u = await prisma.utente.findFirst({ where: { email: { equals: email, mode: "insensitive" }, stato: "ATTIVO" }, select: { id: true } });
+  return { da: `Purafonte <${email}>`, rispondiA: email, daUtenteId: u?.id ?? null };
 }
 
 async function chiudiTaskFiltri(commessaId: string, nome: string) {
@@ -143,7 +149,7 @@ export async function controllaCambioFiltri(adesso = new Date()): Promise<EsitoC
       const n = d.cliente;
       const preso = await prisma.cambioFiltri.updateMany({ where: { id: c.id, [`avvisoCliente${n}Il`]: null }, data: { [`avvisoCliente${n}Il`]: adessoDb } });
       if (preso.count === 1) {
-        await inviaMailPratica(c.commessaId, `cambio filtri Purafonte (avviso ${n})`, (m) => mailClienteFiltri({ cliente: m.cliente, scadenza: scad, telefono: CONTATTI.telefonoUfficio, numeroAvviso: n }));
+        await inviaMailPratica(c.commessaId, `cambio filtri Purafonte (avviso ${n})`, (m) => mailClienteFiltri({ cliente: m.cliente, scadenza: scad, telefono: CONTATTI_PURAFONTE.telefono, numeroAvviso: n }), await mittentePurafonte());
         esito.mailCliente++;
       }
     }

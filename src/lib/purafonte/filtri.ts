@@ -5,12 +5,18 @@
 // fissano il cambio e lo mettono nel calendario. Le date sono «chiavi giorno» di Roma («AAAA-MM-GG»).
 
 import { aggiungiGiorni } from "@/lib/calendario/tempo";
-import { CONTATTI } from "@/lib/automazioni/email";
 
 export const MESI_CAMBIO_FILTRI = 12;
 /** Le email partono da quest'ora di Roma in poi (mai di notte). */
 export const ORA_INIZIO_AVVISI = 8;
 export const GIORNI_AVVISO_UFFICIO = 15;
+/** Contatti di Purafonte (Ugo 5/12/2026): gli avvisi del cambio filtri partono da info@ e portano questi numeri. */
+export const CONTATTI_PURAFONTE = {
+  telefono: "011 016 3002",
+  cellulare: "393 138 8207",
+  email: process.env.EMAIL_PURAFONTE || "info@purafonte.com",
+  sito: "https://www.purafonte.com",
+};
 export const TITOLO_TASK_FILTRI = "💧 Cambio filtri Purafonte";
 
 const due = (n: number) => String(n).padStart(2, "0");
@@ -69,7 +75,7 @@ export type DatiMailFiltri = { cliente: string; scadenza: string; telefono?: str
 
 /** Email al cliente: è ora di cambiare i filtri, chiami l'ufficio. */
 export function mailClienteFiltri(d: DatiMailFiltri): { oggetto: string; testo: string } {
-  const tel = d.telefono ?? CONTATTI.telefonoUfficio;
+  const tel = d.telefono ?? CONTATTI_PURAFONTE.telefono;
   const nome = (d.cliente || "").trim() || "cliente";
   const quando = dataLunga(d.scadenza);
   const frase = d.numeroAvviso === 1
@@ -84,7 +90,7 @@ export function mailClienteFiltri(d: DatiMailFiltri): { oggetto: string; testo: 
       : "Purafonte: oggi scade il cambio dei filtri del suo depuratore";
   return {
     oggetto,
-    testo: `Gentile ${nome},\n\n${frase}\n\nI filtri vanno sostituiti una volta all'anno: è ciò che mantiene l'acqua pulita e il depuratore in perfetta efficienza.\n\nLa preghiamo di contattare il nostro ufficio al numero ${tel}: fisseremo insieme il giorno in cui il nostro tecnico passerà a cambiarli.\n\nCordiali saluti,\nPurafonte — Gruppo P&C\n${tel}`,
+    testo: `Gentile ${nome},\n\n${frase}\n\nI filtri vanno sostituiti una volta all'anno: è ciò che mantiene l'acqua pulita e il depuratore in perfetta efficienza.\n\nLa preghiamo di contattare il nostro ufficio al numero ${tel} (o su WhatsApp/cellulare al ${CONTATTI_PURAFONTE.cellulare}): fisseremo insieme il giorno in cui il nostro tecnico passerà a cambiarli.\n\nCordiali saluti,\nPurafonte\nTel. ${tel} · Cell. ${CONTATTI_PURAFONTE.cellulare}\n${CONTATTI_PURAFONTE.email} · ${CONTATTI_PURAFONTE.sito}`,
   };
 }
 
