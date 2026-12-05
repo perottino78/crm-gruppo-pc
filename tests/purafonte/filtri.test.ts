@@ -83,3 +83,11 @@ test("mail della pratica Purafonte: firma con contatti e info@purafonte", async 
   }
   assert.match(mailPosaCompletata({ ...d, purafonte: false }).testo, /Gruppo P&C/);
 });
+
+test("eTestoPurafonte riconosce i lavori di depurazione", async () => {
+  const { eTestoPurafonte } = await import("../../src/lib/purafonte/filtri");
+  assert.equal(eTestoPurafonte("Depuratore casa Rif.prev. n.851/2026;"), true);
+  assert.equal(eTestoPurafonte("Addolcitore + osmosi"), true);
+  assert.equal(eTestoPurafonte("Serramenti PVC"), false);
+  assert.equal(eTestoPurafonte(null), false);
+});
