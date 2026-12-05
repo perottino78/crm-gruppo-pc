@@ -1,10 +1,16 @@
 // Mail al cliente lungo la pratica (flusso descritto da Ugo il 16/11/2026): ringraziamento al pagamento dell'acconto, rilievo fissato, posa
 // fissata (come far trovare l'ambiente di lavoro), fine posa con richiesta di recensione o, se la posa è parziale, le scuse. Modulo puro.
 
-export type DatiMailPratica = { cliente: string; numero: string; commerciale?: string | null; telefono?: string | null };
+export type DatiMailPratica = { cliente: string; numero: string; commerciale?: string | null; telefono?: string | null; purafonte?: boolean };
 export type MailPratica = { oggetto: string; testo: string };
 
-const firma = (d: DatiMailPratica) =>
+import { CONTATTI_PURAFONTE } from "@/lib/purafonte/filtri";
+
+/** Firma Purafonte (Ugo 5/12/2026): per le pratiche del marchio Purafonte le mail al cliente portano i dati e la casella info. */
+export const firmaPurafonte = () =>
+  `\nCordiali saluti,\nPurafonte\nTel. ${CONTATTI_PURAFONTE.telefono} · Cell. ${CONTATTI_PURAFONTE.cellulare}\n${CONTATTI_PURAFONTE.email} · ${CONTATTI_PURAFONTE.sito}`;
+
+const firma = (d: DatiMailPratica) => d.purafonte ? firmaPurafonte() :
   `\nCordiali saluti,\n${d.commerciale ? `${d.commerciale}\n` : ""}Gruppo P&C${d.telefono ? ` — ${d.telefono}` : ""}`;
 const nome = (d: DatiMailPratica) => (d.cliente || "").trim() || "cliente";
 

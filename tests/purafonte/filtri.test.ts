@@ -73,3 +73,13 @@ test("avviso interno: titolo con il cliente e la data, contatti, link", () => {
   assert.match(t.testo, /email mancante/);
   assert.match(t.testo, /https:\/\/x\/assistenza\/filtri/);
 });
+
+test("mail della pratica Purafonte: firma con contatti e info@purafonte", async () => {
+  const { mailPosaCompletata, mailPosaParziale } = await import("../../src/lib/pratica/mail-cliente");
+  const d = { cliente: "Mario Rossi", numero: "C2026-001", commerciale: "Bruno", telefono: "333", purafonte: true };
+  for (const m of [mailPosaCompletata(d), mailPosaParziale(d)]) {
+    assert.match(m.testo, /Purafonte\nTel\. 011 016 3002 · Cell\. 393 138 8207\ninfo@purafonte\.com · https:\/\/www\.purafonte\.com/);
+    assert.doesNotMatch(m.testo, /Gruppo P&C/);
+  }
+  assert.match(mailPosaCompletata({ ...d, purafonte: false }).testo, /Gruppo P&C/);
+});
