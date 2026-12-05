@@ -32,6 +32,7 @@ export default async function AssistenzaPage({ searchParams }: { searchParams: P
         <Link href="/assistenza" className="underline text-blue-800">aperte</Link>
         {STATI.map((s) => <Link key={s} href={`/assistenza?stato=${s}`} className="underline text-blue-800">{s}</Link>)}
         <Link href="/assistenza?stato=TUTTE" className="underline text-blue-800">tutte</Link>
+        <Link href="/assistenza/filtri" className="ml-3 underline text-cyan-800 font-bold">💧 Cambio filtri Purafonte</Link>
       </div>
       <div className="space-y-3">
         {lista.map((a) => (

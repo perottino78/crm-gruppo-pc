@@ -4,6 +4,7 @@ import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
 import { puo, puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { daOraRoma } from "@/lib/calendario/tempo";
+import { avviaCicloFiltri, dopoInterventoRisolto, eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 import { inviaInvito } from "@/lib/calendario/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
@@ -1046,6 +1047,8 @@ export async function completaPosa(formData: FormData) {
     if (inviata) await prisma.commessa.update({ where: { id: p.commessaId }, data: { recensioneRichiestaIl: new Date() } });
     // il commerciale riceve il task (e la mail di avviso) per consegnare il kit di manutenzione
     await avviaFaseFlusso(p.commessaId, "KIT", "POSA", u.nome);
+    // Purafonte: parte il giro annuale del cambio filtri (solo per questo marchio)
+    await avviaCicloFiltri(p.commessaId, { utenteNome: u.nome });
   }
   revalidatePath(`/commesse/${p.commessaId}`);
   revalidatePath("/lavori");
@@ -1362,10 +1365,14 @@ export async function aggiornaAssistenza(formData: FormData) {
       const inviata = inviaAlCliente(formData) ? await inviaMailPratica(prima.commessaId, "lavoro terminato: richiesta di recensione", (d) => mailPosaCompletata({ ...d, linkRecensione: process.env.RECENSIONI_URL || undefined })) : false;
       if (inviata) await prisma.commessa.update({ where: { id: prima.commessaId }, data: { recensioneRichiestaIl: new Date() } });
       await avviaFaseFlusso(prima.commessaId, "KIT", "POSA", u.nome);
+      await avviaCicloFiltri(prima.commessaId, { utenteNome: u.nome });
     }
+    // un intervento di cambio filtri risolto chiude il cambio e fa partire l'anno dopo
+    await dopoInterventoRisolto(id, u.nome);
   }
   revalidatePath(`/commesse/${prima.commessaId}`);
   revalidatePath("/assistenza");
+  revalidatePath("/assistenza/filtri");
   revalidatePath("/calendario");
 }
 
@@ -2080,4 +2087,32 @@ export async function confermaMaterialeProgetto(formData: FormData) {
   // (il task del rilievo si è già chiuso al caricamento del rilievo: l'ufficio ordini ha il suo)
   revalidatePath(`/commesse/${id}`);
   torna("pok=" + encodeURIComponent("Materiale confermato: ora puoi creare gli ordini ai fornitori."));
+}
+
+/**
+ * Purafonte (Ugo 5/12/2026): niente rilievo misure. Il commerciale carica le foto dell'ambiente (cartella «Foto ambiente» della pratica) e
+ * preme «Foto caricate»: il task si chiude e l'ufficio ordini può ordinare il depuratore. Solo per le pratiche Purafonte, con progetto creato
+ * e acconto incassato (o finanziamento, o sblocco) come per il rilievo.
+ */
+export async function confermaFotoAmbiente(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(formData, "commessaId");
+  if (!id) return;
+  const torna = (m: { ok?: string; err?: string }) => redirect(`/commesse/${id}?${new URLSearchParams({ passo: "FOTO", ...(m.ok ? { fatto: m.ok } : {}), ...(m.err ? { avvisoRilievo: m.err } : {}) })}#foto-ambiente`);
+  const c = await prisma.commessa.findUnique({ where: { id }, select: { stato: true, progettoCreatoIl: true, fotoAmbienteIl: true, ordineBC: true, brand: { select: { nome: true } } } });
+  if (!c) return;
+  if (!eMarchioPurafonte(c.brand.nome)) torna({ err: "Le foto dell'ambiente al posto del rilievo valgono solo per le pratiche Purafonte." });
+  if (c.fotoAmbienteIl) torna({ ok: "Le foto erano già state confermate." });
+  if (!c.progettoCreatoIl && !c.ordineBC) torna({ err: "Prima si crea il progetto." });
+  if (!(await statoSogliaRilievo(id))?.viaLibera) torna({ err: "Serve il 50% incassato (o il finanziamento approvato, o lo sblocco dell'amministratore) prima di ordinare." });
+  const foto = await prisma.documento.count({ where: { entita: "COMMESSA", entitaId: id, cartella: "Foto ambiente" } });
+  if (foto === 0) torna({ err: "Carica almeno una foto dell'ambiente nella cartella «Foto ambiente»." });
+  await prisma.commessa.update({ where: { id }, data: { fotoAmbienteIl: new Date(), fotoAmbienteDaNome: u.nome, ...(["IN_ATTESA_ACCONTO", "RILIEVO_DA_PROGRAMMARE", "RILIEVO_PROGRAMMATO"].includes(c.stato) ? { stato: "ORDINI" } : {}) } });
+  await log(id, `Foto dell'ambiente caricate da ${u.nome} (${foto} file): si può ordinare il depuratore.`);
+  // chiude il task del commerciale e fa partire quello dell'ufficio ordini (prossima fase del flusso)
+  await chiudiTaskFase(id, "FOTO_AMBIENTE");
+  revalidatePath(`/commesse/${id}`);
+  revalidatePath("/task");
+  torna({ ok: "Foto confermate: l'ufficio ordini può ordinare il depuratore." });
 }

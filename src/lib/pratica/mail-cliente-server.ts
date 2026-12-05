@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { inviaMail } from "@/lib/mail/invio";
 import { numeroCommessa } from "@/lib/commesse";
+import { CONTATTI_PURAFONTE } from "@/lib/purafonte/filtri";
 import { mailRingraziamentoPagamento, type DatiMailPratica, type MailPratica } from "./mail-cliente";
 
 /** Casella della fatturazione (Giorgia): da qui parte il ringraziamento per il pagamento (Ugo, 21/11/2026). */
@@ -17,11 +18,21 @@ async function mittenteFatturazione(): Promise<Mittente> {
   return { da: `Fatturazione Gruppo P&C <${email}>`, rispondiA: email, daUtenteId: u?.id ?? null };
 }
 
+/** Mittente «info@purafonte»: dalla casella dell'utente con quell'email se è collegata, altrimenti dall'aziendale con quel mittente e «rispondi a». */
+export async function mittentePurafonte(): Promise<Mittente> {
+  const email = CONTATTI_PURAFONTE.email;
+  const u = await prisma.utente.findFirst({ where: { email: { equals: email, mode: "insensitive" }, stato: "ATTIVO" }, select: { id: true } });
+  return { da: `Purafonte <${email}>`, rispondiA: email, daUtenteId: u?.id ?? null };
+}
+
 export async function inviaMailPratica(commessaId: string, titolo: string, costruisci: (d: DatiMailPratica) => MailPratica, mittente?: Mittente): Promise<boolean> {
   try {
-    const c = await prisma.commessa.findUnique({ where: { id: commessaId }, include: { cliente: { select: { nome: true, email: true } }, responsabile: { select: { id: true, nome: true, email: true, telefono: true } } } });
+    const c = await prisma.commessa.findUnique({ where: { id: commessaId }, include: { brand: { select: { nome: true } }, cliente: { select: { nome: true, email: true } }, responsabile: { select: { id: true, nome: true, email: true, telefono: true } } } });
     if (!c) return false;
-    const m = costruisci({ cliente: c.cliente.nome, numero: numeroCommessa(c), commerciale: c.responsabile?.nome ?? null, telefono: c.responsabile?.telefono ?? null });
+    // pratiche Purafonte: firma e casella info@purafonte (salvo mittente scelto da chi chiama, es. il ringraziamento della fatturazione)
+    const purafonte = /purafonte/i.test(c.brand?.nome ?? "");
+    if (purafonte && !mittente) mittente = await mittentePurafonte();
+    const m = costruisci({ cliente: c.cliente.nome, numero: numeroCommessa(c), commerciale: c.responsabile?.nome ?? null, telefono: c.responsabile?.telefono ?? null, purafonte: purafonte && mittente?.rispondiA === CONTATTI_PURAFONTE.email });
     const esito = mittente
       ? await inviaMail({ a: c.cliente.email ? [c.cliente.email] : [], oggetto: m.oggetto, testo: m.testo, da: mittente.da, rispondiA: mittente.rispondiA, daUtenteId: mittente.daUtenteId ?? null })
       : await inviaMail({ a: c.cliente.email ? [c.cliente.email] : [], oggetto: m.oggetto, testo: m.testo, rispondiA: c.responsabile?.email, daUtenteId: c.responsabile?.id ?? null });

@@ -3,13 +3,14 @@ import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { prisma } from "@/lib/prisma";
 import { passiPratica, type DatiPassi } from "./passi";
 import { finePosaAperta } from "./interventi";
+import { eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 
 export async function datiPassiDiCommessa(commessaId: string): Promise<(DatiPassi & { stato: string }) | null> {
   const c = await prisma.commessa.findUnique({
     where: { id: commessaId },
     select: {
       stato: true, accontoTipo: true, accontoIncassato: true, finanziamentoStato: true, fatturaAccontoIl: true, progettoCreatoIl: true, benvenutoIl: true,
-      materialeCompletoIl: true, saldoIncassato: true, riordinoIl: true, ordineBC: true, inizioBC: true,
+      materialeCompletoIl: true, saldoIncassato: true, riordinoIl: true, ordineBC: true, inizioBC: true, fotoAmbienteIl: true, brand: { select: { nome: true } },
       rilievi: { select: { stato: true } },
       righeOrdine: { select: { daMagazzino: true, ordinato: true, createdAt: true } },
       pose: { select: { stato: true } },
@@ -32,7 +33,7 @@ export async function datiPassiDiCommessa(commessaId: string): Promise<(DatiPass
     fatturaAccontoIl: c.fatturaAccontoIl, progettoCreatoIl: c.progettoCreatoIl, benvenutoIl: c.benvenutoIl, viaLibera,
     rilievoFissato: rilieviAttivi.length > 0, rilievoCaricato: rilieviAttivi.some((r) => r.stato === "ESEGUITO"),
     ordinato: daOrdinare.length > 0 && daOrdinare.every((r) => r.ordinato), materialeCompleto: !!c.materialeCompletoIl, saldoIncassato: c.saldoIncassato,
-    posaFissata, posaFinita, kitConsegnato: kit > 0 || c.stato === "CHIUSA", riordino, interventoFinePosa: finePosaAperta(c.assistenze), daBConsole: !!c.ordineBC, inizioBC: (c.inizioBC as DatiPassi["inizioBC"]) ?? null,
+    posaFissata, posaFinita, kitConsegnato: kit > 0 || c.stato === "CHIUSA", riordino, interventoFinePosa: finePosaAperta(c.assistenze), daBConsole: !!c.ordineBC, senzaRilievo: eMarchioPurafonte(c.brand.nome), fotoAmbiente: !!c.fotoAmbienteIl, inizioBC: (c.inizioBC as DatiPassi["inizioBC"]) ?? null,
   };
 }
 
