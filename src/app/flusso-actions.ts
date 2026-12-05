@@ -1,5 +1,6 @@
 "use server";
 
+import { eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { prisma } from "@/lib/prisma";
@@ -187,11 +188,12 @@ export async function avanzaDopoIncasso(commessaId: string, quando: Date = new D
 export async function avviaRilievoSePronto(commessaId: string): Promise<boolean> {
   const c = await prisma.commessa.findUnique({
     where: { id: commessaId },
-    select: { progettoCreatoIl: true, accontoTipo: true, accontoIncassato: true, finanziamentoStato: true, ordineBC: true, rilievi: { select: { id: true } }, tasks: { where: { faseChiave: "RILIEVO_APP" }, select: { id: true } } },
+    select: { progettoCreatoIl: true, accontoTipo: true, accontoIncassato: true, finanziamentoStato: true, ordineBC: true, fotoAmbienteIl: true, brand: { select: { nome: true } }, rilievi: { select: { id: true } }, tasks: { where: { faseChiave: { in: ["RILIEVO_APP", "FOTO_AMBIENTE"] } }, select: { id: true } } },
   });
-  if (!c || !c.progettoCreatoIl || c.tasks.length > 0 || c.rilievi.length > 0) return false;
+  if (!c || !c.progettoCreatoIl || c.tasks.length > 0 || c.rilievi.length > 0 || c.fotoAmbienteIl) return false;
   if (!(await statoSogliaRilievo(commessaId))?.viaLibera) return false;
-  await avviaFaseFlusso(commessaId, "RILIEVO_APP", "AMMINISTRAZIONE");
+  // Purafonte: niente rilievo misure, il commerciale carica le foto dell'ambiente (Ugo 5/12/2026)
+  await avviaFaseFlusso(commessaId, eMarchioPurafonte(c.brand.nome) ? "FOTO_AMBIENTE" : "RILIEVO_APP", "AMMINISTRAZIONE");
   return true;
 }
 

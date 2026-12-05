@@ -151,3 +151,27 @@ test("presa «in posa» con posa parziale e materiale da riordinare: si torna al
   const r = passiPratica({ ...base, daBConsole: true, inizioBC: passoDaFaseBC("POSA"), interventoFinePosa: true, riordino: { ordinato: false } });
   assert.equal(r.corrente, "MATERIALE");
 });
+
+test("Purafonte: niente appuntamento e rilievo, al loro posto le foto dell'ambiente", () => {
+  const d: DatiPassi = { ...base, senzaRilievo: true, fatturaAccontoIl: adesso, progettoCreatoIl: adesso, benvenutoIl: adesso, viaLibera: true };
+  const r = passiPratica(d);
+  const chiavi = r.passi.map((p) => p.chiave);
+  assert.ok(!chiavi.includes("RILIEVO_APP") && !chiavi.includes("RILIEVO"), "nessun rilievo");
+  assert.ok(chiavi.includes("FOTO"), "c'è il passo delle foto");
+  assert.equal(r.corrente, "FOTO");
+  assert.equal(passiPratica({ ...d, fotoAmbiente: true }).corrente, "MATERIALE");
+  assert.equal(passiPratica({ ...d, fotoAmbiente: true, ordinato: true }).corrente, "ARRIVO");
+  assert.equal(passoPrecedente(r.passi, "MATERIALE")?.chiave, "FOTO");
+});
+
+test("Purafonte: le foto aspettano progetto e incasso; le pratiche normali non hanno il passo foto", () => {
+  const senza = passiPratica({ ...base, senzaRilievo: true, progettoCreatoIl: adesso, benvenutoIl: adesso, fatturaAccontoIl: adesso });
+  assert.match(senza.passi.find((p) => p.chiave === "FOTO")!.nota, /50% incassato/);
+  const normale = passiPratica(base).passi.map((p) => p.chiave);
+  assert.ok(!normale.includes("FOTO") && normale.includes("RILIEVO_APP") && normale.includes("RILIEVO"));
+});
+
+test("Purafonte: una pratica già avanti (ordinata) non resta ferma sulle foto", () => {
+  const r = passiPratica({ ...base, senzaRilievo: true, ordinato: true, viaLibera: true });
+  assert.equal(r.passi.find((p) => p.chiave === "FOTO")!.stato, "FATTO");
+});

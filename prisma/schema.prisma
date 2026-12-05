@@ -787,8 +787,40 @@ model Commessa {
   // Pratica presa in carico da un ordine BConsole (n. ordine): incassi dalle fatture BConsole agganciate, niente rate di acconto/saldo automatiche
   ordineBC                String?
   progettoBC              String? // numero del progetto BConsole (es. "51/26") quando la pratica è presa dal progetto
+  // Purafonte (Ugo 5/12/2026): niente rilievo misure, il commerciale carica le foto dell'ambiente e si ordina il depuratore
+  fotoAmbienteIl          DateTime?
+  fotoAmbienteDaNome      String?
+  // Cambio filtri periodico dei depuratori Purafonte (un giro all'anno)
+  cambiFiltri             CambioFiltri[]
 
   @@unique([anno, numero])
+}
+
+// Cambio filtri del depuratore Purafonte (Ugo 5/12/2026): ogni anno il cliente riceve le email di promemoria (un mese prima, 15 giorni prima, alla scadenza)
+// e 15 giorni prima ne sanno anche l'ufficio ordini (Laura) e l'amministrazione, che chiamano il cliente e fissano il cambio (calendario).
+// stato: IN_ATTESA | FISSATO | FATTO | ANNULLATO. Fatto un cambio, ne nasce uno nuovo a un anno di distanza.
+model CambioFiltri {
+  id               String    @id @default(cuid())
+  commessa         Commessa  @relation(fields: [commessaId], references: [id], onDelete: Cascade)
+  commessaId       String
+  numero           Int       @default(1)
+  // da quando si conta (fine posa o ultimo cambio) e scadenza del prossimo cambio
+  dataBase         DateTime
+  scadenza         DateTime
+  stato            String    @default("IN_ATTESA")
+  avvisoCliente1Il DateTime?
+  avvisoCliente2Il DateTime?
+  avvisoCliente3Il DateTime?
+  avvisoUfficioIl  DateTime?
+  // intervento fissato nel calendario (Assistenza di tipo MANUTENZIONE)
+  assistenzaId     String?
+  fattoIl          DateTime?
+  fattoDaNome      String?
+  note             String?
+  createdAt        DateTime  @default(now())
+
+  @@index([stato, scadenza])
+  @@index([commessaId])
 }
 
 model CommessaEvento {

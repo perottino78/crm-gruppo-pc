@@ -3,7 +3,7 @@
 // quello attuale non è salvato. Modulo puro: decide stato e passo corrente dai dati della pratica.
 
 export type ChiavePasso =
-  | "FATTURA" | "PROGETTO" | "BENVENUTO" | "INCASSO" | "RILIEVO_APP" | "RILIEVO" | "MATERIALE" | "ARRIVO" | "SALDO" | "POSA_APP" | "POSA" | "KIT";
+  | "FATTURA" | "PROGETTO" | "BENVENUTO" | "INCASSO" | "FOTO" | "RILIEVO_APP" | "RILIEVO" | "MATERIALE" | "ARRIVO" | "SALDO" | "POSA_APP" | "POSA" | "KIT";
 
 export type DatiPassi = {
   fatturaAccontoIl: Date | null;
@@ -31,6 +31,10 @@ export type DatiPassi = {
   daBConsole?: boolean;
   /** Presa da BConsole a un punto preciso (Ugo 1/12/2026, es. «in posa»): i passi prima di questo sono fatti. */
   inizioBC?: ChiavePasso | null;
+  /** Pratica Purafonte (Ugo 5/12/2026): niente appuntamento e rilievo misure; il commerciale carica le foto dell'ambiente e si ordina il depuratore. */
+  senzaRilievo?: boolean;
+  /** Le foto dell'ambiente sono state caricate e confermate dal commerciale (solo pratiche senza rilievo). */
+  fotoAmbiente?: boolean;
 };
 
 export type StatoPasso = "FATTO" | "ORA" | "IN_ATTESA";
@@ -53,6 +57,7 @@ const DEF: Def[] = [
   { chiave: "BENVENUTO", titolo: "Chiamata di benvenuto", chi: "Fatturazione (Giorgia)", parallelo: false },
   { chiave: "FATTURA", titolo: "Fattura di acconto", chi: "Fatturazione (Giorgia)", parallelo: false },
   { chiave: "INCASSO", titolo: "Incasso dell'acconto", chi: "Amministrazione (Debora)", parallelo: true },
+  { chiave: "FOTO", titolo: "Foto dell'ambiente", chi: "Commerciale", parallelo: false },
   { chiave: "RILIEVO_APP", titolo: "Appuntamento di rilievo", chi: "Centralino (Alessia)", parallelo: false },
   { chiave: "RILIEVO", titolo: "Rilievo eseguito", chi: "Tecnico", parallelo: false },
   { chiave: "MATERIALE", titolo: "Materiale e invio ordini", chi: "Ufficio ordini (Laura)", parallelo: false },
@@ -65,35 +70,39 @@ const DEF: Def[] = [
 
 export const CHIAVI_PASSI: ChiavePasso[] = DEF.map((d) => d.chiave);
 
+/** I passi di una pratica: con il rilievo (di serie) o, per Purafonte, con le foto dell'ambiente al posto di appuntamento e rilievo. */
+const defDi = (senzaRilievo?: boolean): Def[] => DEF.filter((x) => (senzaRilievo ? !["RILIEVO_APP", "RILIEVO"].includes(x.chiave) : x.chiave !== "FOTO"));
+
 /**
  * Stato di ogni passo. Un passo è fatto se lo dice il suo dato oppure se è già fatto un passo successivo (le pratiche avviate prima del
  * percorso non restano ferme su passi che non hanno mai avuto). Incasso e saldo sono in parallelo: non decidono il passo corrente.
  */
 export function passiPratica(d: DatiPassi): { passi: PassoPratica[]; corrente: ChiavePasso | null } {
   const raw: Record<ChiavePasso, boolean> = {
-    FATTURA: !!d.fatturaAccontoIl, PROGETTO: !!d.progettoCreatoIl, BENVENUTO: !!d.benvenutoIl, INCASSO: d.viaLibera,
+    FOTO: !!d.fotoAmbiente, FATTURA: !!d.fatturaAccontoIl, PROGETTO: !!d.progettoCreatoIl, BENVENUTO: !!d.benvenutoIl, INCASSO: d.viaLibera,
     RILIEVO_APP: d.rilievoFissato, RILIEVO: d.rilievoCaricato, MATERIALE: d.ordinato, ARRIVO: d.materialeCompleto, SALDO: d.saldoIncassato,
     POSA_APP: d.posaFissata, POSA: d.posaFinita, KIT: d.kitConsegnato,
   };
   if (d.daBConsole) { raw.PROGETTO = true; raw.BENVENUTO = true; raw.FATTURA = true; }
   if (d.inizioBC) {
     // tutti i passi della sequenza prima di quello di partenza sono fatti (un riordino dopo una posa parziale riapre poi materiale e arrivo)
-    const seq = DEF.filter((x) => !x.parallelo).map((x) => x.chiave);
+    const seq = defDi(d.senzaRilievo).filter((x) => !x.parallelo).map((x) => x.chiave);
     for (const k of seq.slice(0, Math.max(0, seq.indexOf(d.inizioBC)))) raw[k] = true;
   }
   if (d.interventoFinePosa && !d.posaFinita) raw.POSA_APP = true;
   if (d.riordino) { raw.MATERIALE = d.riordino.ordinato; raw.ARRIVO = false; raw.POSA_APP = false; }
-  const sequenza = DEF.filter((x) => !x.parallelo);
+  const def = defDi(d.senzaRilievo);
+  const sequenza = def.filter((x) => !x.parallelo);
   // fatto = dato proprio oppure un passo della sequenza più avanti è fatto
   const fatto = (c: ChiavePasso): boolean => {
     if (raw[c]) return true;
-    const def = DEF.find((x) => x.chiave === c)!;
-    if (def.parallelo) return false;
+    const questo = def.find((x) => x.chiave === c)!;
+    if (questo.parallelo) return false;
     const i = sequenza.findIndex((x) => x.chiave === c);
     return sequenza.slice(i + 1).some((x) => raw[x.chiave]);
   };
   const corrente = sequenza.find((x) => !fatto(x.chiave))?.chiave ?? null;
-  const passi = DEF.map((x): PassoPratica => {
+  const passi = def.map((x): PassoPratica => {
     const f = fatto(x.chiave);
     // incasso e saldo si possono fare in ogni momento (il saldo anche prima che arrivi il materiale, per portarsi avanti con i pagamenti)
     // 4 e 9 si evidenziano solo quando è il loro turno (Debora 23/11/2026): l'incasso dopo la fattura di acconto, il saldo con il materiale arrivato
@@ -111,6 +120,7 @@ function notaPasso(c: ChiavePasso, fatto: boolean, d: DatiPassi): string {
     case "BENVENUTO": return !d.progettoCreatoIl ? "Prima si crea il progetto." : "Chiama il cliente per dargli il benvenuto e annota com'è andata.";
     case "FATTURA": return !d.progettoCreatoIl ? "Prima si crea il progetto." : "Emetti la fattura di acconto, poi segnala che è fatta: l'apertura della pratica è completa.";
     case "INCASSO": return "Registra i pagamenti (acconto ed eventuali rate intermedie) e spunta «Manda il ringraziamento al cliente»: parte dalla casella della fatturazione. Con il 50% incassato (o il finanziamento approvato da Giorgia) il task si chiude da solo e parte il rilievo.";
+    case "FOTO": return !d.progettoCreatoIl ? "Prima si crea il progetto." : !d.viaLibera ? "Serve il 50% incassato (o il finanziamento approvato, o lo sblocco dell'amministratore): poi si caricano le foto." : "Il commerciale carica le foto dell'ambiente dove va il depuratore e conferma: l'ufficio ordini ordina il depuratore.";
     case "RILIEVO_APP": return !d.viaLibera ? "Serve il 50% incassato (o il finanziamento approvato, o lo sblocco dell'amministratore): poi si fissa il rilievo." : !d.progettoCreatoIl ? "Serve il progetto creato." : "Scegli rilevatore, giorno e ora.";
     case "RILIEVO": return "Il tecnico carica misure, PDF e foto del rilievo.";
     case "MATERIALE": return d.riordino ? "Posa parziale: aggiungi e ordina il materiale mancante, rotto o in garanzia." : "Controlla i prodotti, conferma il materiale e invia gli ordini ai fornitori (email dal CRM o caricati sul portale del fornitore).";

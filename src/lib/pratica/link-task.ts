@@ -3,6 +3,7 @@
 
 const AZIONI: Record<string, { passo: string; ancora: string; testo: string }> = {
   RILIEVO: { passo: "RILIEVO", ancora: "rilievo", testo: "📏 Carica il rilievo" },
+  FOTO_AMBIENTE: { passo: "FOTO", ancora: "foto-ambiente", testo: "📷 Foto dell'ambiente" },
   ORDINI: { passo: "MATERIALE", ancora: "evasione", testo: "📦 Materiale e ordini" },
 };
 

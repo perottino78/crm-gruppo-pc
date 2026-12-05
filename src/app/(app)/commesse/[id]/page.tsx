@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 import { Fragment } from "react";
 import Link from "next/link";
+import { eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 import { costiMaterialeCommesse } from "@/lib/ordini/server";
 import CaricaRilievo from "@/components/commesse/CaricaRilievo";
 import { verbaleDiPartenza } from "@/lib/rilievo/verbale";
@@ -22,7 +23,7 @@ import { soloAttivi } from "@/lib/utenti/stato";
 import { puoGestireOrdini, puoModuloRilievo, EMAIL_ORDINI } from "@/lib/ordini/server";
 import { creaOrdineDaRighe, impostaFornitoreRiga } from "@/app/ordini-actions";
 import FornitoreRiga from "@/components/commesse/FornitoreRiga";
-import { creaProgetto, confermaMaterialeProgetto, aggiungiCorrelato, salvaConsegnaPrevista, complementoDaListino, complementoDaListinoPerMisura, spostaRigheProgetto, taskDaRighe, eliminaRigheMateriale } from "@/app/commesse-actions";
+import { creaProgetto, confermaMaterialeProgetto, aggiungiCorrelato, salvaConsegnaPrevista, complementoDaListino, complementoDaListinoPerMisura, spostaRigheProgetto, taskDaRighe, eliminaRigheMateriale, confermaFotoAmbiente } from "@/app/commesse-actions";
 import BarraAzioniMateriale from "@/components/commesse/BarraAzioniMateriale";
 import FotoProgetto from "@/components/commesse/FotoProgetto";
 import { agganciaOffertaONE } from "@/app/commesse-actions";
@@ -252,6 +253,8 @@ export default async function CommessaPage({ params, searchParams }: { params: P
     statoCommessa = (await prisma.commessa.findUnique({ where: { id: c.id }, select: { stato: true } }))?.stato ?? c.stato;
   }
   const stato = STATI_COMMESSA[statoCommessa] ?? { label: statoCommessa, cls: "bg-neutral-200" };
+  // Purafonte non ha il rilievo: prima delle foto dell'ambiente lo stato dice «Foto da caricare» (Ugo 5/12/2026)
+  const statoMostrato = eMarchioPurafonte(c.brand.nome) && ["RILIEVO_DA_PROGRAMMARE", "RILIEVO_PROGRAMMATO"].includes(statoCommessa) ? { ...stato, label: "Foto ambiente da caricare" } : stato;
   const puoFinanziamento = gestoreIncassi || (!!utente && puo(utente, "fatturazione"));
   const rateIntermedie = await prisma.scadenza.findMany({ where: { commessaId: c.id, origine: { startsWith: "COMMESSA_RATA_" } }, include: { abbinamenti: { select: { importo: true } } }, orderBy: { origine: "asc" } });
   const percorsoProg = await percorsoDiCommessa(c.id);
@@ -265,6 +268,8 @@ export default async function CommessaPage({ params, searchParams }: { params: P
     : [];
   // percorso a passi: si vede solo il passo in corso (o uno già fatto che si rivede); i passi dopo non si aprono finché il corrente non è salvato
   const pp = await passiDiCommessa(c.id);
+  // Purafonte: prossimo cambio filtri del depuratore (solo per questo marchio)
+  const cambioFiltri = pp?.dati.senzaRilievo ? await prisma.cambioFiltri.findFirst({ where: { commessaId: c.id, stato: { in: ["IN_ATTESA", "FISSATO"] } }, orderBy: { scadenza: "asc" }, select: { numero: true, scadenza: true, stato: true } }) : null;
   // fatture di vendita della pratica: la causale dell'incasso («ACCONTO/SALDO FT n. …») e il numero della fattura di saldo si scrivono da soli
   const fattureVendita = await prisma.fatturaVendita.findMany({ where: { commessaId: c.id }, select: { numero: true, tipoDocumento: true, data: true } });
   const fattAcconto = fatturaPer("ACCONTO", fattureVendita);
@@ -360,7 +365,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         </h1>
         <span className="flex flex-wrap items-center gap-2">
           {puoVedereReportEconomico(utente) && <Link href={`/commesse/${c.id}/report`} className="btn-3d btn-3d-teal px-4 py-2 text-sm" title="Venduto, costi e margine di questo progetto">📊 Report economico</Link>}
-          <span className={`text-xs font-bold px-3 py-1 rounded ${stato.cls}`}>{stato.label}</span>
+          <span className={`text-xs font-bold px-3 py-1 rounded ${statoMostrato.cls}`}>{statoMostrato.label}</span>
         </span>
       </div>
       <div className="mb-3 -mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-700">
@@ -454,7 +459,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         ) : (
           <p className="mb-4 text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-4 py-2">🔗 Pratica da BConsole: per questo cliente non ci sono offerte di ONE con prodotti da inserire.</p>
         ))}
-      {percorsoProg && percorsoProg.fase !== "DA_CREARE" && mostra("RILIEVO_APP", "RILIEVO", "MATERIALE", "ARRIVO") && <PercorsoProgetto commessaId={c.id} percorso={percorsoProg} creaProgetto={creaProgetto} confermaMateriale={confermaMaterialeProgetto} ok={pok} avviso={pav} />}
+      {percorsoProg && percorsoProg.fase !== "DA_CREARE" && !pp?.dati.senzaRilievo && mostra("RILIEVO_APP", "RILIEVO", "MATERIALE", "ARRIVO") && <PercorsoProgetto commessaId={c.id} percorso={percorsoProg} creaProgetto={creaProgetto} confermaMateriale={confermaMaterialeProgetto} ok={pok} avviso={pav} />}
 
       {/* AVANZAMENTO DELLA PRATICA: flusso fra uffici + costi di manodopera per fase, in un solo riquadro */}
       {(() => {
@@ -758,6 +763,29 @@ export default async function CommessaPage({ params, searchParams }: { params: P
           </details>
         ) : (
           <p className="text-[11px] text-neutral-500 border-t border-neutral-200 pt-2">Le condizioni di acconto (50% o finanziamento) possono essere modificate solo dal responsabile.</p>
+        )}
+      </details>
+      )}
+
+      {/* FOTO DELL'AMBIENTE (Purafonte: al posto del rilievo misure) */}
+      {mostra("FOTO") && (
+      <details id="foto-ambiente" className="card-fase scroll-mt-4" style={{ "--fase": "#0891b2" } as React.CSSProperties} open={apre("FOTO")}>
+        <summary className="cursor-pointer list-none"><h2 className="mb-3">📷 Foto dell&apos;ambiente (Purafonte: niente rilievo misure)</h2></summary>
+        {fatto && <p className="text-sm text-green-900 bg-green-50 border border-green-200 rounded px-3 py-2 mb-3">✅ {fatto}</p>}
+        {avvisoRilievo && <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2 mb-3">{avvisoRilievo}</p>}
+        {c.fotoAmbienteIl ? (
+          <p className="text-sm text-green-900 bg-green-50 border border-green-200 rounded px-3 py-2 mb-3">✅ Foto confermate{c.fotoAmbienteDaNome ? ` da ${c.fotoAmbienteDaNome}` : ""} il {c.fotoAmbienteIl.toLocaleDateString("it-IT", { timeZone: "Europe/Rome" })}: l&apos;ufficio ordini può ordinare il depuratore.</p>
+        ) : !viaLibera ? (
+          <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-3">Le foto si caricano dopo l&apos;incasso dell&apos;acconto{finanz ? " (finanziamento approvato)" : ""}. {sbloccoRilievo}</p>
+        ) : (
+          <>
+            <p className="text-sm text-neutral-700 mb-2">Per Purafonte non serve il rilievo delle misure. Carica qui le foto del posto dove va il depuratore (cartella «Foto ambiente»), poi premi «Foto caricate»: l&apos;ufficio ordini ordina il depuratore venduto.</p>
+            <Documenti entita="COMMESSA" entitaId={c.id} titolo="Foto dell'ambiente" soloCartelle={["Foto ambiente"]} />
+            <form action={confermaFotoAmbiente} className="mt-3">
+              <input type="hidden" name="commessaId" value={c.id} />
+              <button className="btn-3d btn-3d-teal text-sm px-5 py-2">📷 Foto caricate: passa all&apos;ordine</button>
+            </form>
+          </>
         )}
       </details>
       )}
@@ -1287,6 +1315,16 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       {mostra("POSA", "KIT") && <KitCliente commessaId={c.id} stato={c.stato} commercialeId={c.preventivo.commercialeId} utente={utente} ok={kitOk} errore={kitErrore} />}
 
       {/* INTERVENTI DEL PROGETTO (Ugo 21/11/2026): fine posa, manutenzione, sopralluogo, secondo rilievo… con riordino del materiale e report */}
+      {pp?.dati.senzaRilievo && (
+        <div className="rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-950">
+          💧 <b>Cambio filtri Purafonte</b>:{" "}
+          {cambioFiltri
+            ? <>prossimo cambio (n.{cambioFiltri.numero}) entro il <b>{cambioFiltri.scadenza.toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric" })}</b>{cambioFiltri.stato === "FISSATO" ? " — già fissato in calendario" : " — il cliente riceve le email di promemoria"}.</>
+            : <>parte da solo a lavori finiti: il cliente riceve un&apos;email un mese prima di ogni scadenza annuale.</>}{" "}
+          <Link href="/assistenza/filtri" className="underline font-bold">Apri l&apos;elenco dei cambi filtri</Link>
+        </div>
+      )}
+
       <details id="interventi" className="card-fase scroll-mt-4" style={{ "--fase": "#dc2626" } as React.CSSProperties} open={!!intSel || (c.assistenze.some((a) => eAperto(a.stato)) && apre("POSA", "POSA_APP"))}>
         <summary className="cursor-pointer list-none"><h2 className="mb-1">🛠️ Interventi del progetto ({c.assistenze.filter((a) => eAperto(a.stato)).length} da fare · {c.assistenze.length} in tutto)</h2></summary>
         <p className="text-xs text-neutral-600 mb-3">Per finire una posa parziale, una manutenzione, un sopralluogo o un secondo rilievo. Se serve materiale l&apos;intervento passa prima dall&apos;ufficio ordini; poi si fissa chi va e il giorno (va nel suo calendario) e si chiude con il report.</p>
