@@ -23,7 +23,7 @@ import { soloAttivi } from "@/lib/utenti/stato";
 import { puoGestireOrdini, puoModuloRilievo, EMAIL_ORDINI } from "@/lib/ordini/server";
 import { creaOrdineDaRighe, impostaFornitoreRiga } from "@/app/ordini-actions";
 import FornitoreRiga from "@/components/commesse/FornitoreRiga";
-import { creaProgetto, confermaMaterialeProgetto, aggiungiCorrelato, salvaConsegnaPrevista, complementoDaListino, complementoDaListinoPerMisura, spostaRigheProgetto, taskDaRighe, eliminaRigheMateriale, confermaFotoAmbiente } from "@/app/commesse-actions";
+import { creaProgetto, confermaMaterialeProgetto, aggiungiCorrelato, salvaConsegnaPrevista, complementoDaListino, complementoDaListinoPerMisura, spostaRigheProgetto, taskDaRighe, eliminaRigheMateriale, confermaFotoAmbiente, cambiaMarchioCommessa } from "@/app/commesse-actions";
 import BarraAzioniMateriale from "@/components/commesse/BarraAzioniMateriale";
 import FotoProgetto from "@/components/commesse/FotoProgetto";
 import { agganciaOffertaONE } from "@/app/commesse-actions";
@@ -107,6 +107,7 @@ import { ordinaPassaggi } from "@/lib/pratica/ordina-passaggi";
 import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
 import { residuoScadenza } from "@/lib/amministrazione/server";
 import { puo } from "@/lib/permessi/catalogo";
+import SelectAutoInvio from "@/components/SelectAutoInvio";
 import { causaleIncasso, fatturaPer } from "@/lib/amministrazione/causale";
 
 const inp = "border border-neutral-300 rounded px-2 py-1.5 text-sm";
@@ -173,9 +174,10 @@ export default async function CommessaPage({ params, searchParams }: { params: P
     moduloDati = { modelli: modelli.map((m) => ({ id: m.id, nome: m.nome, html: m.html, fornitore: m.fornitore?.ragioneSociale ?? null, fornitoreId: m.fornitoreId })), legniPratica, salvate };
   }
   const consegna = statoConsegna(c.consegnaPrevista, c.stato);
-  const [tassonomia, progettiCliente] = await Promise.all([
+  const [tassonomia, progettiCliente, tuttiBrand] = await Promise.all([
     tassonomiaListino(c.brandId),
     prisma.commessa.findMany({ where: { clienteId: c.clienteId, id: { not: c.id }, stato: { notIn: ["CHIUSA", "ANNULLATA"] } }, include: { preventivo: { select: { oggetto: true } }, brand: { select: { nome: true } } }, orderBy: [{ anno: "desc" }, { numero: "desc" }] }),
+    prisma.brand.findMany({ select: { id: true, nome: true }, orderBy: { nome: "asc" } }),
   ]);
   const altriProgetti = progettiCliente.map((p) => ({ id: p.id, nome: `${numeroCommessa(p)} · ${p.brand.nome}${p.preventivo.oggetto ? ` · ${p.preventivo.oggetto}` : ""}`.slice(0, 70) }));
   // nel rilievo: il materiale già nella pratica, o (prima del rilievo) le righe dell'offerta del commerciale
@@ -409,7 +411,12 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       <div className="grid grid-cols-4 gap-3 mb-6">
         <div className="bg-white rounded-lg border border-neutral-200 p-3">
           <p className="text-xs text-neutral-600">Brand</p>
-          <p className="text-sm font-medium">{c.brand.nome}</p>
+          {puo(utente, "amministrazione") || puo(utente, "provvigioni") || puo(utente, "fatturazione") ? (
+            <form action={cambiaMarchioCommessa}>
+              <input type="hidden" name="id" value={c.id} />
+              <SelectAutoInvio key={c.brandId} name="brandId" defaultValue={c.brandId} opzioni={tuttiBrand.map((b) => ({ valore: b.id, etichetta: b.nome }))} className="text-sm font-medium border border-neutral-200 rounded px-1 py-0.5" titolo="Cambia il marchio della pratica" />
+            </form>
+          ) : <p className="text-sm font-medium">{c.brand.nome}</p>}
         </div>
         <div className="bg-white rounded-lg border border-neutral-200 p-3">
           <p className="text-xs text-neutral-600">Responsabile</p>

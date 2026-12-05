@@ -4,6 +4,7 @@ import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
 import { puo, puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { daOraRoma } from "@/lib/calendario/tempo";
+import { eTestoPurafonte } from "@/lib/purafonte/filtri";
 import { avviaCicloFiltri, dopoInterventoRisolto, eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 import { inviaInvito } from "@/lib/calendario/server";
 import { prisma } from "@/lib/prisma";
@@ -1445,7 +1446,8 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
   const { SIGLE_COMMERCIALI } = await import("@/lib/clienti/bconsole");
   const username = src.agente ? SIGLE_COMMERCIALI[src.agente.toUpperCase()] : undefined;
   const commerciale = (username && (await prisma.utente.findFirst({ where: { username } }))) || u;
-  const brand = (src.marchio && (await prisma.brand.findFirst({ where: { nome: { equals: src.marchio, mode: "insensitive" } } }))) || { id: cliente.brandId };
+  const nomeMarchio = eTestoPurafonte(src.riferimento) ? "Purafonte" : src.marchio;
+  const brand = (nomeMarchio && (await prisma.brand.findFirst({ where: { nome: { equals: nomeMarchio, mode: "insensitive" } } }))) || { id: cliente.brandId };
   const righe = src.righe;
   const imponibile = src.imponibile || righe.reduce((t, r) => t + (r.imponibile ?? 0), 0);
   const totale = src.totale || imponibile;
@@ -1842,6 +1844,23 @@ export async function duplicaComplementoRiga(rigaId: string, fd: FormData) { fd.
 export async function modificaComplementoRiga(rigaId: string, fd: FormData) { fd.set("rigaId", rigaId); return modificaComplemento(fd); }
 
 /** Consegna prevista del progetto (deadline): si scrive e si sposta dalla pratica; ogni cambio va nello storico. */
+/** Cambia il marchio di una pratica (es. importata da BConsole come P&C ma è Purafonte): anche l'offerta; si vede nello storico. */
+export async function cambiaMarchioCommessa(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(formData, "id"), brandId = str(formData, "brandId");
+  if (!id || !brandId) return;
+  if (!puo(u, "amministrazione") && !puo(u, "provvigioni") && !puoIncassiOFatturazione(u)) return;
+  const c = await prisma.commessa.findUnique({ where: { id }, select: { brandId: true, preventivoId: true, brand: { select: { nome: true } } } });
+  const nuovo = await prisma.brand.findUnique({ where: { id: brandId }, select: { id: true, nome: true } });
+  if (!c || !nuovo || c.brandId === nuovo.id) return;
+  await prisma.commessa.update({ where: { id }, data: { brandId: nuovo.id } });
+  await prisma.preventivo.update({ where: { id: c.preventivoId }, data: { brandId: nuovo.id } });
+  await log(id, `Marchio cambiato: ${c.brand.nome} → ${nuovo.nome} (${u.nome}).`);
+  revalidatePath(`/commesse/${id}`);
+  revalidatePath("/commesse");
+}
+
 export async function salvaConsegnaPrevista(formData: FormData) {
   const u = await getCurrentUser();
   if (!u) redirect("/login");
