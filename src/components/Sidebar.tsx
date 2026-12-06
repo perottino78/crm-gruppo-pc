@@ -26,6 +26,7 @@ const moduli: { href: string; label: string; icon: string; soloAmministrazione?:
   { href: "/magazzino", label: "Magazzino", icon: "🏬", soloOrdini: true },
   { href: "/lavori", label: "Lavori / squadre", icon: "🔧" },
   { href: "/assistenza", label: "Assistenza", icon: "🛟" },
+  { href: "/assistenza/filtri", label: "Cambio filtri Purafonte", icon: "💧" },
   { href: "/prodotti", label: "Prodotti & listini", icon: "📦" },
   { href: "/commerciali", label: "Team & performance", icon: "🏆" },
   { href: "/fatturazione", label: "Fatture e DDT", icon: "🧾" },

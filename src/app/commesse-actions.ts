@@ -3,7 +3,7 @@
 import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
 import { puo, puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
-import { daOraRoma } from "@/lib/calendario/tempo";
+import { daOraRoma, chiaveGiorno } from "@/lib/calendario/tempo";
 import { eTestoPurafonte } from "@/lib/purafonte/filtri";
 import { avviaCicloFiltri, dopoInterventoRisolto, eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 import { inviaInvito } from "@/lib/calendario/server";
@@ -1857,6 +1857,11 @@ export async function cambiaMarchioCommessa(formData: FormData) {
   await prisma.commessa.update({ where: { id }, data: { brandId: nuovo.id } });
   await prisma.preventivo.update({ where: { id: c.preventivoId }, data: { brandId: nuovo.id } });
   await log(id, `Marchio cambiato: ${c.brand.nome} → ${nuovo.nome} (${u.nome}).`);
+  // pratica diventata Purafonte a posa già chiusa: parte subito il giro dei filtri dalla data del fine lavori (Ugo 6/12/2026, pratica Giorgini)
+  if (eMarchioPurafonte(nuovo.nome)) {
+    const posa = await prisma.posa.findFirst({ where: { commessaId: id, stato: "COMPLETATA", completataIl: { not: null } }, orderBy: { completataIl: "desc" }, select: { completataIl: true } });
+    if (posa?.completataIl) await avviaCicloFiltri(id, { base: chiaveGiorno(posa.completataIl), utenteNome: u.nome });
+  }
   revalidatePath(`/commesse/${id}`);
   revalidatePath("/commesse");
 }
