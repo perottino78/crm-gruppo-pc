@@ -85,15 +85,15 @@ async function main() {
   e = await controllaCambioFiltri(roma("2027-11-05T07:00"));
   verifica(posta.length === 0, "prima delle 8 di Roma non parte nulla");
   e = await controllaCambioFiltri(roma("2027-11-05T10:00"));
-  verifica(e.mailCliente === 1 && mailA("mario@cliente.it").length === 1, "5 novembre: primo avviso al cliente", e);
+  verifica(e.mailCliente === 1 && e.avvisiUfficio === 1 && mailA("mario@cliente.it").length === 1, "5 novembre: primo avviso al cliente e, insieme, a ufficio ordini e amministrazione", e);
   const m1 = mailA("mario@cliente.it")[0]?.t ?? "";
   verifica(/Gentile Mario Rossi/.test(m1) && /tra circa un mese/.test(m1) && /5 dicembre 2027/.test(m1) && /011 016 3002/.test(m1) && /^From: .*info@purafonte\.com/m.test(mailA("mario@cliente.it")[0]?.t ?? "") && /Purafonte/.test(m1), "testo: cliente, un mese, data e numero ufficio", m1.slice(0, 400));
   await controllaCambioFiltri(roma("2027-11-05T11:00"));
   verifica(mailA("mario@cliente.it").length === 1, "lo stesso giorno non si manda due volte");
   await controllaCambioFiltri(roma("2027-11-19T10:00"));
-  verifica(mailA("mario@cliente.it").length === 1 && (await prisma.taskPratica.count()) === 0, "il 19 novembre niente");
+  verifica(mailA("mario@cliente.it").length === 1 && (await prisma.taskPratica.count()) === 2, "il 19 novembre niente di nuovo");
   e = await controllaCambioFiltri(roma("2027-11-20T10:00"));
-  verifica(e.mailCliente === 1 && e.avvisiUfficio === 1 && mailA("mario@cliente.it").length === 2, "20 novembre: secondo avviso al cliente", e);
+  verifica(e.mailCliente === 1 && e.avvisiUfficio === 0 && mailA("mario@cliente.it").length === 2, "20 novembre: secondo avviso al cliente (l'ufficio è già stato avvisato)", e);
   verifica(/15 giorni/.test(mailA("mario@cliente.it")[1]?.t ?? ""), "il secondo parla di 15 giorni");
   const tasks = await prisma.taskPratica.findMany({ where: { commessaId: rossi.id } });
   verifica(tasks.length === 2 && tasks.some((t) => t.ufficio === "ORDINI" && t.assegnatoNome === "Laura Pinto") && tasks.some((t) => t.ufficio === "AMMINISTRAZIONE" && t.assegnatoNome === "Debora Rossi"), "task a Laura (ordini) e a Debora (amministrazione)", tasks.map((t) => [t.ufficio, t.assegnatoNome]));

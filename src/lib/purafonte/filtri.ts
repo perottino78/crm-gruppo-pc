@@ -1,7 +1,7 @@
 // Cambio filtri periodico dei depuratori Purafonte (richiesta di Ugo, 5/12/2026). Modulo puro: date e testi, nessun database.
 //
 // Ogni anno (di serie 12 mesi dalla fine posa o dall'ultimo cambio) il cliente riceve tre email: UN MESE prima della scadenza, 15 GIORNI prima
-// e il giorno della scadenza. 15 giorni prima ne sono avvisati anche l'ufficio ordini (Laura) e l'amministrazione, che chiamano il cliente,
+// e il giorno della scadenza. UN MESE prima, lo stesso giorno della prima email al cliente, ne sono avvisati anche l'ufficio ordini (Laura) e l'amministrazione, che chiamano il cliente,
 // fissano il cambio e lo mettono nel calendario. Le date sono «chiavi giorno» di Roma («AAAA-MM-GG»).
 
 import { aggiungiGiorni } from "@/lib/calendario/tempo";
@@ -9,7 +9,8 @@ import { aggiungiGiorni } from "@/lib/calendario/tempo";
 export const MESI_CAMBIO_FILTRI = 12;
 /** Le email partono da quest'ora di Roma in poi (mai di notte). */
 export const ORA_INIZIO_AVVISI = 8;
-export const GIORNI_AVVISO_UFFICIO = 15;
+/** L'ufficio è avvisato un mese prima (come il cliente): da qui in poi il cambio è «da fissare». */
+export const GIORNI_AVVISO_UFFICIO = 30;
 /** Contatti di Purafonte (Ugo 5/12/2026): gli avvisi del cambio filtri partono da info@ e portano questi numeri. */
 export const CONTATTI_PURAFONTE = {
   telefono: "011 016 3002",
@@ -42,13 +43,13 @@ export function giorniAlla(scadenza: string, oggi: string): number {
 
 export type CalendarioAvvisi = { cliente1: string; cliente2: string; cliente3: string; ufficio: string };
 
-/** I giorni in cui scattano gli avvisi: cliente a −1 mese, −15 giorni e alla scadenza; ufficio a −15 giorni. */
+/** I giorni in cui scattano gli avvisi: cliente a −1 mese, −15 giorni e alla scadenza; ufficio a −1 mese (insieme alla prima email al cliente). */
 export function calendarioAvvisi(scadenza: string): CalendarioAvvisi {
   return {
     cliente1: piuMesi(scadenza, -1),
     cliente2: aggiungiGiorni(scadenza, -15),
     cliente3: scadenza,
-    ufficio: aggiungiGiorni(scadenza, -GIORNI_AVVISO_UFFICIO),
+    ufficio: piuMesi(scadenza, -1),
   };
 }
 
@@ -101,7 +102,7 @@ export function testoUfficioFiltri(d: DatiAvvisoUfficio): { titolo: string; test
   const contatti = [d.telefono ? `tel. ${d.telefono}` : "telefono mancante", d.email ? d.email : "email mancante"].join(" · ");
   return {
     titolo: `${TITOLO_TASK_FILTRI}: chiamare ${d.cliente} entro il ${dataLunga(d.scadenza)}`,
-    testo: `Pratica ${d.pratica} · ${d.cliente}: tra ${GIORNI_AVVISO_UFFICIO} giorni (${dataLunga(d.scadenza)}) scade il cambio filtri del depuratore Purafonte.\nContatti: ${contatti}.\nChiamare il cliente, fissare il giorno del cambio e metterlo nel calendario dalla pagina «Cambio filtri Purafonte» (Assistenza): ${d.link}`,
+    testo: `Pratica ${d.pratica} · ${d.cliente}: tra un mese (${dataLunga(d.scadenza)}) scade il cambio filtri del depuratore Purafonte.\nContatti: ${contatti}.\nChiamare il cliente, fissare il giorno del cambio e metterlo nel calendario dalla pagina «Cambio filtri Purafonte» (Assistenza): ${d.link}`,
   };
 }
 
