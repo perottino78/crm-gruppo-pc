@@ -15,7 +15,7 @@ async function eseguiTutto() {
   // il punto della settimana sugli obiettivi dei commerciali (una volta a settimana, dal lunedì)
   const obiettivi = await inviaEmailObiettivi().catch((e) => ({ errore: String(e).slice(0, 200) }));
   const esiti = await inviaPromemoriaEsiti().catch((e) => ({ errore: String(e).slice(0, 200) }));
-  // cambio filtri Purafonte: avvisi al cliente (1 mese, 15 giorni, scadenza) e a ufficio ordini + amministrazione (15 giorni prima)
+  // cambio filtri Purafonte: avvisi al cliente (1 mese, 15 giorni, scadenza) e a ufficio ordini + amministrazione (1 mese prima)
   const filtri = await import("@/lib/purafonte/filtri-server").then((m) => m.controllaCambioFiltri()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   const nextcloud = await import("@/lib/calendario/nextcloud").then((m) => m.sincronizzaNextcloud()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   const google = await import("@/lib/calendario/google").then((m) => m.sincronizzaGoogle()).catch((e) => ({ errore: String(e).slice(0, 200) }));

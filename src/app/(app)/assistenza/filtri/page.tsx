@@ -38,7 +38,7 @@ export default async function FiltriPage({ searchParams }: { searchParams: Promi
   return (
     <div className="max-w-5xl">
       <h1 className="text-2xl font-bold text-neutral-900 mb-1">💧 Cambio filtri Purafonte</h1>
-      <p className="text-xs text-neutral-600 mb-3">Ogni depuratore Purafonte ha i filtri da cambiare una volta all&apos;anno. Il cliente riceve un&apos;email un mese prima, poi 15 giorni prima e il giorno della scadenza; 15 giorni prima l&apos;avviso arriva anche a ufficio ordini e amministrazione, che chiamano il cliente e fissano il cambio (va nel calendario).</p>
+      <p className="text-xs text-neutral-600 mb-3">Ogni depuratore Purafonte ha i filtri da cambiare una volta all&apos;anno. Il cliente riceve un&apos;email un mese prima, poi 15 giorni prima e il giorno della scadenza; un mese prima, insieme alla prima email, l&apos;avviso arriva anche a ufficio ordini e amministrazione, che chiamano il cliente e fissano il cambio (va nel calendario).</p>
       <div className="flex gap-3 mb-4 text-xs">
         <Link href="/assistenza" className="underline text-blue-800">← Interventi e assistenza</Link>
         <Link href={tutti === "1" ? "/assistenza/filtri" : "/assistenza/filtri?tutti=1"} className="underline text-blue-800">{tutti === "1" ? "solo quelli da fare" : "mostra anche i già fatti"}</Link>

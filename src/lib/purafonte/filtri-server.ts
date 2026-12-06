@@ -119,7 +119,7 @@ export type EsitoControlloFiltri = { cicliControllati: number; mailCliente: numb
 
 /**
  * Controllo periodico (ogni 5 minuti dal cron, ma lavora solo dalle 8 di Roma): per ogni cambio da fare manda l'avviso al cliente del giorno
- * (un mese prima, 15 giorni prima, alla scadenza) e, a 15 giorni, avvisa ufficio ordini e amministrazione. Ogni avviso parte una volta sola.
+ * (un mese prima, 15 giorni prima, alla scadenza) e, a un mese, avvisa anche ufficio ordini e amministrazione. Ogni avviso parte una volta sola.
  */
 export async function controllaCambioFiltri(adesso = new Date()): Promise<EsitoControlloFiltri> {
   const esito: EsitoControlloFiltri = { cicliControllati: 0, mailCliente: 0, avvisiUfficio: 0, saltati: 0 };

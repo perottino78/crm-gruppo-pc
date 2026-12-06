@@ -14,17 +14,17 @@ test("mesi: il 31 gennaio più un mese è fine febbraio, un anno dopo è lo stes
   assert.equal(scadenzaFiltri("2026-12-05", 6), "2027-06-05");
 });
 
-test("calendario degli avvisi: cliente a un mese, 15 giorni e scadenza; ufficio a 15 giorni", () => {
-  assert.deepEqual(calendarioAvvisi("2027-12-05"), { cliente1: "2027-11-05", cliente2: "2027-11-20", cliente3: "2027-12-05", ufficio: "2027-11-20" });
-  assert.deepEqual(calendarioAvvisi("2027-03-10"), { cliente1: "2027-02-10", cliente2: "2027-02-23", cliente3: "2027-03-10", ufficio: "2027-02-23" });
+test("calendario degli avvisi: cliente a un mese, 15 giorni e scadenza; ufficio a un mese (con la prima email)", () => {
+  assert.deepEqual(calendarioAvvisi("2027-12-05"), { cliente1: "2027-11-05", cliente2: "2027-11-20", cliente3: "2027-12-05", ufficio: "2027-11-05" });
+  assert.deepEqual(calendarioAvvisi("2027-03-10"), { cliente1: "2027-02-10", cliente2: "2027-02-23", cliente3: "2027-03-10", ufficio: "2027-02-10" });
 });
 
 test("giorno per giorno: prima niente, poi un avviso alla volta", () => {
   const s = "2027-12-05";
   assert.deepEqual(avvisiDovuti(s, "2027-11-04", niente), { cliente: null, saltati: [], ufficio: false });
-  assert.deepEqual(avvisiDovuti(s, "2027-11-05", niente), { cliente: 1, saltati: [], ufficio: false });
-  assert.deepEqual(avvisiDovuti(s, "2027-11-19", { ...niente, cliente1: true }), { cliente: null, saltati: [], ufficio: false });
-  assert.deepEqual(avvisiDovuti(s, "2027-11-20", { ...niente, cliente1: true }), { cliente: 2, saltati: [], ufficio: true });
+  assert.deepEqual(avvisiDovuti(s, "2027-11-05", niente), { cliente: 1, saltati: [], ufficio: true });
+  assert.deepEqual(avvisiDovuti(s, "2027-11-19", { ...niente, cliente1: true, ufficio: true }), { cliente: null, saltati: [], ufficio: false });
+  assert.deepEqual(avvisiDovuti(s, "2027-11-20", { ...niente, cliente1: true, ufficio: true }), { cliente: 2, saltati: [], ufficio: false });
   assert.deepEqual(avvisiDovuti(s, "2027-11-21", { cliente1: true, cliente2: true, cliente3: false, ufficio: true }), { cliente: null, saltati: [], ufficio: false });
   assert.deepEqual(avvisiDovuti(s, "2027-12-05", { cliente1: true, cliente2: true, cliente3: false, ufficio: true }), { cliente: 3, saltati: [], ufficio: false });
   assert.deepEqual(avvisiDovuti(s, "2027-12-06", { cliente1: true, cliente2: true, cliente3: true, ufficio: true }), { cliente: null, saltati: [], ufficio: false });
