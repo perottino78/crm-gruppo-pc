@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { scopePreventivoWhere, scopeLeadWhere } from "@/lib/scope";
 import { FASI_APERTE } from "@/lib/automazioni/percorsi";
 import { destinatarioAssistenza, gestisceSegnalazioni } from "@/lib/segnalazioni/server";
-import { visibilitaDi } from "@/lib/permessi/catalogo";
+import { visibilitaDi, puo } from "@/lib/permessi/catalogo";
 import { progettiDi } from "@/lib/progetti/server";
 import { riepilogoProgetti } from "@/lib/progetti/miei";
 
@@ -56,6 +56,11 @@ export default async function DashboardPage({
 
   // «I miei progetti» per chi vede solo i suoi clienti (il commerciale): pratiche in corso e consegne a rischio
   const progetti = utente && visibilitaDi(utente) === "PROPRI" ? riepilogoProgetti(await progettiDi(utente), new Date()) : null;
+
+  // cambio filtri Purafonte: scaduti o in scadenza entro 45 giorni (per assistenza e ufficio ordini)
+  const filtriInScadenza = utente && (puo(utente, "assistenza") || puo(utente, "ordini"))
+    ? await prisma.cambioFiltri.count({ where: { stato: { in: ["IN_ATTESA", "FISSATO"] }, scadenza: { lt: inizioGiorno(aggiungiGiorni(chiaveGiorno(new Date()), 45)) } } })
+    : 0;
 
   const taskAperti = await prisma.taskPratica.count({
     where: { stato: { notIn: ["COMPLETATO", "ESEGUITO", "ANNULLATO"] }, ...(utente?.ufficio ? { ufficio: utente.ufficio } : {}) },
@@ -106,6 +111,13 @@ export default async function DashboardPage({
         <a href="/lead" className="flex items-center justify-between bg-white rounded-lg border border-neutral-200 border-l-4 border-l-purple-600 p-4 shadow-sm mb-4 hover:border-neutral-400">
           <span className="text-sm font-extrabold text-neutral-900">📞 Chiamate con commerciale da fare ed esitare</span>
           <span className="text-2xl font-extrabold text-purple-700">{chiamateDaFare}</span>
+        </a>
+      )}
+
+      {filtriInScadenza > 0 && (
+        <a href="/assistenza/filtri" className="flex items-center justify-between bg-white rounded-lg border border-neutral-200 border-l-4 border-l-cyan-600 p-4 shadow-sm mb-4 hover:border-neutral-400">
+          <span className="text-sm font-extrabold text-neutral-900">💧 Cambio filtri Purafonte: scaduti o in scadenza entro 45 giorni</span>
+          <span className="text-2xl font-extrabold text-cyan-700">{filtriInScadenza}</span>
         </a>
       )}
 

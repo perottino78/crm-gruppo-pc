@@ -7,6 +7,7 @@ import { assicuraVeranda, assicuraNomePanarea } from "@/lib/listini/veranda-serv
 import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
 import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
 import { assicuraCelini } from "@/lib/listini/celini-server";
+import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { tassonomiaListino } from "@/lib/listini/tassonomia";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   if (!brandId) return NextResponse.json({ albero: [] });
   await assicuraCoprifili();
   await assicuraVeranda();
-  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini()]);
+  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraPurafonte()]);
   await assicuraNomePanarea();
   const t = await tassonomiaListino(brandId);
   const voci = (l: { value: string; label: string; disabilitato?: string; assiZenith?: { categoria: Asse; modello: Asse }; assiIsomax?: { modello: Asse; apertura: Asse } }[]): VoceLeggera[] =>

@@ -34,7 +34,7 @@ const smtp = net.createServer((s) => {
 import { prisma } from "../../src/lib/prisma";
 import { avviaCicloFiltri, controllaCambioFiltri, completaCambioFiltri, dopoInterventoRisolto, fissaCambioFiltri } from "../../src/lib/purafonte/filtri-server";
 import { fissaCambioFiltriAction, cambioFiltriFatto, aggiungiCicloFiltriAction, annullaCambioFiltri } from "../../src/app/filtri-actions";
-import { completaPosa, confermaFotoAmbiente } from "../../src/app/commesse-actions";
+import { completaPosa, confermaFotoAmbiente, cambiaMarchioCommessa } from "../../src/app/commesse-actions";
 import { avviaRilievoSePronto } from "../../src/app/flusso-actions";
 import { chiaveGiorno } from "../../src/lib/calendario/tempo";
 
@@ -188,6 +188,16 @@ async function main() {
   await prisma.documento.create({ data: { entita: "COMMESSA", entitaId: pcx.id, cartella: "Foto ambiente", nome: "x.jpg", mime: "image/jpeg", dimensione: 1, contenuto: Buffer.from("x") } });
   r8 = await redirectA(confermaFotoAmbiente(modulo({ commessaId: pcx.id })));
   verifica(r8?.includes("avvisoRilievo") && !(await prisma.commessa.findUnique({ where: { id: pcx.id } }))?.fotoAmbienteIl, "per P&C il pulsante foto è rifiutato", r8);
+
+  // 9. pratica importata come P&C con posa già chiusa: cambiando il marchio in Purafonte parte da sola la scadenza dei filtri
+  const gio = await pratica(pc.id, "Stefano Giorgini", "giorgini@cliente.it", "LAVORI_ESEGUITI");
+  const fine = new Date(Date.now() - 3 * 86400000);
+  await prisma.posa.create({ data: { commessaId: gio.id, dataInizio: fine, stato: "COMPLETATA", completataIl: fine } as never });
+  await cambiaMarchioCommessa(modulo({ id: gio.id, brandId: pura.id }));
+  const dopoMarchio = await prisma.commessa.findUnique({ where: { id: gio.id }, include: { brand: true, cambiFiltri: true } });
+  verifica(dopoMarchio?.brand.nome === "Purafonte" && dopoMarchio.cambiFiltri.length === 1 && chiaveGiorno(dopoMarchio.cambiFiltri[0].dataBase) === chiaveGiorno(fine), "cambiando il marchio in Purafonte a posa chiusa parte il giro dei filtri dalla data del fine lavori", dopoMarchio?.cambiFiltri);
+  await cambiaMarchioCommessa(modulo({ id: gio.id, brandId: pura.id }));
+  verifica((await prisma.cambioFiltri.count({ where: { commessaId: gio.id } })) === 1, "ripetendo il cambio non si crea un secondo giro");
 
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }

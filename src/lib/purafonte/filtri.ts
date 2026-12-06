@@ -113,3 +113,6 @@ export function urgenzaFiltri(scadenza: string, oggi: string): "SCADUTO" | "DA_F
   if (g <= 45) return "IN_ARRIVO";
   return "LONTANO";
 }
+
+/** Pratiche importate da BConsole come P&C ma che in realtà sono Purafonte (Ugo 5/12/2026, pratica Giorgini): lo dice il testo del lavoro. */
+export const eTestoPurafonte = (testo?: string | null) => /depurator|addolcitor|purafonte|osmosi|acqua potabile/i.test(testo ?? "");

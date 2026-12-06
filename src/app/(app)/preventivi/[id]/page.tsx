@@ -21,6 +21,7 @@ import { assicuraVeranda, assicuraNomePanarea } from "@/lib/listini/veranda-serv
 import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
 import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
 import { assicuraCelini } from "@/lib/listini/celini-server";
+import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { listiniEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { assicuraOptionalSerramenti } from "@/lib/listini/allinea-optional";
 import { assicuraColoriCompsfusi } from "@/lib/listini/compsfusi-server";
@@ -142,7 +143,7 @@ export default async function PreventivoPage({
   await assicuraOptionalSerramenti();
   await assicuraCoprifili();
   await assicuraVeranda();
-  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini()]);
+  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraPurafonte()]);
   await assicuraNomePanarea();
   await assicuraColoriCompsfusi();
   const [optionaliDisponibili, prodottiTrovati, tassonomia] = await Promise.all([

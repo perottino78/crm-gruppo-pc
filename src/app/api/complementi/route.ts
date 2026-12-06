@@ -1,6 +1,7 @@
 // Ricerca dei complementi da aggiungere al rilievo: articoli dell'anagrafica e prodotti dei listini (con i colori).
 // Solo per chi è collegato. Risponde con al massimo 25 risultati.
 import { visibilitaArticoliWhere } from "@/lib/articoli/server";
+import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -51,7 +52,12 @@ export async function GET(req: NextRequest) {
   });
 
   // prodotti dei listini: si cerca sul nome leggibile del modello (come nell'offerta), sul gruppo e sul codice tipologia
-  const modelli = await prisma.modelloProdotto.findMany({ select: { brandId: true, tipologia: true, gruppo: true, famiglia: true, fornitoreId: true } });
+  // Purafonte ha il suo listino (depuratori d'acqua): nella pratica di un marchio si cerca nel suo listino e Purafonte non si mescola con gli altri (Ugo 6/12/2026)
+  await assicuraPurafonte();
+  const brandPratica = req.nextUrl.searchParams.get("brandId");
+  const purafonte = await prisma.brand.findFirst({ where: { nome: { equals: "Purafonte", mode: "insensitive" } }, select: { id: true } });
+  const modelli = (await prisma.modelloProdotto.findMany({ select: { brandId: true, tipologia: true, gruppo: true, famiglia: true, fornitoreId: true } }))
+    .filter((m) => !purafonte || (brandPratica === purafonte.id ? m.brandId === purafonte.id : m.brandId !== purafonte.id));
   const trovati = modelli
     .map((m) => ({ ...m, label: labelBreveTipologia(m.tipologia) || m.tipologia }))
     .filter((m) => !/PLACEHOLDER/.test(m.tipologia) && corrisponde(`${m.label} ${m.gruppo ?? ""} ${m.famiglia ?? ""} ${m.tipologia.replace(/_/g, " ")}`, q))

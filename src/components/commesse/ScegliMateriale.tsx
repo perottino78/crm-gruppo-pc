@@ -51,12 +51,12 @@ export default function ScegliMateriale({ fornitori, onAggiungi, brandId, onSosp
     const t = setTimeout(async () => {
       setCerca(true);
       try {
-        const r = await fetch(`/api/complementi?q=${encodeURIComponent(q)}`);
+        const r = await fetch(`/api/complementi?q=${encodeURIComponent(q)}${brandId ? `&brandId=${encodeURIComponent(brandId)}` : ""}`);
         setRisultati(r.ok ? (await r.json()).risultati : []);
       } finally { setCerca(false); }
     }, 300);
     return () => clearTimeout(t);
-  }, [q, scelto]);
+  }, [q, scelto, brandId]);
 
   function scegli(r: RisultatoComplemento) {
     setScelto(r); setFornitoreId(r.fornitoreId ?? ""); setRisultati([]); setErrore(null);
