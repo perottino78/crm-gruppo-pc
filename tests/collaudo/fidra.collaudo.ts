@@ -29,7 +29,7 @@ async function main() {
   const r2 = await (await seed.POST(req("POST"))).json();
   verifica(r2.prodottiCreati === 0 && r2.prodottiAggiornati === 0 && r2.optCreati === 0, "rilancio senza doppioni", r2);
   const m = await prisma.modelloProdotto.findFirst({ where: { tipologia: "FIDRA_F1A" } });
-  verifica(m?.gruppo === "SERRAMENTI" && m.immagineUrl === "/immagini/fidra/f1a.png", "modello nei Serramenti con il disegno", m);
+  verifica(m?.gruppo === "SERRAMENTI" && m.immagineUrl === "/immagini/serramenti/f1a.webp", "modello nei Serramenti con il disegno", m);
 
   console.log("2. Offerta");
   const c = await prisma.cliente.create({ data: { nome: "Rossi", brandId: b.id } });

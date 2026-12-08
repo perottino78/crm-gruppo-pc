@@ -45,7 +45,7 @@ async function esegui(prova: boolean) {
     for (const [tipologia, t] of Object.entries(TIPOLOGIE_PLASMA30)) {
       const dati = {
         descrizioneTecnica: `Serramento in PVC PLASMA 30${t.triplo ? " con triplo vetro" : ""}: telaio e anta 74 mm, 6 camere nel telaio e 5 nell'anta, 3 guarnizioni, Uf 1,0 W/m²K, acqua 9A, vento C4, aria classe 4, Rw 34-42 dB. ${t.descrizione}. Prezzo di listino, bianco massa compreso (avorio +5%, pellicole standard +15% un lato / +20% due lati).`,
-        famiglia: "INDOOR", gruppo: "SERRAMENTI", immagineUrl: `/immagini/fidra/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
+        famiglia: "INDOOR", gruppo: "SERRAMENTI", immagineUrl: `/immagini/serramenti/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
       };
       await prisma.modelloProdotto.upsert({ where: { brandId_tipologia: { brandId: brand.id, tipologia } }, create: { brandId: brand.id, tipologia, ...dati }, update: dati });
     }

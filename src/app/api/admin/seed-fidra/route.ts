@@ -43,7 +43,7 @@ async function esegui(prova: boolean) {
     for (const [tipologia, t] of Object.entries(TIPOLOGIE_FIDRA)) {
       const dati = {
         descrizioneTecnica: `Serramento FIDRA 1.2 in alluminio con cuore in PVC riciclato (Uw ≈ 1,3 W/m²K, vetro 28/29 mm basso emissivo con Argon, chiusura multipunto antieffrazione). ${t.descrizione}. Prezzo al cliente finale, colori standard compresi.`,
-        famiglia: "INDOOR", gruppo: "SERRAMENTI", immagineUrl: `/immagini/fidra/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
+        famiglia: "INDOOR", gruppo: "SERRAMENTI", immagineUrl: `/immagini/serramenti/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
       };
       await prisma.modelloProdotto.upsert({ where: { brandId_tipologia: { brandId: brand.id, tipologia } }, create: { brandId: brand.id, tipologia, ...dati }, update: dati });
     }

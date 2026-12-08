@@ -1734,7 +1734,7 @@ export default function SelettoreProdotto({
         className={`group text-left rounded-xl border overflow-hidden bg-white transition ${t.disabilitato ? "opacity-50 cursor-not-allowed" : "hover:shadow-md hover:border-neutral-400"} ${sel ? "ring-2 ring-blue-500" : "border-neutral-200"}`}
       >
         <div className="h-24 bg-neutral-50 flex items-center justify-center overflow-hidden">
-          {t.immagine ? <img src={t.immagine} alt="" className="h-full w-full object-cover group-hover:scale-105 transition" /> : <span className="text-3xl text-neutral-300">🧩</span>}
+          {t.immagine ? <img src={t.immagine} alt="" className={`h-full w-full ${t.immagine.startsWith("/immagini/serramenti/") ? "object-contain p-2" : "object-cover"} group-hover:scale-105 transition`} /> : <span className="text-3xl text-neutral-300">🧩</span>}
         </div>
         <p className="px-2.5 py-2 text-xs font-semibold text-neutral-800 leading-snug">{t.label}{t.disabilitato ? " · in arrivo" : ""}</p>
       </button>
@@ -1877,14 +1877,17 @@ export default function SelettoreProdotto({
 
   // ===== Finestra «negozio» (richiesta di Rocco) =====
   const nomeFamiglia = (n: string) => (n === "INDOOR" ? "🏠 Indoor" : n === "OUTDOOR" ? "🌤️ Outdoor" : n === "SERVIZI" ? "🧾 Servizi e pratiche" : n);
-  const primaFoto = (g: GruppoNodo) =>
-    [...g.tipologie, ...(g.sottogruppi ?? []).flatMap((sg) => sg.tipologie)].find((t) => t.immagine)?.immagine;
+  // copertina di una tessera: per i serramenti il disegno della finestra a 1 anta (poi portafinestra), altrimenti la prima immagine
+  const copertina = (tipologie: NodoTipologia[]) =>
+    (["f1a", "pf1a", "f2a"].map((a) => tipologie.find((t) => t.immagine === `/immagini/serramenti/${a}.webp`)).find(Boolean) ?? tipologie.find((t) => t.immagine))?.immagine;
+  const primaFoto = (g: GruppoNodo) => copertina([...g.tipologie, ...(g.sottogruppi ?? []).flatMap((sg) => sg.tipologie)]);
+  const classeFoto = (foto: string) => (foto.startsWith("/immagini/serramenti/") ? "object-contain p-2" : "object-cover");
   const quanti = (g: GruppoNodo) => (g.sottogruppi ? g.sottogruppi.reduce((t, sg) => t + sg.tipologie.length, 0) : g.tipologie.length);
   function tessera(chiave: string, titolo: string, sotto: string | null, foto: string | undefined, onClick: () => void, grande = false) {
     return (
       <button key={chiave} type="button" onClick={onClick} className="group text-left rounded-xl border border-neutral-200 overflow-hidden bg-white hover:shadow-md hover:border-neutral-400 transition">
         <div className={`${grande ? "h-36" : "h-24"} bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center overflow-hidden`}>
-          {foto ? <img src={foto} alt="" className="h-full w-full object-cover group-hover:scale-105 transition" /> : <span className={`${grande ? "text-5xl" : "text-3xl"} text-neutral-300`}>{grande ? titolo.slice(0, 2) : "📦"}</span>}
+          {foto ? <img src={foto} alt="" className={`h-full w-full ${classeFoto(foto)} group-hover:scale-105 transition`} /> : <span className={`${grande ? "text-5xl" : "text-3xl"} text-neutral-300`}>{grande ? titolo.slice(0, 2) : "📦"}</span>}
         </div>
         <div className="px-3 py-2">
           <p className={`${grande ? "text-lg" : "text-sm"} font-bold text-neutral-900 leading-snug`}>{titolo}</p>
@@ -1980,7 +1983,7 @@ export default function SelettoreProdotto({
         <>
           {briciole}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-3">
-            {g.sottogruppi.map((x) => tessera(x.nome, x.nome, `${x.tipologie.length} prodotti`, x.tipologie.find((t) => t.immagine)?.immagine, () => setSottogruppoAperto(`${g.nome}|${x.nome}`)))}
+            {g.sottogruppi.map((x) => tessera(x.nome, x.nome, `${x.tipologie.length} prodotti`, copertina(x.tipologie), () => setSottogruppoAperto(`${g.nome}|${x.nome}`)))}
             {tesseraRicambi}
           </div>
           {ricambi(f.nome, g.nome)}
