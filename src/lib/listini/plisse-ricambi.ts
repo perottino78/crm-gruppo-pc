@@ -1,27 +1,27 @@
-// Cambio rete e accessori della zanzariera plissettata (Ugo 8/12/2026, PDF «CAMBIO RETE ED ACCESSORI»): ogni voce è un ARTICOLO a sé,
-// così si può inserire da sola nell'offerta e nelle riparazioni. Prezzi già al cliente; il PDF dice «aggiungere € 30 per la manutenzione»:
-// la postilla sta nelle note interne (non nel testo che vede il cliente) e c'è la voce «Costo intervento» da aggiungere a parte.
+// Cambio rete e accessori della zanzariera plissettata (Ugo 8/12/2026, PDF «CAMBIO RETE ED ACCESSORI»).
+// Il KIT RETE è un prodotto a misure come le altre zanzariere (si scrivono larghezza e altezza in cm, il prezzo è quello della fascia
+// che le copre: tipologia `PLISSE_CAMBIORETE`, tendina «Cambio rete (kit)»), con i suoi optional (colorata +10%, bilaterale +3%, taglio a misura +12,50).
+// Gli accessori, i profili e gli sfusi sono ARTICOLI a sé, da inserire da soli nell'offerta e nelle riparazioni.
+// Prezzi già al cliente; il PDF dice «aggiungere la manutenzione»: Ugo (8/12/2026) fissa il «Costo intervento» a 80 €, modificabile,
+// da aggiungere a parte (la postilla sta nelle note interne, non nel testo che vede il cliente).
 // Dati puri, senza database. Per aggiungerne altri: nuova voce + alza VERSIONE_PLISSE_RICAMBI.
 
 export const VERSIONE_PLISSE_RICAMBI = "2026-12-08";
 /** Posizione nel listino delle offerte: INDOOR › ZANZARIERE_PLISSE (come i modelli del gruppo). */
 export const POSIZIONE_PLISSE = { famiglia: "INDOOR", gruppoListino: "ZANZARIERE_PLISSE" };
 export const CATEGORIA_PLISSE = "Ricambi plissé";
-export const CARTELLE_PLISSE = ["Cambio rete (kit)", "Kit accessori", "Profili in alluminio", "Altri ricambi", "Frangivento", "Intervento"] as const;
+export const CARTELLE_PLISSE = ["Kit accessori", "Profili in alluminio", "Altri ricambi", "Frangivento", "Intervento"] as const;
 export type CartellaPlisse = (typeof CARTELLE_PLISSE)[number];
-export const POSTILLA_INTERVENTO = "Prezzo netto cliente: aggiungere € 30 per il costo dell'intervento di manutenzione.";
+export const COSTO_INTERVENTO = 80;
+export const POSTILLA_INTERVENTO = `Prezzo netto cliente: aggiungere il costo dell'intervento (${COSTO_INTERVENTO} €, modificabile).`;
 
 export type RicambioPlisse = { codice: string; descrizione: string; descrizioneEstesa: string; cartella: CartellaPlisse; um: "m" | "pz"; vendita: number; note: string };
 
-/** Altezze (cm) e fasce di larghezza del kit rete; i prezzi sono righe = altezze, colonne = larghezze. */
+/** Il kit rete è un prodotto a misure: tipologia, tendina e fasce (centimetri, il prezzo è quello della fascia che copre la misura). */
+export const TIPOLOGIA_CAMBIO_RETE = "PLISSE_CAMBIORETE";
+export const LISTINO_CAMBIO_RETE = "PLISSE_CAMBIORETE";
 export const ALTEZZE_KIT_RETE = [85, 115, 145, 175, 205, 220, 235, 275, 290, 330] as const;
-export const LARGHEZZE_KIT_RETE = [
-  { codice: "070", etichetta: "fino a 70 cm" },
-  { codice: "100", etichetta: "da 71 a 100 cm" },
-  { codice: "130", etichetta: "da 101 a 130 cm" },
-  { codice: "180", etichetta: "da 131 a 180 cm" },
-  { codice: "250", etichetta: "da 181 a 250 cm" },
-] as const;
+export const LARGHEZZE_KIT_RETE = [70, 100, 130, 180, 250] as const;
 const PREZZI_KIT_RETE: number[][] = [
   [56.81, 57.9, 65.55, 68.82, 77.56],
   [58.99, 61.18, 69.91, 74.28, 86.3],
@@ -34,9 +34,22 @@ const PREZZI_KIT_RETE: number[][] = [
   [89.58, 96.13, 99.41, 108.15, 160.59],
   [101.6, 104.87, 108.15, 117.98, 179.16],
 ];
-const NOTE_KIT_RETE =
+/** Le 50 celle del listino (altezza × larghezza in cm, prezzo già al cliente). */
+export const prodottiCambioRete = () => ALTEZZE_KIT_RETE.flatMap((h, i) => LARGHEZZE_KIT_RETE.map((l, j) => ({ tipologia: TIPOLOGIA_CAMBIO_RETE, colore: "STANDARD", altezzaMm: h, larghezzaMm: l, prezzoBase: PREZZI_KIT_RETE[i][j] })));
+export const DESCRIZIONE_CAMBIO_RETE =
+  "Kit rete nuovo per la rigenerazione della zanzariera plissettata: rete e fili nuovi, senza il singolo cambio filo. Si scrivono larghezza e altezza in cm: il prezzo è quello della fascia che le copre (altezza fino a 85, 115, 145, 175, 205, 220, 235, 275, 290, 330 cm; larghezza fino a 70, 100, 130, 180, 250 cm). " +
+  "Rete standard grigia (grigia e nera di magazzino, altri colori su disponibilità). Ordine minimo di approvvigionamento di magazzino 16 pezzi.";
+export const NOTE_KIT_RETE =
   "Ordine minimo di approvvigionamento di magazzino 16 pezzi. Rete standard grigia se non diversamente specificato; grigia e nera di magazzino, altri colori su disponibilità e preventivo. " +
-  "Rete colorata e tono su tono non disponibile oltre i 290 cm di altezza: aumento del 10%. Kit bilaterale: aumento del 3%. Taglio kit rete a misura data dal cliente: +€ 12,50 (voce a parte). Per misure diverse chiedere preventivo.";
+  "Rete colorata e tono su tono non disponibile oltre i 290 cm di altezza. Per misure diverse chiedere preventivo.";
+export type OptionalCambioRete = { categoria: string; nome: string; tipoPrezzo: "FISSO" | "PERCENTUALE"; valore: number; unita: string | null; note: string };
+/** Optional del kit rete (solo quando si sceglie «Cambio rete»): listino `PLISSE_CAMBIORETE`. */
+export const OPTIONAL_CAMBIO_RETE: OptionalCambioRete[] = [
+  { categoria: "Rete", nome: "Rete colorata o tono su tono (+10%)", tipoPrezzo: "PERCENTUALE", valore: 10, unita: null, note: "Non disponibile oltre i 290 cm di altezza." },
+  { categoria: "Apertura", nome: "Kit bilaterale (+3%)", tipoPrezzo: "PERCENTUALE", valore: 3, unita: null, note: "Aumento per kit bilaterale." },
+  { categoria: "Misura", nome: "Taglio del kit rete a misura data dal cliente", tipoPrezzo: "FISSO", valore: 12.5, unita: "cadauno", note: "Aumento per taglio kit rete a misura data dal cliente." },
+  { categoria: "Intervento", nome: "Costo intervento di manutenzione", tipoPrezzo: "FISSO", valore: COSTO_INTERVENTO, unita: "cadauno", note: "Da aggiungere al kit rete: costo dell'intervento." },
+];
 
 /** I cinque tipi di finitura del profilo (colonne della tabella «Alluminio e sfuso»). */
 export const FINITURE = ["Grezzo", "Standard", "Standard Plus", "Michelangelo", "Finto legno"] as const;
@@ -52,18 +65,6 @@ const PROFILI: { codice: string; nome: string; prezzi: number[]; soloBianco?: bo
 ];
 
 const cod = (...p: string[]) => ["PLI", ...p].join("-");
-
-function kitRete(): RicambioPlisse[] {
-  return ALTEZZE_KIT_RETE.flatMap((h, i) => LARGHEZZE_KIT_RETE.map((l, j) => ({
-    codice: cod("KR", String(h), l.codice),
-    descrizione: `Kit rete per cambio rete zanzariera plissé — altezza ${h} cm, larghezza ${l.etichetta}`,
-    descrizioneEstesa: "Kit rete nuovo per la rigenerazione della zanzariera plissettata: rete e fili nuovi, senza il singolo cambio filo.",
-    cartella: "Cambio rete (kit)" as const,
-    um: "pz" as const,
-    vendita: PREZZI_KIT_RETE[i][j],
-    note: `${POSTILLA_INTERVENTO} ${NOTE_KIT_RETE}`,
-  })));
-}
 
 function profili(): RicambioPlisse[] {
   return PROFILI.flatMap((p) => FINITURE.map((f, i) => ({
@@ -96,12 +97,11 @@ function altri(): RicambioPlisse[] {
     v("SPAZZ", "Spazzolino in rotolo (600 mt)", "Spazzolino antinsetto in rotolo. Prezzo al metro lineare.", "Altri ricambi", "m", 0.77),
     v("MANIGLIA", "Maniglia di ricambio", "Maniglia di ricambio per zanzariera plissettata.", "Altri ricambi", "pz", 1.46),
     v("ASTINA", "Astina di movimentazione per SG", "Astina di movimentazione di ricambio per la zanzariera plissettata SG.", "Altri ricambi", "pz", 10.4),
-    v("TAGLIO", "Taglio del kit rete a misura data dal cliente", "Maggiorazione per il taglio del kit rete alla misura indicata dal cliente (per ogni kit).", "Cambio rete (kit)", "pz", 12.5),
     v("FRANGI-PROF", "Frangivento — profilo in alluminio anodizzato", "Profilo in alluminio anodizzato per il frangivento. Prezzo al metro lineare.", "Frangivento", "m", 1.5),
     v("FRANGI-TAPPO", "Frangivento — tappo finale", "Tappo finale per il frangivento.", "Frangivento", "pz", 0.54),
     v("FRANGI-CENTR", "Frangivento — accessorio centrale", "Accessorio centrale per il frangivento.", "Frangivento", "pz", 0.54),
-    v("INTERVENTO", "Costo intervento di manutenzione zanzariera plissé", "Intervento di manutenzione e sostituzione di rete, fili e componenti della zanzariera plissettata.", "Intervento", "pz", 30, "Da aggiungere ai ricambi del listino «Cambio rete e accessori» (il PDF dice: aggiungere € 30 per la manutenzione)."),
+    v("INTERVENTO", "Costo intervento di manutenzione zanzariera plissé", "Intervento di manutenzione e sostituzione di rete, fili e componenti della zanzariera plissettata.", "Intervento", "pz", COSTO_INTERVENTO, "Voce da aggiungere ai ricambi del listino «Cambio rete e accessori»: 80 €, modificabile nella riga dell'offerta con «modifica»."),
   ];
 }
 
-export const RICAMBI_PLISSE: RicambioPlisse[] = [...kitRete(), ...profili(), ...altri()];
+export const RICAMBI_PLISSE: RicambioPlisse[] = [...profili(), ...altri()];

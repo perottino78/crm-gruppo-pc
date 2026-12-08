@@ -46,7 +46,7 @@ export default function RicambiDelGruppo({ famiglia, gruppo, preventivoId, sezio
               <span className="min-w-[14rem] flex-1 text-xs">
                 <b className="font-mono">{a.codice}</b> {a.descrizione}
                 {a.descrizioneEstesa && <span className="mt-0.5 block text-[11px] text-neutral-600">{a.descrizioneEstesa}</span>}
-                {a.note && a.note.includes("€ 30") && <span className="mt-0.5 block text-[11px] font-semibold text-amber-800">⚠️ Aggiungere € 30 per l'intervento (vedi «Costo intervento»)</span>}
+                {a.note && a.note.includes("costo dell'intervento") && <span className="mt-0.5 block text-[11px] font-semibold text-amber-800">⚠️ Aggiungere il costo intervento (80 €, modificabile)</span>}
               </span>
               <span className="text-xs font-semibold text-neutral-800">{euro(a.prezzoVendita)}{alMetro(a.um) ? " /mt" : ""}</span>
               {alMetro(a.um)

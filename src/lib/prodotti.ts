@@ -232,6 +232,7 @@ export function listinoDiTipologia(tipologia: string): string | null {
   // specifici (es. GIANIN/GIANSU/CA06 solo su Apertura Centrale, aumenti percentuali solo
   // su Portapliss) si possono scopare per prodotto, mentre gli optional trasversali (rete,
   // colori profilo, sistema a incasso) restano con listino=null sul gruppo ZANZARIERE_PLISSE.
+  if (tipologia.startsWith("PLISSE_CAMBIORETE")) return "PLISSE_CAMBIORETE";
   if (tipologia.startsWith("PLISSE_XXL08_")) return "PLISSE_XXL08";
   if (tipologia.startsWith("PLISSE_08_")) return "PLISSE_08";
   if (tipologia.startsWith("PLISSE_APERTURACENTRALE_")) return "PLISSE_APERTURACENTRALE";
@@ -721,6 +722,7 @@ const PLISSE_SOTTOGRUPPI: Record<string, string> = {
   DOPPIABILATERALE: "Doppia Bilaterale",
   TRIPLABILATERALE: "Tripla Bilaterale",
   PORTAPLISS: "Porta a Soffietto in Tessuto (Portapliss)",
+  CAMBIORETE: "Cambio rete (kit)",
 };
 
 const LAMBORGHINI_SOTTOGRUPPI: Record<string, string> = {
@@ -2107,6 +2109,7 @@ export function notaInArrivo(tipologia: string): string | null {
 }
 
 export function labelBreveTipologia(tipologia: string): string {
+  if (tipologia === "PLISSE_CAMBIORETE") return "Cambio rete (kit)";
   if (eEclypserFoxGarden(tipologia)) { const l = labelEclypserFoxGarden(tipologia); if (l) return l; }
   if (eCelino(tipologia)) { const l = labelCelino(tipologia); if (l) return l; }
   if (tipologia.startsWith("SERAFRANG_")) {
