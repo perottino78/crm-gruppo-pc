@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { aggiungiArticoloPreventivo } from "@/app/actions";
 import { alMetro } from "@/lib/listini/ricambi-vetrate";
 
-type Art = { id: string; codice: string; descrizione: string; descrizioneEstesa: string | null; immagineUrl: string | null; um: string; prezzoVendita: number | null; aliquotaIva: number; categoria: { nome: string } | null };
+type Art = { id: string; codice: string; descrizione: string; descrizioneEstesa: string | null; note?: string | null; immagineUrl: string | null; um: string; prezzoVendita: number | null; aliquotaIva: number; categoria: { nome: string } | null };
 
 /** Articoli dell'anagrafica (ricambi…) collegati a questa famiglia/gruppo del listino: si aggiungono all'offerta come righe con il loro prezzo (richiesta di Ugo, 18/11/2026). */
 export default function RicambiDelGruppo({ famiglia, gruppo, preventivoId, sezioneId }: { famiglia: string; gruppo: string | null; preventivoId: string; sezioneId: string | null }) {
@@ -46,6 +46,7 @@ export default function RicambiDelGruppo({ famiglia, gruppo, preventivoId, sezio
               <span className="min-w-[14rem] flex-1 text-xs">
                 <b className="font-mono">{a.codice}</b> {a.descrizione}
                 {a.descrizioneEstesa && <span className="mt-0.5 block text-[11px] text-neutral-600">{a.descrizioneEstesa}</span>}
+                {a.note && a.note.includes("costo dell'intervento") && <span className="mt-0.5 block text-[11px] font-semibold text-amber-800">⚠️ Aggiungere il costo intervento (80 €, modificabile)</span>}
               </span>
               <span className="text-xs font-semibold text-neutral-800">{euro(a.prezzoVendita)}{alMetro(a.um) ? " /mt" : ""}</span>
               {alMetro(a.um)

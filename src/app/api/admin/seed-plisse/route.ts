@@ -164,7 +164,7 @@ export async function POST(req: NextRequest) {
     // a monte). Elimina prima gli eventuali RigaOptional già selezionati su preventivi
     // esistenti (sono tutti a valore 0€, quindi la rimozione non altera alcun totale).
     const chiaviNuove = new Set(optionaliNuovi.map((o) => keyOptional(o)));
-    const optionaliDaRimuovere = optionaliEsistenti.filter((o) => !chiaviNuove.has(keyOptional(o)));
+    const optionaliDaRimuovere = optionaliEsistenti.filter((o) => o.listino !== "PLISSE_CAMBIORETE" && !chiaviNuove.has(keyOptional(o)));
     let optRimossi = 0;
     for (const o of optionaliDaRimuovere) {
       await prisma.rigaOptional.deleteMany({ where: { optionalId: o.id } });
