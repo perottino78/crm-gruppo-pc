@@ -76,3 +76,21 @@ test("optional come Optima e Plasma 30, colori con le regole dei due fogli Fenix
   // nessuna voce doppia nello stesso listino
   assert.equal(new Set(opt.map((o) => `${o.listino}|${o.categoria}|${o.nome}`)).size, opt.length);
 });
+
+test("scheda tecnica Fenix: una per zona climatica, 9 pagine in offerta, PDF intero nel link", async () => {
+  const { schedaCliente, schedeDaAllegare } = await import("../../src/lib/preventivi/scheda-cliente");
+  const fs = await import("node:fs");
+  const k = schedaCliente("FENIX_F2A"), tv = schedaCliente("FENIXTV_PF1A");
+  assert.ok(k && tv);
+  assert.equal(k!.chiave, "FENIX");
+  assert.equal(tv!.chiave, "FENIXTV");
+  assert.ok(k!.descrizione.includes("PVC-alluminio") && tv!.descrizione.includes("triplo vetro"));
+  for (const s of [k!, tv!]) {
+    assert.equal(s.pagine.length, 9);
+    for (const f of [s.pdf, ...s.pagine]) assert.ok(fs.existsSync(`public${f}`), f);
+  }
+  // due righe della stessa zona = una scheda sola; zone diverse = due schede
+  assert.equal(schedeDaAllegare([{ tipologia: "FENIX_F1A", allegaScheda: true }, { tipologia: "FENIX_PF2A", allegaScheda: true }]).length, 1);
+  assert.equal(schedeDaAllegare([{ tipologia: "FENIX_F1A", allegaScheda: true }, { tipologia: "FENIXTV_F1A", allegaScheda: true }]).length, 2);
+  assert.equal(schedaCliente("PLASMA30_F1A")!.chiave, "PLASMA30");
+});

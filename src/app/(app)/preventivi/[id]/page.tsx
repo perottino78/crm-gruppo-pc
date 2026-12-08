@@ -22,7 +22,7 @@ import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
 import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
 import { assicuraCelini } from "@/lib/listini/celini-server";
 import { assicuraFenix } from "@/lib/listini/fenix-server";
-import { listiniFenix, GUIDA_FENIX, eFenix } from "@/lib/listini/fenix";
+import { listiniFenix, GUIDA_FENIX, eFenix, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "@/lib/listini/fenix";
 import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { listiniEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { assicuraOptionalSerramenti } from "@/lib/listini/allinea-optional";
@@ -893,7 +893,7 @@ export default async function PreventivoPage({
                     <div className="mt-2 flex flex-col gap-1">
                       <p className="text-[11px] text-neutral-500">
                         {cambioTelo ? GUIDA_CAMBI_TELI : tagliofreddo ? GUIDA_TAGLIO_FREDDO : pavgal ? GUIDA_PAVGAL : pedana ? GUIDA_PEDANE : tempra ? GUIDA_TEMPRA : portaVetro ? GUIDA_PORTE_VETRO : plasma30 ? GUIDA_PLASMA30 : fenix ? GUIDA_FENIX : zenith ? GUIDA_ZENITH : optima ? GUIDA_OPTIMA : fidra ? GUIDA_FIDRA : guidaRasomuro(prodotto.tipologia)}{" "}
-                        {(portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo ? [] : zenith ? CATALOGHI_ZENITH : plasma30 ? CATALOGHI_PLASMA30 : fenix ? [] : optima ? CATALOGHI_OPTIMA : fidra ? CATALOGHI_FIDRA : CATALOGHI_RASOMURO).map((c) => (
+                        {(portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo ? [] : zenith ? CATALOGHI_ZENITH : plasma30 ? CATALOGHI_PLASMA30 : fenix ? (prodotto.tipologia.startsWith("FENIXTV_") ? CATALOGHI_FENIX_TV : CATALOGHI_FENIX) : optima ? CATALOGHI_OPTIMA : fidra ? CATALOGHI_FIDRA : CATALOGHI_RASOMURO).map((c) => (
                           <a key={c.url} href={c.url} target="_blank" rel="noreferrer" className="underline text-blue-700 mr-2">📘 {c.nome}</a>
                         ))}
                       </p>

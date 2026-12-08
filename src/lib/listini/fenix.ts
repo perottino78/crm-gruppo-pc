@@ -130,3 +130,16 @@ export function optionalFenix(): OptionalFenix[] {
     o("Servizi al contratto", "Smontaggio e smaltimento veranda esistente (a corpo)", 500),
   ];
 }
+
+export const CATALOGHI_FENIX = [{ nome: "Scheda tecnica Fenix K (PVC-alluminio, doppio vetro)", url: "/cataloghi/fenix-k/Fenix-K-scheda-tecnica.pdf" }];
+export const CATALOGHI_FENIX_TV = [{ nome: "Scheda tecnica Fenix triplo vetro", url: "/cataloghi/fenix-triplo/Fenix-triplo-vetro-scheda-tecnica.pdf" }];
+
+/** Descrizioni tecniche brevi per il cliente, stampate nell'offerta sotto l'elenco puntato (dalle schede tecniche P&C di Ugo, 8/12/2026). */
+export const DESCRIZIONE_CLIENTE_FENIX =
+  "Serramento Fenix K in PVC-alluminio, zona climatica F: profilo a 6 camere con cartelline in alluminio sul lato esterno, rinforzi in acciaio zincato, " +
+  "tre guarnizioni di battuta, telaio fisso 82 mm, vetrocamera da 28 a 44 mm (Ug 0,6-1,1 W/m²K). Trasmittanza telaio Uf 1,1 W/m²K, " +
+  "permeabilità all'aria classe 4, tenuta all'acqua 9A, resistenza al vento C4. Ferramenta perimetrale antieffrazione, colori interno ed esterno combinabili. Garanzia 20 anni.";
+export const DESCRIZIONE_CLIENTE_FENIX_TV =
+  "Serramento Fenix in PVC con triplo vetro di serie, zona climatica F: profilo a 6 camere con rinforzi in acciaio zincato, tre guarnizioni di battuta, " +
+  "telaio 76 mm con schiuma poliuretanica nell'anta, vetrocamera da 28 a 44 mm. Trasmittanza telaio Uf 1,02 W/m²K (centro telaio 0,83), " +
+  "permeabilità all'aria classe 4, tenuta all'acqua 9A, resistenza al vento C4. Ferramenta perimetrale antieffrazione. Garanzia 15 anni.";
