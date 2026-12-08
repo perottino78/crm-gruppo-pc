@@ -1,0 +1,24 @@
+import { NextRequest, NextResponse } from "next/server";
+import { caricaFenix } from "@/lib/listini/fenix-server";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+const ok = (req: NextRequest) => req.headers.get("x-seed-key") === SECRET;
+
+/** Serramenti in PVC Fenix, zona climatica F doppio e triplo vetro (gruppo SERRAMENTI, «PVC — Fenix — zona climatica F …»).
+ * GET = prova, POST = crea le voci mancanti, POST ?riallinea=1 = riporta anche prezzi e optional ai valori dei file del fornitore (rilanciabile). */
+export async function GET(req: NextRequest) {
+  if (!ok(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.json((await caricaFenix({ prova: true, riallinea: req.nextUrl.searchParams.get("riallinea") === "1" })) ?? { error: "brand P&C non trovato" });
+}
+
+export async function POST(req: NextRequest) {
+  if (!ok(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  try {
+    return NextResponse.json((await caricaFenix({ riallinea: req.nextUrl.searchParams.get("riallinea") === "1" })) ?? { error: "brand P&C non trovato" });
+  } catch (e) {
+    return NextResponse.json({ error: String(e).slice(0, 300) }, { status: 500 });
+  }
+}
