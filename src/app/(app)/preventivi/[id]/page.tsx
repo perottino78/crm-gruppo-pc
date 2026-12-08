@@ -21,6 +21,8 @@ import { assicuraVeranda, assicuraNomePanarea } from "@/lib/listini/veranda-serv
 import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
 import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
 import { assicuraCelini } from "@/lib/listini/celini-server";
+import { assicuraFenix } from "@/lib/listini/fenix-server";
+import { listiniFenix, GUIDA_FENIX, eFenix, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "@/lib/listini/fenix";
 import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { listiniEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { assicuraOptionalSerramenti } from "@/lib/listini/allinea-optional";
@@ -143,7 +145,7 @@ export default async function PreventivoPage({
   await assicuraOptionalSerramenti();
   await assicuraCoprifili();
   await assicuraVeranda();
-  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraPurafonte()]);
+  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraFenix(), assicuraPurafonte()]);
   await assicuraNomePanarea();
   await assicuraColoriCompsfusi();
   const [optionaliDisponibili, prodottiTrovati, tassonomia] = await Promise.all([
@@ -500,7 +502,7 @@ export default async function PreventivoPage({
                   )}
                   <div>
                     <p className="font-medium">
-                      {prodotto.tipologia.startsWith("RASOMURO_") || prodotto.tipologia.startsWith("FIDRA_") || prodotto.tipologia.startsWith("OPTIMA_") || ePlasma30(prodotto.tipologia) || prodotto.tipologia.startsWith("PORTAVETRO_") || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("PAVGAL_") || prodotto.tipologia.startsWith("LATT_") || prodotto.tipologia.startsWith("COPRIF_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || eChirenti(prodotto.tipologia) || eCambioTelo(prodotto.tipologia) ? labelBreveTipologia(prodotto.tipologia) : prodotto.tipologia}{prodotto.tipologia.startsWith("FIDRA_") ? " · Fidra" : prodotto.tipologia.startsWith("OPTIMA_") || ePlasma30(prodotto.tipologia) || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || eChirenti(prodotto.tipologia) || eCambioTelo(prodotto.tipologia) ? "" : ` · ${prodotto.colore}`}
+                      {prodotto.tipologia.startsWith("RASOMURO_") || prodotto.tipologia.startsWith("FIDRA_") || prodotto.tipologia.startsWith("OPTIMA_") || ePlasma30(prodotto.tipologia) || eFenix(prodotto.tipologia) || prodotto.tipologia.startsWith("PORTAVETRO_") || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("PAVGAL_") || prodotto.tipologia.startsWith("LATT_") || prodotto.tipologia.startsWith("COPRIF_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || eChirenti(prodotto.tipologia) || eCambioTelo(prodotto.tipologia) ? labelBreveTipologia(prodotto.tipologia) : prodotto.tipologia}{prodotto.tipologia.startsWith("FIDRA_") ? " · Fidra" : prodotto.tipologia.startsWith("OPTIMA_") || ePlasma30(prodotto.tipologia) || eFenix(prodotto.tipologia) || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || eChirenti(prodotto.tipologia) || eCambioTelo(prodotto.tipologia) ? "" : ` · ${prodotto.colore}`}
                       {eCambioTelo(prodotto.tipologia) ? (r.misuraLarghezza && r.misuraAltezza ? ` · L ${r.misuraLarghezza} × H ${r.misuraAltezza} cm${((sup) => (sup ? ` · ${sup.teli ? `${sup.teli} teli, ` : ""}fatturati ${sup.larghezzaCm} × ${sup.altezzaCm} cm = ${sup.m2.toLocaleString("it-IT")} m²` : ""))(((par) => (par ? superficieTelo(par, r.misuraLarghezza!, r.misuraAltezza!) : null))(parametriCambiTeli(prodotto.tipologia)))}` : " · quantità = m²") : prodotto.tipologia.startsWith("TAGLIOFREDDO_") || eChirenti(prodotto.tipologia) ? (r.misuraLarghezza ? ` · L ${r.misuraLarghezza} × H ${r.misuraAltezza} cm` : null) : haMisura(prodotto.larghezzaMm, prodotto.altezzaMm) && ` · ${larghezzaMostrata}×${altezzaMostrata}${unit}`}
                       {prodotto.tipologia.startsWith("RASOMURO_") && r.misuraLarghezza ? ` · L ${r.misuraLarghezza} × H ${r.misuraAltezza} cm` : null}
                       {(prodotto.tipologia.startsWith("LATT_") || prodotto.tipologia.startsWith("COPRIF_")) && r.misuraLarghezza ? ` · pezzi da ${r.misuraLarghezza} cm` : null}
@@ -618,9 +620,9 @@ export default async function PreventivoPage({
               <FinestraOptional rigaId={r.id} titolo={labelBreveTipologia(prodotto.tipologia)} scelti={r.optionali.length}>
               {(() => {
                 const optionaliRigaFiltrati = optionaliDisponibili
-                  .filter((o) => o.listino === null || optionalSeraFrangisoleApplicabile(o.listino, prodotto.tipologia) || o.listino === listinoDiTipologia(prodotto.tipologia) || o.listino === prodotto.tipologia || o.listino === famigliaColoreStruttura(prodotto.tipologia) || listiniRasomuro(prodotto.tipologia).includes(o.listino ?? "") || listiniFidra(prodotto.tipologia).includes(o.listino ?? "") || listiniOptima(prodotto.tipologia).includes(o.listino ?? "") || listiniZenith(prodotto.tipologia).includes(o.listino ?? "") || listiniPlasma30(prodotto.tipologia).includes(o.listino ?? "") || listiniPavgal(prodotto.tipologia).includes(o.listino ?? "") || listiniEclypserFoxGarden(prodotto.tipologia).includes(o.listino ?? ""))
+                  .filter((o) => o.listino === null || optionalSeraFrangisoleApplicabile(o.listino, prodotto.tipologia) || o.listino === listinoDiTipologia(prodotto.tipologia) || o.listino === prodotto.tipologia || o.listino === famigliaColoreStruttura(prodotto.tipologia) || listiniRasomuro(prodotto.tipologia).includes(o.listino ?? "") || listiniFidra(prodotto.tipologia).includes(o.listino ?? "") || listiniOptima(prodotto.tipologia).includes(o.listino ?? "") || listiniZenith(prodotto.tipologia).includes(o.listino ?? "") || listiniPlasma30(prodotto.tipologia).includes(o.listino ?? "") || listiniFenix(prodotto.tipologia).includes(o.listino ?? "") || listiniPavgal(prodotto.tipologia).includes(o.listino ?? "") || listiniEclypserFoxGarden(prodotto.tipologia).includes(o.listino ?? ""))
                   /* Porte raso muro, serramenti Fidra e porte a vetro: solo le voci del proprio listino (non quelle Isomax senza listino del gruppo PORTE INTERNE). */
-                  .filter((o) => !(prodotto.tipologia.startsWith("RASOMURO_") || prodotto.tipologia.startsWith("FIDRA_") || prodotto.tipologia.startsWith("OPTIMA_") || prodotto.tipologia.startsWith("ZENITH_") || ePlasma30(prodotto.tipologia) || prodotto.tipologia.startsWith("PORTAVETRO_") || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("PAVGAL_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || prodotto.tipologia.startsWith("CELINOPVC_") || prodotto.tipologia.startsWith("PLISSE_CAMBIORETE") || eCambioTelo(prodotto.tipologia)) || o.listino !== null || o.gruppiApplicabili.length === 0 || o.categoria.endsWith("(Work&Service)"))
+                  .filter((o) => !(prodotto.tipologia.startsWith("RASOMURO_") || prodotto.tipologia.startsWith("FIDRA_") || prodotto.tipologia.startsWith("OPTIMA_") || prodotto.tipologia.startsWith("ZENITH_") || ePlasma30(prodotto.tipologia) || eFenix(prodotto.tipologia) || prodotto.tipologia.startsWith("PORTAVETRO_") || prodotto.tipologia.startsWith("STABYLA_") || prodotto.tipologia.startsWith("PEDANA_") || prodotto.tipologia.startsWith("PAVGAL_") || prodotto.tipologia.startsWith("TAGLIOFREDDO_") || prodotto.tipologia.startsWith("CELINOPVC_") || prodotto.tipologia.startsWith("PLISSE_CAMBIORETE") || eCambioTelo(prodotto.tipologia)) || o.listino !== null || o.gruppiApplicabili.length === 0 || o.categoria.endsWith("(Work&Service)"))
                   .filter((o) => o.gruppiApplicabili.length === 0 || (modello?.gruppo && o.gruppiApplicabili.includes(modello.gruppo)))
                   .filter((o) => !o.finituraApplicabile || o.finituraApplicabile === finituraDiTipologia(prodotto.tipologia))
                   /* Il colore profilo per le zanzariere plissé è già implicito nella scelta della finitura
@@ -869,16 +871,18 @@ export default async function PreventivoPage({
                 const zenith = prodotto.tipologia.startsWith("ZENITH_");
                 // Serramenti PVC Plasma 30 (doppio e triplo vetro): come Optima.
                 const plasma30 = ePlasma30(prodotto.tipologia);
+                // Serramenti PVC Fenix (zona F, doppio e triplo vetro): come Optima, con colore esterno e interno separati.
+                const fenix = eFenix(prodotto.tipologia);
                 const portaVetro = prodotto.tipologia.startsWith("PORTAVETRO_");
                 const tempra = prodotto.tipologia.startsWith("STABYLA_");
                 const pedana = prodotto.tipologia.startsWith("PEDANA_");
                 const pavgal = prodotto.tipologia.startsWith("PAVGAL_");
                 const tagliofreddo = prodotto.tipologia.startsWith("TAGLIOFREDDO_");
                 const cambioTelo = eCambioTelo(prodotto.tipologia);
-                if (prodotto.tipologia.startsWith("RASOMURO_") || fidra || optima || zenith || plasma30 || portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo) {
+                if (prodotto.tipologia.startsWith("RASOMURO_") || fidra || optima || zenith || plasma30 || fenix || portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo) {
                   // serramenti: colore, vetri, accessori, lavorazioni, servizi (l'ordine in cui le chiede il rilievo)
                   const ordineSerramenti = ["Colore esterno", "Colore interno", "Colore", "Vetri", "Accessori", "Lavorazioni e misure", "Servizi al contratto"];
-                  const ordine = fidra || optima || zenith || plasma30 ? ordineSerramenti : ["Telo montato su rullo", "Guaina e zip", "Lavorazioni", "Finestra su telo in PVC", "Piedini regolabili", "Pezzi speciali", "Finiture", "Posa e servizi", "Copertura", "Illuminazione LED", "Apertura", "Accessori", "Colore telaio", "Misure", "Colore", "Supplementi", "Smontaggio", "Sconti per quantità", "Vetri", "Lavorazioni e misure", "Servizi al contratto", "Finitura anta", "Anta", "Su misura", "Telaio e varianti", "Chiusure e serrature", "Maniglie e maniglioni", "Fonoisolamento (battenti)", "Planarità ante", "Lavorazioni particolari", "Accessori di ricambio", "Imballo e trasporto"];
+                  const ordine = fidra || optima || zenith || plasma30 || fenix ? ordineSerramenti : ["Telo montato su rullo", "Guaina e zip", "Lavorazioni", "Finestra su telo in PVC", "Piedini regolabili", "Pezzi speciali", "Finiture", "Posa e servizi", "Copertura", "Illuminazione LED", "Apertura", "Accessori", "Colore telaio", "Misure", "Colore", "Supplementi", "Smontaggio", "Sconti per quantità", "Vetri", "Lavorazioni e misure", "Servizi al contratto", "Finitura anta", "Anta", "Su misura", "Telaio e varianti", "Chiusure e serrature", "Maniglie e maniglioni", "Fonoisolamento (battenti)", "Planarità ante", "Lavorazioni particolari", "Accessori di ricambio", "Imballo e trasporto"];
                   // le voci Work&Service (posa, rilievo, trasporto, trasferte, magazzino…) stanno tutte in un'unica tendina, divise per tipo
                   const WS = "Posa e servizi (Work&Service)";
                   const gruppoDi = (o: { categoria: string }) => (o.categoria.endsWith("(Work&Service)") ? WS : tendinaDi(o.categoria));
@@ -888,8 +892,8 @@ export default async function PreventivoPage({
                   return (
                     <div className="mt-2 flex flex-col gap-1">
                       <p className="text-[11px] text-neutral-500">
-                        {cambioTelo ? GUIDA_CAMBI_TELI : tagliofreddo ? GUIDA_TAGLIO_FREDDO : pavgal ? GUIDA_PAVGAL : pedana ? GUIDA_PEDANE : tempra ? GUIDA_TEMPRA : portaVetro ? GUIDA_PORTE_VETRO : plasma30 ? GUIDA_PLASMA30 : zenith ? GUIDA_ZENITH : optima ? GUIDA_OPTIMA : fidra ? GUIDA_FIDRA : guidaRasomuro(prodotto.tipologia)}{" "}
-                        {(portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo ? [] : zenith ? CATALOGHI_ZENITH : plasma30 ? CATALOGHI_PLASMA30 : optima ? CATALOGHI_OPTIMA : fidra ? CATALOGHI_FIDRA : CATALOGHI_RASOMURO).map((c) => (
+                        {cambioTelo ? GUIDA_CAMBI_TELI : tagliofreddo ? GUIDA_TAGLIO_FREDDO : pavgal ? GUIDA_PAVGAL : pedana ? GUIDA_PEDANE : tempra ? GUIDA_TEMPRA : portaVetro ? GUIDA_PORTE_VETRO : plasma30 ? GUIDA_PLASMA30 : fenix ? GUIDA_FENIX : zenith ? GUIDA_ZENITH : optima ? GUIDA_OPTIMA : fidra ? GUIDA_FIDRA : guidaRasomuro(prodotto.tipologia)}{" "}
+                        {(portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo ? [] : zenith ? CATALOGHI_ZENITH : plasma30 ? CATALOGHI_PLASMA30 : fenix ? (prodotto.tipologia.startsWith("FENIXTV_") ? CATALOGHI_FENIX_TV : CATALOGHI_FENIX) : optima ? CATALOGHI_OPTIMA : fidra ? CATALOGHI_FIDRA : CATALOGHI_RASOMURO).map((c) => (
                           <a key={c.url} href={c.url} target="_blank" rel="noreferrer" className="underline text-blue-700 mr-2">📘 {c.nome}</a>
                         ))}
                       </p>

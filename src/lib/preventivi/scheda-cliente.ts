@@ -16,6 +16,7 @@ import { PREFISSO_TEMPRA, DESCRIZIONE_CLIENTE_TEMPRA, CATALOGHI_TEMPRA } from ".
 import { PREFISSO_PAVGAL, DESCRIZIONE_CLIENTE_PAVGAL, CATALOGHI_PAVGAL } from "../listini/pavimenti-galleggianti";
 import { PREFISSO_CELINI, DESCRIZIONE_CLIENTE_CELINI, CATALOGHI_CELINI } from "../listini/celini";
 import { PREFISSO_ECLYPSER, PREFISSO_FOXGARDEN, DESCRIZIONE_CLIENTE_ECLYPSER, DESCRIZIONE_CLIENTE_FOXGARDEN, CATALOGHI_ECLYPSER, CATALOGHI_FOXGARDEN } from "../listini/eclypser-foxgarden";
+import { PREFISSO_FENIX, PREFISSO_FENIX_TV, DESCRIZIONE_CLIENTE_FENIX, DESCRIZIONE_CLIENTE_FENIX_TV, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "../listini/fenix";
 import { PREFISSO_PLASMA30, PREFISSO_PLASMA30_TV, DESCRIZIONE_CLIENTE_PLASMA30, DESCRIZIONE_CLIENTE_PLASMA30_TV, CATALOGHI_PLASMA30 } from "../listini/plasma30";
 
 export type SchedaCliente = {
@@ -64,6 +65,15 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   {
     prefisso: PREFISSO_PLASMA30_TV,
     scheda: { chiave: "PLASMA30", nome: CATALOGHI_PLASMA30[0].nome, descrizione: DESCRIZIONE_CLIENTE_PLASMA30_TV, pdf: CATALOGHI_PLASMA30[0].url, pagine: pagine("/cataloghi/plasma30", 16) },
+  },
+  // Fenix: una scheda per zona climatica (K PVC-alluminio doppio vetro / triplo vetro); in offerta le prime 9 pagine, il PDF intero resta nel link
+  {
+    prefisso: PREFISSO_FENIX_TV,
+    scheda: { chiave: "FENIXTV", nome: CATALOGHI_FENIX_TV[0].nome, descrizione: DESCRIZIONE_CLIENTE_FENIX_TV, pdf: CATALOGHI_FENIX_TV[0].url, pagine: pagine("/cataloghi/fenix-triplo", 9) },
+  },
+  {
+    prefisso: PREFISSO_FENIX,
+    scheda: { chiave: "FENIX", nome: CATALOGHI_FENIX[0].nome, descrizione: DESCRIZIONE_CLIENTE_FENIX, pdf: CATALOGHI_FENIX[0].url, pagine: pagine("/cataloghi/fenix-k", 9) },
   },
   // Pergola Lucilla: una scheda per tutte le configurazioni (parete, isola, patio, tiranti, trapezoidale)
   {
