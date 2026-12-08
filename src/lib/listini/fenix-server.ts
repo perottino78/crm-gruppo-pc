@@ -45,7 +45,7 @@ export async function caricaFenix(opzioni: { prova?: boolean; riallinea?: boolea
     await prisma.modelloProdotto.createMany({
       data: modelliNuovi.map(([tipologia, t]) => ({
         brandId: brand.id, tipologia, famiglia: "INDOOR", gruppo: "SERRAMENTI", descrizioneTecnica: descrizioneFenix(tipologia),
-        immagineUrl: `/immagini/fidra/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
+        immagineUrl: `/immagini/serramenti/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
       })),
       skipDuplicates: true,
     });

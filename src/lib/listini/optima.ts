@@ -11,18 +11,18 @@ export const COEFFICIENTE_OPTIMA = 1.35;
 
 // Disegni delle tipologie: gli stessi schemi usati per Fidra (stesse aperture).
 export const TIPOLOGIE_OPTIMA: Record<string, { label: string; foto: string; descrizione: string; portafinestra: boolean }> = {
-  OPTIMA_F1A: { label: "Finestra 1 anta", foto: "f1a.png", portafinestra: false, descrizione: "Finestra 1 anta (anta-ribalta)" },
-  OPTIMA_F2A: { label: "Finestra 2 ante", foto: "f2a.png", portafinestra: false, descrizione: "Finestra 2 ante (anta-ribalta + anta)" },
-  OPTIMA_F3A: { label: "Finestra 3 ante", foto: "f3a.png", portafinestra: false, descrizione: "Finestra 3 ante" },
-  OPTIMA_FF: { label: "Fisso (specchiatura fissa)", foto: "ff.png", portafinestra: false, descrizione: "Specchiatura fissa" },
-  OPTIMA_W: { label: "Wasistas", foto: "w.png", portafinestra: false, descrizione: "Specchiatura a wasistas" },
-  OPTIMA_PF1A: { label: "Portafinestra 1 anta", foto: "pf1a.png", portafinestra: true, descrizione: "Portafinestra 1 anta" },
-  OPTIMA_PF1A_SOGLIA: { label: "Portafinestra 1 anta — soglia ribassata", foto: "pf1a-soglia.png", portafinestra: true, descrizione: "Portafinestra 1 anta con soglia ribassata" },
-  OPTIMA_PF2A: { label: "Portafinestra 2 ante", foto: "pf2a.png", portafinestra: true, descrizione: "Portafinestra 2 ante" },
-  OPTIMA_PF2A_SOGLIA: { label: "Portafinestra 2 ante — soglia ribassata", foto: "pf2a-soglia.png", portafinestra: true, descrizione: "Portafinestra 2 ante con soglia ribassata" },
-  OPTIMA_PF3A: { label: "Portafinestra 3 ante", foto: "pf3a.png", portafinestra: true, descrizione: "Portafinestra 3 ante" },
-  OPTIMA_PF3A_SOGLIA: { label: "Portafinestra 3 ante — soglia ribassata", foto: "pf3a-soglia.png", portafinestra: true, descrizione: "Portafinestra 3 ante con soglia ribassata" },
-  OPTIMA_TRASLANTE: { label: "Traslante (ribalta e scorri su fisso)", foto: "traslante.png", portafinestra: true, descrizione: "Scorrevole traslante: anta a ribalta che scorre su fisso" },
+  OPTIMA_F1A: { label: "Finestra 1 anta", foto: "f1a.webp", portafinestra: false, descrizione: "Finestra 1 anta (anta-ribalta)" },
+  OPTIMA_F2A: { label: "Finestra 2 ante", foto: "f2a.webp", portafinestra: false, descrizione: "Finestra 2 ante (anta-ribalta + anta)" },
+  OPTIMA_F3A: { label: "Finestra 3 ante", foto: "f3a.webp", portafinestra: false, descrizione: "Finestra 3 ante" },
+  OPTIMA_FF: { label: "Fisso (specchiatura fissa)", foto: "ff.webp", portafinestra: false, descrizione: "Specchiatura fissa" },
+  OPTIMA_W: { label: "Wasistas", foto: "w.webp", portafinestra: false, descrizione: "Specchiatura a wasistas" },
+  OPTIMA_PF1A: { label: "Portafinestra 1 anta", foto: "pf1a.webp", portafinestra: true, descrizione: "Portafinestra 1 anta" },
+  OPTIMA_PF1A_SOGLIA: { label: "Portafinestra 1 anta — soglia ribassata", foto: "pf1a-soglia.webp", portafinestra: true, descrizione: "Portafinestra 1 anta con soglia ribassata" },
+  OPTIMA_PF2A: { label: "Portafinestra 2 ante", foto: "pf2a.webp", portafinestra: true, descrizione: "Portafinestra 2 ante" },
+  OPTIMA_PF2A_SOGLIA: { label: "Portafinestra 2 ante — soglia ribassata", foto: "pf2a-soglia.webp", portafinestra: true, descrizione: "Portafinestra 2 ante con soglia ribassata" },
+  OPTIMA_PF3A: { label: "Portafinestra 3 ante", foto: "pf3a.webp", portafinestra: true, descrizione: "Portafinestra 3 ante" },
+  OPTIMA_PF3A_SOGLIA: { label: "Portafinestra 3 ante — soglia ribassata", foto: "pf3a-soglia.webp", portafinestra: true, descrizione: "Portafinestra 3 ante con soglia ribassata" },
+  OPTIMA_TRASLANTE: { label: "Traslante (ribalta e scorri su fisso)", foto: "traslante.webp", portafinestra: true, descrizione: "Scorrevole traslante: anta a ribalta che scorre su fisso" },
 };
 
 export const labelOptima = (tipologia: string) => {

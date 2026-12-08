@@ -29,7 +29,7 @@ async function main() {
   const r2 = await (await seed.POST(req("POST"))).json();
   verifica(r2.prodottiCreati === 0 && r2.prodottiAggiornati === 0 && r2.optCreati === 0, "rilancio senza doppioni", r2);
   const m = await prisma.modelloProdotto.findFirst({ where: { tipologia: "PLASMA30TV_F1A" } });
-  verifica(m?.gruppo === "SERRAMENTI" && m.immagineUrl === "/immagini/fidra/f1a.png" && m.descrizioneTecnica?.includes("triplo vetro"), "modello nei Serramenti con disegno e scheda Plasma 30", m);
+  verifica(m?.gruppo === "SERRAMENTI" && m.immagineUrl === "/immagini/serramenti/f1a.webp" && m.descrizioneTecnica?.includes("triplo vetro"), "modello nei Serramenti con disegno e scheda Plasma 30", m);
   verifica(await prisma.modelloProdotto.count({ where: { tipologia: { startsWith: "PLASMA30" } } }) === 24, "24 modelli (doppio e triplo vetro)");
   verifica(await prisma.prodotto.count({ where: { tipologia: { startsWith: "OPTIMA_" } } }) === 0, "non tocca altri listini");
 

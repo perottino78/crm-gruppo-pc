@@ -44,7 +44,7 @@ async function esegui(prova: boolean) {
     for (const [tipologia, t] of Object.entries(TIPOLOGIE_OPTIMA)) {
       const dati = {
         descrizioneTecnica: `Serramento in PVC OPTIMA 70: 5 camere isolanti, profondità 70 mm, Uf 1,3 W/m²K, doppia guarnizione EPDM, rinforzo in acciaio zincato, isolamento acustico fino a 45 dB, colore garantito 10 anni. ${t.descrizione}. Prezzo di listino, bianco massa compreso (pellicole +20%).`,
-        famiglia: "INDOOR", gruppo: "SERRAMENTI", immagineUrl: `/immagini/fidra/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
+        famiglia: "INDOOR", gruppo: "SERRAMENTI", immagineUrl: `/immagini/serramenti/${t.foto}`, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {},
       };
       await prisma.modelloProdotto.upsert({ where: { brandId_tipologia: { brandId: brand.id, tipologia } }, create: { brandId: brand.id, tipologia, ...dati }, update: dati });
     }

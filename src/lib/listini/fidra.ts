@@ -8,18 +8,18 @@ export const PREFISSO_FIDRA = "FIDRA_";
 export const SOTTOGRUPPO_FIDRA = "Alluminio — Fidra";
 
 export const TIPOLOGIE_FIDRA: Record<string, { label: string; foto: string; descrizione: string; portafinestra: boolean }> = {
-  FIDRA_F1A: { label: "Finestra 1 anta", foto: "f1a.png", portafinestra: false, descrizione: "Finestra 1 anta (anta-ribalta)" },
-  FIDRA_F2A: { label: "Finestra 2 ante", foto: "f2a.png", portafinestra: false, descrizione: "Finestra 2 ante (anta-ribalta + anta)" },
-  FIDRA_F3A: { label: "Finestra 3 ante", foto: "f3a.png", portafinestra: false, descrizione: "Finestra 3 ante" },
-  FIDRA_FF: { label: "Fisso (specchiatura fissa)", foto: "ff.png", portafinestra: false, descrizione: "Specchiatura fissa" },
-  FIDRA_W: { label: "Wasistas", foto: "w.png", portafinestra: false, descrizione: "Specchiatura a wasistas (a scrocco o con maniglia)" },
-  FIDRA_PF1A: { label: "Portafinestra 1 anta", foto: "pf1a.png", portafinestra: true, descrizione: "Portafinestra 1 anta, tutto telaio" },
-  FIDRA_PF1A_SOGLIA: { label: "Portafinestra 1 anta — soglia ribassata", foto: "pf1a-soglia.png", portafinestra: true, descrizione: "Portafinestra 1 anta con soglia ribassata" },
-  FIDRA_PF2A: { label: "Portafinestra 2 ante", foto: "pf2a.png", portafinestra: true, descrizione: "Portafinestra 2 ante, tutto telaio" },
-  FIDRA_PF2A_SOGLIA: { label: "Portafinestra 2 ante — soglia ribassata", foto: "pf2a-soglia.png", portafinestra: true, descrizione: "Portafinestra 2 ante con soglia ribassata" },
-  FIDRA_PF3A: { label: "Portafinestra 3 ante", foto: "pf3a.png", portafinestra: true, descrizione: "Portafinestra 3 ante, tutto telaio" },
-  FIDRA_PF3A_SOGLIA: { label: "Portafinestra 3 ante — soglia ribassata", foto: "pf3a-soglia.png", portafinestra: true, descrizione: "Portafinestra 3 ante con soglia ribassata" },
-  FIDRA_TRASLANTE: { label: "Traslante (ribalta e scorri su fisso)", foto: "traslante.png", portafinestra: true, descrizione: "Scorrevole traslante: anta a ribalta che scorre su fisso" },
+  FIDRA_F1A: { label: "Finestra 1 anta", foto: "f1a.webp", portafinestra: false, descrizione: "Finestra 1 anta (anta-ribalta)" },
+  FIDRA_F2A: { label: "Finestra 2 ante", foto: "f2a.webp", portafinestra: false, descrizione: "Finestra 2 ante (anta-ribalta + anta)" },
+  FIDRA_F3A: { label: "Finestra 3 ante", foto: "f3a.webp", portafinestra: false, descrizione: "Finestra 3 ante" },
+  FIDRA_FF: { label: "Fisso (specchiatura fissa)", foto: "ff.webp", portafinestra: false, descrizione: "Specchiatura fissa" },
+  FIDRA_W: { label: "Wasistas", foto: "w.webp", portafinestra: false, descrizione: "Specchiatura a wasistas (a scrocco o con maniglia)" },
+  FIDRA_PF1A: { label: "Portafinestra 1 anta", foto: "pf1a.webp", portafinestra: true, descrizione: "Portafinestra 1 anta, tutto telaio" },
+  FIDRA_PF1A_SOGLIA: { label: "Portafinestra 1 anta — soglia ribassata", foto: "pf1a-soglia.webp", portafinestra: true, descrizione: "Portafinestra 1 anta con soglia ribassata" },
+  FIDRA_PF2A: { label: "Portafinestra 2 ante", foto: "pf2a.webp", portafinestra: true, descrizione: "Portafinestra 2 ante, tutto telaio" },
+  FIDRA_PF2A_SOGLIA: { label: "Portafinestra 2 ante — soglia ribassata", foto: "pf2a-soglia.webp", portafinestra: true, descrizione: "Portafinestra 2 ante con soglia ribassata" },
+  FIDRA_PF3A: { label: "Portafinestra 3 ante", foto: "pf3a.webp", portafinestra: true, descrizione: "Portafinestra 3 ante, tutto telaio" },
+  FIDRA_PF3A_SOGLIA: { label: "Portafinestra 3 ante — soglia ribassata", foto: "pf3a-soglia.webp", portafinestra: true, descrizione: "Portafinestra 3 ante con soglia ribassata" },
+  FIDRA_TRASLANTE: { label: "Traslante (ribalta e scorri su fisso)", foto: "traslante.webp", portafinestra: true, descrizione: "Scorrevole traslante: anta a ribalta che scorre su fisso" },
 };
 
 export const labelFidra = (tipologia: string) => TIPOLOGIE_FIDRA[tipologia]?.label ?? null;

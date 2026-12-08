@@ -26,7 +26,7 @@ async function main() {
   verifica(r1 && r1.prodotti === 5972 && r1.prodottiCreati === 5972 && r1.modelliCreati === 28 && r1.optCreati > 30, "griglie, 28 modelli e optional creati", r1);
   verifica(await prisma.prodotto.count({ where: { tipologia: { startsWith: "FENIX" } } }) === 5972, "5.972 prezzi di griglia");
   const m = await prisma.modelloProdotto.findFirst({ where: { tipologia: "FENIXTV_F1A" } });
-  verifica(m?.gruppo === "SERRAMENTI" && m.famiglia === "INDOOR" && m.immagineUrl === "/immagini/fidra/f1a.png" && m.descrizioneTecnica?.includes("triplo vetro"), "modello nei Serramenti con disegno e zona climatica", m);
+  verifica(m?.gruppo === "SERRAMENTI" && m.famiglia === "INDOOR" && m.immagineUrl === "/immagini/serramenti/f1a.webp" && m.descrizioneTecnica?.includes("triplo vetro"), "modello nei Serramenti con disegno e zona climatica", m);
   const prima = await prisma.configurazione.findUnique({ where: { chiave: "fenix_versione" } });
   verifica(prima?.valore === "2026-12-08", "versione annotata", prima);
   verifica((await assicuraFenix()) === null, "alla riapertura non rifà nulla");

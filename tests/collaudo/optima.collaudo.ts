@@ -29,7 +29,7 @@ async function main() {
   const r2 = await (await seed.POST(req("POST"))).json();
   verifica(r2.prodottiCreati === 0 && r2.prodottiAggiornati === 0 && r2.optCreati === 0, "rilancio senza doppioni", r2);
   const m = await prisma.modelloProdotto.findFirst({ where: { tipologia: "OPTIMA_F1A" } });
-  verifica(m?.gruppo === "SERRAMENTI" && m.immagineUrl === "/immagini/fidra/f1a.png" && m.descrizioneTecnica?.includes("Uf 1,3"), "modello nei Serramenti con disegno e scheda Optima 70", m);
+  verifica(m?.gruppo === "SERRAMENTI" && m.immagineUrl === "/immagini/serramenti/f1a.webp" && m.descrizioneTecnica?.includes("Uf 1,3"), "modello nei Serramenti con disegno e scheda Optima 70", m);
   verifica(await prisma.prodotto.count({ where: { tipologia: { startsWith: "FIDRA_" } } }) === 0, "non tocca altri listini");
 
   console.log("2. Offerta");
