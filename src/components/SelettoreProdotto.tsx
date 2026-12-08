@@ -1734,7 +1734,7 @@ export default function SelettoreProdotto({
         className={`group text-left rounded-xl border overflow-hidden bg-white transition ${t.disabilitato ? "opacity-50 cursor-not-allowed" : "hover:shadow-md hover:border-neutral-400"} ${sel ? "ring-2 ring-blue-500" : "border-neutral-200"}`}
       >
         <div className="h-24 bg-neutral-50 flex items-center justify-center overflow-hidden">
-          {t.immagine ? <img src={t.immagine} alt="" className={`h-full w-full ${t.immagine.startsWith("/immagini/serramenti/") ? "object-contain p-2" : "object-cover"} group-hover:scale-105 transition`} /> : <span className="text-3xl text-neutral-300">🧩</span>}
+          {t.immagine ? <img src={t.immagine} alt="" className={`h-full w-full ${t.immagine.startsWith("/immagini/serramenti/") ? "object-contain p-0.5" : "object-cover"} group-hover:scale-105 transition`} /> : <span className="text-3xl text-neutral-300">🧩</span>}
         </div>
         <p className="px-2.5 py-2 text-xs font-semibold text-neutral-800 leading-snug">{t.label}{t.disabilitato ? " · in arrivo" : ""}</p>
       </button>
@@ -1881,7 +1881,7 @@ export default function SelettoreProdotto({
   const copertina = (tipologie: NodoTipologia[]) =>
     (["f1a", "pf1a", "f2a"].map((a) => tipologie.find((t) => t.immagine === `/immagini/serramenti/${a}.webp`)).find(Boolean) ?? tipologie.find((t) => t.immagine))?.immagine;
   const primaFoto = (g: GruppoNodo) => copertina([...g.tipologie, ...(g.sottogruppi ?? []).flatMap((sg) => sg.tipologie)]);
-  const classeFoto = (foto: string) => (foto.startsWith("/immagini/serramenti/") ? "object-contain p-2" : "object-cover");
+  const classeFoto = (foto: string) => (foto.startsWith("/immagini/serramenti/") ? "object-contain p-0.5" : "object-cover");
   const quanti = (g: GruppoNodo) => (g.sottogruppi ? g.sottogruppi.reduce((t, sg) => t + sg.tipologie.length, 0) : g.tipologie.length);
   function tessera(chiave: string, titolo: string, sotto: string | null, foto: string | undefined, onClick: () => void, grande = false) {
     return (
