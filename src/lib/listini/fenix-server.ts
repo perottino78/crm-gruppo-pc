@@ -39,6 +39,12 @@ export async function caricaFenix(opzioni: { prova?: boolean; riallinea?: boolea
   }
 
   const modelliEsistenti = new Set((await prisma.modelloProdotto.findMany({ where: { brandId: brand.id, tipologia: { startsWith: "FENIX" } }, select: { tipologia: true } })).map((m) => m.tipologia));
+  // Ugo 9/12/2026: il doppio vetro (Uw 1,2) è zona climatica E, non F: correggo la descrizione dei modelli già creati
+  if (!prova) {
+    const vecchi = await prisma.modelloProdotto.findMany({ where: { brandId: brand.id, tipologia: { startsWith: "FENIX" }, descrizioneTecnica: { contains: "zona climatica F, vetrocamera doppio" } }, select: { id: true, tipologia: true } });
+    for (const m of vecchi.filter((x) => eFenix(x.tipologia))) await prisma.modelloProdotto.update({ where: { id: m.id }, data: { descrizioneTecnica: descrizioneFenix(m.tipologia) } });
+    if (vecchi.length) svuotaCacheListino();
+  }
   const modelliNuovi = Object.entries(TIPOLOGIE_FENIX).filter(([t]) => !modelliEsistenti.has(t));
   st.modelliCreati = modelliNuovi.length;
   if (!prova && modelliNuovi.length) {

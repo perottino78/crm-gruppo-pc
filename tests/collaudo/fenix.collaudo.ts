@@ -5,7 +5,9 @@ import { prisma } from "../../src/lib/prisma";
 import { aggiungiRigaPreventivoPerMisura, aggiungiOptionalARiga } from "../../src/app/actions";
 import * as seed from "../../src/app/api/admin/seed-fenix/route";
 import { assicuraFenix } from "../../src/lib/listini/fenix-server";
+import { VERSIONE_FENIX } from "../../src/lib/listini/fenix";
 import { tassonomiaListino } from "../../src/lib/listini/tassonomia";
+import { svuotaCacheListino } from "../../src/lib/listini/cache";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -28,7 +30,7 @@ async function main() {
   const m = await prisma.modelloProdotto.findFirst({ where: { tipologia: "FENIXTV_F1A" } });
   verifica(m?.gruppo === "SERRAMENTI" && m.famiglia === "INDOOR" && m.immagineUrl === "/immagini/serramenti/f1a.webp" && m.descrizioneTecnica?.includes("triplo vetro"), "modello nei Serramenti con disegno e zona climatica", m);
   const prima = await prisma.configurazione.findUnique({ where: { chiave: "fenix_versione" } });
-  verifica(prima?.valore === "2026-12-08", "versione annotata", prima);
+  verifica(prima?.valore === VERSIONE_FENIX, "versione annotata", prima);
   verifica((await assicuraFenix()) === null, "alla riapertura non rifà nulla");
 
   console.log("2. Rilanci senza toccare i prezzi");
@@ -46,8 +48,21 @@ async function main() {
   console.log("3. Listino dell'offerta");
   const t = await tassonomiaListino(b.id);
   const ser = JSON.stringify(t);
-  verifica(ser.includes("Fenix — zona climatica F · doppio vetro (Uw 1,2)") && ser.includes("Fenix — zona climatica F · triplo vetro (Uw 1,0)") && ser.includes("SERRAMENTI · PVC"), "Serramenti › Fenix con le due zone climatiche");
+  verifica(ser.includes("Fenix — zona climatica E · doppio vetro (Uw 1,2)") && ser.includes("Fenix — zona climatica F · triplo vetro (Uw 1,0)") && ser.includes("SERRAMENTI · PVC"), "Serramenti › Fenix con le due zone climatiche");
   verifica(ser.includes("FENIX_F1A") && ser.includes("FENIXTV_TRASLANTE_RIP") && ser.includes("FENIX_BILICO"), "tutte le aperture nel listino");
+
+  // Alzanti scorrevoli (Ugo 9/12/2026): pulsante a sé con PVC e PVC Alluminio, voci «in arrivo» con il disegno 3D
+  const { caricaAlzanti } = await import("../../src/lib/listini/alzanti-server");
+  const al = await caricaAlzanti();
+  verifica(al?.prodotti === 6 && al.modelli === 6, "alzanti: 6 voci create", al);
+  const al2 = await caricaAlzanti();
+  verifica(al2?.prodotti === 0 && al2.modelli === 0, "alzanti: rilanciato non crea doppioni", al2);
+  svuotaCacheListino();
+  const ind = (await tassonomiaListino(b.id)).find((f) => f.nome === "INDOOR")!;
+  const gA = ind.gruppi.find((g) => g.nome === "ALZANTI SCORREVOLI");
+  verifica(!!gA && (gA.sottogruppi ?? []).map((x) => x.nome).join("|") === "PVC|PVC Alluminio", "alzanti: gruppo a sé con PVC e PVC Alluminio", gA?.sottogruppi?.map((x) => x.nome));
+  const vociA = (gA?.sottogruppi ?? [])[0]?.tipologie ?? [];
+  verifica(vociA.map((v) => v.label).sort().join("|") === "Scorrevole|Scorrevole + fisso|Slide" && vociA.every((v) => v.disabilitato && v.immagine?.endsWith(".webp")), "alzanti: scorrevole, scorrevole + fisso, slide in arrivo e con la foto", vociA);
 
   console.log("4. Offerta");
   const c = await prisma.cliente.create({ data: { nome: "Rossi", brandId: b.id } });

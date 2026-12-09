@@ -3,6 +3,7 @@ import { SOTTOGRUPPO_FIDRA, labelFidra, TIPOLOGIE_FIDRA } from "@/lib/listini/fi
 import { SOTTOGRUPPO_OPTIMA, labelOptima, TIPOLOGIE_OPTIMA } from "@/lib/listini/optima";
 import { SOTTOGRUPPO_PLASMA30, SOTTOGRUPPO_PLASMA30_TV, labelPlasma30, ePlasma30, triploVetro, TIPOLOGIE_PLASMA30 } from "@/lib/listini/plasma30";
 import { SOTTOGRUPPO_FENIX, SOTTOGRUPPO_FENIX_TV, labelFenix, eFenix, triploVetroFenix, TIPOLOGIE_FENIX } from "@/lib/listini/fenix";
+import { eAlzante, sottogruppoAlzante, labelAlzante, notaAlzante } from "@/lib/listini/alzanti";
 import { labelPortaVetro } from "@/lib/listini/porte-vetro";
 import { SOTTOGRUPPO_TEMPRA, labelTempra, assiSelezioneTempra } from "@/lib/listini/tempra";
 import { SOTTOGRUPPO_TAGLIO_FREDDO, labelTaglioFreddo, assiSelezioneTaglioFreddo } from "@/lib/listini/taglio-freddo";
@@ -797,6 +798,8 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("FIDRA_")) return SOTTOGRUPPO_FIDRA;
   if (tipologia.startsWith("OPTIMA_")) return SOTTOGRUPPO_OPTIMA;
   if (ePlasma30(tipologia)) return triploVetro(tipologia) ? SOTTOGRUPPO_PLASMA30_TV : SOTTOGRUPPO_PLASMA30;
+  // Alzanti scorrevoli: gruppo a sé, sottogruppi PVC e PVC Alluminio (Ugo 9/12/2026).
+  if (eAlzante(tipologia)) return sottogruppoAlzante(tipologia);
   // Fenix: un solo prodotto, la zona climatica (Uw 1,2 doppio / Uw 1,0 triplo vetro) è il sottogruppo, come per lo Zenith.
   if (eFenix(tipologia)) return triploVetroFenix(tipologia) ? SOTTOGRUPPO_FENIX_TV : SOTTOGRUPPO_FENIX;
   if (tipologia.startsWith("STABYLA_")) return SOTTOGRUPPO_TEMPRA;
@@ -2110,7 +2113,7 @@ const IN_ARRIVO: Record<string, string> = {
 };
 
 export function notaInArrivo(tipologia: string): string | null {
-  return IN_ARRIVO[tipologia] ?? null;
+  return IN_ARRIVO[tipologia] ?? notaAlzante(tipologia);
 }
 
 export function labelBreveTipologia(tipologia: string): string {
@@ -2131,6 +2134,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (tipologia.startsWith("FIDRA_")) return labelFidra(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("OPTIMA_")) return labelOptima(tipologia) ?? tipologia.replace(/_/g, " ");
   if (ePlasma30(tipologia)) return labelPlasma30(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (eAlzante(tipologia)) return labelAlzante(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eFenix(tipologia)) return labelFenix(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PORTAVETRO_")) return labelPortaVetro(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("STABYLA_")) return labelTempra(tipologia) ?? tipologia.replace(/_/g, " ");
