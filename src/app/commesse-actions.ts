@@ -1125,8 +1125,11 @@ export async function chiudiCommessa(formData: FormData) {
     data: { stato: "CHIUSA", chiusaIl: new Date(), fatturaFinaleNote: str(formData, "fatturaFinaleNote"), garanziaMesi: Math.round(flt(formData, "garanziaMesi") ?? 24) },
   });
   await log(id, `Commessa chiusa da ${u!.nome}.`);
+  // Purafonte (Ugo 9/12/2026): chiudendo la pratica parte da solo il giro dei filtri, se non è già partito dal «Fine lavori»
+  await avviaCicloFiltri(id, { utenteNome: u!.nome });
   revalidatePath(`/commesse/${id}`);
   revalidatePath("/commesse");
+  revalidatePath("/assistenza/filtri");
 }
 
 export async function riapriCommessa(formData: FormData) {

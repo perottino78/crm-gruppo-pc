@@ -27,6 +27,7 @@ import { creaProgetto, confermaMaterialeProgetto, aggiungiCorrelato, salvaConseg
 import BarraAzioniMateriale from "@/components/commesse/BarraAzioniMateriale";
 import FotoProgetto from "@/components/commesse/FotoProgetto";
 import { agganciaOffertaONE } from "@/app/commesse-actions";
+import { aggiungiCicloFiltriAction } from "@/app/filtri-actions";
 import { scegliTaskDoppi } from "@/lib/pratica/task-doppi";
 import AzioniRigaMateriale from "@/components/commesse/AzioniRigaMateriale";
 import PercorsoProgetto from "@/components/commesse/PercorsoProgetto";
@@ -1329,7 +1330,14 @@ export default async function CommessaPage({ params, searchParams }: { params: P
           💧 <b>Cambio filtri Purafonte</b>:{" "}
           {cambioFiltri
             ? <>prossimo cambio (n.{cambioFiltri.numero}) entro il <b>{cambioFiltri.scadenza.toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric" })}</b>{cambioFiltri.stato === "FISSATO" ? " — già fissato in calendario" : " — il cliente riceve le email di promemoria"}.</>
-            : <>parte da solo a lavori finiti: il cliente riceve un&apos;email un mese prima di ogni scadenza annuale.</>}{" "}
+            : (c.stato === "LAVORI_ESEGUITI" || c.stato === "CHIUSA")
+              ? <>il giro dei filtri non è ancora partito.{" "}
+                  <form action={aggiungiCicloFiltriAction} className="inline-flex flex-wrap items-center gap-2 align-middle">
+                    <input type="hidden" name="commessaId" value={c.id} />
+                    <label className="text-xs">Fine lavori del <input type="date" name="base" defaultValue={new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" })} className="border rounded px-1 py-0.5" /></label>
+                    <button className="btn-3d btn-3d-teal text-xs px-2 py-1">💧 Avvia il promemoria filtri</button>
+                  </form>{" "}</>
+              : <>parte da solo a lavori finiti: il cliente riceve un&apos;email un mese prima di ogni scadenza annuale.</>}{" "}
           <Link href="/assistenza/filtri" className="underline font-bold">Apri l&apos;elenco dei cambi filtri</Link>
         </div>
       )}
