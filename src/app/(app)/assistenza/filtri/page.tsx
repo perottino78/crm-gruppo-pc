@@ -7,7 +7,7 @@ import { numeroCommessa } from "@/lib/commesse";
 import { chiaveGiorno, perInput } from "@/lib/calendario/tempo";
 import { soloAttivi } from "@/lib/utenti/stato";
 import { calendarioAvvisi, giorniAlla, urgenzaFiltri } from "@/lib/purafonte/filtri";
-import { aggiungiCicloFiltriAction, annullaCambioFiltri, cambioFiltriFatto, fissaCambioFiltriAction } from "@/app/filtri-actions";
+import { aggiungiCicloFiltriAction, annullaCambioFiltri, cambiaScadenzaFiltriAction, cambioFiltriFatto, fissaCambioFiltriAction } from "@/app/filtri-actions";
 
 export const dynamic = "force-dynamic";
 const inp = "border border-neutral-300 rounded px-2 py-1.5 text-sm";
@@ -81,6 +81,13 @@ export default async function FiltriPage({ searchParams }: { searchParams: Promi
                     </label>
                     <button className="btn-3d btn-3d-blue text-sm px-4 py-2">📅 {c.stato === "FISSATO" ? "Sposta" : "Fissa il cambio"} (e metti nel calendario)</button>
                   </form>
+                  {c.stato === "IN_ATTESA" && (
+                    <form action={cambiaScadenzaFiltriAction} className="flex items-end gap-1">
+                      <input type="hidden" name="id" value={c.id} />
+                      <label className="text-xs text-neutral-700">Scadenza<br /><input type="date" name="scadenza" required defaultValue={chiaveGiorno(c.scadenza)} className={inp} /></label>
+                      <button className="btn-3d btn-3d-outline text-xs px-3 py-2">✏️ Cambia la data</button>
+                    </form>
+                  )}
                   <form action={cambioFiltriFatto}>
                     <input type="hidden" name="id" value={c.id} />
                     <input type="hidden" name="giorno" value={oggi} />

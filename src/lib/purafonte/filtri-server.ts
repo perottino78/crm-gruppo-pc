@@ -24,13 +24,14 @@ const log = (commessaId: string, utenteNome: string, testo: string) => prisma.co
  * Parte il giro dei filtri di una pratica Purafonte: la prima scadenza è dopo 12 mesi dalla data di partenza (di serie oggi = fine lavori).
  * Una sola volta per pratica (i cicli successivi nascono da «Cambio fatto»). Non lancia errori. Ritorna true se l'ha creato.
  */
-export async function avviaCicloFiltri(commessaId: string, opz: { base?: string; utenteNome?: string; mesi?: number } = {}): Promise<boolean> {
+export async function avviaCicloFiltri(commessaId: string, opz: { base?: string; utenteNome?: string; mesi?: number; scadenza?: string } = {}): Promise<boolean> {
   try {
     if (!(await praticaPurafonte(commessaId))) return false;
     const esiste = await prisma.cambioFiltri.count({ where: { commessaId } });
     if (esiste) return false;
     const base = opz.base && /^\d{4}-\d{2}-\d{2}$/.test(opz.base) ? opz.base : chiaveGiorno(new Date());
-    const scad = scadenzaFiltri(base, opz.mesi);
+    // la scadenza si può scegliere a mano (Ugo 9/12/2026: pratiche importate con fine lavori già passata); di serie è base + 12 mesi
+    const scad = opz.scadenza && /^\d{4}-\d{2}-\d{2}$/.test(opz.scadenza) ? opz.scadenza : scadenzaFiltri(base, opz.mesi);
     await prisma.cambioFiltri.create({ data: { commessaId, numero: 1, dataBase: inizioGiorno(base), scadenza: inizioGiorno(scad) } });
     await log(commessaId, opz.utenteNome ?? "Automatico", `💧 Cambio filtri Purafonte: primo cambio previsto il ${scad.split("-").reverse().join("/")} (il cliente riceverà le email di promemoria).`);
     return true;
@@ -158,3 +159,19 @@ export async function controllaCambioFiltri(adesso = new Date()): Promise<EsitoC
 }
 
 export { GIORNI_AVVISO_UFFICIO };
+
+
+/**
+ * Sposta la scadenza di un cambio ancora da fare (Ugo 9/12/2026: clienti con fine lavori già passata). Se la nuova data è più in là,
+ * gli avvisi già segnati come mandati si azzerano, così il cliente riceve quelli della nuova data.
+ */
+export async function cambiaScadenzaFiltri(id: string, nuova: string, utenteNome: string): Promise<{ ok: boolean; motivo?: string }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(nuova)) return { ok: false, motivo: "Scegli una data valida." };
+  const c = await prisma.cambioFiltri.findUnique({ where: { id }, select: { commessaId: true, stato: true, scadenza: true } });
+  if (!c || c.stato !== "IN_ATTESA") return { ok: false, motivo: "Si può spostare solo un cambio ancora da fare e non fissato." };
+  const data = inizioGiorno(nuova);
+  const piuAvanti = data.getTime() > c.scadenza.getTime();
+  await prisma.cambioFiltri.update({ where: { id }, data: { scadenza: data, ...(piuAvanti ? { avvisoCliente1Il: null, avvisoCliente2Il: null, avvisoCliente3Il: null, avvisoUfficioIl: null } : {}) } });
+  await log(c.commessaId, utenteNome, `💧 Cambio filtri Purafonte: scadenza spostata al ${nuova.split("-").reverse().join("/")}.`);
+  return { ok: true };
+}

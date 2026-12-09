@@ -91,3 +91,9 @@ test("eTestoPurafonte riconosce i lavori di depurazione", async () => {
   assert.equal(eTestoPurafonte("Serramenti PVC"), false);
   assert.equal(eTestoPurafonte(null), false);
 });
+
+test("scadenza di un anno dopo una fine lavori passata (esempio importato da BConsole)", async () => {
+  const { scadenzaFiltri } = await import("../../src/lib/purafonte/filtri");
+  assert.equal(scadenzaFiltri("2026-08-31"), "2027-08-31");
+  assert.equal(scadenzaFiltri("2026-07-10"), "2027-07-10");
+});

@@ -99,7 +99,8 @@ import CaricaDocumenti from "@/components/documenti/CaricaDocumenti";
 import { documentiDi } from "@/lib/documenti/server";
 import { METODI_PAGAMENTO } from "@/lib/amministrazione/pagamenti";
 import { TIPI_INTERVENTO, nomeIntervento, eAperto } from "@/lib/pratica/interventi";
-import { perInput } from "@/lib/calendario/tempo";
+import { perInput, chiaveGiorno } from "@/lib/calendario/tempo";
+import DateFineLavoriFiltri from "@/components/purafonte/DateFineLavoriFiltri";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
 import { mancaAllaSoglia } from "@/lib/pratica/soglia";
 import ScadenzarioPratica from "@/components/commesse/ScadenzarioPratica";
@@ -1250,6 +1251,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
                         <input name="materialeServe" placeholder="Se serve materiale: cosa manca o cosa è rotto / in garanzia" className={`${inp} w-full`} />
                         <label className="flex items-center gap-1 font-bold"><input type="hidden" name="conSpuntaCliente" value="1" /><input type="checkbox" name="inviaCliente" value="1" /> ✉️ Invia al cliente</label>
                       </div>
+                      {pp?.dati.senzaRilievo && <DateFineLavoriFiltri oggi={chiaveGiorno(new Date())} />}
                       <textarea name="noteFine" rows={3} placeholder="Note di fine lavori, eventuali riserve…" className={`${inp} w-full`} />
                       <FotoRilievo name="foto" invio={{ url: `/api/posa/${p.id}/foto`, campi: { categoria: "DOPO" } }} />
                       <input name="nomeFirmatario" placeholder="Nome di chi firma" className={`${inp} w-64`} />

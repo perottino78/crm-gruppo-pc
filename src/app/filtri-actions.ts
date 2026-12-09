@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { puo } from "@/lib/permessi/catalogo";
 import { daOraRoma } from "@/lib/calendario/tempo";
-import { avviaCicloFiltri, completaCambioFiltri, fissaCambioFiltri, praticaPurafonte } from "@/lib/purafonte/filtri-server";
+import { avviaCicloFiltri, cambiaScadenzaFiltri, completaCambioFiltri, fissaCambioFiltri, praticaPurafonte } from "@/lib/purafonte/filtri-server";
 
 const s = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" && v.trim() ? v.trim() : null; };
 const torna = (m: { ok?: string; err?: string }) => redirect(`/assistenza/filtri?${new URLSearchParams({ ...(m.ok ? { ok: m.ok } : {}), ...(m.err ? { err: m.err } : {}) })}`);
@@ -70,4 +70,15 @@ export async function annullaCambioFiltri(formData: FormData) {
   await prisma.commessaEvento.create({ data: { commessaId: c.commessaId, utenteNome: u.nome, testo: `💧 Cambio filtri Purafonte annullato${s(formData, "motivo") ? `: ${s(formData, "motivo")}` : ""}.` } });
   aggiorna();
   torna({ ok: "Promemoria fermato per questo cliente." });
+}
+
+/** «✏️ Cambia la data»: sposta la scadenza di un cambio ancora da fare (anche a una data già passata). */
+export async function cambiaScadenzaFiltriAction(formData: FormData) {
+  const u = await utenteAutorizzato();
+  const id = s(formData, "id");
+  const scadenza = s(formData, "scadenza");
+  if (!id || !scadenza) torna({ err: "Scegli la nuova data." });
+  const r = await cambiaScadenzaFiltri(id!, scadenza!, u.nome);
+  aggiorna();
+  torna(r.ok ? { ok: "Scadenza spostata." } : { err: r.motivo ?? "Non sono riuscito a spostare la scadenza." });
 }
