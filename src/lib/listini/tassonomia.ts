@@ -132,6 +132,8 @@ async function tassonomiaDalDatabase(brandId: string): Promise<FamigliaNodo[]> {
     const tip = t.tipologia;
     // Tapparelle in PVC: tolte (Debora 18/11/2026), restano solo quelle in alluminio
     if (tip === "TAPPARELLE_PVC_PLACEHOLDER") continue;
+    // Segnaposto «PVC — Fenix» vuoto: Fenix ha il listino vero (Ugo 9/12/2026: «toglimi la cartella Fenix vuota»)
+    if (tip === "SERRAMENTI_PVC_FENIX_PLACEHOLDER") continue;
     // Angolari della lattoneria: tolti (Ugo 20/11/2026), ora c'è OUTDOOR › «Angolari in alluminio» su misura (forma, lati, bello, misure)
     if (articoloLatt(tip)?.sottogruppo === "Angolari") continue;
     const m = modelloBrandMap.get(tip);

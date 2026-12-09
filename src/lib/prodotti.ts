@@ -823,8 +823,8 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("PERSIANEBLINDATE_")) return "ACCIAIO (Blindate)";
   if (tipologia.startsWith("PERSIANEGOCCIA_DOGHEVERTICALI_")) return "ALLUMINIO — Doghe verticali";
   if (tipologia.startsWith("PERSIANEGOCCIA_")) return "ALLUMINIO — Orientabile a Goccia";
-  // Cassonetti PVC da restauro: sottogruppo dentro SERRAMENTI, da abbinare ai serramenti.
-  if (tipologia.startsWith("CASSONETTOPVC_")) return "Cassonetti in PVC da restauro";
+  // Cassonetti PVC da restauro: dentro SERRAMENTI › PVC, insieme alle altre famiglie in PVC (Ugo 9/12/2026).
+  if (tipologia.startsWith("CASSONETTOPVC_")) return "PVC — Cassonetti da restauro";
   // Infissi in Acciaio: sottogruppo dentro SERRAMENTI, accanto a Zenith (PVC).
   if (tipologia.startsWith("ACCIAIO_")) return "Infissi in Acciaio (ProArt)";
   // Pensiline: tendina Curva / Dritta dentro il gruppo PENSILINE. "Dritta" e' per ora
