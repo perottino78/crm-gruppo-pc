@@ -12,6 +12,7 @@ import { GUIDA_COPRIFILI } from "@/lib/listini/coprifili";
 import { unitaMisura, etichetteDimensioni, type AssiZpc, type AssiModelloAnte, type AssiPersianeBlindate, type AssiKopen, type AssiIsomax, type AssiBlindati, type AssiZenith, type AssiMinibox, type AssiTapparelle, type AssiAccessoriTapparelle, type AssiRullo, type AssiPergola, type AssiVetrata, type AssiBioclimatica } from "@/lib/prodotti";
 import { galleriaKopenPerTipologia, lineaRealeDiTipologiaKopen, KOPEN_LINEA_NOME } from "@/lib/kopenGalleria";
 import { schedaCliente } from "@/lib/preventivi/scheda-cliente";
+import { immagineGruppo, immagineFamiglia, eRenderCategoria } from "@/lib/listini/immagini-categorie";
 
 export type NodoTipologia = {
   value: string;
@@ -1880,8 +1881,9 @@ export default function SelettoreProdotto({
   // copertina di una tessera: per i serramenti il disegno della finestra a 1 anta (poi portafinestra), altrimenti la prima immagine
   const copertina = (tipologie: NodoTipologia[]) =>
     (["f1a", "pf1a", "f2a"].map((a) => tipologie.find((t) => t.immagine === `/immagini/serramenti/${a}.webp`)).find(Boolean) ?? tipologie.find((t) => t.immagine))?.immagine;
-  const primaFoto = (g: GruppoNodo) => copertina([...g.tipologie, ...(g.sottogruppi ?? []).flatMap((sg) => sg.tipologie)]);
-  const classeFoto = (foto: string) => (foto.startsWith("/immagini/serramenti/") ? "object-contain p-0.5" : "object-cover");
+  // copertina del gruppo: prima il render 3D della categoria, poi la prima immagine dei suoi modelli
+  const primaFoto = (g: GruppoNodo) => immagineGruppo(g.nome) ?? copertina([...g.tipologie, ...(g.sottogruppi ?? []).flatMap((sg) => sg.tipologie)]);
+  const classeFoto = (foto: string) => (foto.startsWith("/immagini/serramenti/") || eRenderCategoria(foto) ? "object-contain p-1" : "object-cover");
   const quanti = (g: GruppoNodo) => (g.sottogruppi ? g.sottogruppi.reduce((t, sg) => t + sg.tipologie.length, 0) : g.tipologie.length);
   function tessera(chiave: string, titolo: string, sotto: string | null, foto: string | undefined, onClick: () => void, grande = false) {
     return (
@@ -1912,7 +1914,7 @@ export default function SelettoreProdotto({
     if (!f) {
       return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
-          {tassonomia.map((x) => tessera(x.nome, nomeFamiglia(x.nome), `${x.gruppi.length} categorie`, x.gruppi.map(primaFoto).find(Boolean), () => setFamigliaAperta(x.nome), true))}
+          {tassonomia.map((x) => tessera(x.nome, nomeFamiglia(x.nome), `${x.gruppi.length} categorie`, immagineFamiglia(x.nome) ?? x.gruppi.map(primaFoto).find(Boolean), () => setFamigliaAperta(x.nome), true))}
         </div>
       );
     }
