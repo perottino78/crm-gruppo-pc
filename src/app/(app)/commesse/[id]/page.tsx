@@ -777,7 +777,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       )}
 
       {/* FOTO DELL'AMBIENTE (Purafonte: al posto del rilievo misure) */}
-      {mostra("FOTO") && (
+      {mostra("FOTO") && eMarchioPurafonte(c.brand.nome) && (
       <details id="foto-ambiente" className="card-fase scroll-mt-4" style={{ "--fase": "#0891b2" } as React.CSSProperties} open={apre("FOTO")}>
         <summary className="cursor-pointer list-none"><h2 className="mb-3">📷 Foto dell&apos;ambiente (Purafonte: niente rilievo misure)</h2></summary>
         {fatto && <p className="text-sm text-green-900 bg-green-50 border border-green-200 rounded px-3 py-2 mb-3">✅ {fatto}</p>}
