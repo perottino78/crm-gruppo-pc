@@ -13,11 +13,75 @@ export function slugCategoria(nome: string): string {
 }
 
 /** slug dei render disponibili (da aggiornare quando si aggiunge un file in public/immagini/categorie) */
-export const CATEGORIE_CON_3D: ReadonlySet<string> = new Set<string>([]);
+export const CATEGORIE_CON_3D: ReadonlySet<string> = new Set<string>([
+  "accessori-co2",
+  "bioclimatica",
+  "blindati",
+  "bollitori-e-accumuli-termici",
+  "bruciatori-di-gas",
+  "bruciatori-di-gasolio",
+  "caldaie-a-basamento",
+  "caldaie-a-gas-murali",
+  "cancelli",
+  "cappottine",
+  "cassonetti",
+  "celini",
+  "climatizzazione-ed-espansione-diretta",
+  "componenti-struttura",
+  "condizionatori",
+  "famiglia-indoor",
+  "famiglia-outdoor",
+  "famiglia-servizi",
+  "famiglia-solaris",
+  "filtri",
+  "fotovoltaico",
+  "frangisole",
+  "gazebi-beach-wave",
+  "generatori-termici-alta-potenza",
+  "giardino-e-patio",
+  "kopen",
+  "linea-zip",
+  "microfiltrazione",
+  "motori-e-automatismi",
+  "osmosi",
+  "pavimenti",
+  "pensiline",
+  "pergole",
+  "persiane",
+  "pompe-di-calore",
+  "porte-interne",
+  "portoncini-pvc",
+  "rubinetteria",
+  "scaldacqua",
+  "scatolati-pc",
+  "serramenti",
+  "servizi",
+  "sistemi-ibridi",
+  "solare-termico",
+  "tapparelle",
+  "telai-fissi",
+  "tende-a-bracci-con-cassonetto",
+  "tende-a-bracci-senza-cassonetto",
+  "tende-a-caduta",
+  "tende-classiche",
+  "tende-interne",
+  "tende-orizzontali",
+  "tende-veranda",
+  "termoregolazione",
+  "trattamento-acqua",
+  "unita-terminali-fan-coil-radiatori",
+  "veneziane-esterno",
+  "vetrate",
+  "zanzariere-pc",
+  "zanzariere-plisse",
+]);
+
+/** gruppi del listino il cui nome è più lungo del nome del file */
+const ALIAS_GRUPPI: Record<string, string> = { "cappottine-fisse-e-mobili": "cappottine" };
 
 /** copertina 3D di un gruppo del listino, o undefined se non c'è ancora il render */
 export function immagineGruppo(gruppo: string): string | undefined {
-  const s = slugCategoria(gruppo);
+  const s = ALIAS_GRUPPI[slugCategoria(gruppo)] ?? slugCategoria(gruppo);
   return CATEGORIE_CON_3D.has(s) ? `/immagini/categorie/${s}.webp` : undefined;
 }
 
