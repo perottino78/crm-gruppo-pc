@@ -623,7 +623,7 @@ const _LIVELLO=_INIT.solarisLivello||(_IS_ADMIN?"AMMINISTRATORE":null);
 const _PROGETTO_ID=_INIT.progettoId||null;
 /* ================================================================== */
 </script>
-<script src="/solaris-studio/motore.js?v=1"></script>
+<script src="/solaris-studio/motore.js?v=2"></script>
 <script>
 
 const S = {city:0,kwh:3800,eur:110,billMode:"kwh",price:0.30,rid:0.10,presence:1,ori:0,tilt:28,panels:12,batt:5,
@@ -1164,7 +1164,7 @@ function refresh(){
     <tr><td>Inverter ${esc(inv.n)}</td><td>${eur(inv.price)}</td></tr>
     <tr><td>Strutture, cavi, quadri e posa in opera</td><td>${eur(pv)}</td></tr>
     ${S.sottostruttura>0?`<tr><td>Sottostruttura e staffe</td><td>${eur(S.sottostruttura)}</td></tr>`:""}
-    ${S.batt?`<tr><td>Batteria di accumulo ${cb?esc(cb.n)+" × "+battModuli()+" ("+fmt(battModuli()*cb.kwh,2)+" kWh)":S.batt+" kWh"}</td><td>${eur(bt)}</td></tr>`:""}
+    ${S.batt?`<tr><td>Batteria di accumulo ${cb?esc(cb.n)+" × "+battModuli()+" ("+fmt(battModuli()*cb.kwh,2)+" kWh)"+battTestoController():S.batt+" kWh"}</td><td>${eur(bt)}</td></tr>`:""}
     <tr><td>Pratiche, allaccio e collaudo</td><td>${S.pratiche>0?eur(S.pratiche):"incluso"}</td></tr>
     ${S.piattaforma>0?`<tr><td>Piattaforma per la posa</td><td>${eur(S.piattaforma)}</td></tr>`:""}
     <tr class="tot"><td>Investimento</td><td>${eur(r.cost)}</td></tr>
@@ -2025,7 +2025,7 @@ function battInfo(){
   if(!b||!S.batt){ el.hidden=true; return; }
   const n=battModuli(), tot=n*b.kwh;
   el.hidden=false; el.className="check "+(tot+1e-9>=S.batt?"ok":"warn");
-  el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(tot,2)} kWh`+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
+  el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(tot,2)} kWh`+battTestoController()+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
 }
 $("#battSel").addEventListener("change",e=>{ S.battId=e.target.value; battInfo(); renderScheda(); refresh(); });
 $("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; renderKwpTargets(); clampPanels(); rebuildHouse(); if(P.corners.length===4){ fitGrid(); if(S.mode==="photo") drawPhoto(); } refresh(); });

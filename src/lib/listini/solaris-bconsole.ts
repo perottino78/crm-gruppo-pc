@@ -5,13 +5,19 @@
 // I dati sono in prisma/seed-data/solaris_bconsole.json (preparati con scratchpad export_pro/prepara.py: esclusi i climatizzatori,
 // già a listino, le voci a 0 €, le copie e un prezzo palesemente sbagliato). Modulo puro.
 import dati from "../../../prisma/seed-data/solaris_bconsole.json";
+import { vociListinoStealth2027 } from "../solaris/stealth-2027";
 
 export type VoceSolarisBC = {
   tipologia: string; tipo: string; codice: string; nome: string; descrizione: string;
   vendita: number; acquisto: number; um: string; fornitore: string; codiceFornitore: string; immagine: string | null;
 };
 
-export const VOCI_SOLARIS_BC = (dati as { voci: VoceSolarisBC[] }).voci;
+const VOCI_BC = (dati as { voci: VoceSolarisBC[] }).voci;
+// + i modelli Stealth del listino 2027 che BConsole non aveva (inverter SL e T15/T20, batterie da 5,12 kWh, controller SP-HEHV50)
+export const VOCI_SOLARIS_BC: VoceSolarisBC[] = [
+  ...VOCI_BC,
+  ...vociListinoStealth2027().filter((v) => !VOCI_BC.some((b) => b.tipologia === v.tipologia)),
+];
 export const PREFISSO_SOLARIS_BC = "SOLBC_";
 export const FAMIGLIA_SOLARIS = "SOLARIS";
 

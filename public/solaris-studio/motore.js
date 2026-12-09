@@ -78,8 +78,13 @@ if(_INIT.catalogo){
   try{ const ex=JSON.parse(localStorage.getItem("solaris-catalogo")||"{}"); (ex.pan||[]).forEach(p=>PANELS.push(p)); (ex.inv||[]).forEach(p=>INVERTERS.push(p)); }catch(e){}
 }
 function curBatt(){ return BATTERIES.find(b=>b.id===S.battId)||null; }
-function battModuli(){ const b=curBatt(); return b&&S.batt>0?Math.max(1,Math.ceil(S.batt/b.kwh-1e-9)):0; }
-function battCosto(batt){ const b=curBatt(); if(b&&b.price>0&&batt>0) return Math.max(1,Math.ceil(batt/b.kwh-1e-9))*b.price; return batt*S.cbat; }
+/* moduli per i kWh scelti (con il minimo della scheda, es. 2 per le SP-HE10250) e controller BMS (1 ogni maxModuli, listino 2027) */
+function moduliPerKwh(b,batt){ if(!b||!(batt>0)) return 0; return Math.max(b.minModuli||1,Math.ceil(batt/b.kwh-1e-9)); }
+function battModuli(){ return moduliPerKwh(curBatt(),S.batt); }
+function controllerPer(b,n){ return b&&b.bms&&n>0?Math.ceil(n/(b.bms.maxModuli||n)):0; }
+function battController(){ const b=curBatt(); return controllerPer(b,battModuli()); }
+function battCosto(batt){ const b=curBatt(); if(b&&b.price>0&&batt>0){ const n=moduliPerKwh(b,batt); return n*b.price+controllerPer(b,n)*((b.bms&&b.bms.price)||0); } return batt*S.cbat; }
+function battTestoController(){ const b=curBatt(), k=battController(); return k?` + ${k} controller ${b.bms.sigla||"BMS"}`:""; }
 // pannelli del catalogo: potenza in kW e misure in metri sempre valide (prima un pannello senza «kw» dava kWp e risparmio «NaN»)
 PANELS.forEach(p=>{
   if(!(p.kw>0)) p.kw=p.w>50?p.w/1000:(p.potenzaW>0?p.potenzaW/1000:0.44);
@@ -184,12 +189,12 @@ function schedePerOfferta(){
     v("Dimensioni",ps.dim),v("Peso",ps.peso),v("Tensione a vuoto (Voc)",ps.voc),v("Corrente di corto (Isc)",ps.isc),v("Tensione MPP (Vmp)",ps.vmp),v("Corrente MPP (Imp)",ps.imp),
     v("Garanzia",ps.gar_prod||ps.gar_rend?`${ps.gar_prod||"?"} anni prodotto · ${ps.gar_rend||"?"} anni rendimento`:null),v("Certificazioni",ps.cert)])});
   out.push({titolo:"Inverter "+inv.n,voci:pulisci([v("Tipo",(inv.hyb?"Ibrido, ":"")+(inv.faseTipo==="TRIFASE"?"trifase":"monofase")),v("Potenza nominale AC",fmt(inv.kw,0)+" kW"),
-    v("Efficienza massima",is.eff!=null?is.eff+"%":null),v("N° MPPT",is.mppt),v("Tensione CC max",is.vdc_max),v("Campo di tensione MPPT",is.mppt_range),v("Tensione AC uscita",is.vac),v("Tensione batteria",is.vbatt),v("Commutazione backup (EPS)",is.eps),v("Protezione",is.ip),
+    v("Efficienza massima",is.eff!=null?is.eff+"%":null),v("N° MPPT",is.mppt),v("Tensione CC max",is.vdc_max),v("Campo di tensione MPPT",is.mppt_range),v("Tensione AC uscita",is.vac),v("Tensione batteria",is.vbatt),v("Corrente batteria max",is.ibatt),v("Potenza FV max in ingresso",is.pv_max),v("Commutazione backup (EPS)",is.eps),v("Protezione",is.ip),
     v("Dimensioni",is.dim),v("Peso",is.peso),v("Comunicazione",is.comm),v("Garanzia",is.gar?is.gar+" anni":null),v("Certificazioni",is.cert)])});
   const bat=curBatt();
   if(bat&&S.batt){ const bs=bat.specs||{};
-    out.push({titolo:"Batteria "+bat.n,voci:pulisci([v("Capacità del modulo",fmt(bat.kwh,2)+" kWh"),v("Moduli per "+S.batt+" kWh",battModuli()),v("Chimica",bs.chimica),
-      v("Profondità di scarica",bs.dod),v("Cicli",bs.cicli),v("Tensione",bs.vmod),v("Protezione",bs.ip),v("Dimensioni",bs.dim),v("Peso",bs.peso),v("Garanzia",bs.gar?bs.gar+" anni":null),v("Compatibile con",bs.compat)])}); }
+    out.push({titolo:"Batteria "+bat.n,voci:pulisci([v("Capacità del modulo",fmt(bat.kwh,2)+" kWh"),v("Moduli per "+S.batt+" kWh",battModuli()),v("Controller BMS",battController()?battController()+" × "+bat.bms.n:null),v("Chimica",bs.chimica),
+      v("Profondità di scarica",bs.dod),v("Cicli",bs.cicli),v("Tensione",bs.vmod),v("Corrente max",bs.ibatt),v("Configurazione",bs.stack),v("Temperatura di esercizio",bs.temp),v("Protezione",bs.ip),v("Dimensioni",bs.dim),v("Peso",bs.peso),v("Garanzia",bs.gar?bs.gar+" anni":null),v("Compatibile con",bs.compat)])}); }
   return out;
 }
 function invCheck(r){

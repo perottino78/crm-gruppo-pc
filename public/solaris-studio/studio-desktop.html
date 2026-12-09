@@ -159,7 +159,7 @@ const _LIVELLO=_INIT.solarisLivello||(_IS_ADMIN?"AMMINISTRATORE":null);
 const _PROGETTO_ID=_INIT.progettoId||null;
 /* ================================================================== */
 </script>
-<script src="/solaris-studio/motore.js?v=1"></script>
+<script src="/solaris-studio/motore.js?v=2"></script>
 <div class="app">
   <header class="top">
     <div class="marchio">
@@ -733,7 +733,7 @@ function riempiSelect(){
 function battInfo(){
   const b=curBatt(), el=$("#battInfo");
   if(!b||!S.batt){ el.textContent=S.batt?`Batteria generica da ${S.batt} kWh a ${eur(S.cbat)} al kWh.`:""; return; }
-  const n=battModuli(); el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(n*b.kwh,2)} kWh`+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
+  const n=battModuli(); el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(n*b.kwh,2)} kWh`+battTestoController()+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
 }
 $("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; S.desk.falde.forEach(f=>{ f.tolti=[]; posa(f); }); aggiornaDesk(); ridisegna(); });
 $("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; refresh(); });
@@ -831,7 +831,7 @@ function refresh(){
     <tr><td>Inverter ${esc(inv.n)}</td><td>${eur(inv.price||0)}</td></tr>
     <tr><td>Strutture, cavi, quadri e posa in opera</td><td>${eur(r.kwp*S.ckwp)}</td></tr>
     ${S.sottostruttura>0?`<tr><td>Sottostruttura e staffe</td><td>${eur(S.sottostruttura)}</td></tr>`:""}
-    ${S.batt?`<tr><td>Batteria di accumulo ${cb?esc(cb.n)+" × "+battModuli()+" ("+fmt(battModuli()*cb.kwh,2)+" kWh)":S.batt+" kWh"}</td><td>${eur(bt)}</td></tr>`:""}
+    ${S.batt?`<tr><td>Batteria di accumulo ${cb?esc(cb.n)+" × "+battModuli()+" ("+fmt(battModuli()*cb.kwh,2)+" kWh)"+battTestoController():S.batt+" kWh"}</td><td>${eur(bt)}</td></tr>`:""}
     <tr><td>Pratiche, allaccio e collaudo</td><td>${S.pratiche>0?eur(S.pratiche):"incluso"}</td></tr>
     ${S.piattaforma>0?`<tr><td>Piattaforma per la posa</td><td>${eur(S.piattaforma)}</td></tr>`:""}
     <tr class="tot"><td>Investimento</td><td>${eur(r.cost)}</td></tr>

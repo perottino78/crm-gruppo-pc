@@ -19,6 +19,7 @@ import { tendinaDi } from "@/lib/listini/serramenti-comuni";
 import { assicuraCoprifili } from "@/lib/listini/coprifili-server";
 import { assicuraVeranda, assicuraNomePanarea } from "@/lib/listini/veranda-server";
 import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
+import { assicuraStealth2027 } from "@/lib/solaris/stealth-2027-server";
 import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
 import { assicuraCelini } from "@/lib/listini/celini-server";
 import { assicuraFenix } from "@/lib/listini/fenix-server";
