@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
 import { CATALOGO_STEALTH } from "@/lib/solaris/stealth";
+import { assicuraStealth2027 } from "@/lib/solaris/stealth-2027-server";
 import { haChiaveGoogleMaps } from "@/lib/solaris/google-mappe";
 import { vistaStudio, paginaSceltaVista, fileStudio } from "@/lib/solaris/vista";
 
@@ -50,6 +51,8 @@ export async function GET(
       where: { attivo: true },
       orderBy: [{ categoria: "asc" }, { potenzaW: "asc" }],
     });
+  // listino Stealth 2027: costi, prezzi al cliente (× 3,2) e modelli nuovi, una volta sola
+  await assicuraStealth2027();
   let componenti = await leggiCatalogo();
 
   // Prodotti Stealth Energy: caricati da soli la prima volta (prezzi a 0, li completa l'amministratore).
@@ -108,17 +111,29 @@ export async function GET(
       ...((c.misureJson as Record<string, unknown>) ?? {}),
     }));
 
+  // controller BMS (categoria ACCESSORIO, non scelto a mano): lo Studio lo aggiunge alle batterie che lo vogliono
+  const controller = (sigla: unknown) =>
+    componenti.find((c) => c.categoria === "ACCESSORIO" && (c.misureJson as Record<string, unknown> | null)?.sigla === sigla) ?? null;
   const batterie = componenti
     .filter((c) => c.categoria === "BATTERIA")
-    .map((c) => ({
-      id: c.id,
-      n: c.nome,
-      kwh: c.potenzaW / 1000,
-      price: livello !== "TECNICO" ? c.prezzoVendita : null,
-      cost: mostraCosti ? c.costoAcquisto : null,
-      note: c.note,
-      ...((c.misureJson as Record<string, unknown>) ?? {}),
-    }));
+    .map((c) => {
+      const m = (c.misureJson as Record<string, unknown>) ?? {};
+      const bms = m.bms && typeof m.bms === "object" ? (m.bms as { sigla?: string; maxModuli?: number }) : null;
+      const ctrl = bms ? controller(bms.sigla) : null;
+      return {
+        id: c.id,
+        n: c.nome,
+        kwh: c.potenzaW / 1000,
+        price: livello !== "TECNICO" ? c.prezzoVendita : null,
+        cost: mostraCosti ? c.costoAcquisto : null,
+        note: c.note,
+        ...m,
+        bms: bms && ctrl ? {
+          sigla: bms.sigla, maxModuli: bms.maxModuli ?? 0, n: ctrl.nome,
+          price: livello !== "TECNICO" ? ctrl.prezzoVendita : null, cost: mostraCosti ? ctrl.costoAcquisto : null,
+        } : null,
+      };
+    });
 
   const solarisInit = {
     progettoId: progetto.id,

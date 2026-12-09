@@ -4,7 +4,7 @@
 import { prisma } from "@/lib/prisma";
 import { getSolarisLivello, isAmministratore } from "@/lib/auth";
 import { ricalcolaTotali } from "@/lib/preventivi/totali";
-import { moduliPer } from "@/lib/solaris/stealth";
+import { moduliEControllerBatteria } from "@/lib/solaris/stealth-2027";
 import type { Utente } from "@prisma/client";
 
 export const SEGNO_STUDIO = "☀️ ";
@@ -25,8 +25,21 @@ export type DatiProgetto = {
   stato: Record<string, unknown> | null;
   pannello: { nome: string; potenzaW: number; prezzoVendita: number | null } | null;
   inverter: { nome: string; prezzoVendita: number | null } | null;
-  batteriaModello: { nome: string; potenzaW: number; prezzoVendita: number } | null;
+  batteriaModello: { nome: string; potenzaW: number; prezzoVendita: number; misureJson?: unknown } | null;
+  /** Controller BMS della batteria (listino 2027: SP-HEHV50 ogni 2–4 moduli SP-HE10250). */
+  controllerBatteria?: { nome: string; prezzoVendita: number } | null;
 };
+
+/** Minimo di moduli e moduli per controller scritti nella scheda della batteria (misureJson). */
+function regoleBatteria(m: unknown): { minModuli?: number; bms?: { maxModuli?: number } | null } | null {
+  if (!m || typeof m !== "object") return null;
+  const o = m as { minModuli?: unknown; bms?: unknown };
+  const bms = o.bms && typeof o.bms === "object" ? (o.bms as { maxModuli?: unknown }) : null;
+  return {
+    minModuli: typeof o.minModuli === "number" ? o.minModuli : undefined,
+    bms: bms ? { maxModuli: typeof bms.maxModuli === "number" ? bms.maxModuli : undefined } : null,
+  };
+}
 
 const fmt2 = (n: number) => n.toFixed(2).replace(".", ",");
 
@@ -46,12 +59,16 @@ export function righeDaProgetto(d: DatiProgetto): RigaStudio[] {
   const battKwh = d.batteria ?? 0;
   if (d.batteriaModello && d.batteriaModello.potenzaW > 0 && battKwh > 0) {
     const kwhModulo = d.batteriaModello.potenzaW / 1000;
-    const moduli = moduliPer(battKwh, kwhModulo);
+    const regole = regoleBatteria(d.batteriaModello.misureJson);
+    const { moduli, controller } = moduliEControllerBatteria(battKwh, kwhModulo, regole);
     righe.push({
       testoLibero: `${SEGNO_STUDIO}Batteria ${d.batteriaModello.nome} — ${moduli} ${moduli === 1 ? "modulo" : "moduli"} (${fmt2(moduli * kwhModulo)} kWh)`,
       quantita: moduli,
       prezzoUnitario: d.batteriaModello.prezzoVendita > 0 ? d.batteriaModello.prezzoVendita : kwhModulo * (d.costoBatteria ?? 0),
     });
+    if (controller > 0 && d.controllerBatteria) {
+      righe.push({ testoLibero: `${SEGNO_STUDIO}Controller BMS ${d.controllerBatteria.nome.replace(/ controller BMS/i, "")} per la batteria`, quantita: controller, prezzoUnitario: d.controllerBatteria.prezzoVendita });
+    }
   } else if (battKwh > 0 && d.costoBatteria != null) {
     righe.push({ testoLibero: `${SEGNO_STUDIO}Sistema di accumulo ${battKwh} kWh`, quantita: 1, prezzoUnitario: battKwh * d.costoBatteria });
   }
@@ -131,15 +148,19 @@ export async function portaSolarisInOfferta(
   const [pannelloDb, inverterDb, battDb] = await Promise.all([
     progetto.panelId ? prisma.solarisComponente.findUnique({ where: { id: progetto.panelId }, select: { nome: true, potenzaW: true, prezzoVendita: true } }) : null,
     progetto.inverterId ? prisma.solarisComponente.findUnique({ where: { id: progetto.inverterId }, select: { nome: true, prezzoVendita: true } }) : null,
-    battId ? prisma.solarisComponente.findUnique({ where: { id: battId }, select: { nome: true, potenzaW: true, prezzoVendita: true } }) : null,
+    battId ? prisma.solarisComponente.findUnique({ where: { id: battId }, select: { nome: true, potenzaW: true, prezzoVendita: true, misureJson: true } }) : null,
   ]);
+  const siglaBms = (() => { const m = battDb?.misureJson as { bms?: { sigla?: unknown } } | null; return typeof m?.bms?.sigla === "string" ? m.bms.sigla : null; })();
+  const controllerBatteria = siglaBms
+    ? await prisma.solarisComponente.findFirst({ where: { categoria: "ACCESSORIO", misureJson: { path: ["sigla"], equals: siglaBms } }, select: { nome: true, prezzoVendita: true } })
+    : null;
   // pannelli e inverter di serie dello Studio (non nel catalogo del CRM): nome e prezzo come li mostra lo Studio
   const pannello = pannelloDb ?? (opz.pannello?.nome ? { nome: opz.pannello.nome, potenzaW: opz.pannello.potenzaW ?? 0, prezzoVendita: opz.pannello.prezzo ?? 0 } : null);
   const inverter = inverterDb ?? (opz.inverter?.nome ? { nome: opz.inverter.nome, prezzoVendita: opz.inverter.prezzo ?? 0 } : null);
 
   const righe = righeDaProgetto({
     kwp: progetto.kwp, numeroPannelli: progetto.numeroPannelli, batteria: progetto.batteria,
-    costoKwp: progetto.costoKwp, costoBatteria: progetto.costoBatteria, stato, pannello, inverter, batteriaModello: battDb,
+    costoKwp: progetto.costoKwp, costoBatteria: progetto.costoBatteria, stato, pannello, inverter, batteriaModello: battDb, controllerBatteria,
   });
 
   const vecchie = await prisma.rigaPreventivo.findMany({ where: { preventivoId }, select: { id: true, testoLibero: true, prodottoId: true, ordine: true, sezioneId: true, allegaScheda: true } });

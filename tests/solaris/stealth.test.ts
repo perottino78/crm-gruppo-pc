@@ -11,7 +11,7 @@ test("catalogo Stealth: inverter del listino Italia e batteria SP-HEV50", () => 
 
 test("catalogo Stealth: fasi, potenze e prezzi da completare", () => {
   for (const c of CATALOGO_STEALTH) {
-    assert.ok(c.potenzaW > 0);
+    assert.ok(c.potenzaW > 0 || c.categoria === "ACCESSORIO", c.nome);
     if (c.categoria === "INVERTER") assert.equal(c.faseTipo, c.nome.includes("-T") ? "TRIFASE" : "MONOFASE");
   }
   const t10 = CATALOGO_STEALTH.find((c) => c.nome.includes("ST-INV-T10.0"))!;
