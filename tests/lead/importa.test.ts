@@ -59,3 +59,13 @@ test("per le campagne conta solo l'email: telefono ignorato, email obbligatoria"
   const e = classifica(l.righe, esistenti, "CAMPAGNE");
   assert.deepEqual(e.map((x) => x.stato), ["NUOVO", "ERRORE", "DOPPIO_CLIENTE", "ERRORE", "DOPPIO_FILE"]);
 });
+
+test("una ditta con lo stesso telefono o email di una persona non è un doppione: importata, da controllare", () => {
+  const esistenti: Esistente[] = [{ tipo: "CLIENTE", id: "C1", nome: "De Luca Laura", telefoni: ["3331234567"], emails: ["laura@x.it"] }];
+  const l = righeDaCsv("Nome;Telefono;Email\nMACELLERIA DE LUCA LAURA;333 1234567;laura@x.it");
+  const e = classifica(l.righe, esistenti);
+  assert.equal(e[0].stato, "NUOVO");
+  assert.ok(e[0].motivo?.includes("De Luca Laura"));
+  // la persona con gli stessi dati resta un doppione
+  assert.equal(classifica(righeDaCsv("Nome;Telefono;Email\nDe Luca Laura;333 1234567;laura@x.it").righe, esistenti)[0].stato, "DOPPIO_CLIENTE");
+});
