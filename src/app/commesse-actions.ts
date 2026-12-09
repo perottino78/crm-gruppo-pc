@@ -3,7 +3,7 @@
 import { ricalcolaStatoCommessa } from "@/lib/pratica/stato-server";
 import { puo, puoSbloccareRilievo } from "@/lib/permessi/catalogo";
 import { statoSogliaRilievo } from "@/lib/pratica/soglia-server";
-import { daOraRoma, chiaveGiorno } from "@/lib/calendario/tempo";
+import { daOraRoma, chiaveGiorno, inizioGiorno } from "@/lib/calendario/tempo";
 import { eTestoPurafonte } from "@/lib/purafonte/filtri";
 import { avviaCicloFiltri, dopoInterventoRisolto, eMarchioPurafonte } from "@/lib/purafonte/filtri-server";
 import { inviaInvito } from "@/lib/calendario/server";
@@ -994,11 +994,16 @@ export async function completaPosa(formData: FormData) {
   if (!p || p.stato === "COMPLETATA") return;
   const foto = fotoDaForm(formData);
   const firma = str(formData, "firmaCliente");
+  // Purafonte, pratiche importate (Ugo 9/12/2026): la data di fine lavori si può mettere nel passato e la scadenza dei filtri si sceglie
+  const dataFineForm = str(formData, "dataFineLavori");
+  const dataFine = dataFineForm && /^\d{4}-\d{2}-\d{2}$/.test(dataFineForm) && dataFineForm <= chiaveGiorno(new Date()) ? dataFineForm : null;
+  const scadFiltriForm = str(formData, "scadenzaFiltri");
+  const scadFiltri = scadFiltriForm && /^\d{4}-\d{2}-\d{2}$/.test(scadFiltriForm) ? scadFiltriForm : undefined;
   await prisma.posa.update({
     where: { id },
     data: {
       stato: "COMPLETATA",
-      completataIl: new Date(),
+      completataIl: dataFine ? new Date(inizioGiorno(dataFine).getTime() + 12 * 3600_000) : new Date(),
       noteFine: str(formData, "noteFine"),
       nomeFirmatario: str(formData, "nomeFirmatario"),
       firmaCliente: firma && firma.startsWith("data:") ? firma : null,
@@ -1049,7 +1054,7 @@ export async function completaPosa(formData: FormData) {
     // il commerciale riceve il task (e la mail di avviso) per consegnare il kit di manutenzione
     await avviaFaseFlusso(p.commessaId, "KIT", "POSA", u.nome);
     // Purafonte: parte il giro annuale del cambio filtri (solo per questo marchio)
-    await avviaCicloFiltri(p.commessaId, { utenteNome: u.nome });
+    await avviaCicloFiltri(p.commessaId, { utenteNome: u.nome, base: dataFine ?? undefined, scadenza: scadFiltri });
   }
   revalidatePath(`/commesse/${p.commessaId}`);
   revalidatePath("/lavori");

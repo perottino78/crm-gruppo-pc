@@ -99,6 +99,10 @@ export type Esito = { riga: RigaLead; stato: Stato; motivo?: string; collegatoA?
 /** Dove vanno i contatti: TELEFONISTE = lead da chiamare (task di oggi); CAMPAGNE = solo contatti per le campagne email, le telefoniste non li vedono. */
 export type Modo = "TELEFONISTE" | "CAMPAGNE";
 
+const PAROLE_DITTA = /\b(srl|s\.?r\.?l|spa|s\.?p\.?a|snc|s\.?n\.?c|sas|s\.?a\.?s|ditta|impresa|studio|societa|azienda|macelleria|panificio|pasticceria|ristorante|pizzeria|bar|hotel|albergo|farmacia|officina|autofficina|carrozzeria|edilizia|costruzioni|immobiliare|agenzia|negozio|supermercato|alimentari|parrucchiere|estetica|palestra|cooperativa|coop|associazione|fondazione|condominio|centro|laboratorio|gelateria|trattoria|osteria|agriturismo|az\.?\s*agricola|f\.?lli|fratelli)\b/i;
+/** Una ditta e una persona con lo stesso telefono o la stessa email non sono la stessa scheda (es. «Macelleria De Luca Laura» e «De Luca Laura»). */
+export const dittaControPersona = (a: string, b: string) => PAROLE_DITTA.test(a) !== PAROLE_DITTA.test(b);
+
 /** Controlla ogni riga: errori, doppioni dentro il file (la prima vince) e doppioni già in ONE (lead o clienti, per telefono o email). */
 export function classifica(righe: RigaLead[], esistenti: Esistente[], modo: Modo = "TELEFONISTE"): Esito[] {
   const perTel = new Map<string, Esistente>(), perMail = new Map<string, Esistente>();
@@ -119,6 +123,7 @@ export function classifica(righe: RigaLead[], esistenti: Esistente[], modo: Modo
     if (giaNelFile !== undefined) return { riga, stato: "DOPPIO_FILE", motivo: `Stesso telefono o email della riga ${giaNelFile}.`, collegatoA: `riga ${giaNelFile}` };
     const trovato = tels.map((t) => perTel.get(t)).find(Boolean) ?? (mailBuona ? perMail.get(mailBuona) : undefined);
     chiavi.forEach((k) => visti.set(k, riga.riga));
+    if (trovato && dittaControPersona(riga.nome, trovato.nome)) return { riga, stato: "NUOVO", motivo: `Stesso ${tels.length ? "telefono o email" : "email"} di ${trovato.nome} (${trovato.tipo === "LEAD" ? "lead" : "cliente"}), ma è una ditta o una persona diversa: importata come contatto nuovo, da controllare.`, collegatoA: trovato.id };
     if (trovato) return { riga, stato: trovato.tipo === "LEAD" ? "DOPPIO_LEAD" : "DOPPIO_CLIENTE", motivo: `${trovato.tipo === "LEAD" ? "Lead" : "Cliente"} già in ONE: ${trovato.nome}${trovato.info ? ` (${trovato.info})` : ""}.`, collegatoA: trovato.id };
     return { riga, stato: "NUOVO" };
   });
@@ -144,6 +149,6 @@ export function modelloCsv(marchi: string[]): string {
 
 /** Rapporto dei non importati (doppioni ed errori) da scaricare e rivedere. */
 export function rapportoCsv(esiti: Esito[]): string {
-  const righe = [["Riga", "Esito", "Motivo", "Nome", "Telefono", "Email"], ...esiti.filter((e) => e.stato !== "NUOVO").map((e) => [String(e.riga.riga), e.stato === "ERRORE" ? "Errore" : "Doppione", e.motivo ?? "", e.riga.nome, e.riga.telefono, e.riga.email])];
+  const righe = [["Riga", "Esito", "Motivo", "Nome", "Telefono", "Email"], ...esiti.filter((e) => e.stato !== "NUOVO" || e.motivo).map((e) => [String(e.riga.riga), e.stato === "ERRORE" ? "Errore" : e.stato === "NUOVO" ? "Importato, da controllare" : "Doppione", e.motivo ?? "", e.riga.nome, e.riga.telefono, e.riga.email])];
   return "﻿" + righe.map((r) => r.map(cella).join(";")).join("\r\n") + "\r\n";
 }

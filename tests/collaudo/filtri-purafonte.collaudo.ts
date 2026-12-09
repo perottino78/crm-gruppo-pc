@@ -33,7 +33,7 @@ const smtp = net.createServer((s) => {
 
 import { prisma } from "../../src/lib/prisma";
 import { avviaCicloFiltri, controllaCambioFiltri, completaCambioFiltri, dopoInterventoRisolto, fissaCambioFiltri } from "../../src/lib/purafonte/filtri-server";
-import { fissaCambioFiltriAction, cambioFiltriFatto, aggiungiCicloFiltriAction, annullaCambioFiltri } from "../../src/app/filtri-actions";
+import { fissaCambioFiltriAction, cambiaScadenzaFiltriAction, cambioFiltriFatto, aggiungiCicloFiltriAction, annullaCambioFiltri } from "../../src/app/filtri-actions";
 import { completaPosa, confermaFotoAmbiente, cambiaMarchioCommessa } from "../../src/app/commesse-actions";
 import { avviaRilievoSePronto } from "../../src/app/flusso-actions";
 import { chiaveGiorno } from "../../src/lib/calendario/tempo";
@@ -198,6 +198,27 @@ async function main() {
   verifica(dopoMarchio?.brand.nome === "Purafonte" && dopoMarchio.cambiFiltri.length === 1 && chiaveGiorno(dopoMarchio.cambiFiltri[0].dataBase) === chiaveGiorno(fine), "cambiando il marchio in Purafonte a posa chiusa parte il giro dei filtri dalla data del fine lavori", dopoMarchio?.cambiFiltri);
   await cambiaMarchioCommessa(modulo({ id: gio.id, brandId: pura.id }));
   verifica((await prisma.cambioFiltri.count({ where: { commessaId: gio.id } })) === 1, "ripetendo il cambio non si crea un secondo giro");
+
+  console.log("10. Fine lavori nel passato (pratica importata): data scelta e scadenza modificabile");
+  const imp = await pratica(pura.id, "Flavia Corsaro", "flavia@cliente.it", "POSA");
+  const posaImp = await prisma.posa.create({ data: { commessaId: imp.id, stato: "IN_CORSO", dataInizio: new Date() } as never });
+  await redirectA(completaPosa(modulo({ posaId: posaImp.id, esitoPosa: "COMPLETA", dataFineLavori: "2026-07-10", scadenzaFiltri: "2027-07-10" })));
+  const ci = await prisma.cambioFiltri.findFirst({ where: { commessaId: imp.id } });
+  const pi = await prisma.posa.findUnique({ where: { id: posaImp.id } });
+  verifica(pi?.completataIl && chiaveGiorno(pi.completataIl) === "2026-07-10", "la fine lavori è quella scelta, non oggi", pi?.completataIl);
+  verifica(ci && chiaveGiorno(ci.dataBase) === "2026-07-10" && chiaveGiorno(ci.scadenza) === "2027-07-10", "il giro parte dalla data scelta con scadenza a un anno", ci);
+  const imp2 = await pratica(pura.id, "Rodrigo De Camargo", "rod@cliente.it", "POSA");
+  const posaImp2 = await prisma.posa.create({ data: { commessaId: imp2.id, stato: "IN_CORSO", dataInizio: new Date() } as never });
+  await redirectA(completaPosa(modulo({ posaId: posaImp2.id, esitoPosa: "COMPLETA", dataFineLavori: "2026-08-31", scadenzaFiltri: "2027-06-30" })));
+  const ci2 = await prisma.cambioFiltri.findFirst({ where: { commessaId: imp2.id } });
+  verifica(ci2 && chiaveGiorno(ci2.scadenza) === "2027-06-30", "la scadenza si può spostare a una data precedente", ci2);
+  const posaFut = await prisma.posa.create({ data: { commessaId: (await pratica(pura.id, "Data Futura", "f@cliente.it", "POSA")).id, stato: "IN_CORSO", dataInizio: new Date() } as never });
+  await redirectA(completaPosa(modulo({ posaId: posaFut.id, esitoPosa: "COMPLETA", dataFineLavori: "2099-01-01" })));
+  const pf2 = await prisma.posa.findUnique({ where: { id: posaFut.id } });
+  verifica(pf2?.completataIl && chiaveGiorno(pf2.completataIl) === chiaveGiorno(new Date()), "una data di fine lavori nel futuro è ignorata");
+  await redirectA(cambiaScadenzaFiltriAction(modulo({ id: ci!.id, scadenza: "2027-05-15" })));
+  const ci3 = await prisma.cambioFiltri.findUnique({ where: { id: ci!.id } });
+  verifica(ci3 && chiaveGiorno(ci3.scadenza) === "2027-05-15", "«Cambia la data» sposta la scadenza di un cambio già avviato", ci3);
 
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }

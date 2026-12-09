@@ -78,3 +78,13 @@ test("stesso cellulare ma persone diverse (marito e moglie) non si fondono", () 
   assert.equal(ind.trova({ nome: "SCORDA ANTONELLA", telefono: "3479627188" } as never), null);
   assert.equal(ind.trova({ nome: "Roberto Matta", telefono: "3479627188" } as never)?.id, "1");
 });
+
+test("una ditta con P.IVA e lo stesso telefono/email di una persona non si fonde con la persona", () => {
+  const persona = { id: "p1", nome: "De Luca Laura", telefono: "333 1234567", cellulare: null, email: "laura@x.it", piva: null, codiceFiscale: null, bconsoleId: null };
+  const { trova } = indiceClienti([persona]);
+  const ditta = convertiAnagrafica({ ragioneSociale: "MACELLERIA DE LUCA LAURA", telefono: "333 1234567", email: "laura@x.it", piva: "01234567890" });
+  assert.equal(trova(ditta), null);
+  // la stessa persona scritta in altro modo resta un doppione
+  const stessa = convertiAnagrafica({ ragioneSociale: "LUCA DE LAURA", telefono: "333 1234567" });
+  assert.equal(trova(stessa)?.id, "p1");
+});

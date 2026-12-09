@@ -3,6 +3,7 @@
 // Funzioni pure: testabili senza database.
 
 import { normalizzaPiva } from "@/lib/fornitori/bconsole";
+import { dittaControPersona } from "@/lib/lead/importa";
 
 /** Una anagrafica come arriva al CRM (già ripulita dallo script di lettura). */
 export type AnagraficaBConsole = {
@@ -171,15 +172,22 @@ export function indiceClienti(esistenti: ClienteEsistente[]) {
     const k = chiaveNomeCliente(c.nome); if (k.includes(" ")) mappe.nome.set(k, c);
   };
   esistenti.forEach(aggiungi);
-  const daNomeCompatibile = (c: ClienteEsistente | undefined, nome?: string | null) => (c && nomiCompatibili(c.nome, nome) ? c : undefined);
+  // Una ditta (es. «Macelleria De Luca Laura», con P.IVA) con lo stesso telefono o email di una persona («De Luca Laura») NON è la stessa scheda.
+  const daNomeCompatibile = (c: ClienteEsistente | undefined, nome?: string | null, piva?: string | null) => {
+    if (!c || !nomiCompatibili(c.nome, nome) || dittaControPersona(c.nome, nome ?? "")) return undefined;
+    const p = normalizzaPiva(piva), pc = normalizzaPiva(c.piva);
+    if (p && pc && p !== pc) return undefined;
+    if (p && !pc && chiaveNomeCliente(c.nome) !== chiaveNomeCliente(nome)) return undefined;
+    return c;
+  };
   const trova = (d: DatiCliente) =>
     (d.bconsoleId && mappe.id.get(d.bconsoleId)) ||
     (d.piva && mappe.piva.get(d.piva)) ||
     (d.codiceFiscale && mappe.cf.get(d.codiceFiscale)) ||
     // email e telefono si condividono in famiglia (marito e moglie): contano solo se il nome è compatibile
     // (caso Matta Roberto / Scorda Antonella: stesso cellulare, persone diverse)
-    (d.email && daNomeCompatibile(mappe.email.get(d.email), d.nome)) ||
-    [d.telefono, d.cellulare].map(normalizzaTelefono).filter(Boolean).map((t) => daNomeCompatibile(mappe.tel.get(t!), d.nome)).find(Boolean) ||
+    (d.email && daNomeCompatibile(mappe.email.get(d.email), d.nome, d.piva)) ||
+    [d.telefono, d.cellulare].map(normalizzaTelefono).filter(Boolean).map((t) => daNomeCompatibile(mappe.tel.get(t!), d.nome, d.piva)).find(Boolean) ||
     // il nome da solo basta solo se ha almeno nome e cognome
     (chiaveNomeCliente(d.nome).includes(" ") ? mappe.nome.get(chiaveNomeCliente(d.nome)) : undefined) ||
     null;

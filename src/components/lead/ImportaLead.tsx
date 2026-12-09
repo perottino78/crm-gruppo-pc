@@ -49,7 +49,7 @@ export default function ImportaLead() {
     try {
       const locali = classifica(righe, [], modo); // errori e doppioni dentro il file
       const daInviare = locali.filter((e) => e.stato === "NUOVO").map((e) => e.riga);
-      const esitiLocali: EsitoRiga[] = locali.filter((e) => e.stato !== "NUOVO").map((e) => ({ riga: e.riga.riga, stato: e.stato, motivo: e.motivo, nome: e.riga.nome, telefono: e.riga.telefono, email: e.riga.email }));
+      const esitiLocali: EsitoRiga[] = locali.filter((e) => e.stato !== "NUOVO" || e.motivo).map((e) => ({ riga: e.riga.riga, stato: e.stato, motivo: e.motivo, nome: e.riga.nome, telefono: e.riga.telefono, email: e.riga.email }));
       const somma = riepilogo(locali);
       const tutti: EsitoRiga[] = [...esitiLocali];
       let nuovi = 0, doppiLead = 0, doppiClienti = 0, errori = somma.errori, creatiTot = 0;
@@ -72,7 +72,7 @@ export default function ImportaLead() {
   }
 
   function scarica() {
-    const r = [["Riga", "Esito", "Motivo", "Nome", "Telefono", "Email"], ...esiti.map((e) => [String(e.riga), e.stato === "ERRORE" ? "Errore" : "Doppione", e.motivo ?? "", e.nome, e.telefono, e.email])];
+    const r = [["Riga", "Esito", "Motivo", "Nome", "Telefono", "Email"], ...esiti.map((e) => [String(e.riga), e.stato === "ERRORE" ? "Errore" : e.stato === "NUOVO" ? "Importato, da controllare" : "Doppione", e.motivo ?? "", e.nome, e.telefono, e.email])];
     const blob = new Blob(["﻿" + r.map((x) => x.map(cella).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "contatti-non-importati.csv"; a.click(); URL.revokeObjectURL(a.href);
   }
