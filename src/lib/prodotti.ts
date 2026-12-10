@@ -4,6 +4,7 @@ import { SOTTOGRUPPO_OPTIMA, labelOptima, TIPOLOGIE_OPTIMA } from "@/lib/listini
 import { SOTTOGRUPPO_PLASMA30, SOTTOGRUPPO_PLASMA30_TV, labelPlasma30, ePlasma30, triploVetro, TIPOLOGIE_PLASMA30 } from "@/lib/listini/plasma30";
 import { SOTTOGRUPPO_FENIX, SOTTOGRUPPO_FENIX_TV, labelFenix, eFenix, triploVetroFenix, TIPOLOGIE_FENIX } from "@/lib/listini/fenix";
 import { SOTTOGRUPPO_ALZANTI, materialeAlzante, labelAlzante, assiAlzante } from "@/lib/listini/alzanti";
+import { SOTTOGRUPPO_SCURETTI, LISTINO_SCURETTI, eScuretto, labelScuretto } from "@/lib/listini/scuretti";
 import { labelPortaVetro } from "@/lib/listini/porte-vetro";
 import { SOTTOGRUPPO_TEMPRA, labelTempra, assiSelezioneTempra } from "@/lib/listini/tempra";
 import { SOTTOGRUPPO_TAGLIO_FREDDO, labelTaglioFreddo, assiSelezioneTaglioFreddo } from "@/lib/listini/taglio-freddo";
@@ -94,6 +95,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   if (eFenix(tipologia)) return "FENIX";
   // Alzanti scorrevoli PVC / PVC-alluminio / alluminio: optional comuni (i colori del materiale da listiniAlzanti).
   if (materialeAlzante(tipologia)) return "ALZANTI";
+  // Scuretto interno in PVC: colore, accessori e forma speciale.
+  if (eScuretto(tipologia)) return LISTINO_SCURETTI;
   // Porte a vetro per vetrate: optional comuni (gli specifici hanno listino = tipologia).
   if (tipologia.startsWith("PORTAVETRO_")) return "PORTAVETRO";
   // Pergola Tempra (STABYLA): optional comuni a tutti i modelli.
@@ -804,6 +807,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (eFenix(tipologia)) return triploVetroFenix(tipologia) ? SOTTOGRUPPO_FENIX_TV : SOTTOGRUPPO_FENIX;
   // Alzanti scorrevoli: una famiglia per materiale (SERRAMENTI · PVC / · PVC Alluminio / · Alluminio › Alzante scorrevole).
   { const m = materialeAlzante(tipologia); if (m) return SOTTOGRUPPO_ALZANTI[m]; }
+  if (eScuretto(tipologia)) return SOTTOGRUPPO_SCURETTI;
   if (tipologia.startsWith("STABYLA_")) return SOTTOGRUPPO_TEMPRA;
   if (tipologia.startsWith("TAGLIOFREDDO_")) return SOTTOGRUPPO_TAGLIO_FREDDO;
   if (tipologia.startsWith("CAMBIOTELO_")) return SOTTOGRUPPO_CAMBI_TELI;
@@ -2140,6 +2144,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (ePlasma30(tipologia)) return labelPlasma30(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eFenix(tipologia)) return labelFenix(tipologia) ?? tipologia.replace(/_/g, " ");
   if (materialeAlzante(tipologia)) return labelAlzante(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (eScuretto(tipologia)) return labelScuretto(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PORTAVETRO_")) return labelPortaVetro(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("STABYLA_")) return labelTempra(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("TAGLIOFREDDO_")) return labelTaglioFreddo(tipologia) ?? tipologia.replace(/_/g, " ");

@@ -10,6 +10,7 @@ import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-serv
 import { assicuraCelini } from "@/lib/listini/celini-server";
 import { assicuraFenix } from "@/lib/listini/fenix-server";
 import { assicuraAlzanti } from "@/lib/listini/alzanti-server";
+import { assicuraScuretti } from "@/lib/listini/scuretti-server";
 import { assicuraImmaginiSerramenti } from "@/lib/listini/immagini-serramenti-server";
 import { assicuraImmaginiPersiane } from "@/lib/listini/immagini-persiane-server";
 import { assicuraImmaginiTapparelle } from "@/lib/listini/immagini-tapparelle-server";
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
   if (!brandId) return NextResponse.json({ albero: [] });
   await assicuraCoprifili();
   await assicuraVeranda();
-  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraFenix(), assicuraAlzanti(), assicuraPurafonte()]);
+  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraFenix(), assicuraAlzanti(), assicuraScuretti(), assicuraPurafonte()]);
   await assicuraImmaginiSerramenti();
   await assicuraImmaginiPersiane();
   await assicuraImmaginiTapparelle();
