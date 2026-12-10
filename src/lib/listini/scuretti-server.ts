@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { svuotaCacheListino } from "./cache";
 import prodottiData from "../../../prisma/seed-data/scuretti_prodotti.json";
-import { DESCRIZIONE_SCURETTO, FOTO_SCURETTO, FOTO_SCURETTO_VECCHIE, LISTINO_SCURETTI, PREFISSO_SCURETTI, SCONTO_ACQUISTO_SCURETTI, TIPOLOGIA_SCURETTO, VERSIONE_SCURETTI, optionalScuretti } from "./scuretti";
+import { COLORE_SCURETTO_VECCHIO, DESCRIZIONE_SCURETTO, FOTO_SCURETTO, FOTO_SCURETTO_VECCHIE, LISTINO_SCURETTI, PREFISSO_SCURETTI, SCONTO_ACQUISTO_SCURETTI, TIPOLOGIA_SCURETTO, VERSIONE_SCURETTI, optionalScuretti } from "./scuretti";
 
 const CHIAVE = "scuretti_versione";
 type Riga = { tipologia: string; colore: string; larghezzaMm: number; altezzaMm: number; prezzoBase: number };
@@ -44,6 +44,11 @@ export async function caricaScuretti(opzioni: { prova?: boolean; riallinea?: boo
 
   // disegno nuovo al posto della foto di serie della prima versione
   const immaginiCambiate = prova ? 0 : (await prisma.modelloProdotto.updateMany({ where: { brandId: brand.id, tipologia: TIPOLOGIA_SCURETTO, immagineUrl: { in: FOTO_SCURETTO_VECCHIE } }, data: { immagineUrl: FOTO_SCURETTO } })).count;
+
+  // la voce «Come il serramento» della prima versione diventa «Bianco in massa» (resta valida nelle offerte che la usano)
+  const vecchio = await prisma.optional.findFirst({ where: { brandId: brand.id, listino: LISTINO_SCURETTI, categoria: "Colore", nome: COLORE_SCURETTO_VECCHIO } });
+  const biancoGia = await prisma.optional.findFirst({ where: { brandId: brand.id, listino: LISTINO_SCURETTI, categoria: "Colore", nome: "Bianco in massa" } });
+  if (vecchio && !biancoGia && !prova) await prisma.optional.update({ where: { id: vecchio.id }, data: { nome: "Bianco in massa" } });
 
   const opt = optionalScuretti();
   const mappaO = new Map((await prisma.optional.findMany({ where: { brandId: brand.id, listino: LISTINO_SCURETTI } })).map((o) => [kO(o), o]));

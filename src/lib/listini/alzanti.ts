@@ -109,7 +109,7 @@ const o = (listino: string, categoria: string, nome: string, valore: number): Op
   ({ categoria, nome, tipoPrezzo: valore ? "PERCENTUALE" : "FISSO", valore, unita: null, listino });
 
 /** Colori del profilo in PVC (interno; nel PVC anche esterno): in massa, pellicole, RAL e finiture effetto legno. */
-const COLORI_PVC: [string, number][] = [
+export const COLORI_PVC: [string, number][] = [
   ["Bianco in massa", 0], ["Avorio in massa", 3],
   ["Pellicola rovere gold", 10], ["Pellicola noce gold", 10], ["Pellicola bianco frassino", 10], ["Pellicola rovere sbiancato", 10],
   ["Pellicola bianco", 10], ["Pellicola miele oak", 10], ["Pellicola coriander oak", 10], ["Pellicola pepe oak", 10], ["Pellicola ginger oak", 10],
