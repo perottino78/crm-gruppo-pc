@@ -17,6 +17,7 @@ import { aliquotaIvaPerPaese } from "@/lib/pricing";
 import { trovaFasciaPrezzo, calcolaPrezzoAFormula } from "@/lib/prezzoPerMisura";
 import { misureRasomuro } from "@/lib/listini/rasomuro";
 import { lattAlMetro, prezzoPerLunghezza } from "@/lib/listini/lattoneria";
+import { UNITA_VETRO_ALZANTE, prezzoCambioVetro } from "@/lib/listini/alzanti";
 import { hashPassword, verificaPassword, creaSessione, distruggiSessione, getCurrentUser, isAmministratore } from "@/lib/auth";
 import { calcolaCodiceFiscale } from "@/lib/codiceFiscale";
 import { provenienzaDaFonte } from "@/lib/clienti/provenienza";
@@ -1419,6 +1420,7 @@ export async function modificaRigaPreventivo(formData: FormData) {
         },
       });
     }
+    await ricalcolaVetriAlzante(id);
   } else {
     const prezzoManualeStr = str(formData, "prezzoUnitarioManuale");
     const prezzoManuale = prezzoManualeStr ? parseFloat(prezzoManualeStr.replace(",", ".")) : NaN;
@@ -1429,6 +1431,7 @@ export async function modificaRigaPreventivo(formData: FormData) {
         prezzoUnitario: Number.isFinite(prezzoManuale) ? prezzoManuale : riga.prezzoUnitario,
       },
     });
+    await ricalcolaVetriAlzante(id);
   }
 
   await ricalcolaTotali(preventivoId);
@@ -1451,22 +1454,26 @@ export async function aggiungiOptionalARiga(formData: FormData) {
   if (!rigaId || !optionalId || !preventivoId) return;
 
   const [riga, optional] = await Promise.all([
-    prisma.rigaPreventivo.findUnique({ where: { id: rigaId } }),
+    prisma.rigaPreventivo.findUnique({ where: { id: rigaId }, include: { prodotto: true } }),
     prisma.optional.findUnique({ where: { id: optionalId } }),
   ]);
   if (!riga || !optional) return;
 
   const quantita = quantitaStr ? Math.max(1, parseInt(quantitaStr, 10)) : 1;
   const prezzoManuale = prezzoManualeStr !== null ? parseFloat(prezzoManualeStr) : NaN;
+  // Vetri degli alzanti: €/m² × m² di vetro di quella misura × pezzi della riga
+  const vetro = optional.unita === UNITA_VETRO_ALZANTE && riga.prodotto ? vetroAlzanteRiga(optional.valore, riga) : null;
   const prezzoUnitario =
     !Number.isNaN(prezzoManuale)
       ? prezzoManuale
+      : vetro
+      ? vetro.prezzo
       : optional.tipoPrezzo === "PERCENTUALE"
       ? Math.round(riga.quantita * riga.prezzoUnitario * (optional.valore / 100) * 100) / 100
       : optional.valore;
 
   await prisma.rigaOptional.create({
-    data: { rigaId, optionalId, quantita, prezzoUnitario, nota: nota || null },
+    data: { rigaId, optionalId, quantita, prezzoUnitario, nota: nota || (vetro && Number.isNaN(prezzoManuale) ? vetro.nota : null) },
   });
   await ricalcolaTotali(preventivoId);
   revalidatePath(`/preventivi/${preventivoId}`);
@@ -1822,4 +1829,33 @@ export async function importaSolarisInPreventivo(formData: FormData) {
   }
   revalidatePath(`/preventivi/${esito.preventivoId}`);
   redirect(`/preventivi/${esito.preventivoId}?solaris=${esito.righe}`);
+}
+
+
+/** Vetro di un alzante sulla riga: misura reale se c'è, altrimenti la fascia di listino. */
+function vetroAlzanteRiga(
+  valoreMq: number,
+  riga: { quantita: number; misuraLarghezza: number | null; misuraAltezza: number | null; prodotto: { tipologia: string; larghezzaMm: number | null; altezzaMm: number | null } | null },
+): { prezzo: number; nota: string } | null {
+  if (!riga.prodotto) return null;
+  const l = riga.misuraLarghezza ?? riga.prodotto.larghezzaMm ?? 0;
+  const h = riga.misuraAltezza ?? riga.prodotto.altezzaMm ?? 0;
+  const c = prezzoCambioVetro(valoreMq, riga.prodotto.tipologia, l, h);
+  if (!c) return null;
+  const q = Math.max(1, riga.quantita);
+  return {
+    prezzo: Math.round(c.prezzo * q * 100) / 100,
+    nota: `${c.area.toLocaleString("it-IT")} m² di vetro${q > 1 ? ` × ${q} pezzi` : ""} a ${valoreMq.toLocaleString("it-IT", { minimumFractionDigits: 2 })} €/m²`,
+  };
+}
+
+/** Dopo un cambio di misura o di quantità, riallinea il prezzo dei vetri dell'alzante. */
+async function ricalcolaVetriAlzante(rigaId: string) {
+  const riga = await prisma.rigaPreventivo.findUnique({ where: { id: rigaId }, include: { prodotto: true, optionali: { include: { optional: true } } } });
+  if (!riga) return;
+  for (const ro of riga.optionali) {
+    if (ro.optional?.unita !== UNITA_VETRO_ALZANTE) continue;
+    const v = vetroAlzanteRiga(ro.optional.valore, riga);
+    if (v) await prisma.rigaOptional.update({ where: { id: ro.id }, data: { prezzoUnitario: v.prezzo, nota: v.nota } });
+  }
 }

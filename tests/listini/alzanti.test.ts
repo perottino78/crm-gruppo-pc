@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import prodotti from "../../prisma/seed-data/alzanti_prodotti.json";
 import {
   TIPOLOGIE_ALZANTI, SOTTOGRUPPO_ALZANTI, SCONTO_ACQUISTO_ALZANTI, materialeAlzante, eAlzante, labelAlzante, assiAlzante, listiniAlzanti, optionalAlzanti, descrizioneAlzante,
+  areaVetroAlzante, prezzoCambioVetro, VETRI_ALZANTI, UNITA_VETRO_ALZANTE,
 } from "../../src/lib/listini/alzanti";
 import { sottogruppoDiTipologia, labelBreveTipologia, listinoDiTipologia, assiSelezioneZenith } from "../../src/lib/prodotti";
 
@@ -82,4 +83,23 @@ test("ogni alzante ha il suo disegno, e il file esiste", async () => {
   for (const t of Object.keys(TIPOLOGIE_ALZANTI)) assert.ok(existsSync(`public${fotoAlzante(t)}`), fotoAlzante(t));
   assert.equal(fotoAlzante("ALZPVCALU_4A"), "/immagini/alzanti/pvcalu-4a.svg");
   assert.ok(existsSync("public/immagini/alzanti/scuretto-interno.svg"));
+});
+
+test("vetri: m² come le lastre del configuratore e supplemento = differenza al m² × 1,6", () => {
+  // PVC 2 ante 2590×2440 soglia ribassata: 2 lastre 1178×2272 → 5,353 m²
+  assert.equal(areaVetroAlzante("ALZPVC_2A_FISSA_SOGLIA", 2590, 2440), 5.353);
+  // alluminio simmetrico 3016×2340: 2 lastre 1440×2206
+  assert.equal(areaVetroAlzante("ALZALU_2A_SCORREVOLI_SOGLIA", 3016, 2340), 6.353);
+  // minimale 2316×2190: 1098×2172 + 1098×2056
+  assert.equal(areaVetroAlzante("ALZALU_MIN_2A_FISSA_SOGLIA", 2316, 2190), Math.round((1098 * 2172 + 1098 * 2056) / 1000) / 1000);
+  // ogni lastra almeno 0,5 m²
+  assert.equal(areaVetroAlzante("ALZPVC_4A", 1600, 900), 2);
+  assert.equal(areaVetroAlzante("NON_ESISTE", 2000, 2000), null);
+  const opt = optionalAlzanti().filter((o) => o.categoria === "Vetri");
+  assert.equal(opt.length, VETRI_ALZANTI.length + 1);
+  const be = opt.find((o) => o.nome.startsWith("Doppia lastra stratificata 44.2/12/44.2"))!;
+  assert.equal(be.unita, UNITA_VETRO_ALZANTE);
+  assert.equal(be.valore, 108.38); // (354,09 − 286,35) × 1,6
+  assert.equal(prezzoCambioVetro(be.valore, "ALZPVC_2A_FISSA_SOGLIA", 2590, 2440)!.prezzo, Math.round(108.38 * 5.353 * 100) / 100);
+  assert.ok(!opt.some((o) => /planitherm|climaplus|infinity|diamant|guardian|solarban|silence/i.test(o.nome)));
 });
