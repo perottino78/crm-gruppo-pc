@@ -32,10 +32,13 @@ export const ESITI: Record<Esito, { label: string; cls: string }> = {
   ANNULLATA: { label: "Annullata", cls: "bg-neutral-200 text-neutral-700 ring-neutral-300" },
 };
 
-export function passiPratica(input: { statoOfferta: string; commessa: CommessaMin; fasi: FaseFlussoMin[] }): {
+export function passiPratica(input: { statoOfferta: string; commessa: CommessaMin; fasi: FaseFlussoMin[]; marchio?: string | null }): {
   passi: Passo[]; esito: Esito; percentuale: number; corrente: Passo | null;
 } {
-  const { statoOfferta, commessa, fasi } = input;
+  const { statoOfferta, commessa } = input;
+  // Purafonte non ha il rilievo ma le foto dell'ambiente; gli altri marchi il contrario (Ugo 10/12/2026)
+  const eP = (input.marchio ?? "").trim().toLowerCase() === "purafonte";
+  const fasi = input.fasi.filter((f) => (eP ? !["RILIEVO_APP", "RILIEVO"].includes(f.chiave) : f.chiave !== "FOTO_AMBIENTE"));
   const passi: Passo[] = [];
 
   // 1. Offerta
