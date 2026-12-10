@@ -4,6 +4,7 @@
 // e le pagine come immagini in public/cataloghi/<listino>/pagine/p-<n>.jpg (pdftoppm -jpeg -jpegopt quality=80 -r 110 <pdf> <cartella>/p).
 import { PREFISSO_OPTIMA, DESCRIZIONE_CLIENTE_OPTIMA, CATALOGHI_OPTIMA } from "../listini/optima";
 import { SCHEDE_CHIRENTI } from "../listini/chirenti";
+import { PREFISSO_ALZ_PVC, PREFISSO_ALZ_PVCALU, PREFISSO_ALZ_ALU, CATALOGHI_ALZANTI, DESCRIZIONE_SCHEDA_ALZANTI } from "../listini/alzanti";
 import { SCHEDE_VETRATE } from "../listini/schede-vetrate";
 import { PREFISSO_ZENITH, DESCRIZIONE_CLIENTE_ZENITH, CATALOGHI_ZENITH } from "../listini/zenith";
 import { PREFISSO_FIDRA, DESCRIZIONE_CLIENTE_FIDRA, CATALOGHI_FIDRA } from "../listini/fidra";
@@ -33,6 +34,11 @@ export type SchedaCliente = {
 const pagine = (cartella: string, n: number) => Array.from({ length: n }, (_, i) => `${cartella}/pagine/p-${i + 1}.jpg`);
 
 const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
+  // Alzanti scorrevoli: una scheda P&C per materiale (PVC, PVC-alluminio, alluminio)
+  ...([["PVC", PREFISSO_ALZ_PVC, "alzante-pvc"], ["PVCALU", PREFISSO_ALZ_PVCALU, "alzante-pvcalu"], ["ALU", PREFISSO_ALZ_ALU, "alzante-alu"]] as const).map(([m, prefisso, cartella]) => ({
+    prefisso,
+    scheda: { chiave: `ALZANTE_${m}`, nome: CATALOGHI_ALZANTI[m][0].nome, descrizione: DESCRIZIONE_SCHEDA_ALZANTI[m], pdf: CATALOGHI_ALZANTI[m][0].url, pagine: pagine(`/cataloghi/${cartella}`, 1) },
+  })),
   {
     prefisso: PREFISSO_CELINI,
     scheda: { chiave: "CELINI", nome: CATALOGHI_CELINI[0].nome, descrizione: DESCRIZIONE_CLIENTE_CELINI, pdf: CATALOGHI_CELINI[0].url, pagine: pagine("/cataloghi/celini", 1) },

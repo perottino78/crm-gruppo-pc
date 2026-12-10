@@ -29,7 +29,7 @@ import { assicuraImmaginiSerramenti } from "@/lib/listini/immagini-serramenti-se
 import { assicuraImmaginiPersiane } from "@/lib/listini/immagini-persiane-server";
 import { assicuraImmaginiTapparelle } from "@/lib/listini/immagini-tapparelle-server";
 import { listiniFenix, GUIDA_FENIX, eFenix, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "@/lib/listini/fenix";
-import { listiniAlzanti, GUIDA_ALZANTI, eAlzante } from "@/lib/listini/alzanti";
+import { listiniAlzanti, GUIDA_ALZANTI, eAlzante, CATALOGHI_ALZANTI, materialeAlzante } from "@/lib/listini/alzanti";
 import { GUIDA_SCURETTI, eScuretto } from "@/lib/listini/scuretti";
 import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { listiniEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
@@ -908,7 +908,7 @@ export default async function PreventivoPage({
                     <div className="mt-2 flex flex-col gap-1">
                       <p className="text-[11px] text-neutral-500">
                         {cambioTelo ? GUIDA_CAMBI_TELI : tagliofreddo ? GUIDA_TAGLIO_FREDDO : pavgal ? GUIDA_PAVGAL : pedana ? GUIDA_PEDANE : tempra ? GUIDA_TEMPRA : portaVetro ? GUIDA_PORTE_VETRO : plasma30 ? GUIDA_PLASMA30 : fenix ? GUIDA_FENIX : alzante ? GUIDA_ALZANTI : scuretto ? GUIDA_SCURETTI : zenith ? GUIDA_ZENITH : optima ? GUIDA_OPTIMA : fidra ? GUIDA_FIDRA : guidaRasomuro(prodotto.tipologia)}{" "}
-                        {(portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo || alzante || scuretto ? [] : zenith ? CATALOGHI_ZENITH : plasma30 ? CATALOGHI_PLASMA30 : fenix ? (prodotto.tipologia.startsWith("FENIXTV_") ? CATALOGHI_FENIX_TV : CATALOGHI_FENIX) : optima ? CATALOGHI_OPTIMA : fidra ? CATALOGHI_FIDRA : CATALOGHI_RASOMURO).map((c) => (
+                        {(alzante ? CATALOGHI_ALZANTI[materialeAlzante(prodotto.tipologia)!] : portaVetro || tempra || pedana || pavgal || tagliofreddo || cambioTelo || scuretto ? [] : zenith ? CATALOGHI_ZENITH : plasma30 ? CATALOGHI_PLASMA30 : fenix ? (prodotto.tipologia.startsWith("FENIXTV_") ? CATALOGHI_FENIX_TV : CATALOGHI_FENIX) : optima ? CATALOGHI_OPTIMA : fidra ? CATALOGHI_FIDRA : CATALOGHI_RASOMURO).map((c) => (
                           <a key={c.url} href={c.url} target="_blank" rel="noreferrer" className="underline text-blue-700 mr-2">📘 {c.nome}</a>
                         ))}
                       </p>

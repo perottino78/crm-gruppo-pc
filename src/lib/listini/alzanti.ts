@@ -240,5 +240,23 @@ export function optionalAlzanti(): OptionalAlzante[] {
 }
 
 export const DESCRIZIONE_CLIENTE_ALZANTI =
-  "Alzante scorrevole: l'anta si solleva con la maniglia e scorre su binario, poi si riabbassa sulle guarnizioni per una tenuta completa. " +
-  "Vetrocamera tripla stratificata di sicurezza 33.1/16/33.1 basso emissiva con gas argon, soglia standard o ribassata per un passaggio senza ostacoli.";
+  "Alzante scorrevole: l'anta si solleva con il maniglione e scorre su carrelli, poi si riabbassa sulle guarnizioni per una tenuta completa. " +
+  "Vetrocamera 33.1/16/33.1 stratificata di sicurezza basso emissiva con gas argon (Ug 1,0 W/m²K), soglia standard o ribassata.";
+
+/** Schede tecniche P&C (Ugo 10/12/2026: «prepara anche le schede tecniche per gli alzanti»): una per materiale, allegabili all'offerta. */
+export const CATALOGHI_ALZANTI: Record<MaterialeAlzante, { nome: string; url: string }[]> = {
+  PVC: [{ nome: "Scheda tecnica alzante scorrevole in PVC", url: "/cataloghi/alzante-pvc/Alzante-pvc-scheda-tecnica.pdf" }],
+  PVCALU: [{ nome: "Scheda tecnica alzante scorrevole in PVC-alluminio", url: "/cataloghi/alzante-pvcalu/Alzante-pvcalu-scheda-tecnica.pdf" }],
+  ALU: [{ nome: "Scheda tecnica alzante scorrevole in alluminio", url: "/cataloghi/alzante-alu/Alzante-alu-scheda-tecnica.pdf" }],
+};
+export const DESCRIZIONE_SCHEDA_ALZANTI: Record<MaterialeAlzante, string> = {
+  PVC:
+    "Alzante scorrevole in PVC: profili a 5 camere con rinforzi in acciaio, telaio 179 mm, anta 76 mm, Uf 1,4 W/m²K; aria classe 4, acqua 6A-9A, vento C2/B3. " +
+    "Carrelli a sfere in acciaio fino a 300 kg per coppia. " + DESCRIZIONE_CLIENTE_ALZANTI.split(": ").slice(1).join(": "),
+  PVCALU:
+    "Alzante scorrevole in PVC-alluminio: PVC a 5 camere con rinforzi in acciaio all'interno e cartellina in alluminio verniciato all'esterno, telaio 189,5 mm, anta 79 mm, Uf 1,4 W/m²K; aria classe 4, acqua 6A-9A, vento C2/B3. " +
+    "Carrelli a sfere in acciaio fino a 300 kg per coppia. " + DESCRIZIONE_CLIENTE_ALZANTI.split(": ").slice(1).join(": "),
+  ALU:
+    "Alzante scorrevole in alluminio a taglio termico (lega EN AW 6060 T6): telaio 166 mm, anta 74,5 mm, aria classe 4, acqua A4, vento C2, telaio simmetrico o fisso minimale. " +
+    DESCRIZIONE_CLIENTE_ALZANTI.split(": ").slice(1).join(": "),
+};

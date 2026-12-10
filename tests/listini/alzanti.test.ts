@@ -103,3 +103,18 @@ test("vetri: m² come le lastre del configuratore e supplemento = differenza al 
   assert.equal(prezzoCambioVetro(be.valore, "ALZPVC_2A_FISSA_SOGLIA", 2590, 2440)!.prezzo, Math.round(108.38 * 5.353 * 100) / 100);
   assert.ok(!opt.some((o) => /planitherm|climaplus|infinity|diamant|guardian|solarban|silence/i.test(o.nome)));
 });
+
+test("schede tecniche P&C: una per materiale, file presenti, allegabili", async () => {
+  const { existsSync } = await import("node:fs");
+  const { schedaCliente } = await import("../../src/lib/preventivi/scheda-cliente");
+  const chiavi = new Set<string>();
+  for (const t of Object.keys(TIPOLOGIE_ALZANTI)) {
+    const s = schedaCliente(t);
+    assert.ok(s, t);
+    chiavi.add(s!.chiave);
+    assert.ok(existsSync(`public${s!.pdf}`) && s!.pagine.every((p) => existsSync(`public${p}`)), t);
+    assert.ok(!/korus|kompany|slide|winup/i.test(s!.nome + s!.descrizione));
+  }
+  assert.deepEqual([...chiavi].sort(), ["ALZANTE_ALU", "ALZANTE_PVC", "ALZANTE_PVCALU"]);
+  assert.equal(schedaCliente("ALZPVCALU_3A")!.chiave, "ALZANTE_PVCALU");
+});
