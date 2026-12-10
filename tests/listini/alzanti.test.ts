@@ -1,0 +1,77 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import prodotti from "../../prisma/seed-data/alzanti_prodotti.json";
+import {
+  TIPOLOGIE_ALZANTI, SOTTOGRUPPO_ALZANTI, SCONTO_ACQUISTO_ALZANTI, materialeAlzante, eAlzante, labelAlzante, assiAlzante, listiniAlzanti, optionalAlzanti, descrizioneAlzante,
+} from "../../src/lib/listini/alzanti";
+import { sottogruppoDiTipologia, labelBreveTipologia, listinoDiTipologia, assiSelezioneZenith } from "../../src/lib/prodotti";
+
+type P = { tipologia: string; colore: string; larghezzaMm: number; altezzaMm: number; prezzoBase: number };
+const righe = prodotti as P[];
+const prezzo = (t: string, L: number, H: number) => righe.find((p) => p.tipologia === t && p.larghezzaMm === L && p.altezzaMm === H)?.prezzoBase;
+// prezzo di listino del configuratore del fornitore (prove del 10/12/2026, vetro di serie compreso) → al cliente × 50% × 3,2
+const cliente = (listino: number) => Math.round(listino * 1.6 * 100) / 100;
+
+test("prezzi al cliente come le prove sul configuratore (vetro compreso, scarto massimo 15 centesimi)", () => {
+  const prove: [string, number, number, number][] = [
+    ["ALZPVC_2A_FISSA_SOGLIA", 1700, 1900, 6134.98],
+    ["ALZPVC_2A_FISSA_SOGLIA", 2600, 2300, 7756.4],
+    ["ALZPVC_4A_SOGLIA", 3000, 2200, 11374.22],
+    ["ALZPVCALU_4A_SOGLIA", 3000, 2200, 11374.22 * 1.1],
+    ["ALZALU_MIN_2A_FISSA_SOGLIA", 2600, 2300, 8382.67],
+    ["ALZALU_2A_FISSA", 3000, 2200, 9616.94],
+    ["ALZALU_2A_SCORREVOLI", 3000, 2200, 10927.61],
+  ];
+  for (const [t, L, H, listino] of prove) {
+    const p = prezzo(t, L, H);
+    assert.ok(p !== undefined, `${t} ${L}x${H}`);
+    assert.ok(Math.abs(p! - cliente(listino)) <= 0.15, `${t} ${L}x${H}: ${p} contro ${cliente(listino)}`);
+  }
+});
+
+test("21 tipologie, ognuna con la sua griglia; PVC-alluminio = PVC + 10%", () => {
+  assert.equal(Object.keys(TIPOLOGIE_ALZANTI).length, 21);
+  for (const t of Object.keys(TIPOLOGIE_ALZANTI)) assert.ok(righe.filter((p) => p.tipologia === t).length >= 200, t);
+  assert.ok(righe.every((p) => eAlzante(p.tipologia) && TIPOLOGIE_ALZANTI[p.tipologia] && p.colore === "STANDARD" && p.prezzoBase > 0));
+  for (const p of righe.filter((x) => x.tipologia.startsWith("ALZPVC_"))) {
+    const pa = prezzo(p.tipologia.replace("ALZPVC_", "ALZPVCALU_"), p.larghezzaMm, p.altezzaMm)!;
+    assert.ok(Math.abs(pa - p.prezzoBase * 1.1) < 0.02, `${p.tipologia} ${p.larghezzaMm}x${p.altezzaMm}`);
+  }
+  // prezzo che cresce con la misura (stessa altezza)
+  assert.ok(prezzo("ALZALU_2A_FISSA", 4000, 2200)! > prezzo("ALZALU_2A_FISSA", 3000, 2200)!);
+});
+
+test("materiale, sottogruppo, etichetta e due tendine", () => {
+  assert.equal(materialeAlzante("ALZPVC_3A"), "PVC");
+  assert.equal(materialeAlzante("ALZPVCALU_3A"), "PVCALU");
+  assert.equal(materialeAlzante("ALZALU_2A_FISSA"), "ALU");
+  assert.equal(materialeAlzante("FENIX_F1A"), null);
+  assert.equal(sottogruppoDiTipologia("ALZPVC_3A"), SOTTOGRUPPO_ALZANTI.PVC);
+  assert.equal(sottogruppoDiTipologia("ALZPVCALU_3A"), "PVC Alluminio — Alzante scorrevole");
+  assert.equal(sottogruppoDiTipologia("ALZALU_2A_FISSA"), "Alluminio — Alzante scorrevole");
+  assert.equal(labelAlzante("ALZPVC_4A_SOGLIA"), "Alzante PVC — 2 ante scorrevoli + 2 fisse — soglia ribassata");
+  assert.equal(labelBreveTipologia("ALZALU_2A_SCORREVOLI"), "Alzante alluminio — 2 ante scorrevoli");
+  assert.equal(listinoDiTipologia("ALZPVCALU_4A"), "ALZANTI");
+  assert.deepEqual(listiniAlzanti("ALZPVCALU_4A"), ["ALZANTI", "ALZANTI_PVCALU"]);
+  assert.deepEqual(assiAlzante("ALZPVC_3A_SOGLIA")?.categoria, { valore: "3A", label: "3 ante" });
+  assert.equal(assiSelezioneZenith("ALZALU_MIN_2A_FISSA_SOGLIA")?.categoria.valore, "MINIMALE");
+  assert.match(descrizioneAlzante("ALZALU_2A_FISSA"), /alluminio a taglio termico/);
+});
+
+test("colori: alluminio con 42 colori per lato, +15% una volta sola per effetto legno; PVC e PVC-alluminio a percentuale", () => {
+  const opt = optionalAlzanti();
+  const alu = opt.filter((o) => o.listino === "ALZANTI_ALU");
+  assert.equal(alu.filter((o) => o.categoria === "Colore esterno").length, 42);
+  assert.equal(alu.filter((o) => o.categoria === "Colore esterno" && o.valore === 15).length, 14);
+  assert.ok(alu.some((o) => o.categoria === "Colore interno" && o.nome === "Uguale all'esterno" && o.valore === 0));
+  const pvc = opt.filter((o) => o.listino === "ALZANTI_PVC");
+  assert.ok(pvc.some((o) => o.nome === "Bianco in massa" && o.valore === 0));
+  assert.ok(pvc.some((o) => o.nome === "Avorio in massa" && o.valore === 3 && o.tipoPrezzo === "PERCENTUALE"));
+  const est = opt.filter((o) => o.listino === "ALZANTI_PVCALU" && o.categoria === "Colore esterno (alluminio)");
+  assert.ok(est.some((o) => o.nome === "Douglas" && o.valore === 25));
+  // nessun doppione nella stessa tendina, nessun nome di fornitore
+  const chiavi = opt.map((o) => `${o.listino}|${o.categoria}|${o.nome}`);
+  assert.equal(new Set(chiavi).size, chiavi.length);
+  assert.ok(!opt.some((o) => /korus|woodec|thermo-k|slide/i.test(o.nome)));
+  assert.ok(SCONTO_ACQUISTO_ALZANTI > 68.7 && SCONTO_ACQUISTO_ALZANTI < 68.8);
+});
