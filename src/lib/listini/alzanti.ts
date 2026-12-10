@@ -1,0 +1,161 @@
+// Alzanti scorrevoli (Ugo 10/12/2026: «caricali su ONE, c'è anche una sezione alzanti PVC-alluminio e una in alluminio con le colorazioni»).
+// Tre famiglie, una per materiale: PVC (ALZPVC_), PVC-alluminio con cartelline esterne (ALZPVCALU_) e alluminio a taglio termico (ALZALU_).
+// Le griglie larghezza × altezza (mm) in prisma/seed-data/alzanti_prodotti.json sono GIÀ PREZZO AL CLIENTE, vetro di serie compreso
+// (triplo stratificato 33.1/16/33.1 basso emissivo con gas argon): listino del fornitore × 50% (sconto d'acquisto) × 3,2 (ricarico).
+// Verificate sul configuratore del fornitore (10/12/2026): vetro ≈ 294 €/m² di listino; PVC con lo sconto di linea del −4,6% sulla sola griglia;
+// PVC-alluminio = PVC + 10% (cartelline); alluminio senza sconto di linea. Le 3 ante del PVC hanno l'area del vetro stimata tra la 2 e la 4 ante.
+// Modulo puro: lo usano il caricamento automatico (alzanti-server.ts), la rotta api/admin/seed-alzanti, la pagina dell'offerta e il selettore.
+
+export const PREFISSO_ALZ_PVC = "ALZPVC_";
+export const PREFISSO_ALZ_PVCALU = "ALZPVCALU_";
+export const PREFISSO_ALZ_ALU = "ALZALU_";
+export const VERSIONE_ALZANTI = "2026-12-10";
+
+/** Ricarico sul costo e sconto d'acquisto che dal prezzo al cliente ridà il costo (listino × 50%). */
+export const RICARICO_ALZANTI = 3.2;
+export const SCONTO_ACQUISTO_ALZANTI = Math.round((1 - 1 / RICARICO_ALZANTI) * 1e6) / 1e4; // 68,75%
+
+export type MaterialeAlzante = "PVC" | "PVCALU" | "ALU";
+
+export const SOTTOGRUPPO_ALZANTI: Record<MaterialeAlzante, string> = {
+  PVC: "PVC — Alzante scorrevole",
+  PVCALU: "PVC Alluminio — Alzante scorrevole",
+  ALU: "Alluminio — Alzante scorrevole",
+};
+const NOME_MATERIALE: Record<MaterialeAlzante, string> = { PVC: "PVC", PVCALU: "PVC-alluminio", ALU: "alluminio" };
+const PREFISSO: Record<MaterialeAlzante, string> = { PVC: PREFISSO_ALZ_PVC, PVCALU: PREFISSO_ALZ_PVCALU, ALU: PREFISSO_ALZ_ALU };
+
+/** Materiale dell'alzante, o null se la tipologia non è un alzante. «ALZPVC_» non comprende «ALZPVCALU_». */
+export function materialeAlzante(tipologia: string): MaterialeAlzante | null {
+  if (tipologia.startsWith(PREFISSO_ALZ_PVCALU)) return "PVCALU";
+  if (tipologia.startsWith(PREFISSO_ALZ_PVC)) return "PVC";
+  if (tipologia.startsWith(PREFISSO_ALZ_ALU)) return "ALU";
+  return null;
+}
+export const eAlzante = (tipologia: string) => materialeAlzante(tipologia) !== null;
+
+type Apertura = { label: string; ante: 2 | 3 | 4; descrizione: string };
+const A = (label: string, ante: 2 | 3 | 4, descrizione: string): Apertura => ({ label, ante, descrizione });
+
+const APERTURE_PVC: Record<string, Apertura> = {
+  "2A_FISSA": A("1 anta scorrevole + 1 fissa", 2, "Alzante scorrevole a 2 ante: 1 anta scorrevole e 1 fissa, soglia standard"),
+  "2A_FISSA_SOGLIA": A("1 anta scorrevole + 1 fissa — soglia ribassata", 2, "Alzante scorrevole a 2 ante: 1 anta scorrevole e 1 fissa, soglia ribassata"),
+  "2A_SCORREVOLI": A("2 ante scorrevoli", 2, "Alzante scorrevole a 2 ante, entrambe scorrevoli"),
+  "3A": A("2 ante scorrevoli + 1 fissa", 3, "Alzante scorrevole a 3 ante: 2 scorrevoli e 1 fissa, soglia standard"),
+  "3A_SOGLIA": A("2 ante scorrevoli + 1 fissa — soglia ribassata", 3, "Alzante scorrevole a 3 ante: 2 scorrevoli e 1 fissa, soglia ribassata"),
+  "4A": A("2 ante scorrevoli + 2 fisse", 4, "Alzante scorrevole a 4 ante: 2 centrali scorrevoli e 2 laterali fisse, soglia standard"),
+  "4A_SOGLIA": A("2 ante scorrevoli + 2 fisse — soglia ribassata", 4, "Alzante scorrevole a 4 ante: 2 centrali scorrevoli e 2 laterali fisse, soglia ribassata"),
+  "4A_SCORREVOLI": A("4 ante scorrevoli", 4, "Alzante scorrevole a 4 ante, tutte scorrevoli"),
+};
+const APERTURE_ALU: Record<string, Apertura> = {
+  "MIN_2A_FISSA_SOGLIA": A("Telaio minimale — 1 anta scorrevole + 1 fissa, soglia ribassata", 2, "Alzante scorrevole a telaio fisso minimale: 1 anta scorrevole e 1 fissa, soglia ribassata"),
+  "2A_FISSA": A("1 anta scorrevole + 1 fissa", 2, "Alzante scorrevole a telaio simmetrico: 1 anta scorrevole e 1 fissa, soglia standard"),
+  "2A_FISSA_SOGLIA": A("1 anta scorrevole + 1 fissa — soglia ribassata", 2, "Alzante scorrevole a telaio simmetrico: 1 anta scorrevole e 1 fissa, soglia ribassata"),
+  "2A_SCORREVOLI": A("2 ante scorrevoli", 2, "Alzante scorrevole a telaio simmetrico, 2 ante scorrevoli, soglia standard"),
+  "2A_SCORREVOLI_SOGLIA": A("2 ante scorrevoli — soglia ribassata", 2, "Alzante scorrevole a telaio simmetrico, 2 ante scorrevoli, soglia ribassata"),
+};
+
+export type TipologiaAlzante = Apertura & { materiale: MaterialeAlzante; apertura: string };
+
+/** Le 21 tipologie: 8 in PVC, 8 in PVC-alluminio, 5 in alluminio. */
+export const TIPOLOGIE_ALZANTI: Record<string, TipologiaAlzante> = Object.fromEntries([
+  ...(["PVC", "PVCALU"] as const).flatMap((m) => Object.entries(APERTURE_PVC).map(([k, a]) => [`${PREFISSO[m]}${k}`, { ...a, materiale: m, apertura: k }])),
+  ...Object.entries(APERTURE_ALU).map(([k, a]) => [`${PREFISSO_ALZ_ALU}${k}`, { ...a, materiale: "ALU" as const, apertura: k }]),
+]);
+
+export const FOTO_ALZANTE = "/immagini/serramenti/traslante.webp";
+
+export function labelAlzante(tipologia: string): string | null {
+  const t = TIPOLOGIE_ALZANTI[tipologia];
+  return t ? `Alzante ${NOME_MATERIALE[t.materiale]} — ${t.label}` : null;
+}
+
+/** Le due tendine: numero di ante (o tipo di telaio per l'alluminio minimale) → apertura. */
+export function assiAlzante(tipologia: string): { categoria: { valore: string; label: string }; modello: { valore: string; label: string } } | null {
+  const t = TIPOLOGIE_ALZANTI[tipologia];
+  if (!t) return null;
+  const minimale = t.apertura.startsWith("MIN_");
+  const categoria = minimale ? { valore: "MINIMALE", label: "Telaio minimale (2 ante)" } : { valore: `${t.ante}A`, label: `${t.ante} ante` };
+  return { categoria, modello: { valore: t.apertura, label: t.label } };
+}
+
+/** Listini degli optional: «ALZANTI» comune + colori del materiale. */
+export function listiniAlzanti(tipologia: string): string[] {
+  const m = materialeAlzante(tipologia);
+  return m ? ["ALZANTI", `ALZANTI_${m}`] : [];
+}
+
+export const GUIDA_ALZANTI =
+  "Prezzo al cliente dalla griglia (misura uguale o subito superiore), vetro triplo stratificato basso emissivo con gas argon già compreso. " +
+  "Colori a percentuale sul prezzo; misure fuori griglia: chiedere fattibilità tecnica.";
+
+export function descrizioneAlzante(tipologia: string): string {
+  const t = TIPOLOGIE_ALZANTI[tipologia];
+  if (!t) return "";
+  const mat =
+    t.materiale === "PVC" ? "in PVC" : t.materiale === "PVCALU" ? "in PVC con cartelline esterne in alluminio" : "in alluminio a taglio termico";
+  return `${t.descrizione}, ${mat}. Prezzo al cliente con vetro triplo stratificato basso emissivo e gas argon compreso.`;
+}
+
+export type OptionalAlzante = { categoria: string; nome: string; tipoPrezzo: "FISSO" | "PERCENTUALE"; valore: number; unita: string | null; listino: string };
+const o = (listino: string, categoria: string, nome: string, valore: number): OptionalAlzante =>
+  ({ categoria, nome, tipoPrezzo: valore ? "PERCENTUALE" : "FISSO", valore, unita: null, listino });
+
+/** Colori del profilo in PVC (interno; nel PVC anche esterno): in massa, pellicole, RAL e finiture effetto legno. */
+const COLORI_PVC: [string, number][] = [
+  ["Bianco in massa", 0], ["Avorio in massa", 3],
+  ["Pellicola rovere gold", 10], ["Pellicola noce gold", 10], ["Pellicola bianco frassino", 10], ["Pellicola rovere sbiancato", 10],
+  ["Pellicola bianco", 10], ["Pellicola miele oak", 10], ["Pellicola coriander oak", 10], ["Pellicola pepe oak", 10], ["Pellicola ginger oak", 10],
+  ["Pellicola antracite", 25], ["Pellicola beige", 25], ["Pellicola grigio chiaro liscio", 25], ["Pellicola amaranto oak", 25], ["Pellicola douglas", 25],
+  ["Pellicola bianco crema", 25], ["Pellicola verde abete", 25], ["Pellicola grigio argento", 25], ["Pellicola grigio chiaro", 25],
+  ["Pellicola rosso vinaccia", 25], ["Pellicola terra di Siena", 25], ["Pellicola gold", 25], ["Pellicola rovere grigio", 25],
+  ["Bianco 9016 spazzolato", 5],
+  ["Bianco avorio RAL 1013", 25], ["Grigio RAL 7001", 25], ["Grigio antracite RAL 7016", 25], ["Grigio beige RAL 7006", 25], ["Grigio chiaro RAL 7035", 25], ["Marrone RAL 8017", 25],
+  ["Bianco RAL 9010", 20],
+  ["Effetto legno rovere golden", 30], ["Effetto legno noce", 30], ["Effetto legno rovere naturale", 30], ["Effetto legno tortora spazzolato", 30],
+  ["Effetto legno white", 15], ["Effetto legno rovere golden spazzolato", 15], ["Effetto legno noce spazzolato", 15], ["Effetto legno rovere naturale spazzolato", 15],
+  ["Effetto legno grey spazzolato", 20], ["Effetto legno frassino bianco 9016", 20],
+];
+
+/** Alluminio (profilo intero dell'alzante in alluminio): texture, classici e gotici compresi; effetto legno e sublimati +15%. */
+const ALU_COMPRESI = [
+  "Bianco 9010 texture", "Grigio 7001 texture", "Avorio 1013 texture", "Marrone 8017 texture", "Marrone 8014 texture", "Nero 9005 texture",
+  "Grigio antracite 7016 texture", "Verde 6005 texture",
+  "Grigio 7001 opaco", "Verde 6005 opaco", "Marrone 8017 opaco", "Grigio alluminio 9006", "Avorio 1013 ruvido", "Bianco 9010 opaco", "RAL a campione",
+  "Verde puntinato", "Marrone puntinato", "Grigio titanio puntinato", "Rosso basco puntinato", "Bianco 9010 raggrinzato", "Verde 6005 marezzato",
+  "Verde 6005 raggrinzato", "Marrone 8017 raggrinzato", "Grigio alluminio 9006 texture", "Grigio titanio marezzato", "Grigio antracite raggrinzato",
+  "Bronzo chiaro", "Anodico sabbia",
+];
+const ALU_LEGNO = [
+  "Rovere gold relief", "Noce gold relief", "Ghisa", "Bianco relief", "Rovere white", "Noce gold", "Noce fiammato", "Noce venato", "Ciliegio scuro",
+  "Ciliegio chiaro", "Douglas", "Castagno", "Rovere gold", "Effetto legno sublimato a campione",
+];
+
+/** Esterno in alluminio delle cartelline del PVC-alluminio. */
+const PVCALU_ESTERNO: [string, number][] = [
+  ["Bianco 9010 texture", 0], ["Avorio 1013 texture", 0], ["Grigio 7001 texture", 0], ["Marrone 8017 texture", 0], ["Bianco 9010 opaco", 0], ["Grigio antracite 7016 texture", 0],
+  ["Noce venato", 5], ["Noce gold", 5], ["Ciliegio scuro", 5], ["Rovere gold", 5],
+  ["Marrone 8014 texture", 20], ["Nero 9005 texture", 20], ["Verde 6005 texture", 20], ["Altri colori classici, gotici e termoriflettenti (a campione)", 20],
+  ["Douglas", 25], ["Altri effetto legno e sublimati (a campione)", 25],
+];
+
+export function optionalAlzanti(): OptionalAlzante[] {
+  return [
+    // PVC: un solo colore del profilo
+    ...COLORI_PVC.map(([n, v]) => o("ALZANTI_PVC", "Colore", n, v)),
+    // PVC-alluminio: interno in PVC, esterno in alluminio (cartelline)
+    ...COLORI_PVC.map(([n, v]) => o("ALZANTI_PVCALU", "Colore interno (PVC)", n, v)),
+    ...PVCALU_ESTERNO.map(([n, v]) => o("ALZANTI_PVCALU", "Colore esterno (alluminio)", n, v)),
+    // Alluminio: il +15% degli effetto legno/sublimati si paga una volta sola, anche se entrambi i lati sono effetto legno
+    ...ALU_COMPRESI.map((n) => o("ALZANTI_ALU", "Colore esterno", n, 0)),
+    ...ALU_LEGNO.map((n) => o("ALZANTI_ALU", "Colore esterno", `${n} (effetto legno/sublimato)`, 15)),
+    o("ALZANTI_ALU", "Colore interno", "Uguale all'esterno", 0),
+    ...ALU_COMPRESI.map((n) => o("ALZANTI_ALU", "Colore interno", n, 0)),
+    ...ALU_LEGNO.map((n) => o("ALZANTI_ALU", "Colore interno", `${n} (effetto legno/sublimato, esterno NON effetto legno)`, 15)),
+    o("ALZANTI_ALU", "Colore interno", "Effetto legno/sublimato con esterno già effetto legno (il +15% è già nell'esterno)", 0),
+  ];
+}
+
+export const DESCRIZIONE_CLIENTE_ALZANTI =
+  "Alzante scorrevole: l'anta si solleva con la maniglia e scorre su binario, poi si riabbassa sulle guarnizioni per una tenuta completa. " +
+  "Vetrocamera tripla stratificata di sicurezza 33.1/16/33.1 basso emissiva con gas argon, soglia standard o ribassata per un passaggio senza ostacoli.";
