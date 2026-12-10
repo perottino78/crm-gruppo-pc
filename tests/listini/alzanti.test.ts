@@ -75,3 +75,11 @@ test("colori: alluminio con 42 colori per lato, +15% una volta sola per effetto 
   assert.ok(!opt.some((o) => /korus|woodec|thermo-k|slide/i.test(o.nome)));
   assert.ok(SCONTO_ACQUISTO_ALZANTI > 68.7 && SCONTO_ACQUISTO_ALZANTI < 68.8);
 });
+
+test("ogni alzante ha il suo disegno, e il file esiste", async () => {
+  const { fotoAlzante } = await import("../../src/lib/listini/alzanti");
+  const { existsSync } = await import("node:fs");
+  for (const t of Object.keys(TIPOLOGIE_ALZANTI)) assert.ok(existsSync(`public${fotoAlzante(t)}`), fotoAlzante(t));
+  assert.equal(fotoAlzante("ALZPVCALU_4A"), "/immagini/alzanti/pvcalu-4a.svg");
+  assert.ok(existsSync("public/immagini/alzanti/scuretto-interno.svg"));
+});

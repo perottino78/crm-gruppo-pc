@@ -4,7 +4,7 @@
 import { prisma } from "@/lib/prisma";
 import { svuotaCacheListino } from "./cache";
 import prodottiData from "../../../prisma/seed-data/alzanti_prodotti.json";
-import { FOTO_ALZANTE, SCONTO_ACQUISTO_ALZANTI, TIPOLOGIE_ALZANTI, VERSIONE_ALZANTI, descrizioneAlzante, eAlzante, optionalAlzanti } from "./alzanti";
+import { FOTO_ALZANTE_VECCHIE, fotoAlzante, SCONTO_ACQUISTO_ALZANTI, TIPOLOGIE_ALZANTI, VERSIONE_ALZANTI, descrizioneAlzante, eAlzante, optionalAlzanti } from "./alzanti";
 
 const CHIAVE = "alzanti_versione";
 type Riga = { tipologia: string; colore: string; larghezzaMm: number; altezzaMm: number; prezzoBase: number };
@@ -47,11 +47,16 @@ export async function caricaAlzanti(opzioni: { prova?: boolean; riallinea?: bool
     await prisma.modelloProdotto.createMany({
       data: modelliNuovi.map((tipologia) => ({
         brandId: brand.id, tipologia, famiglia: "INDOOR", gruppo: "SERRAMENTI", descrizioneTecnica: descrizioneAlzante(tipologia),
-        immagineUrl: FOTO_ALZANTE, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {}, scontoAcquisto: SCONTO_ACQUISTO_ALZANTI,
+        immagineUrl: fotoAlzante(tipologia), modalitaCalcolo: "GRIGLIA", parametriCalcolo: {}, scontoAcquisto: SCONTO_ACQUISTO_ALZANTI,
       })),
       skipDuplicates: true,
     });
   }
+
+  // disegni nuovi al posto della foto di serie della prima versione
+  const daRidisegnare = await prisma.modelloProdotto.findMany({ where: { brandId: brand.id, tipologia: { startsWith: "ALZ" }, immagineUrl: { in: FOTO_ALZANTE_VECCHIE } }, select: { id: true, tipologia: true } });
+  const immaginiCambiate = daRidisegnare.filter((m) => eAlzante(m.tipologia));
+  if (!prova) for (const m of immaginiCambiate) await prisma.modelloProdotto.update({ where: { id: m.id }, data: { immagineUrl: fotoAlzante(m.tipologia) } });
 
   const opt = optionalAlzanti();
   const optEsistenti = (await prisma.optional.findMany({ where: { brandId: brand.id, listino: { startsWith: "ALZANTI" } } })).filter((o) => (o.listino ?? "").startsWith("ALZANTI"));
@@ -69,8 +74,8 @@ export async function caricaAlzanti(opzioni: { prova?: boolean; riallinea?: bool
     }
   }
 
-  if (!prova && (st.prodottiCreati || st.prodottiAggiornati || st.modelliCreati || st.optCreati || st.optAggiornati)) svuotaCacheListino();
-  return { prova, prodotti: righe.length, tipologie: Object.keys(TIPOLOGIE_ALZANTI).length, optional: opt.length, ...st };
+  if (!prova && (st.prodottiCreati || st.prodottiAggiornati || st.modelliCreati || st.optCreati || st.optAggiornati || immaginiCambiate.length)) svuotaCacheListino();
+  return { prova, prodotti: righe.length, tipologie: Object.keys(TIPOLOGIE_ALZANTI).length, optional: opt.length, immaginiCambiate: immaginiCambiate.length, ...st };
 }
 
 /** Da chiamare all'apertura dell'offerta e del listino della pratica: lavora solo la prima volta dopo una nuova versione. */

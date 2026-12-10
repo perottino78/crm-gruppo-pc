@@ -9,7 +9,7 @@
 export const PREFISSO_ALZ_PVC = "ALZPVC_";
 export const PREFISSO_ALZ_PVCALU = "ALZPVCALU_";
 export const PREFISSO_ALZ_ALU = "ALZALU_";
-export const VERSIONE_ALZANTI = "2026-12-10";
+export const VERSIONE_ALZANTI = "2026-12-10b"; // b: disegno per apertura al posto della foto della traslante
 
 /** Ricarico sul costo e sconto d'acquisto che dal prezzo al cliente ridà il costo (listino × 50%). */
 export const RICARICO_ALZANTI = 3.2;
@@ -63,7 +63,14 @@ export const TIPOLOGIE_ALZANTI: Record<string, TipologiaAlzante> = Object.fromEn
   ...Object.entries(APERTURE_ALU).map(([k, a]) => [`${PREFISSO_ALZ_ALU}${k}`, { ...a, materiale: "ALU" as const, apertura: k }]),
 ]);
 
-export const FOTO_ALZANTE = "/immagini/serramenti/traslante.webp";
+/** Disegno dell'alzante per materiale e apertura (Ugo 10/12/2026: «cambia immagine»). Il PVC-alluminio ha il suo disegno con la cartellina esterna. */
+export function fotoAlzante(tipologia: string): string {
+  const t = TIPOLOGIE_ALZANTI[tipologia];
+  if (!t) return "/immagini/alzanti/pvc-2a-fissa.svg";
+  return `/immagini/alzanti/${t.materiale.toLowerCase()}-${t.apertura.toLowerCase().replace(/_/g, "-")}.svg`;
+}
+/** Immagini messe dalla prima versione: si sostituiscono, quelle messe a mano no. */
+export const FOTO_ALZANTE_VECCHIE = ["/immagini/serramenti/traslante.webp"];
 
 export function labelAlzante(tipologia: string): string | null {
   const t = TIPOLOGIE_ALZANTI[tipologia];

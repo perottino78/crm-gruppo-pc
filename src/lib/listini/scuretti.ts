@@ -5,12 +5,13 @@
 
 export const PREFISSO_SCURETTI = "SCURETTO_";
 export const TIPOLOGIA_SCURETTO = "SCURETTO_PVC";
-export const VERSIONE_SCURETTI = "2026-12-10";
+export const VERSIONE_SCURETTI = "2026-12-10b"; // b: disegno dello scuretto al posto della foto della finestra
 export const SOTTOGRUPPO_SCURETTI = "PVC — Scuretto interno";
 export const LISTINO_SCURETTI = "SCURETTI";
 /** Sconto d'acquisto che dal prezzo al cliente ridà il costo (ricarico 3,2). */
 export const SCONTO_ACQUISTO_SCURETTI = Math.round((1 - 1 / 3.2) * 1e6) / 1e4; // 68,75%
-export const FOTO_SCURETTO = "/immagini/serramenti/f2a.webp";
+export const FOTO_SCURETTO = "/immagini/alzanti/scuretto-interno.svg";
+export const FOTO_SCURETTO_VECCHIE = ["/immagini/serramenti/f2a.webp"];
 
 export const eScuretto = (tipologia: string) => tipologia.startsWith(PREFISSO_SCURETTI);
 export const labelScuretto = (tipologia: string) => (tipologia === TIPOLOGIA_SCURETTO ? "Scuretto interno in PVC pellicolato" : null);
