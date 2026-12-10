@@ -4,6 +4,7 @@ import { SOTTOGRUPPO_OPTIMA, labelOptima, TIPOLOGIE_OPTIMA } from "@/lib/listini
 import { SOTTOGRUPPO_PLASMA30, SOTTOGRUPPO_PLASMA30_TV, labelPlasma30, ePlasma30, triploVetro, TIPOLOGIE_PLASMA30 } from "@/lib/listini/plasma30";
 import { SOTTOGRUPPO_FENIX, SOTTOGRUPPO_FENIX_TV, labelFenix, eFenix, triploVetroFenix, TIPOLOGIE_FENIX } from "@/lib/listini/fenix";
 import { SOTTOGRUPPO_ALZANTI, materialeAlzante, labelAlzante, assiAlzante } from "@/lib/listini/alzanti";
+import { SOTTOGRUPPO_LUMEN, TIPOLOGIE_LUMEN, eLumen, labelLumen } from "@/lib/listini/lumen";
 import { SOTTOGRUPPO_SCURETTI, LISTINO_SCURETTI, eScuretto, labelScuretto } from "@/lib/listini/scuretti";
 import { labelPortaVetro } from "@/lib/listini/porte-vetro";
 import { SOTTOGRUPPO_TEMPRA, labelTempra, assiSelezioneTempra } from "@/lib/listini/tempra";
@@ -93,6 +94,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   if (ePlasma30(tipologia)) return "PLASMA30";
   // Serramenti PVC Fenix (zona F, doppio e triplo vetro): optional comuni (gli altri da listiniFenix).
   if (eFenix(tipologia)) return "FENIX";
+  // Serramenti PVC-alluminio Lumen K: colori e servizi comuni (i vetri di finestre e portefinestre da listiniLumen).
+  if (eLumen(tipologia)) return "LUMENK";
   // Alzanti scorrevoli PVC / PVC-alluminio / alluminio: optional comuni (i colori del materiale da listiniAlzanti).
   if (materialeAlzante(tipologia)) return "ALZANTI";
   // Scuretto interno in PVC: colore, accessori e forma speciale.
@@ -805,6 +808,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (ePlasma30(tipologia)) return triploVetro(tipologia) ? SOTTOGRUPPO_PLASMA30_TV : SOTTOGRUPPO_PLASMA30;
   // Fenix: un solo prodotto, la zona climatica (Uw 1,2 doppio / Uw 1,0 triplo vetro) è il sottogruppo, come per lo Zenith.
   if (eFenix(tipologia)) return triploVetroFenix(tipologia) ? SOTTOGRUPPO_FENIX_TV : SOTTOGRUPPO_FENIX;
+  if (eLumen(tipologia)) return SOTTOGRUPPO_LUMEN;
   // Alzanti scorrevoli: una famiglia per materiale (SERRAMENTI · PVC / · PVC Alluminio / · Alluminio › Alzante scorrevole).
   { const m = materialeAlzante(tipologia); if (m) return SOTTOGRUPPO_ALZANTI[m]; }
   if (eScuretto(tipologia)) return SOTTOGRUPPO_SCURETTI;
@@ -1633,9 +1637,9 @@ const ZENITH_CATEGORIA_LABEL: Record<string, string> = {
  * 16/11/2026 («unifichiamo i listini serramenti»). Il modello è la sigla dell'apertura (F1A, PF2A_SOGLIA…) con l'etichetta del listino.
  */
 function assiSerramentoListino(tipologia: string): AssiZenith | null {
-  const t = TIPOLOGIE_OPTIMA[tipologia] ?? TIPOLOGIE_FIDRA[tipologia] ?? TIPOLOGIE_PLASMA30[tipologia] ?? TIPOLOGIE_FENIX[tipologia];
+  const t = TIPOLOGIE_OPTIMA[tipologia] ?? TIPOLOGIE_FIDRA[tipologia] ?? TIPOLOGIE_PLASMA30[tipologia] ?? TIPOLOGIE_FENIX[tipologia] ?? TIPOLOGIE_LUMEN[tipologia];
   if (!t) return null;
-  const sigla = tipologia.replace(/^(OPTIMA|FIDRA|PLASMA30TV|PLASMA30|FENIXTV|FENIX)_/, "");
+  const sigla = tipologia.replace(/^(OPTIMA|FIDRA|PLASMA30TV|PLASMA30|FENIXTV|FENIX|LUMENK)_/, "");
   const categoria = t.portafinestra ? "PORTEFINESTRE" : "FINESTRE";
   return { categoria: { valore: categoria, label: ZENITH_CATEGORIA_LABEL[categoria] }, modello: { valore: sigla, label: t.label } };
 }
@@ -2143,6 +2147,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (tipologia.startsWith("OPTIMA_")) return labelOptima(tipologia) ?? tipologia.replace(/_/g, " ");
   if (ePlasma30(tipologia)) return labelPlasma30(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eFenix(tipologia)) return labelFenix(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (eLumen(tipologia)) return labelLumen(tipologia) ?? tipologia.replace(/_/g, " ");
   if (materialeAlzante(tipologia)) return labelAlzante(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eScuretto(tipologia)) return labelScuretto(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PORTAVETRO_")) return labelPortaVetro(tipologia) ?? tipologia.replace(/_/g, " ");

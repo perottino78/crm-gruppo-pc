@@ -18,6 +18,7 @@ import { trovaFasciaPrezzo, calcolaPrezzoAFormula } from "@/lib/prezzoPerMisura"
 import { misureRasomuro } from "@/lib/listini/rasomuro";
 import { lattAlMetro, prezzoPerLunghezza } from "@/lib/listini/lattoneria";
 import { UNITA_VETRO_ALZANTE, prezzoCambioVetro } from "@/lib/listini/alzanti";
+import { prezzoCambioVetroLumen } from "@/lib/listini/lumen";
 import { hashPassword, verificaPassword, creaSessione, distruggiSessione, getCurrentUser, isAmministratore } from "@/lib/auth";
 import { calcolaCodiceFiscale } from "@/lib/codiceFiscale";
 import { provenienzaDaFonte } from "@/lib/clienti/provenienza";
@@ -1840,7 +1841,8 @@ function vetroAlzanteRiga(
   if (!riga.prodotto) return null;
   const l = riga.misuraLarghezza ?? riga.prodotto.larghezzaMm ?? 0;
   const h = riga.misuraAltezza ?? riga.prodotto.altezzaMm ?? 0;
-  const c = prezzoCambioVetro(valoreMq, riga.prodotto.tipologia, l, h);
+  // alzanti e serramenti Lumen K: stesso prezzo al m² di vetro, cambia solo come si misurano le lastre
+  const c = prezzoCambioVetro(valoreMq, riga.prodotto.tipologia, l, h) ?? prezzoCambioVetroLumen(valoreMq, riga.prodotto.tipologia, l, h);
   if (!c) return null;
   const q = Math.max(1, riga.quantita);
   return {
