@@ -9,7 +9,7 @@
 export const PREFISSO_ALZ_PVC = "ALZPVC_";
 export const PREFISSO_ALZ_PVCALU = "ALZPVCALU_";
 export const PREFISSO_ALZ_ALU = "ALZALU_";
-export const VERSIONE_ALZANTI = "2026-12-10b"; // b: disegno per apertura al posto della foto della traslante
+export const VERSIONE_ALZANTI = "2026-12-10c"; // b: disegno per apertura al posto della foto della traslante; c: tipologie di vetro al m²
 
 /** Ricarico sul costo e sconto d'acquisto che dal prezzo al cliente ridà il costo (listino × 50%). */
 export const RICARICO_ALZANTI = 3.2;
@@ -94,7 +94,7 @@ export function listiniAlzanti(tipologia: string): string[] {
 
 export const GUIDA_ALZANTI =
   "Prezzo al cliente dalla griglia (misura uguale o subito superiore), vetro triplo stratificato basso emissivo con gas argon già compreso. " +
-  "Colori a percentuale sul prezzo; misure fuori griglia: chiedere fattibilità tecnica.";
+  "Colori a percentuale sul prezzo. Altri vetri (tendina Vetri): prezzo al m² di vetro, calcolato in automatico sulla misura e sui pezzi della riga. Misure fuori griglia: chiedere fattibilità tecnica.";
 
 export function descrizioneAlzante(tipologia: string): string {
   const t = TIPOLOGIE_ALZANTI[tipologia];
@@ -105,6 +105,79 @@ export function descrizioneAlzante(tipologia: string): string {
 }
 
 export type OptionalAlzante = { categoria: string; nome: string; tipoPrezzo: "FISSO" | "PERCENTUALE"; valore: number; unita: string | null; listino: string };
+
+/**
+ * Vetri (Ugo 10/12/2026: «tipologia di vetro e cambio per misura»).
+ * Il vetro di serie 33.1/16/33.1 basso emissivo argon è già nel prezzo; gli altri si pagano
+ * per la differenza di listino al m² × m² di vetro dell'alzante, come fa il configuratore del fornitore
+ * (ogni lastra conta almeno 0,5 m²). Prezzo cliente = differenza × 0,5 × 3,2.
+ */
+export const UNITA_VETRO_ALZANTE = "m² vetro";
+export const LISTINO_VETRO_SERIE = 286.35;
+// [nome P&C, listino €/m² del fornitore]
+export const VETRI_ALZANTI: [string, number][] = [
+  ["Doppia lastra stratificata 44.2/12/44.2 basso emissivo (antisfondamento maggiorato)", 354.09],
+  ["33.1/16/33.1 controllo solare (selettivo)", 286.35],
+  ["33.1/16/33.1 alta selettività", 301.32],
+  ["33.1/16/33.1 alta selettività, satinato", 362.08],
+  ["33.1/16/33.1 controllo solare, satinato", 350.16],
+  ["33.1/16/33.1 satinato basso emissivo", 360.27],
+  ["33.1/16/33.1 acustico basso emissivo", 337.79],
+  ["33.1/22/44.2 acustico basso emissivo", 372.08],
+  ["33.1/22/44.2 acustico controllo solare", 366.02],
+  ["33.1/22/44.2 acustico satinato basso emissivo", 452.94],
+  ["44.2/22/33.1 acustico basso emissivo", 367.79],
+  ["44.2/20/44.2 acustico basso emissivo", 450.65],
+  ["44.2/20/44.2 acustico alta selettività", 449.19],
+  ["44.2/20/44.2 alta selettività", 365.67],
+  ["44.2/20/44.2 controllo solare", 362.95],
+  ["33.4/15/33.1 basso emissivo (sicurezza antieffrazione)", 379.37],
+  ["33.4/15/33.1 satinato (sicurezza antieffrazione)", 417.32],
+  ["33.4/22/44.2 acustico basso emissivo (sicurezza antieffrazione)", 462.68],
+  ["44.6/12/33.1 basso emissivo (sicurezza antieffrazione)", 440.34],
+  ["44.6/12/33.1 satinato (sicurezza antieffrazione)", 469.75],
+  ["44.6/18/44.2 acustico basso emissivo (sicurezza antieffrazione)", 523.1],
+  ["44.2/20/44.2 riflettente, acustico basso emissivo", 501.49],
+  ["44.2/22/33.1 riflettente basso emissivo", 427.14],
+  ["Triplo vetro 33.1/16/4/16/33.1 basso emissivo extrachiaro", 444.33],
+  ["Triplo vetro 33.1/16/4/16/33.1 controllo solare extrachiaro", 444.33],
+  ["Triplo vetro 33.1/16/4/16/33.1 basso emissivo, lastra centrale satinata", 497.13],
+  ["Triplo vetro 33.1/12/4/10/33.1 controllo solare, lastra centrale satinata", 491.28],
+  ["Triplo vetro 44.2/16/4/12/33.1 basso emissivo extrachiaro", 482.27],
+  ["Triplo vetro 44.2/16/4/12/33.1 controllo solare extrachiaro", 482.27],
+  ["Triplo vetro 44.2/16/4/12/33.1 acustico basso emissivo", 578.39],
+  ["Triplo vetro 44.2/16/4/12/33.1 acustico controllo solare", 578.39],
+  ["Triplo vetro 44.2/15/4/12/44.2 basso emissivo extrachiaro", 575.02],
+  ["Triplo vetro 44.2/15/4/12/44.2 controllo solare extrachiaro", 575.02],
+  ["Triplo vetro 44.2/15/4/12/44.2 acustico basso emissivo", 609.69],
+  ["Triplo vetro 44.2/15/4/12/44.2 acustico controllo solare", 609.69],
+];
+export const prezzoVetroAlzanteMq = (listino: number) => Math.round(Math.max(0, listino - LISTINO_VETRO_SERIE) * 0.5 * RICARICO_ALZANTI * 100) / 100;
+
+/**
+ * m² di vetro di un alzante, dalle misure delle lastre lette su posizioni reali del configuratore:
+ * PVC (anche PVC-alluminio): ogni lastra (L/n − 117) × (H − 168); alluminio simmetrico (L/2 − 68) × (H − 134);
+ * alluminio minimale (L/2 − 60) × (H − 18) + (L/2 − 60) × (H − 134). Soglia standard: lastre 29 mm più basse.
+ * Ogni lastra conta almeno 0,5 m².
+ */
+export function areaVetroAlzante(tipologia: string, larghezzaMm: number, altezzaMm: number): number | null {
+  const t = TIPOLOGIE_ALZANTI[tipologia];
+  if (!t || !(larghezzaMm > 0) || !(altezzaMm > 0)) return null;
+  const lastra = (l: number, h: number) => Math.max(0.5, (Math.max(0, l) * Math.max(0, h)) / 1e6);
+  const dSoglia = /SOGLIA/.test(t.apertura) ? 0 : 29;
+  let a: number;
+  if (t.materiale !== "ALU") a = t.ante * lastra(larghezzaMm / t.ante - 117, altezzaMm - 168 - dSoglia);
+  else if (t.apertura.startsWith("MIN_")) a = lastra(larghezzaMm / 2 - 60, altezzaMm - 18) + lastra(larghezzaMm / 2 - 60, altezzaMm - 134);
+  else a = 2 * lastra(larghezzaMm / 2 - 68, altezzaMm - 134 - dSoglia);
+  return Math.round(a * 1000) / 1000;
+}
+
+/** Prezzo al cliente del cambio vetro per UN alzante di quella misura. */
+export function prezzoCambioVetro(valoreMq: number, tipologia: string, larghezzaMm: number, altezzaMm: number): { prezzo: number; area: number } | null {
+  const area = areaVetroAlzante(tipologia, larghezzaMm, altezzaMm);
+  if (area == null) return null;
+  return { prezzo: Math.round(valoreMq * area * 100) / 100, area };
+}
 const o = (listino: string, categoria: string, nome: string, valore: number): OptionalAlzante =>
   ({ categoria, nome, tipoPrezzo: valore ? "PERCENTUALE" : "FISSO", valore, unita: null, listino });
 
@@ -160,6 +233,9 @@ export function optionalAlzanti(): OptionalAlzante[] {
     ...ALU_COMPRESI.map((n) => o("ALZANTI_ALU", "Colore interno", n, 0)),
     ...ALU_LEGNO.map((n) => o("ALZANTI_ALU", "Colore interno", `${n} (effetto legno/sublimato, esterno NON effetto legno)`, 15)),
     o("ALZANTI_ALU", "Colore interno", "Effetto legno/sublimato con esterno già effetto legno (il +15% è già nell'esterno)", 0),
+    // Vetri: per tutti e tre i materiali, prezzo al m² di vetro calcolato sulla misura della riga
+    { categoria: "Vetri", nome: "Di serie: 33.1/16/33.1 basso emissivo con argon", tipoPrezzo: "FISSO", valore: 0, unita: null, listino: "ALZANTI" },
+    ...VETRI_ALZANTI.map(([nome, l]): OptionalAlzante => ({ categoria: "Vetri", nome, tipoPrezzo: "FISSO", valore: prezzoVetroAlzanteMq(l), unita: UNITA_VETRO_ALZANTE, listino: "ALZANTI" })),
   ];
 }
 
