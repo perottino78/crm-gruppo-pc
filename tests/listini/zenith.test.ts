@@ -26,8 +26,9 @@ test("Zenith: colore esterno e interno con i costi, vetri, accessori, forme trap
   assert.ok(est.filter((x) => x.nome.endsWith("— pellicola")).every((x) => x.tipoPrezzo === "PERCENTUALE" && x.valore === 20), "pellicole +20%");
   assert.equal(int.find((x) => x.nome === "Uguale all'esterno")?.valore, 0);
   assert.ok(int.some((x) => x.nome.includes("diversa da quella esterna") && x.valore === 5), "diversa: +5% oltre al +20% esterno = +25% totale");
-  assert.ok(o.some((x) => x.nome.startsWith("Vetro antisfondamento 4+4") && x.listino === "ZENITH_PF" && x.unita === "anta"));
-  assert.ok(o.some((x) => x.nome.startsWith("Vetro insonorizzante") && x.listino === "ZENITH_F"));
+  // vetri al m² (12/12/2026), per doppio e triplo vetro
+  assert.ok(o.some((x) => x.nome.startsWith("Antieffrazione 33.4/18/33.1") && x.listino === "ZENITH_DOPPIO" && x.unita === "m² vetro"));
+  assert.ok(o.some((x) => x.nome.startsWith("Triplo vetro 44.2/12/4/10/44.2") && x.listino === "ZENITH_TRIPLO"));
   assert.ok(o.some((x) => x.nome === "Forma trapezoidale (fuori squadro)" && x.valore === 40 && x.tipoPrezzo === "PERCENTUALE"));
   assert.ok(o.some((x) => x.nome.startsWith("Forma curva") && x.valore === 40));
   assert.ok(!o.some((x) => /ENEA|Autoscala/.test(x.nome)), "ENEA e autoscala stanno in «Servizi e pratiche»");

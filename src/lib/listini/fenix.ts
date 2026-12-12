@@ -4,13 +4,14 @@
 // e il tipo di anta. Le griglie larghezza × altezza (mm) stanno in prisma/seed-data/fenix_prodotti.json (scripts/listini/estrai_fenix.py;
 // «*» = primo prezzo disponibile). Optional sulla falsa riga di Optima e Plasma 30 (stessi accessori), con le regole dei colori dei fogli Fenix.
 // Modulo puro: lo usano il caricamento automatico (fenix-server.ts), la rotta api/admin/seed-fenix, la pagina dell'offerta e il selettore.
-import { formeSpeciali, vetriSpeciali } from "./serramenti-comuni";
+import { formeSpeciali } from "./serramenti-comuni";
+import { accessoriPvc, vetriPvc } from "./accessori-pvc";
 
 export const PREFISSO_FENIX = "FENIX_";
 export const PREFISSO_FENIX_TV = "FENIXTV_";
 export const SOTTOGRUPPO_FENIX = "PVC — Fenix — zona climatica E · doppio vetro (Uw 1,2)";
 export const SOTTOGRUPPO_FENIX_TV = "PVC — Fenix — zona climatica F · triplo vetro (Uw 1,0)";
-export const VERSIONE_FENIX = "2026-12-09";
+export const VERSIONE_FENIX = "2026-12-12";
 
 /** Tipologia del listino Fenix (doppio o triplo vetro)? «FENIX_» non comprende «FENIXTV_». */
 export const eFenix = (tipologia: string) => tipologia.startsWith(PREFISSO_FENIX) || tipologia.startsWith(PREFISSO_FENIX_TV);
@@ -57,6 +58,8 @@ export function listiniFenix(tipologia: string): string[] {
     "FENIX",
     t.triplo ? "FENIX_TV" : "FENIX_K",
     t.portafinestra ? "FENIX_PF" : "FENIX_F",
+    // vetri al m²: il vetro di serie del doppio vetro cambia tra finestre e portefinestre (il triplo sta in FENIX_TV)
+    ...(t.triplo ? [] : [t.portafinestra ? "FENIX_K_PF" : "FENIX_K_F"]),
     ...(t.apertura === "W" ? ["FENIX_WAS"] : []),
     "FENIX_FUORI300",
   ];
@@ -106,9 +109,11 @@ export function optionalFenix(): OptionalFenix[] {
     o("Colore interno", "Altro colore con esterno bianco o avorio (bicolore)", 35, "FENIX_TV", "PERCENTUALE"),
     o("Colore interno", "Altro colore diverso dall'esterno colorato (bicolore: il +35% è già nel colore esterno)", 0, "FENIX_TV"),
     // Accessori e lavorazioni: gli stessi di Optima e Plasma 30
-    o("Vetri", "Vetro STC (a vetro)", 150, "FENIX", "FISSO", "vetro"),
-    o("Vetri", "Vetro satinato (ad anta)", 90, "FENIX_F", "FISSO", "anta"),
-    o("Vetri", "Vetro satinato (ad anta)", 150, "FENIX_PF", "FISSO", "anta"),
+    // vetri al m² dal listino del fornitore (Ugo 12/12/2026), calcolati sulla misura della riga
+    ...vetriPvc("FENIX_K_F", "DOPPIO_F"),
+    ...vetriPvc("FENIX_K_PF", "DOPPIO_PF"),
+    ...vetriPvc("FENIX_TV", "TRIPLO"),
+    ...accessoriPvc({ tutti: "FENIX", f: "FENIX_F", pf: "FENIX_PF", was: "FENIX_WAS" }),
     o("Maniglie e ferramenta", "Maniglia passante con cilindro europeo", 500),
     o("Maniglie e ferramenta", "Motore per wasistas (bianco o nero, con pulsante; corrente a carico del cliente)", 350, "FENIX_WAS"),
     o("Maniglie e ferramenta", "Antifurto con cavo da 3 m (non scontabile)", 45),
@@ -119,7 +124,6 @@ export function optionalFenix(): OptionalFenix[] {
     o("Misure e lavorazioni", "Oltre le misure di listino: ogni 10 cm in più (L o H)", 300, "FENIX_FUORI300"),
     o("Misure e lavorazioni", "Serramento curvo o sagomato", 40, "FENIX", "PERCENTUALE"),
     ...formeSpeciali("FENIX", false),
-    ...vetriSpeciali("FENIX"),
     o("Misure e lavorazioni", "Minimo di produzione (meno di 3 pezzi, fissi meno di 2)", 450),
     o("Misure e lavorazioni", "Trasporto pezzi fuori sagoma", 350),
     o("Servizi al contratto", "Autoscala dal 3° piano in su", 700),

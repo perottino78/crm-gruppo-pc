@@ -10,6 +10,7 @@ import { misureRasomuro } from "@/lib/listini/rasomuro";
 import { lattAlMetro, GUIDA_LATTONERIA } from "@/lib/listini/lattoneria";
 import { GUIDA_COPRIFILI } from "@/lib/listini/coprifili";
 import { GUIDA_COPRIFILI_K2 } from "@/lib/listini/coprifili-k2";
+import { minimoProducibile } from "@/lib/listini/accessori-pvc";
 import { unitaMisura, etichetteDimensioni, type AssiZpc, type AssiModelloAnte, type AssiPersianeBlindate, type AssiKopen, type AssiIsomax, type AssiBlindati, type AssiZenith, type AssiMinibox, type AssiTapparelle, type AssiAccessoriTapparelle, type AssiRullo, type AssiPergola, type AssiVetrata, type AssiBioclimatica } from "@/lib/prodotti";
 import { galleriaKopenPerTipologia, lineaRealeDiTipologiaKopen, KOPEN_LINEA_NOME } from "@/lib/kopenGalleria";
 import { schedaCliente } from "@/lib/preventivi/scheda-cliente";
@@ -1715,11 +1716,15 @@ export default function SelettoreProdotto({
       // altrimenti si rischia di applicare comunque il prezzo della fascia piu' vicina,
       // che per alcuni listini (es. un'unica fascia "fino a") puo' risultare un prezzo
       // sproporzionato rispetto alla misura realmente richiesta.
-      if ((!profiloSfuso && larghezza < larghezzaMin) || larghezza > larghezzaMax) {
-        return `Larghezza fuori listino: per questo modello va da ${larghezzaMin} a ${larghezzaMax} ${unit}.`;
+      // Fenix, Zenith e Lumen K: sotto la prima misura di listino si accetta fino al minimo producibile e si paga la prima misura (minimo fatturabile)
+      const minProd = minimoProducibile(nodo.value);
+      const lMin = minProd ? Math.min(minProd.larghezza, larghezzaMin) : larghezzaMin;
+      const hMin = minProd ? Math.min(minProd.altezza, altezzaMin) : altezzaMin;
+      if ((!profiloSfuso && larghezza < lMin) || larghezza > larghezzaMax) {
+        return `Larghezza fuori listino: per questo modello va da ${lMin} a ${larghezzaMax} ${unit}${minProd ? ` (sotto ${larghezzaMin} si paga la misura minima di listino)` : ""}.`;
       }
-      if ((!profiloSfuso && altezza < altezzaMin) || altezza > altezzaMax) {
-        return `Altezza/sporgenza fuori listino: per questo modello va da ${altezzaMin} a ${altezzaMax} ${unit}.`;
+      if ((!profiloSfuso && altezza < hMin) || altezza > altezzaMax) {
+        return `Altezza/sporgenza fuori listino: per questo modello va da ${hMin} a ${altezzaMax} ${unit}${minProd ? ` (sotto ${altezzaMin} si paga la misura minima di listino)` : ""}.`;
       }
     }
     return null;

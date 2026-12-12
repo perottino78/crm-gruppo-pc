@@ -7,8 +7,9 @@ import { optionalOptima, PREFISSO_OPTIMA } from "./optima";
 import { optionalFidra } from "./fidra";
 import { optionalPlasma30 } from "./plasma30";
 import type { VoceOptional } from "./serramenti-comuni";
+import { VETRI_STIMATI_VECCHI } from "./accessori-pvc";
 
-export const VERSIONE_OPTIONAL_SERRAMENTI = "2026-11-18";
+export const VERSIONE_OPTIONAL_SERRAMENTI = "2026-12-12";
 const CHIAVE = "optional_serramenti_versione";
 const chiave = (o: { categoria: string; nome: string; listino: string | null }) => `${o.categoria}|${o.nome}|${o.listino ?? ""}`;
 
@@ -62,6 +63,11 @@ export async function allineaOptionalSerramenti() {
   spenti += (await prisma.optional.updateMany({
     where: { categoria: "Colore", nome: { contains: "diverse sui due lati" }, valore: 100, OR: ["OPTIMA", "FIDRA", "PLASMA30"].map((p) => ({ listino: { startsWith: p } })) },
     data: { valore: 25 },
+  })).count;
+  // Fenix e Zenith: i vetri «stimati» ad anta / a vetro lasciano il posto ai vetri al m² (Ugo 12/12/2026); restano sulle offerte già fatte
+  spenti += (await prisma.optional.updateMany({
+    where: { attivo: true, categoria: "Vetri", nome: { in: VETRI_STIMATI_VECCHI }, OR: ["FENIX", "ZENITH"].map((p) => ({ listino: { startsWith: p } })) },
+    data: { attivo: false },
   })).count;
   const optima = await brandCon(PREFISSO_OPTIMA);
   if (optima) creati += await creaMancanti(optima, optionalOptima(), "OPTIMA");
