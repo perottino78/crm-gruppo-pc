@@ -10,7 +10,15 @@ test("offerta aperta: solo il primo passo è corrente", () => {
   const r = passiPratica({ statoOfferta: "APERTO", commessa: null, fasi });
   assert.equal(r.esito, "TRATTATIVA");
   assert.equal(stati(r), "c" + "f".repeat(r.passi.length - 1));
-  assert.equal(r.passi.length, fasi.length + 2);
+  // senza marchio Purafonte la fase «Foto dell'ambiente» non compare
+  assert.equal(r.passi.length, fasi.length + 1);
+  assert.ok(!r.passi.some((p) => p.chiave === "FOTO_AMBIENTE"));
+});
+
+test("marchio Purafonte: foto dell'ambiente al posto del rilievo", () => {
+  const r = passiPratica({ statoOfferta: "APERTO", commessa: null, fasi, marchio: "Purafonte" });
+  assert.ok(r.passi.some((p) => p.chiave === "FOTO_AMBIENTE"));
+  assert.ok(!r.passi.some((p) => p.chiave === "RILIEVO" || p.chiave === "RILIEVO_APP"));
 });
 
 test("offerta scaduta: fermata", () => {

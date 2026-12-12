@@ -1,4 +1,4 @@
-// Serramenti in PVC FENIX (Ugo 8/12/2026): due listini del fornitore con i prezzi già al cliente — «FENIX K 2026 UKW 1.2» (zona climatica F,
+// Serramenti in PVC FENIX (Ugo 8/12/2026): due listini del fornitore con i prezzi già al cliente — «FENIX K 2026 UKW 1.2» (zona climatica E,
 // vetrocamera doppio, prefisso FENIX_, garanzia 20 anni) e «FENIX 2026 UKW 1.0» (zona climatica F, triplo vetro, prefisso FENIXTV_, garanzia 15 anni).
 // Nell'offerta il prodotto è UNO solo, «Fenix»: prima si sceglie la zona climatica (= sottogruppo, come per lo Zenith), poi Finestre/Portefinestre
 // e il tipo di anta. Le griglie larghezza × altezza (mm) stanno in prisma/seed-data/fenix_prodotti.json (scripts/listini/estrai_fenix.py;
@@ -8,9 +8,9 @@ import { formeSpeciali, vetriSpeciali } from "./serramenti-comuni";
 
 export const PREFISSO_FENIX = "FENIX_";
 export const PREFISSO_FENIX_TV = "FENIXTV_";
-export const SOTTOGRUPPO_FENIX = "PVC — Fenix — zona climatica F · doppio vetro (Uw 1,2)";
+export const SOTTOGRUPPO_FENIX = "PVC — Fenix — zona climatica E · doppio vetro (Uw 1,2)";
 export const SOTTOGRUPPO_FENIX_TV = "PVC — Fenix — zona climatica F · triplo vetro (Uw 1,0)";
-export const VERSIONE_FENIX = "2026-12-08";
+export const VERSIONE_FENIX = "2026-12-09";
 
 /** Tipologia del listino Fenix (doppio o triplo vetro)? «FENIX_» non comprende «FENIXTV_». */
 export const eFenix = (tipologia: string) => tipologia.startsWith(PREFISSO_FENIX) || tipologia.startsWith(PREFISSO_FENIX_TV);
@@ -70,7 +70,7 @@ export const GUIDA_FENIX =
 const DESCRIZIONE_ZONA = (triplo: boolean) =>
   triplo
     ? "zona climatica F, vetrocamera con triplo vetro (trasmittanza Uw 1,0), garanzia 15 anni"
-    : "zona climatica F, vetrocamera doppio (trasmittanza Uw 1,2), garanzia 20 anni";
+    : "zona climatica E, vetrocamera doppio (trasmittanza Uw 1,2), garanzia 20 anni";
 
 /** Descrizione del modello (scheda interna): zona climatica e regole di prezzo dei colori. */
 export function descrizioneFenix(tipologia: string): string {
@@ -88,7 +88,7 @@ export function optionalFenix(): OptionalFenix[] {
   const o = (categoria: string, nome: string, valore: number, listino = "FENIX", tipoPrezzo: "FISSO" | "PERCENTUALE" = "FISSO", unita: string | null = null): OptionalFenix =>
     ({ categoria, nome, tipoPrezzo, valore, unita, listino });
   return [
-    // Zona F, doppio vetro (Fenix K UKW 1.2): bianco, avorio e altri colori interni al prezzo standard, esterni «special» +35%
+    // Zona E, doppio vetro (Fenix K UKW 1.2): bianco, avorio e altri colori interni al prezzo standard, esterni «special» +35%
     o("Colore esterno", "Bianco massa", 0, "FENIX_K"),
     o("Colore esterno", "Avorio massa", 0, "FENIX_K"),
     o("Colore esterno", "Altri colori esterni (special, a campione)", 35, "FENIX_K", "PERCENTUALE"),
@@ -136,7 +136,7 @@ export const CATALOGHI_FENIX_TV = [{ nome: "Scheda tecnica Fenix triplo vetro", 
 
 /** Descrizioni tecniche brevi per il cliente, stampate nell'offerta sotto l'elenco puntato (dalle schede tecniche P&C di Ugo, 8/12/2026). */
 export const DESCRIZIONE_CLIENTE_FENIX =
-  "Serramento Fenix K in PVC-alluminio, zona climatica F: profilo a 6 camere con cartelline in alluminio sul lato esterno, rinforzi in acciaio zincato, " +
+  "Serramento Fenix K in PVC-alluminio, zona climatica E: profilo a 6 camere con cartelline in alluminio sul lato esterno, rinforzi in acciaio zincato, " +
   "tre guarnizioni di battuta, telaio fisso 82 mm, vetrocamera da 28 a 44 mm (Ug 0,6-1,1 W/m²K). Trasmittanza telaio Uf 1,1 W/m²K, " +
   "permeabilità all'aria classe 4, tenuta all'acqua 9A, resistenza al vento C4. Ferramenta perimetrale antieffrazione, colori interno ed esterno combinabili. Garanzia 20 anni.";
 export const DESCRIZIONE_CLIENTE_FENIX_TV =

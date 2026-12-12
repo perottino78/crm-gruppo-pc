@@ -11,7 +11,9 @@ import dati from "../../../prisma/seed-data/coprifili_exte.json";
 export const PREFISSO_COPRIFILI = "COPRIF_";
 // Ugo 22/11/2026: stanno in INDOOR › SERRAMENTI (sottogruppo PVC), scelti con due tendine: tipo di profilo → misura, poi colore e lunghezza.
 export const GRUPPO_COPRIFILI = "SERRAMENTI";
-export const SOTTOGRUPPO_COPRIFILI = "Coprifili PVC — Listino completo";
+// Ugo 12/12/2026: i coprifili stanno dentro «SERRAMENTI · PVC» (non più un materiale a sé), con il loro render 3D
+export const SOTTOGRUPPO_COPRIFILI = "PVC — Coprifili e angolari";
+export const IMMAGINE_COPRIFILI = "/immagini/coprifili/coprifili.webp";
 export const FORNITORE_COPRIFILI = "EXTE";
 /** Vendita = costo EXTE × 2, come la lattoneria (da cambiare con gli Aumenti listini se serve). */
 export const RICARICO_COPRIFILI = 2;
@@ -133,6 +135,7 @@ export function catalogoCoprifili(ricarico = RICARICO_COPRIFILI) {
     tipologia: tipologiaCoprifilo(a.codice),
     codiceFornitore: a.codice,
     sottogruppo: SOTTOGRUPPO_COPRIFILI,
+    immagineUrl: IMMAGINE_COPRIFILI,
     descrizioneTecnica:
       `${nomeCoprifilo(a)}: profilo in PVC per la posa dei serramenti (per esterni ed interni), barre da 6 m, confezioni da 60 m. ` +
       `Si vende a barra intera da 6 m (6000 mm): il prezzo è per barra (prezzo al metro × 6). Colori: bianco${a.per100m.protettiva != null ? ", bianco con pellicola protettiva" : ""}, bianco Salamander` +

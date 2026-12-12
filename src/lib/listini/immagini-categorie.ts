@@ -54,6 +54,8 @@ export const CATEGORIE_CON_3D: ReadonlySet<string> = new Set<string>([
   "rubinetteria",
   "scaldacqua",
   "scatolati-pc",
+  "serramenti-infissi-in-acciaio-proart",
+  "serramenti-legno",
   "serramenti",
   "servizi",
   "sistemi-ibridi",

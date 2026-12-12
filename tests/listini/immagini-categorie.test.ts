@@ -19,3 +19,8 @@ test("copertine di gruppo e famiglia", () => {
   assert.equal(immagineFamiglia("INDOOR"), "/immagini/categorie/famiglia-indoor.webp");
   assert.equal(immagineGruppo("NON ESISTE"), undefined);
 });
+
+test("serramenti in legno e in acciaio hanno la copertina 3D (Ugo 12/12/2026)", () => {
+  assert.equal(immagineGruppo("SERRAMENTI · Legno"), "/immagini/categorie/serramenti-legno.webp");
+  assert.equal(immagineGruppo("SERRAMENTI · Infissi in Acciaio (ProArt)"), "/immagini/categorie/serramenti-infissi-in-acciaio-proart.webp");
+});

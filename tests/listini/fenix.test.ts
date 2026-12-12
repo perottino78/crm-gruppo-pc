@@ -38,7 +38,7 @@ test("28 tipologie con griglia, etichetta, sottogruppo per zona climatica e due 
   assert.equal(Object.keys(TIPOLOGIE_FENIX).length, 28);
   for (const t of Object.keys(TIPOLOGIE_FENIX)) {
     assert.ok(righe.filter((p) => p.tipologia === t).length >= 80, t);
-    assert.equal(sottogruppoDiTipologia(t), triploVetroFenix(t) ? "PVC — Fenix — zona climatica F · triplo vetro (Uw 1,0)" : "PVC — Fenix — zona climatica F · doppio vetro (Uw 1,2)");
+    assert.equal(sottogruppoDiTipologia(t), triploVetroFenix(t) ? "PVC — Fenix — zona climatica F · triplo vetro (Uw 1,0)" : "PVC — Fenix — zona climatica E · doppio vetro (Uw 1,2)");
     assert.equal(labelBreveTipologia(t), labelFenix(t));
     assert.equal(listinoDiTipologia(t), "FENIX");
     assert.equal(unitaMisura(t), "mm");

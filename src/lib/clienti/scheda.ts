@@ -86,6 +86,7 @@ export async function praticheCliente(u: Pick<Utente, "ruolo">, clienteId: strin
       statoOfferta: p.stato,
       commessa: c ? { stato: c.stato, tasks: c.tasks, accontoIncassato: c.accontoIncassato } : null,
       fasi,
+      marchio: p.brand.nome,
     });
     return {
       id: p.id,
