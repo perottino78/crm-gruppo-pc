@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { catalogoCoprifili, GRUPPO_COPRIFILI, PREFISSO_COPRIFILI, FORNITORE_COPRIFILI, SCONTO_ACQUISTO_COPRIFILI } from "@/lib/listini/coprifili";
 
-export const VERSIONE_COPRIFILI = "2026-11-22c";
+export const VERSIONE_COPRIFILI = "2026-12-12";
 type Riga = { tipologia: string; colore: string; larghezzaMm: number; altezzaMm: number; prezzoBase: number };
 const norm = (t: string) => t.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/(SRLS|SRL)$/, "");
 const kP = (p: Riga) => `${p.tipologia}|${p.colore}|${p.larghezzaMm}|${p.altezzaMm}`;
@@ -46,11 +46,12 @@ export async function caricaCoprifili(prova: boolean) {
       const dati = { descrizioneTecnica: m.descrizioneTecnica, famiglia: "INDOOR", gruppo: GRUPPO_COPRIFILI, modalitaCalcolo: "GRIGLIA", parametriCalcolo: {} };
       const acquisto = { fornitoreId: fornitore!.id, codiceFornitore: m.codiceFornitore, scontoAcquisto: SCONTO_ACQUISTO_COPRIFILI };
       const e = await prisma.modelloProdotto.findUnique({ where: { brandId_tipologia: { brandId: brand.id, tipologia: m.tipologia } } });
-      if (!e) await prisma.modelloProdotto.create({ data: { brandId: brand.id, tipologia: m.tipologia, ...dati, ...acquisto } });
+      if (!e) await prisma.modelloProdotto.create({ data: { brandId: brand.id, tipologia: m.tipologia, immagineUrl: m.immagineUrl, ...dati, ...acquisto } });
       else await prisma.modelloProdotto.update({
         where: { id: e.id },
         data: {
           ...dati,
+          ...(e.immagineUrl ? {} : { immagineUrl: m.immagineUrl }),
           ...(e.fornitoreId ? {} : { fornitoreId: acquisto.fornitoreId }),
           ...(e.codiceFornitore ? {} : { codiceFornitore: acquisto.codiceFornitore }),
           ...(e.scontoAcquisto != null ? {} : { scontoAcquisto: acquisto.scontoAcquisto }),
