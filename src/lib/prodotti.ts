@@ -3,7 +3,10 @@ import { SOTTOGRUPPO_FIDRA, labelFidra, TIPOLOGIE_FIDRA } from "@/lib/listini/fi
 import { SOTTOGRUPPO_OPTIMA, labelOptima, TIPOLOGIE_OPTIMA } from "@/lib/listini/optima";
 import { SOTTOGRUPPO_PLASMA30, SOTTOGRUPPO_PLASMA30_TV, labelPlasma30, ePlasma30, triploVetro, TIPOLOGIE_PLASMA30 } from "@/lib/listini/plasma30";
 import { SOTTOGRUPPO_FENIX, SOTTOGRUPPO_FENIX_TV, labelFenix, eFenix, triploVetroFenix, TIPOLOGIE_FENIX } from "@/lib/listini/fenix";
-import { eAlzante, sottogruppoAlzante, labelAlzante, notaAlzante } from "@/lib/listini/alzanti";
+import { SOTTOGRUPPO_ALZANTI, materialeAlzante, labelAlzante, assiAlzante } from "@/lib/listini/alzanti";
+import { SOTTOGRUPPO_LUMEN, TIPOLOGIE_LUMEN, eLumen, labelLumen } from "@/lib/listini/lumen";
+import { SOTTOGRUPPO_PLASMA30WOOD, TIPOLOGIE_PLASMA30WOOD, ePlasma30Wood, labelPlasma30Wood } from "@/lib/listini/plasma30wood";
+import { SOTTOGRUPPO_SCURETTI, LISTINO_SCURETTI, eScuretto, labelScuretto } from "@/lib/listini/scuretti";
 import { labelPortaVetro } from "@/lib/listini/porte-vetro";
 import { SOTTOGRUPPO_TEMPRA, labelTempra, assiSelezioneTempra } from "@/lib/listini/tempra";
 import { SOTTOGRUPPO_TAGLIO_FREDDO, labelTaglioFreddo, assiSelezioneTaglioFreddo } from "@/lib/listini/taglio-freddo";
@@ -92,6 +95,14 @@ export function listinoDiTipologia(tipologia: string): string | null {
   if (ePlasma30(tipologia)) return "PLASMA30";
   // Serramenti PVC Fenix (zona F, doppio e triplo vetro): optional comuni (gli altri da listiniFenix).
   if (eFenix(tipologia)) return "FENIX";
+  // Serramenti PVC-alluminio Lumen K: colori e servizi comuni (i vetri di finestre e portefinestre da listiniLumen).
+  if (eLumen(tipologia)) return "LUMENK";
+  // Serramenti legno-alluminio Plasma 30 Wood: colori e servizi comuni (i vetri da listiniPlasma30Wood).
+  if (ePlasma30Wood(tipologia)) return "PLASMAWOOD";
+  // Alzanti scorrevoli PVC / PVC-alluminio / alluminio: optional comuni (i colori del materiale da listiniAlzanti).
+  if (materialeAlzante(tipologia)) return "ALZANTI";
+  // Scuretto interno in PVC: colore, accessori e forma speciale.
+  if (eScuretto(tipologia)) return LISTINO_SCURETTI;
   // Porte a vetro per vetrate: optional comuni (gli specifici hanno listino = tipologia).
   if (tipologia.startsWith("PORTAVETRO_")) return "PORTAVETRO";
   // Pergola Tempra (STABYLA): optional comuni a tutti i modelli.
@@ -798,10 +809,13 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("FIDRA_")) return SOTTOGRUPPO_FIDRA;
   if (tipologia.startsWith("OPTIMA_")) return SOTTOGRUPPO_OPTIMA;
   if (ePlasma30(tipologia)) return triploVetro(tipologia) ? SOTTOGRUPPO_PLASMA30_TV : SOTTOGRUPPO_PLASMA30;
-  // Alzanti scorrevoli: gruppo a sé, sottogruppi PVC e PVC Alluminio (Ugo 9/12/2026).
-  if (eAlzante(tipologia)) return sottogruppoAlzante(tipologia);
   // Fenix: un solo prodotto, la zona climatica (Uw 1,2 doppio / Uw 1,0 triplo vetro) è il sottogruppo, come per lo Zenith.
   if (eFenix(tipologia)) return triploVetroFenix(tipologia) ? SOTTOGRUPPO_FENIX_TV : SOTTOGRUPPO_FENIX;
+  if (eLumen(tipologia)) return SOTTOGRUPPO_LUMEN;
+  if (ePlasma30Wood(tipologia)) return SOTTOGRUPPO_PLASMA30WOOD;
+  // Alzanti scorrevoli: una famiglia per materiale (SERRAMENTI · PVC / · PVC Alluminio / · Alluminio › Alzante scorrevole).
+  { const m = materialeAlzante(tipologia); if (m) return SOTTOGRUPPO_ALZANTI[m]; }
+  if (eScuretto(tipologia)) return SOTTOGRUPPO_SCURETTI;
   if (tipologia.startsWith("STABYLA_")) return SOTTOGRUPPO_TEMPRA;
   if (tipologia.startsWith("TAGLIOFREDDO_")) return SOTTOGRUPPO_TAGLIO_FREDDO;
   if (tipologia.startsWith("CAMBIOTELO_")) return SOTTOGRUPPO_CAMBI_TELI;
@@ -1627,9 +1641,9 @@ const ZENITH_CATEGORIA_LABEL: Record<string, string> = {
  * 16/11/2026 («unifichiamo i listini serramenti»). Il modello è la sigla dell'apertura (F1A, PF2A_SOGLIA…) con l'etichetta del listino.
  */
 function assiSerramentoListino(tipologia: string): AssiZenith | null {
-  const t = TIPOLOGIE_OPTIMA[tipologia] ?? TIPOLOGIE_FIDRA[tipologia] ?? TIPOLOGIE_PLASMA30[tipologia] ?? TIPOLOGIE_FENIX[tipologia];
+  const t = TIPOLOGIE_OPTIMA[tipologia] ?? TIPOLOGIE_FIDRA[tipologia] ?? TIPOLOGIE_PLASMA30[tipologia] ?? TIPOLOGIE_FENIX[tipologia] ?? TIPOLOGIE_LUMEN[tipologia] ?? TIPOLOGIE_PLASMA30WOOD[tipologia];
   if (!t) return null;
-  const sigla = tipologia.replace(/^(OPTIMA|FIDRA|PLASMA30TV|PLASMA30|FENIXTV|FENIX)_/, "");
+  const sigla = tipologia.replace(/^(OPTIMA|FIDRA|PLASMA30TV|PLASMA30|FENIXTV|FENIX|LUMENK|PLASMAWOOD)_/, "");
   const categoria = t.portafinestra ? "PORTEFINESTRE" : "FINESTRE";
   return { categoria: { valore: categoria, label: ZENITH_CATEGORIA_LABEL[categoria] }, modello: { valore: sigla, label: t.label } };
 }
@@ -1637,6 +1651,8 @@ function assiSerramentoListino(tipologia: string): AssiZenith | null {
 export function assiSelezioneZenith(tipologia: string): AssiZenith | null {
   const listino = assiSerramentoListino(tipologia);
   if (listino) return listino;
+  const alzante = assiAlzante(tipologia);
+  if (alzante) return alzante;
   const match = tipologia.match(/^ZENITH_(.+)_UKW1[03]$/);
   if (!match) return null;
   const base = match[1];
@@ -2113,7 +2129,7 @@ const IN_ARRIVO: Record<string, string> = {
 };
 
 export function notaInArrivo(tipologia: string): string | null {
-  return IN_ARRIVO[tipologia] ?? notaAlzante(tipologia);
+  return IN_ARRIVO[tipologia] ?? null;
 }
 
 export function labelBreveTipologia(tipologia: string): string {
@@ -2134,8 +2150,11 @@ export function labelBreveTipologia(tipologia: string): string {
   if (tipologia.startsWith("FIDRA_")) return labelFidra(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("OPTIMA_")) return labelOptima(tipologia) ?? tipologia.replace(/_/g, " ");
   if (ePlasma30(tipologia)) return labelPlasma30(tipologia) ?? tipologia.replace(/_/g, " ");
-  if (eAlzante(tipologia)) return labelAlzante(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eFenix(tipologia)) return labelFenix(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (eLumen(tipologia)) return labelLumen(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (ePlasma30Wood(tipologia)) return labelPlasma30Wood(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (materialeAlzante(tipologia)) return labelAlzante(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (eScuretto(tipologia)) return labelScuretto(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PORTAVETRO_")) return labelPortaVetro(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("STABYLA_")) return labelTempra(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("TAGLIOFREDDO_")) return labelTaglioFreddo(tipologia) ?? tipologia.replace(/_/g, " ");

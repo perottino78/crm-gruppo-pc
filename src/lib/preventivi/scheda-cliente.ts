@@ -4,6 +4,7 @@
 // e le pagine come immagini in public/cataloghi/<listino>/pagine/p-<n>.jpg (pdftoppm -jpeg -jpegopt quality=80 -r 110 <pdf> <cartella>/p).
 import { PREFISSO_OPTIMA, DESCRIZIONE_CLIENTE_OPTIMA, CATALOGHI_OPTIMA } from "../listini/optima";
 import { SCHEDE_CHIRENTI } from "../listini/chirenti";
+import { PREFISSO_ALZ_PVC, PREFISSO_ALZ_PVCALU, PREFISSO_ALZ_ALU, CATALOGHI_ALZANTI, DESCRIZIONE_SCHEDA_ALZANTI } from "../listini/alzanti";
 import { SCHEDE_VETRATE } from "../listini/schede-vetrate";
 import { PREFISSO_ZENITH, DESCRIZIONE_CLIENTE_ZENITH, CATALOGHI_ZENITH } from "../listini/zenith";
 import { PREFISSO_FIDRA, DESCRIZIONE_CLIENTE_FIDRA, CATALOGHI_FIDRA } from "../listini/fidra";
@@ -17,6 +18,8 @@ import { PREFISSO_PAVGAL, DESCRIZIONE_CLIENTE_PAVGAL, CATALOGHI_PAVGAL } from ".
 import { PREFISSO_CELINI, DESCRIZIONE_CLIENTE_CELINI, CATALOGHI_CELINI } from "../listini/celini";
 import { PREFISSO_ECLYPSER, PREFISSO_FOXGARDEN, DESCRIZIONE_CLIENTE_ECLYPSER, DESCRIZIONE_CLIENTE_FOXGARDEN, CATALOGHI_ECLYPSER, CATALOGHI_FOXGARDEN } from "../listini/eclypser-foxgarden";
 import { PREFISSO_FENIX, PREFISSO_FENIX_TV, DESCRIZIONE_CLIENTE_FENIX, DESCRIZIONE_CLIENTE_FENIX_TV, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "../listini/fenix";
+import { PREFISSO_LUMEN, DESCRIZIONE_CLIENTE_LUMEN, CATALOGHI_LUMEN } from "../listini/lumen";
+import { PREFISSO_PLASMA30WOOD, DESCRIZIONE_CLIENTE_PLASMA30WOOD, CATALOGHI_PLASMA30WOOD } from "../listini/plasma30wood";
 import { PREFISSO_PLASMA30, PREFISSO_PLASMA30_TV, DESCRIZIONE_CLIENTE_PLASMA30, DESCRIZIONE_CLIENTE_PLASMA30_TV, CATALOGHI_PLASMA30 } from "../listini/plasma30";
 
 export type SchedaCliente = {
@@ -33,6 +36,11 @@ export type SchedaCliente = {
 const pagine = (cartella: string, n: number) => Array.from({ length: n }, (_, i) => `${cartella}/pagine/p-${i + 1}.jpg`);
 
 const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
+  // Alzanti scorrevoli: una scheda P&C per materiale (PVC, PVC-alluminio, alluminio)
+  ...([["PVC", PREFISSO_ALZ_PVC, "alzante-pvc"], ["PVCALU", PREFISSO_ALZ_PVCALU, "alzante-pvcalu"], ["ALU", PREFISSO_ALZ_ALU, "alzante-alu"]] as const).map(([m, prefisso, cartella]) => ({
+    prefisso,
+    scheda: { chiave: `ALZANTE_${m}`, nome: CATALOGHI_ALZANTI[m][0].nome, descrizione: DESCRIZIONE_SCHEDA_ALZANTI[m], pdf: CATALOGHI_ALZANTI[m][0].url, pagine: pagine(`/cataloghi/${cartella}`, 1) },
+  })),
   {
     prefisso: PREFISSO_CELINI,
     scheda: { chiave: "CELINI", nome: CATALOGHI_CELINI[0].nome, descrizione: DESCRIZIONE_CLIENTE_CELINI, pdf: CATALOGHI_CELINI[0].url, pagine: pagine("/cataloghi/celini", 1) },
@@ -74,6 +82,16 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   {
     prefisso: PREFISSO_FENIX,
     scheda: { chiave: "FENIX", nome: CATALOGHI_FENIX[0].nome, descrizione: DESCRIZIONE_CLIENTE_FENIX, pdf: CATALOGHI_FENIX[0].url, pagine: pagine("/cataloghi/fenix-k", 9) },
+  },
+  // Lumen K (PVC-alluminio): una scheda P&C di una pagina per tutte le tipologie
+  {
+    prefisso: PREFISSO_LUMEN,
+    scheda: { chiave: "LUMENK", nome: CATALOGHI_LUMEN[0].nome, descrizione: DESCRIZIONE_CLIENTE_LUMEN, pdf: CATALOGHI_LUMEN[0].url, pagine: pagine("/cataloghi/lumen-k", 1) },
+  },
+  // Plasma 30 Wood (legno-alluminio): una scheda P&C di una pagina per tutte le tipologie
+  {
+    prefisso: PREFISSO_PLASMA30WOOD,
+    scheda: { chiave: "PLASMAWOOD", nome: CATALOGHI_PLASMA30WOOD[0].nome, descrizione: DESCRIZIONE_CLIENTE_PLASMA30WOOD, pdf: CATALOGHI_PLASMA30WOOD[0].url, pagine: pagine("/cataloghi/plasma30-wood", 1) },
   },
   // Pergola Lucilla: una scheda per tutte le configurazioni (parete, isola, patio, tiranti, trapezoidale)
   {
