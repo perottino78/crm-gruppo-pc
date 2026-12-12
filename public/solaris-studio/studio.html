@@ -2131,18 +2131,24 @@ function avvisoMappa(testo,riprova){
   a.innerHTML=""; const t=document.createElement("div"); t.textContent=testo; a.appendChild(t);
   if(riprova){ const b=document.createElement("button"); b.type="button"; b.textContent="Riprova"; b.className="b3d"; b.style.marginTop="8px"; b.addEventListener("click",riprova); a.appendChild(b); }
 }
-/* controlla che le immagini della mappa arrivino davvero: se no, lo dice e permette di riprovare */
+/* controlla che le immagini della mappa arrivino davvero: se no, lo dice e permette di riprovare.
+   Guarda sempre il livello in uso: quando da Google si passa a Esri la guardia vecchia si spegne
+   (prima continuava a contare gli errori del livello tolto e mostrava l'avviso con la cartina visibile). */
+let guardiaMappa=null;
 function guardiaTessere(layer){
-  let ok=0, ko=0, ultimo="";
-  layer.on("tileload",()=>{ ok++; if(ok===1) avvisoMappa(""); });
-  layer.on("tileerror",e=>{ ko++; try{ ultimo=(e&&e.tile&&e.tile.src||"").split("?")[0].split("/").slice(-3).join("/"); }catch(x){} });
-  const verifica=n=>setTimeout(()=>{
-    if(ok) return;
+  if(guardiaMappa){ guardiaMappa.ferma(); avvisoMappa(""); }
+  let ok=0, ko=0, spenta=false, timer=null;
+  const carica=()=>{ ok++; if(ok===1) avvisoMappa(""); };
+  const errore=()=>{ ko++; };
+  layer.on("tileload",carica); layer.on("tileerror",errore);
+  const verifica=n=>{ clearTimeout(timer); timer=setTimeout(()=>{
+    if(spenta||ok) return;
     if(mappa) mappa.invalidateSize();
     avvisoMappa(ko?`Le immagini satellitari non arrivano (${ko} errori). Controlla la connessione, poi riprova.`:"Sto caricando le immagini satellitari…",()=>{ ko=0; layer.redraw(); mappa.invalidateSize(); avvisoMappa("Riprovo…"); verifica(0); });
     if(n<2) verifica(n+1);
-  },n===0?5000:6000);
+  },n===0?5000:6000); };
   verifica(0);
+  guardiaMappa={ ferma(){ spenta=true; clearTimeout(timer); layer.off("tileload",carica); layer.off("tileerror",errore); } };
 }
 function creaMappa(){
   const centro=S.addrPos?[S.addrPos.lat,S.addrPos.lon]:(CITIES[S.city]&&CITIES[S.city].lon!=null?[CITIES[S.city].lat,CITIES[S.city].lon]:[45.0849,7.4755]);
@@ -2153,7 +2159,7 @@ function creaMappa(){
     // Google (Map Tiles API); se le tessere non arrivano si passa da soli a Esri invece di restare grigi
     const g=L.tileLayer(base+"/api/solaris/satellite?fonte=gtile&z={z}&x={x}&y={y}",{maxZoom:21,maxNativeZoom:20,attribution:"Immagini © Google"}).addTo(mappa);
     let ok=0, ko=0;
-    const passaAEsri=()=>{ if(mappa.hasLayer(g)){ mappa.removeLayer(g); esri().addTo(mappa); } };
+    const passaAEsri=()=>{ if(mappa.hasLayer(g)){ mappa.removeLayer(g); const e=esri().addTo(mappa); guardiaTessere(e); } };
     g.on("tileload",()=>{ ok++; });
     g.on("tileerror",()=>{ ko++; if(ko>=4&&ko>ok) passaAEsri(); });
     setTimeout(()=>{ if(!ok) passaAEsri(); },6000);

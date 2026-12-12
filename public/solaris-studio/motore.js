@@ -126,18 +126,26 @@ function orientFactor(){
   const fOri = 1 - 0.17*Math.pow(a/90,2)*Math.pow(t/30,0.9);
   return Math.max(0.5, fTilt*fOri);
 }
+/* Limiti realistici dell'autonomia (scelti da Ugo, dicembre 2026). Prima un impianto molto più grande dei consumi
+   arrivava al 100% e a 0 kWh dalla rete anche d'inverno.
+   LUCE: d'inverno le giornate sono corte, quindi si usa meno corrente mentre i pannelli producono.
+   MAX_AUT: anche con la batteria qualcosa si prende sempre dalla rete (giornate grigie di fila, notti lunghe). */
+const LUCE=[.80,.85,.95,1,1,1,1,1,1,.95,.85,.80];
+const MAX_AUT=[.72,.80,.90,.95,.95,.95,.95,.95,.95,.88,.78,.70];
 function simulate(batt){
   const c = CITIES[S.city], kwp = S.panels*PANEL_KW, cons = annualKwh();
   const prodY = kwp*c.y*orientFactor();
   const scr = S.f1!=null ? Math.max(.25,Math.min(.55,.25+(S.f1-.25)*.9)) : [0.28,0.38,0.50][S.presence];
+  // quota dei consumi fatta di giorno: senza batteria non si può coprire di più
+  const giorno = S.f1!=null ? Math.max(.35,Math.min(.65,S.f1+.1)) : [0.40,0.50,0.60][S.presence];
   let direct=0, fromBatt=0, imp=0, exp=0; const pm=[], cm=[];
   for(let m=0;m<12;m++){
     const p = prodY*PROD_SHARE[m], k = cons*CONS_SHARE[m];
     pm.push(p); cm.push(k);
-    const d = Math.min(p*scr, k);
+    const d = Math.min(p*scr, k*giorno*LUCE[m]);
     const surplus = p-d;
     const cap = batt*0.9*DAYS[m]*0.85;
-    const b = Math.min(surplus*0.9, cap, k-d);
+    const b = Math.max(0, Math.min(surplus*0.9, cap, k*MAX_AUT[m]-d));
     direct+=d; fromBatt+=b; imp+=k-d-b; exp+=Math.max(0,surplus-b/0.9);
   }
   const billToday = cons*S.price+FIXED;

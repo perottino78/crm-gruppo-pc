@@ -47,3 +47,30 @@ test("motore: simulazione e rientro coerenti", () => {
   assert.equal(cf.pts.length, 26);
   assert.ok(cf.pay !== null && cf.pay > 0 && cf.pay < 25);
 });
+
+type Sim = { prodY: number; imp: number; saving: number; selfShare: number; direct: number; fromBatt: number; cons: number };
+
+test("motore: impianto molto più grande dei consumi non arriva al 100% di autonomia", () => {
+  // 4.500 kWh consumati, ~37 kWp (≈ 47.000 kWh prodotti): prima dava 100% e 0 kWh dalla rete
+  const { ctx } = motore({ kwh: 4500, panels: 84 });
+  const senza = ctx.simulate(0) as Sim, con = ctx.simulate(10) as Sim;
+  assert.ok(senza.prodY > 45000, String(senza.prodY));
+  assert.ok(senza.selfShare > 0.4 && senza.selfShare < 0.5, `senza batteria ${senza.selfShare}`);
+  assert.ok(con.selfShare > 0.8 && con.selfShare < 0.9, `con batteria ${con.selfShare}`);
+  assert.ok(con.imp > 400, `rete ${con.imp}`);
+  assert.ok(Math.abs(con.direct + con.fromBatt + con.imp - con.cons) < 1e-6);
+});
+
+test("motore: i tre casi tipici restano realistici e la batteria aiuta sempre", () => {
+  for (const [kwh, panels, min0, max0, min10, max10] of [
+    [3500, 9, 0.35, 0.45, 0.78, 0.86],
+    [4500, 23, 0.4, 0.5, 0.83, 0.9],
+    [4500, 84, 0.4, 0.5, 0.83, 0.9],
+  ]) {
+    const { ctx } = motore({ kwh, panels });
+    const a = ctx.simulate(0) as Sim, b = ctx.simulate(10) as Sim;
+    assert.ok(a.selfShare >= min0 && a.selfShare <= max0, `${kwh}/${panels} senza: ${a.selfShare}`);
+    assert.ok(b.selfShare >= min10 && b.selfShare <= max10, `${kwh}/${panels} con: ${b.selfShare}`);
+    assert.ok(b.saving > a.saving && b.imp < a.imp);
+  }
+});
