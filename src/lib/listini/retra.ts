@@ -3,7 +3,7 @@
 // `scontoAcquisto` 68,75 così il costo previsto negli ordini ritorna al listino × 0,45. Griglie larghezza × sporgenza in cm
 // (come le altre bioclimatiche; il listino è in mm) in prisma/seed-data/retra_prodotti.json. Il fornitore non è mai nominato al cliente.
 // Autoportante in 4 configurazioni (singolo, doppio, doppio ruotato, triplo); l'addossata = autoportante meno i montanti a parete,
-// proposta come optional negativo (prezzo dell'optional del listino × 2, scelta di Ugo).
+// proposta come optional negativo con lo stesso trattamento della pergola (listino − 55% × 3,2). Gli accessori veri (luci ecc.) saranno listino × 2 (`RICARICO_OPTIONAL_RETRA`).
 import griglieData from "../../../prisma/seed-data/retra_prodotti.json";
 
 export const PREFISSO_RETRA = "RETRA_";
@@ -51,14 +51,14 @@ export function descrizioneRetra(t: string): string | null {
 }
 
 export type OptionalRetra = { categoria: string; nome: string; tipoPrezzo: "FISSO"; valore: number; listino: string; note: string };
-/** Optional «Addossata a parete»: − montanti e piastre (listino 626 € per 2 montanti, 939 per 3, 1.252 per 4) × 2. Per ogni configurazione il suo (listino = tipologia). */
+/** Optional «Addossata a parete»: − montanti e piastre (listino 626 € per 2 montanti, 939 per 3, 1.252 per 4), versione della pergola quindi − 55% × 3,2. Per ogni configurazione il suo (listino = tipologia). */
 export function optionalRetra(): OptionalRetra[] {
   const listino: Record<number, number> = { 2: 626, 3: 939, 4: 1252 };
   return CONFIG_RETRA.map((c) => ({
     categoria: "Installazione",
     nome: `Addossata a parete: senza ${c.montantiParete} montanti a parete`,
     tipoPrezzo: "FISSO" as const,
-    valore: -arr2(listino[c.montantiParete] * RICARICO_OPTIONAL_RETRA),
+    valore: -venditaRetra(listino[c.montantiParete]),
     listino: c.tipologia,
     note: "Si toglie dal prezzo dell'autoportante per la versione addossata. Si consiglia di tenere comunque i montanti a parete per sostenere il sistema impacchettato (circa 300 kg per un modulo 300 × 400 cm) e il carico neve: eliminarli solo dopo verifica della parete.",
   }));

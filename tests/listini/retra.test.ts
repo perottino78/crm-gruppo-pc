@@ -42,14 +42,14 @@ test("prezzi crescenti con larghezza e sporgenza (controllo di trascrizione)", (
   }
 });
 
-test("optional «addossata»: prezzo del listino × 2, in negativo, uno per configurazione", () => {
+test("optional «addossata»: come la pergola (− 55% × 3,2), in negativo, uno per configurazione", () => {
   const o = optionalRetra();
   assert.equal(o.length, 4);
   const per = (t: string) => o.find((x) => x.listino === t)!;
-  assert.equal(per("RETRA_SINGOLO").valore, -1252);
-  assert.equal(per("RETRA_DOPPIO").valore, -1878);
-  assert.equal(per("RETRA_DOPPIO_RUOTATO").valore, -1878);
-  assert.equal(per("RETRA_TRIPLO").valore, -2504);
+  assert.equal(per("RETRA_SINGOLO").valore, -901.44);
+  assert.equal(per("RETRA_DOPPIO").valore, -1352.16);
+  assert.equal(per("RETRA_DOPPIO_RUOTATO").valore, -1352.16);
+  assert.equal(per("RETRA_TRIPLO").valore, -1802.88);
 });
 
 test("bioclimatiche: linea Cielo → configurazione, misure in cm, optional legati alla tipologia", () => {

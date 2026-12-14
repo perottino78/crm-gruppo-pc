@@ -37,7 +37,7 @@ async function main() {
   const opt = await prisma.optional.findFirstOrThrow({ where: { listino: "RETRA_SINGOLO" } });
   await aggiungiOptionalARiga(fd({ rigaId: r.id, optionalId: opt.id, preventivoId: prev.id, quantita: "1" }));
   const ro = await prisma.rigaOptional.findFirstOrThrow({ where: { rigaId: r.id } });
-  verifica(ro.prezzoUnitario === -1252, "addossata: − 1.252 € (626 × 2) sulla riga", ro);
+  verifica(ro.prezzoUnitario === -901.44, "addossata: − 901,44 € (626 × 0,45 × 3,2) sulla riga", ro);
   // il fornitore lo sceglie Ugo nella scheda del modello: con un fornitore assegnato il costo previsto è il listino scontato del 55%
   const f = await prisma.soggetto.create({ data: { ragioneSociale: "FORNITORE PROVA", ruoli: ["FORNITORE"] } });
   await prisma.modelloProdotto.update({ where: { id: m.id }, data: { fornitoreId: f.id } });
