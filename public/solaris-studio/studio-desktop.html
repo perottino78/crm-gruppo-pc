@@ -159,7 +159,7 @@ const _LIVELLO=_INIT.solarisLivello||(_IS_ADMIN?"AMMINISTRATORE":null);
 const _PROGETTO_ID=_INIT.progettoId||null;
 /* ================================================================== */
 </script>
-<script src="/solaris-studio/motore.js?v=2"></script>
+<script src="/solaris-studio/motore.js?v=3"></script>
 <div class="app">
   <header class="top">
     <div class="marchio">
@@ -718,7 +718,7 @@ const segni=[legaSeg("segBill","billMode",v=>v),legaSeg("segPres","presence",v=>
   legaSeg("segPay","pay",v=>v),legaSeg("segMesi","months",v=>+v),legaSeg("segCat","categoria",v=>v)];
 function dopoSeg(k){
   if(k==="categoria"){ riempiSelect(); }
-  if(k==="batt") battInfo();
+  if(k==="batt"){ if(allineaBatteria()) $("#battSel").value=S.battId; battInfo(); }
 }
 function riempiSelect(){
   $("#panSel").innerHTML=PANELS.map(p=>`<option value="${p.id}">${esc(p.n)}${p.kw?` · ${fmt(p.kw*1000)} W`:""}</option>`).join("");
@@ -733,10 +733,10 @@ function riempiSelect(){
 function battInfo(){
   const b=curBatt(), el=$("#battInfo");
   if(!b||!S.batt){ el.textContent=S.batt?`Batteria generica da ${S.batt} kWh a ${eur(S.cbat)} al kWh.`:""; return; }
-  const n=battModuli(); el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(n*b.kwh,2)} kWh`+battTestoController()+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
+  const n=battModuli(); el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(n*b.kwh,2)} kWh`+battTestoController()+battNotaInverter()+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
 }
 $("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; S.desk.falde.forEach(f=>{ f.tolti=[]; posa(f); }); aggiornaDesk(); ridisegna(); });
-$("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; refresh(); });
+$("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; if(allineaBatteria()) $("#battSel").value=S.battId; battInfo(); refresh(); });
 $("#battSel").addEventListener("change",e=>{ S.battId=e.target.value; battInfo(); refresh(); });
 $("#addons").addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b||SOLA_LETTURA) return; const k=b.dataset.a; S.addons.has(k)?S.addons.delete(k):S.addons.add(k); refresh(); });
 $("#checklist").addEventListener("change",e=>{ const c=e.target.closest("[data-cl]"); if(!c) return; S.checklist[c.dataset.cl]=c.checked; salva(); });

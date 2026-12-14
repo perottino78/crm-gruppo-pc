@@ -76,3 +76,27 @@ test("Studio: il costo della batteria comprende il controller", () => {
   assert.equal(f.battCosto(5), 2 * 3034 + 1098);
   assert.equal(f.battTestoController(), " + 1 controller SP-HEHV50");
 });
+
+test("Solaris Studio: con l'inverter Stealth la batteria compatibile si sceglie da sola (SL = 48 V, S/T = alta tensione)", () => {
+  const codice = fs.readFileSync(path.join(process.cwd(), "public/solaris-studio/motore.js"), "utf-8");
+  const hv = { id: "hv", n: "Stealth SP-HE10250 5,12 kWh", kwh: 5.12, price: 3034, minModuli: 2, bms: { sigla: "SP-HEHV50", maxModuli: 4, price: 1098 } };
+  const bt = { id: "bt", n: "Stealth SP-HE48100 5,12 kWh", kwh: 5.12, price: 2576 };
+  const inverter = [
+    { id: "sl", n: "Stealth ST-INV-SL10.0 10 kW (ibrido, batteria 48 V)", kw: 10, faseTipo: "MONOFASE" },
+    { id: "s6", n: "Stealth ST-INV-S6.0 6 kW (ibrido)", kw: 6, faseTipo: "MONOFASE" },
+  ];
+  const S = { battId: "", batt: 10, invId: "sl", categoria: "MONOFASE" };
+  const ctx: Record<string, unknown> = { _INIT: { catalogo: { pannelli: [], inverter, batterie: [hv, bt] } }, localStorage: { getItem: () => null }, Math, JSON, console, __S: S };
+  vm.createContext(ctx);
+  vm.runInContext(codice + "\n;var S=globalThis.__S;", ctx);
+  const f = ctx as Record<string, (...a: unknown[]) => unknown>;
+  assert.equal(f.allineaBatteria(), true);
+  assert.equal(S.battId, "bt");
+  assert.equal(f.battController(), 0);
+  assert.match(String(f.battNotaInverter()), /controller BMS non serve/);
+  S.invId = "s6";
+  assert.equal(f.allineaBatteria(), true);
+  assert.equal(S.battId, "hv");
+  assert.equal(f.battController(), 1);
+  assert.equal(f.allineaBatteria(), false);
+});
