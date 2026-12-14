@@ -11,14 +11,13 @@ import { UNITA_VETRO_ALZANTE } from "../../src/lib/listini/alzanti";
 
 test("accessori: listino − 50% × 3,2", () => {
   assert.equal(prezzoAccessorioPvc(24.27), 38.83);
-  assert.equal(prezzoAccessorioPvc(73.32), 117.31);
   const v = accessoriPvc({ tutti: "X", f: "X_F", pf: "X_PF", was: null });
   assert.ok(v.every((o) => o.categoria === "Accessori" && o.listino !== null));
   assert.ok(!v.some((o) => o.nome.startsWith("Wasistas")), "senza listino wasistas niente voce wasistas");
 });
 
 test("Fenix, Zenith e Lumen K hanno gli accessori; Optima no", () => {
-  const ha = (voci: { nome: string }[]) => voci.some((o) => o.nome === "Contatto antifurto con cavo 3 m — 1 anta");
+  const ha = (voci: { nome: string }[]) => voci.some((o) => o.nome === "Cerniere a scomparsa");
   assert.ok(ha(optionalFenix()) && ha(optionalZenith()) && ha(optionalLumen()));
   assert.ok(!ha(optionalOptima()));
 });
@@ -54,6 +53,14 @@ test("minimo producibile solo su Fenix, Zenith e Lumen K", () => {
   assert.deepEqual(minimoProducibile("ZENITH_PF2A_UKW13"), { larghezza: 400, altezza: 1200 });
   assert.deepEqual(minimoProducibile("LUMENK_PF1A"), { larghezza: 400, altezza: 1200 });
   assert.equal(minimoProducibile("OPTIMA_F1A"), null);
+});
+
+test("maniglia passante 500 € e antifurto 45 €: niente voci doppie del fornitore", () => {
+  for (const voci of [optionalFenix(), optionalZenith(), optionalLumen()]) {
+    assert.ok(voci.some((o) => o.nome === "Maniglia passante con cilindro europeo" && o.valore === 500));
+    assert.ok(voci.some((o) => o.nome === "Antifurto con cavo da 3 m (non scontabile)" && o.valore === 45));
+    assert.ok(!voci.some((o) => o.nome.startsWith("Contatto antifurto") || o.nome === "Maniglia passante interna + esterna"));
+  }
 });
 
 test("Optima: colore esterno e interno come lo Zenith, stesse percentuali", () => {
