@@ -21,13 +21,13 @@ const IMG = "/immagini/solaris-bc/";
 
 export const LISTINO_STEALTH_2027: VoceStealth2027[] = [
   // Bassa tensione (48 V)
-  { codice: "ST-INV-SL6.0", descrizione: "Inverter ibrido monofase da 6 kW (bassa tensione 48 V)", costo: 765, categoria: "INVERTER", studio: "Stealth ST-INV-SL6.0 6 kW (ibrido, batteria 48 V)", tipologia: "SOLBC_FV_INVERTER_STINVSL60", immagine: IMG + "stinvs60.jpg" },
-  { codice: "ST-INV-SL8.0", descrizione: "Inverter ibrido monofase da 8 kW (bassa tensione 48 V)", costo: 935, categoria: "INVERTER", studio: "Stealth ST-INV-SL8.0 8 kW (ibrido, batteria 48 V)", tipologia: "SOLBC_FV_INVERTER_STINVSL80", immagine: IMG + "stinvs60.jpg" },
-  { codice: "ST-INV-SL10.0", descrizione: "Inverter ibrido monofase da 10 kW (bassa tensione 48 V)", costo: 1056, categoria: "INVERTER", studio: "Stealth ST-INV-SL10.0 10 kW (ibrido, batteria 48 V)", tipologia: "SOLBC_FV_INVERTER_STINVSL100", immagine: IMG + "stinvs60.jpg" },
+  { codice: "ST-INV-SL6.0", descrizione: "Inverter ibrido monofase da 6 kW (bassa tensione 48 V)", costo: 765, categoria: "INVERTER", studio: "Stealth ST-INV-SL6.0 6 kW (ibrido, batteria 48 V)", tipologia: "SOLBC_FV_INVERTER_STINVSL60", immagine: IMG + "stinvs50.jpg" },
+  { codice: "ST-INV-SL8.0", descrizione: "Inverter ibrido monofase da 8 kW (bassa tensione 48 V)", costo: 935, categoria: "INVERTER", studio: "Stealth ST-INV-SL8.0 8 kW (ibrido, batteria 48 V)", tipologia: "SOLBC_FV_INVERTER_STINVSL80", immagine: IMG + "stinvs50.jpg" },
+  { codice: "ST-INV-SL10.0", descrizione: "Inverter ibrido monofase da 10 kW (bassa tensione 48 V)", costo: 1056, categoria: "INVERTER", studio: "Stealth ST-INV-SL10.0 10 kW (ibrido, batteria 48 V)", tipologia: "SOLBC_FV_INVERTER_STINVSL100", immagine: IMG + "stinvs50.jpg" },
   { codice: "SP-HE48100", descrizione: "Batteria a bassa tensione (48 V) da 5,12 kWh", costo: 805, categoria: "BATTERIA", studio: "Stealth SP-HE48100 5,12 kWh", tipologia: "SOLBC_FV_BATTERIE_SPHE48100", immagine: IMG + "sphe10227.jpg" },
   // Alta tensione
   { codice: "ST-INV-S5.0", descrizione: "Inverter ibrido monofase da 5 kW", costo: 662, categoria: "INVERTER", studio: "Stealth ST-INV-S5.0 5 kW (ibrido)", tipologia: "SOLBC_FV_INVERTER_STINVS50", immagine: IMG + "stinvs50.jpg" },
-  { codice: "ST-INV-S6.0", descrizione: "Inverter ibrido monofase da 6 kW", costo: 662, categoria: "INVERTER", studio: "Stealth ST-INV-S6.0 6 kW (ibrido)", tipologia: "SOLBC_FV_INVERTER_STINVS60", immagine: IMG + "stinvs60.jpg" },
+  { codice: "ST-INV-S6.0", descrizione: "Inverter ibrido monofase da 6 kW", costo: 662, categoria: "INVERTER", studio: "Stealth ST-INV-S6.0 6 kW (ibrido)", tipologia: "SOLBC_FV_INVERTER_STINVS60", immagine: IMG + "stinvs50.jpg" },
   { codice: "ST-INV-T10.0", descrizione: "Inverter ibrido trifase da 10 kW", costo: 1201, categoria: "INVERTER", studio: "Stealth ST-INV-T10.0 10 kW trifase (ibrido)", tipologia: "SOLBC_FV_INVERTER_INV10KWHSTINVT100", immagine: IMG + "inv10kwhstinvt100.jpg" },
   { codice: "ST-INV-T15.0", descrizione: "Inverter ibrido trifase da 15 kW", costo: 1998, categoria: "INVERTER", studio: "Stealth ST-INV-T15.0 15 kW trifase (ibrido)", tipologia: "SOLBC_FV_INVERTER_STINVT150", immagine: IMG + "inv10kwhstinvt100.jpg" },
   { codice: "ST-INV-T20.0", descrizione: "Inverter ibrido trifase da 20 kW", costo: 2063, categoria: "INVERTER", studio: "Stealth ST-INV-T20.0 20 kW trifase (ibrido)", tipologia: "SOLBC_FV_INVERTER_STINVT200", immagine: IMG + "inv10kwhstinvt100.jpg" },

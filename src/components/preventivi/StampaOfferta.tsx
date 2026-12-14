@@ -765,7 +765,7 @@ export default async function StampaOfferta({ id, scope }: { id: string; scope: 
         const schede = leggiSchedeSolaris(preventivo.solarisProgetto.statoJson);
         if (!schede.length) return null;
         return (
-          <section className="print:break-before-page px-10 pt-6 pb-4 print:p-6">
+          <section className="print:break-before-page pt-6 print:p-0">
             <SchedeSolaris schede={schede} />
           </section>
         );
