@@ -7,9 +7,9 @@ import { optionalOptima, PREFISSO_OPTIMA } from "./optima";
 import { optionalFidra } from "./fidra";
 import { optionalPlasma30 } from "./plasma30";
 import type { VoceOptional } from "./serramenti-comuni";
-import { VETRI_STIMATI_VECCHI } from "./accessori-pvc";
+import { ACCESSORI_PVC_TOLTI, VETRI_STIMATI_VECCHI } from "./accessori-pvc";
 
-export const VERSIONE_OPTIONAL_SERRAMENTI = "2026-12-14";
+export const VERSIONE_OPTIONAL_SERRAMENTI = "2026-12-14b";
 const CHIAVE = "optional_serramenti_versione";
 const chiave = (o: { categoria: string; nome: string; listino: string | null }) => `${o.categoria}|${o.nome}|${o.listino ?? ""}`;
 
@@ -71,6 +71,11 @@ export async function allineaOptionalSerramenti() {
   })).count;
   // Optima: la vecchia tendina unica «Colore» lascia il posto a colore esterno e interno come lo Zenith (Ugo 14/12/2026)
   spenti += (await prisma.optional.updateMany({ where: { attivo: true, categoria: "Colore", listino: { startsWith: "OPTIMA" } }, data: { attivo: false } })).count;
+  // Fenix, Zenith, Lumen K: tolte maniglia passante e contatti antifurto del fornitore (restano maniglia passante 500 € e antifurto 45 €)
+  spenti += (await prisma.optional.updateMany({
+    where: { attivo: true, nome: { in: ACCESSORI_PVC_TOLTI }, OR: ["FENIX", "ZENITH", "LUMENK"].map((p) => ({ listino: { startsWith: p } })) },
+    data: { attivo: false },
+  })).count;
   const optima = await brandCon(PREFISSO_OPTIMA);
   if (optima) creati += await creaMancanti(optima, optionalOptima(), "OPTIMA");
   const fidra = await brandCon("FIDRA_");

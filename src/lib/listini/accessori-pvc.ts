@@ -20,16 +20,11 @@ export const ACCESSORI_PVC: [string, number, Ambito][] = [
   ["Maniglia design Toulon con pulsante", 39.76, "TUTTI"],
   ["Maniglia design Toulon con chiave", 115.26, "TUTTI"],
   ["Maniglia maggiorata per portafinestra scorrevole", 63.64, "PF"],
-  ["Maniglia passante interna + esterna", 51.81, "TUTTI"],
   ["Cilindro a chiave cifrata", 11.77, "TUTTI"],
   ["Copricilindro antistrappo (acciaio o ottone)", 331.74, "PF"],
   ["Maniglia a 900 mm da terra (1 anta)", 60, "PF"],
   ["Maniglia a 900 mm da terra (2 ante)", 80, "PF"],
   ["Wasistas con maniglia laterale (invece che in alto)", 77.28, "WAS"],
-  ["Contatto antifurto con cavo 3 m — 1 anta", 73.32, "TUTTI"],
-  ["Contatto antifurto con cavo 3 m — 2 ante", 146.64, "TUTTI"],
-  ["Contatto antifurto con cavo 10 m — 1 anta", 136.95, "TUTTI"],
-  ["Contatto antifurto con cavo 10 m — 2 ante", 273.89, "TUTTI"],
   ["Ferramenta comfort (chiusure supplementari)", 255, "TUTTI"],
   ["Cerniere a scomparsa", 55.69, "TUTTI"],
   ["Cerniere a scomparsa con apertura 180°", 112, "TUTTI"],
@@ -79,6 +74,15 @@ export function vetriPvc(listino: string, serie: SerieVetroPvc, conDiSerie = tru
     ...VETRI_LUMEN.filter(([, l]) => l > s.listino).map(([nome, l]): VoceOptional => ({ categoria: "Vetri", nome, tipoPrezzo: "FISSO", valore: prezzoVetroPvcMq(l, serie), unita: UNITA_VETRO_ALZANTE, listino })),
   ];
 }
+
+/** Voci tolte il 14/12/2026 (Ugo: si tengono «Maniglia passante con cilindro europeo» 500 € e «Antifurto con cavo da 3 m» 45 €). */
+export const ACCESSORI_PVC_TOLTI = [
+  "Maniglia passante interna + esterna",
+  "Contatto antifurto con cavo 3 m — 1 anta",
+  "Contatto antifurto con cavo 3 m — 2 ante",
+  "Contatto antifurto con cavo 10 m — 1 anta",
+  "Contatto antifurto con cavo 10 m — 2 ante",
+];
 
 /** Vecchie voci dei vetri «stimati» (ad anta / a vetro) di Fenix e Zenith, sostituite dai vetri al m². */
 export const VETRI_STIMATI_VECCHI = [
