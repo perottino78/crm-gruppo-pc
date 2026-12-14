@@ -5,11 +5,12 @@
 // del fornitore il 10/12/2026). Colori a percentuale come nel configurator; altri vetri al m² di vetro sulla misura della riga (come gli alzanti).
 // Modulo puro: lo usano il caricamento automatico (lumen-server.ts), la rotta api/admin/seed-lumen, la pagina dell'offerta e il selettore.
 import { formeSpeciali } from "./serramenti-comuni";
+import { accessoriPvc } from "./accessori-pvc";
 import { UNITA_VETRO_ALZANTE } from "./alzanti";
 
 export const PREFISSO_LUMEN = "LUMENK_";
 export const SOTTOGRUPPO_LUMEN = "PVC-Alluminio — Lumen K";
-export const VERSIONE_LUMEN = "2026-12-10";
+export const VERSIONE_LUMEN = "2026-12-14";
 const RICARICO = 0.5 * 3.2;
 
 export const eLumen = (tipologia: string) => tipologia.startsWith(PREFISSO_LUMEN);
@@ -44,7 +45,7 @@ export const labelLumen = (tipologia: string) => {
 export function listiniLumen(tipologia: string): string[] {
   const t = TIPOLOGIE_LUMEN[tipologia];
   if (!t) return [];
-  return ["LUMENK", t.portafinestra ? "LUMENK_PF" : "LUMENK_F"];
+  return ["LUMENK", t.portafinestra ? "LUMENK_PF" : "LUMENK_F", ...(t.apertura === "W" ? ["LUMENK_WAS"] : [])];
 }
 
 export const GUIDA_LUMEN =
@@ -144,6 +145,9 @@ export function optionalLumen(): OptionalLumen[] {
     ...vetri(false),
     ...vetri(true),
     ...formeSpeciali("LUMENK", false),
+    { categoria: "Accessori", nome: "Maniglia passante con cilindro europeo", tipoPrezzo: "FISSO", valore: 500, unita: null, listino: "LUMENK" },
+    { categoria: "Accessori", nome: "Antifurto con cavo da 3 m (non scontabile)", tipoPrezzo: "FISSO", valore: 45, unita: null, listino: "LUMENK" },
+    ...accessoriPvc({ tutti: "LUMENK", f: "LUMENK_F", pf: "LUMENK_PF", was: "LUMENK_WAS" }),
     { categoria: "Servizi al contratto", nome: "Autoscala dal 3° piano in su", tipoPrezzo: "FISSO", valore: 700, unita: null, listino: "LUMENK" },
     { categoria: "Servizi al contratto", nome: "Autoscala dal 7° piano in su", tipoPrezzo: "FISSO", valore: 900, unita: null, listino: "LUMENK" },
     { categoria: "Servizi al contratto", nome: "Pratica ENEA (gestione e presentazione)", tipoPrezzo: "FISSO", valore: 350, unita: null, listino: "LUMENK" },

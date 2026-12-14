@@ -7,6 +7,7 @@
 // fornitore il «costo previsto» è il prezzo EXTE). Si vende e si ordina AL METRO (come la lattoneria: lunghezza del pezzo in cm).
 // Modulo puro: lo usano la rotta api/admin/seed-coprifili, il configuratore e i complementi della pratica.
 import dati from "../../../prisma/seed-data/coprifili_exte.json";
+import { assiSelezioneCoprifiliK2, labelCoprifiloK2, sottogruppoCoprifiloK2 } from "./coprifili-k2";
 
 export const PREFISSO_COPRIFILI = "COPRIF_";
 // Ugo 22/11/2026: stanno in INDOOR › SERRAMENTI (sottogruppo PVC), scelti con due tendine: tipo di profilo → misura, poi colore e lunghezza.
@@ -144,12 +145,13 @@ export function catalogoCoprifili(ricarico = RICARICO_COPRIFILI) {
   return { prodotti, modelli };
 }
 
-export const sottogruppoCoprifilo = (tipologia: string) => (articoloCoprifilo(tipologia) ? SOTTOGRUPPO_COPRIFILI : null);
+// Anche i coprifili PVC / alluminio / legno del fornitore dei serramenti (coprifili-k2.ts, stesso prefisso «COPRIF_»).
+export const sottogruppoCoprifilo = (tipologia: string) => (articoloCoprifilo(tipologia) ? SOTTOGRUPPO_COPRIFILI : sottogruppoCoprifiloK2(tipologia));
 
 /** Le due tendine: «Tipo di profilo» (coprifilo piatto, angolare…) e «Misura». */
 export function assiSelezioneCoprifili(tipologia: string): { modello: { valore: string; label: string }; apertura: { valore: string; label: string } } | null {
   const a = articoloCoprifilo(tipologia);
-  if (!a) return null;
+  if (!a) return assiSelezioneCoprifiliK2(tipologia);
   const misura = nomeCoprifilo(a).replace(/^(Coprifilo|Listello|Angolare|Scatolato)[^0-9]*?(?=\d)/i, "").trim() || nomeCoprifilo(a);
   return { modello: { valore: a.sezione, label: SOTTOGRUPPI_COPRIFILI[a.sezione] }, apertura: { valore: a.codice, label: misura } };
 }
@@ -158,7 +160,7 @@ export const nomeCoprifilo = (a: ArticoloCoprifilo) =>
   `${a.descrizione.replace(/^Listello (piatto|scatolato)/, "Coprifilo $1").replace(/^Listello (piegabile|flessibile)/, "Coprifilo $1")} (EXTE ${a.codice})`;
 export const labelCoprifilo = (tipologia: string) => {
   const a = articoloCoprifilo(tipologia);
-  return a ? nomeCoprifilo(a) : null;
+  return a ? nomeCoprifilo(a) : labelCoprifiloK2(tipologia);
 };
 
 export const GUIDA_COPRIFILI =

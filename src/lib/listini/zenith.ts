@@ -4,7 +4,8 @@
 // compreso, colori fuori standard e pellicole +20%; PF3A: pellicola fuori standard su un lato +30%, diverse sui due lati +25%.
 // Modulo puro: lo usano la pagina dell'offerta, la rotta seed-zenith e l'allineamento automatico degli optional.
 import { PELLICOLE_OPTIMA } from "./optima";
-import { formeSpeciali, vetriSpeciali, type VoceOptional } from "./serramenti-comuni";
+import { formeSpeciali, type VoceOptional } from "./serramenti-comuni";
+import { accessoriPvc, vetriPvc } from "./accessori-pvc";
 
 export const PREFISSO_ZENITH = "ZENITH_";
 
@@ -40,7 +41,7 @@ export const DESCRIZIONE_CLIENTE_ZENITH =
 export const GUIDA_ZENITH =
   "Prezzo dalla griglia del listino Zenith (misura uguale o subito superiore), bianco massa compreso; colori fuori standard e pellicole +20%. " +
   "Vetro stratificato di sicurezza 3+3 / 18 argon / 3+3 già di serie. Scegli colore esterno e interno (servono anche al rilievo), il vetro e gli accessori. Forme trapezoidali o curve: +40%. " +
-  "Vetri speciali: prezzi stimati, da confermare con il fornitore.";
+  "Altri vetri (tendina Vetri): prezzo al m² di vetro, calcolato in automatico sulla misura e sui pezzi della riga.";
 
 export function optionalZenith(): VoceOptional[] {
   const o = (categoria: string, nome: string, valore: number, listino = "ZENITH", tipoPrezzo: "FISSO" | "PERCENTUALE" = "FISSO", unita: string | null = null): VoceOptional =>
@@ -60,10 +61,9 @@ export function optionalZenith(): VoceOptional[] {
     // vetri
     o("Vetri", "Vetrocamera stratificato di sicurezza 3+3 basso emissivo / 18 argon / 3+3 (di serie)", 0, "ZENITH_DOPPIO"),
     o("Vetri", "Vetrocamera triplo basso emissivo con gas argon (di serie)", 0, "ZENITH_TRIPLO"),
-    o("Vetri", "Vetro STC a controllo solare (a vetro)", 150, "ZENITH", "FISSO", "vetro"),
-    o("Vetri", "Vetro satinato (ad anta)", 90, "ZENITH_F", "FISSO", "anta"),
-    o("Vetri", "Vetro satinato (ad anta)", 150, "ZENITH_PF", "FISSO", "anta"),
-    ...vetriSpeciali("ZENITH", { stratificatoDiSerie: true }),
+    // vetri al m² dal listino del fornitore (Ugo 12/12/2026), calcolati sulla misura della riga
+    ...vetriPvc("ZENITH_DOPPIO", "ZENITH_DOPPIO", false),
+    ...vetriPvc("ZENITH_TRIPLO", "TRIPLO", false),
     // accessori, tutti nella stessa tendina
     o("Accessori", "Maniglia passante con cilindro europeo", 500),
     o("Accessori", "Motore per wasistas (bianco o nero, con pulsante; corrente a carico del cliente)", 350, "ZENITH_WAS"),
@@ -72,6 +72,7 @@ export function optionalZenith(): VoceOptional[] {
     o("Accessori", "Traverso aggiuntivo orizzontale (cad.)", 90),
     o("Accessori", "Traverso aggiuntivo verticale (cad.)", 120),
     o("Accessori", "Pannello fisso aggiuntivo (cad.)", 100, "ZENITH_PF"),
+    ...accessoriPvc({ tutti: "ZENITH", f: "ZENITH_F", pf: "ZENITH_PF", was: "ZENITH_WAS" }),
     // lavorazioni e misure
     ...formeSpeciali("ZENITH"),
     o("Misure e lavorazioni", "Oltre le misure di listino: ogni 10 cm in più (L o H)", 300),

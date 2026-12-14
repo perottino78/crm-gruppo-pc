@@ -308,6 +308,13 @@ export function dividiSerramentiPerMateriale<G extends { nome: string; tipologie
     const mat = sg.nome.slice(0, k).trim();
     per.set(mat, [...(per.get(mat) ?? []), { nome: sg.nome.slice(k + 3).trim(), tipologie: sg.tipologie }]);
   }
+  // Un materiale con sia famiglie («Legno — Coprifili») sia voci dirette («Legno»): un solo gruppo, le voci dirette diventano la tessera «Serramenti»
+  // (due gruppi con lo stesso nome confondevano la navigazione: la tessera finiva dentro un altro materiale, Ugo 14/12/2026)
+  for (const [m, tipologie] of [...dirette.entries()]) {
+    if (!per.has(m)) continue;
+    per.get(m)!.push({ nome: "Serramenti", tipologie });
+    dirette.delete(m);
+  }
   const pos = (m: string) => { const x = MATERIALI_SERRAMENTI.indexOf(m); return x < 0 ? 99 : x; };
   const nuovi: G[] = [
     ...[...per.entries()].sort(([a], [b]) => pos(a) - pos(b) || a.localeCompare(b)).map(([m, sottogruppi]) => ({ nome: `SERRAMENTI · ${m}`, tipologie: [], sottogruppi: sottogruppi.sort((a, b) => a.nome.localeCompare(b.nome)) }) as unknown as G),

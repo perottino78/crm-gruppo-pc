@@ -66,12 +66,12 @@ test("optional come Optima e Plasma 30, colori con le regole dei due fogli Fenix
   assert.equal(tv.find((o) => o.categoria === "Colore esterno" && o.nome.startsWith("Altri colori"))?.valore, 35);
   assert.equal(tv.find((o) => o.categoria === "Colore interno" && o.nome.startsWith("Altro colore con esterno bianco"))?.valore, 35);
   assert.ok(!tv.some((o) => o.listino === "FENIX_K"));
-  // finestre e portefinestre: satinato 90 / 150, wasistas con il motore, stratificato di serie compreso
-  assert.equal(k.find((o) => o.nome.startsWith("Vetro satinato"))?.valore, 90);
-  assert.equal(tv.find((o) => o.nome.startsWith("Vetro satinato"))?.valore, 150);
+  // vetri al m² (12/12/2026): satinato 33.1/18/33.1 sul doppio vetro finestra, al m² di vetro; wasistas con il motore
+  assert.equal(k.find((o) => o.nome.startsWith("Satinato 33.1/18/33.1"))?.unita, "m² vetro");
+  assert.ok(tv.some((o) => o.nome.startsWith("Triplo vetro 4/15/4/15/33.1 lastra centrale satinata")));
   assert.ok(!k.some((o) => o.nome.startsWith("Motore per wasistas")));
   assert.ok(visibili("FENIX_W").some((o) => o.nome.startsWith("Motore per wasistas")));
-  assert.ok(k.some((o) => o.nome.startsWith("Vetro stratificato") && o.valore === 0));
+  assert.ok(k.some((o) => o.nome.startsWith("Vetro di serie 4/18/33.1") && o.valore === 0));
   assert.ok(k.some((o) => o.nome.startsWith("Pratica ENEA")));
   // nessuna voce doppia nello stesso listino
   assert.equal(new Set(opt.map((o) => `${o.listino}|${o.categoria}|${o.nome}`)).size, opt.length);

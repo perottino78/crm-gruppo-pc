@@ -623,7 +623,7 @@ const _LIVELLO=_INIT.solarisLivello||(_IS_ADMIN?"AMMINISTRATORE":null);
 const _PROGETTO_ID=_INIT.progettoId||null;
 /* ================================================================== */
 </script>
-<script src="/solaris-studio/motore.js?v=2"></script>
+<script src="/solaris-studio/motore.js?v=3"></script>
 <script>
 
 const S = {city:0,kwh:3800,eur:110,billMode:"kwh",price:0.30,rid:0.10,presence:1,ori:0,tilt:28,panels:12,batt:5,
@@ -688,6 +688,7 @@ function bindSeg(attr, key, conv){
   }));
 }
 function onSeg(key){
+  if(key==="batt"&&typeof allineaBatteria==="function"&&allineaBatteria()){ const bs=$("#battSel"); if(bs) bs.value=S.battId; battInfo(); renderScheda(); }
   if(key==="billMode"){ $("#kwhField").hidden=S.billMode!=="kwh"; $("#eurField").hidden=S.billMode!=="eur"; }
   if(key==="ori"){ updateDial(); rebuildHouse(); }
   if(key==="presence"){ S.f1=null; $("#fasceBox").hidden=true; }
@@ -2025,11 +2026,11 @@ function battInfo(){
   if(!b||!S.batt){ el.hidden=true; return; }
   const n=battModuli(), tot=n*b.kwh;
   el.hidden=false; el.className="check "+(tot+1e-9>=S.batt?"ok":"warn");
-  el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(tot,2)} kWh`+battTestoController()+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
+  el.textContent=`${n} ${n===1?"modulo":"moduli"} × ${fmt(b.kwh,2)} kWh = ${fmt(tot,2)} kWh`+battTestoController()+battNotaInverter()+(b.specs&&b.specs.compat?` · compatibile con ${b.specs.compat}`:"");
 }
 $("#battSel").addEventListener("change",e=>{ S.battId=e.target.value; battInfo(); renderScheda(); refresh(); });
 $("#panSel").addEventListener("change",e=>{ S.panelId=e.target.value; PANEL_KW=curPanel().kw; renderKwpTargets(); clampPanels(); rebuildHouse(); if(P.corners.length===4){ fitGrid(); if(S.mode==="photo") drawPhoto(); } refresh(); });
-$("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; refresh(); });
+$("#invSel").addEventListener("change",e=>{ S.invId=e.target.value; if(allineaBatteria()) $("#battSel").value=S.battId; battInfo(); refresh(); });
 
 /* ===================== TIPO IMPIANTO (TAGLIE e CHECKLIST_ITEMS in motore.js) ===================== */
 function pannelliPer(kw){ return Math.max(1,Math.round(kw/(PANEL_KW>0?PANEL_KW:0.44))); }

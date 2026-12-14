@@ -38,7 +38,7 @@ export function listiniOptima(tipologia: string): string[] {
 }
 
 export const GUIDA_OPTIMA =
-  "Prezzo dalla griglia del listino Optima 70 (misura uguale o subito superiore), bianco massa compreso; tutte le pellicole +20%. " +
+  "Prezzo dalla griglia del listino Optima 70 (misura uguale o subito superiore), bianco massa compreso. Scegli colore esterno e interno: pellicole +20%, pellicola interna diversa dall'esterna +5% (in tutto +25%), fuori standard su un lato +30%. " +
   "Meno di 3 pezzi nell'ordine (fissi: meno di 2): aggiungi il minimo di produzione. Pezzi grandi da trasportare: verificare il trasporto (+350 €). " +
   "Misure speciali: chiedere fattibilità tecnica.";
 
@@ -64,10 +64,16 @@ export function optionalOptima(): OptionalOptima[] {
   const o = (categoria: string, nome: string, valore: number, listino = "OPTIMA", tipoPrezzo: "FISSO" | "PERCENTUALE" = "FISSO", unita: string | null = null): OptionalOptima =>
     ({ categoria, nome, tipoPrezzo, valore, unita, listino });
   return [
-    o("Colore", "Bianco massa", 0),
-    ...PELLICOLE_OPTIMA.map((c) => o("Colore", `${c} — pellicola`, 20, "OPTIMA", "PERCENTUALE")),
-    o("Colore", "Pellicola fuori standard su un lato", 30, "OPTIMA", "PERCENTUALE"),
-    o("Colore", "Pellicole fuori standard diverse sui due lati (interno/esterno)", 25, "OPTIMA", "PERCENTUALE"),
+    // colore esterno e interno separati come lo Zenith (Ugo 14/12/2026), stesse percentuali
+    o("Colore esterno", "Bianco massa", 0),
+    ...PELLICOLE_OPTIMA.map((c) => o("Colore esterno", `${c} — pellicola`, 20, "OPTIMA", "PERCENTUALE")),
+    o("Colore esterno", "Colore fuori standard (a campione)", 20, "OPTIMA", "PERCENTUALE"),
+    o("Colore esterno", "Pellicola fuori standard su un lato", 30, "OPTIMA", "PERCENTUALE"),
+    // interno: bianco o uguale all'esterno senza costi; pellicola solo dentro (esterno bianco) +20%; diversa dall'esterno +5% oltre al +20% = +25%
+    o("Colore interno", "Bianco massa", 0),
+    o("Colore interno", "Uguale all'esterno", 0),
+    ...PELLICOLE_OPTIMA.map((c) => o("Colore interno", `${c} — pellicola con esterno bianco massa`, 20, "OPTIMA", "PERCENTUALE")),
+    ...PELLICOLE_OPTIMA.map((c) => o("Colore interno", `${c} — pellicola diversa da quella esterna`, 5, "OPTIMA", "PERCENTUALE")),
     o("Vetri", "Vetro STC (a vetro)", 150, "OPTIMA", "FISSO", "vetro"),
     o("Vetri", "Vetro satinato (ad anta)", 90, "OPTIMA_F", "FISSO", "anta"),
     o("Vetri", "Vetro satinato (ad anta)", 150, "OPTIMA_PF", "FISSO", "anta"),

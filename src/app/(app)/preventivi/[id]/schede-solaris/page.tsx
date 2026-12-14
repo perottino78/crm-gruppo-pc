@@ -20,7 +20,7 @@ export default async function SchedeSolarisPage({ params }: { params: Promise<{ 
   if (!p) notFound();
   const schede = leggiSchedeSolaris(p.solarisProgetto?.statoJson ?? null);
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-[820px] mx-auto">
       <div className="print:hidden mb-4">
         <Link href={`/preventivi/${id}`} className="btn-indietro">← Torna all&apos;offerta</Link>
       </div>
