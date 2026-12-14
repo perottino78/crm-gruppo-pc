@@ -55,3 +55,18 @@ test("minimo producibile solo su Fenix, Zenith e Lumen K", () => {
   assert.deepEqual(minimoProducibile("LUMENK_PF1A"), { larghezza: 400, altezza: 1200 });
   assert.equal(minimoProducibile("OPTIMA_F1A"), null);
 });
+
+test("Optima: colore esterno e interno come lo Zenith, stesse percentuali", () => {
+  const o = optionalOptima();
+  assert.ok(!o.some((x) => x.categoria === "Colore"));
+  const est = o.filter((x) => x.categoria === "Colore esterno");
+  const int = o.filter((x) => x.categoria === "Colore interno");
+  assert.equal(est.find((x) => x.nome === "Bianco massa")?.valore, 0);
+  assert.ok(est.filter((x) => x.nome.endsWith("— pellicola")).every((x) => x.valore === 20 && x.tipoPrezzo === "PERCENTUALE"));
+  assert.equal(int.find((x) => x.nome === "Uguale all'esterno")?.valore, 0);
+  assert.ok(int.some((x) => x.nome.endsWith("pellicola con esterno bianco massa") && x.valore === 20));
+  assert.ok(int.some((x) => x.nome.endsWith("pellicola diversa da quella esterna") && x.valore === 5));
+  // stessi nomi dello Zenith
+  const z = new Set(optionalZenith().filter((x) => x.categoria.startsWith("Colore")).map((x) => `${x.categoria}|${x.nome}`));
+  assert.ok([...est, ...int].filter((x) => !x.nome.startsWith("Pellicola fuori standard")).every((x) => z.has(`${x.categoria}|${x.nome}`)));
+});
