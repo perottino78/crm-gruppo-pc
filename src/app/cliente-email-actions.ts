@@ -41,6 +41,8 @@ export async function inviaEmailCliente(fd: FormData) {
     : [];
   const caricati = fd.getAll("file").filter((f): f is File => typeof f === "object" && f !== null && "arrayBuffer" in f && (f as File).size > 0);
   for (const f of caricati) if (f.size > MAX_DOCUMENTO) vai(torna, { errore: `«${f.name}» è troppo grande (massimo 4 MB per file)` });
+  const pesoCaricati = caricati.reduce((t, f) => t + f.size, 0);
+  if (pesoCaricati > MAX_DOCUMENTO) vai(torna, { errore: "I file presi dal computer pesano troppo (in tutto massimo 4 MB): togline qualcuno o caricali prima nei documenti del cliente" });
   const nuovi = await Promise.all(caricati.map(async (f) => ({ nome: f.name, mime: f.type || "application/octet-stream", contenuto: Buffer.from(await f.arrayBuffer()) })));
   const totale = documenti.reduce((s, d) => s + d.dimensione, 0) + nuovi.reduce((s, f) => s + f.contenuto.length, 0);
   if (totale > MAX_TOTALE) vai(torna, { errore: "Allegati troppo pesanti (in tutto massimo 5 MB): togline qualcuno" });
