@@ -1,0 +1,1838 @@
+[
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 154,
+"listino": 6336
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 154,
+"listino": 6779
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 154,
+"listino": 7221
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 154,
+"listino": 7664
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 154,
+"listino": 8107
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 154,
+"listino": 8550
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 204,
+"listino": 7265
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 204,
+"listino": 7807
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 204,
+"listino": 8348
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 204,
+"listino": 8890
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 204,
+"listino": 9432
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 204,
+"listino": 9974
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 253,
+"listino": 8188
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 253,
+"listino": 8829
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 253,
+"listino": 9470
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 253,
+"listino": 10110
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 253,
+"listino": 10751
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 253,
+"listino": 11391
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 303,
+"listino": 9117
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 303,
+"listino": 9857
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 303,
+"listino": 10597
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 303,
+"listino": 11336
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 303,
+"listino": 12076
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 303,
+"listino": 12815
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 352,
+"listino": 10041
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 352,
+"listino": 10879
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 352,
+"listino": 11718
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 352,
+"listino": 12556
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 352,
+"listino": 13394
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 352,
+"listino": 14233
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 402,
+"listino": 10973
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 402,
+"listino": 11911
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 402,
+"listino": 12848
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 402,
+"listino": 13786
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 402,
+"listino": 14723
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 402,
+"listino": 15660
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 451,
+"listino": 11894
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 451,
+"listino": 12930
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 451,
+"listino": 13966
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 451,
+"listino": 15002
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 451,
+"listino": 16038
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 451,
+"listino": 17074
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 501,
+"listino": 12823
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 501,
+"listino": 13958
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 501,
+"listino": 15093
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 501,
+"listino": 16228
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 501,
+"listino": 17363
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 501,
+"listino": 18498
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 550,
+"listino": 13746
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 550,
+"listino": 14980
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 550,
+"listino": 16214
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 550,
+"listino": 17448
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 550,
+"listino": 18682
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 550,
+"listino": 19915
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 150,
+"altezzaMm": 616,
+"listino": 14981
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 200,
+"altezzaMm": 616,
+"listino": 16347
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 250,
+"altezzaMm": 616,
+"listino": 17713
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 300,
+"altezzaMm": 616,
+"listino": 19078
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 350,
+"altezzaMm": 616,
+"listino": 20444
+},
+{
+"tipologia": "RETRA_SINGOLO",
+"larghezzaMm": 400,
+"altezzaMm": 616,
+"listino": 21810
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 154,
+"listino": 11615
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 154,
+"listino": 12057
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 154,
+"listino": 12500
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 154,
+"listino": 12943
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 154,
+"listino": 14179
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 154,
+"listino": 14622
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 154,
+"listino": 15065
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 154,
+"listino": 15508
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 154,
+"listino": 15951
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 204,
+"listino": 13730
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 204,
+"listino": 14272
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 204,
+"listino": 14814
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 204,
+"listino": 15875
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 204,
+"listino": 16691
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 204,
+"listino": 17233
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 204,
+"listino": 17775
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 204,
+"listino": 18316
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 204,
+"listino": 19759
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 253,
+"listino": 15605
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 253,
+"listino": 16246
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 253,
+"listino": 16886
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 253,
+"listino": 17527
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 253,
+"listino": 18961
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 253,
+"listino": 19601
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 253,
+"listino": 20242
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 253,
+"listino": 20883
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 253,
+"listino": 21523
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 303,
+"listino": 17609
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 303,
+"listino": 18349
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 303,
+"listino": 19088
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 303,
+"listino": 19828
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 303,
+"listino": 21361
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 303,
+"listino": 22100
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 303,
+"listino": 22840
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 303,
+"listino": 23579
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 303,
+"listino": 24319
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 352,
+"listino": 19603
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 352,
+"listino": 20441
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 352,
+"listino": 21280
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 352,
+"listino": 22118
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 352,
+"listino": 23749
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 352,
+"listino": 24588
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 352,
+"listino": 25426
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 352,
+"listino": 26265
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 352,
+"listino": 27103
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 402,
+"listino": 21614
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 402,
+"listino": 22551
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 402,
+"listino": 23489
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 402,
+"listino": 24426
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 402,
+"listino": 26157
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 402,
+"listino": 27094
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 402,
+"listino": 28031
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 402,
+"listino": 28969
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 402,
+"listino": 29906
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 451,
+"listino": 23601
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 451,
+"listino": 24637
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 451,
+"listino": 25673
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 451,
+"listino": 26709
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 451,
+"listino": 28538
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 451,
+"listino": 29574
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 451,
+"listino": 30610
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 451,
+"listino": 31646
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 451,
+"listino": 32682
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 501,
+"listino": 25605
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 501,
+"listino": 26740
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 501,
+"listino": 27875
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 501,
+"listino": 29010
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 501,
+"listino": 30938
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 501,
+"listino": 32073
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 501,
+"listino": 33208
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 501,
+"listino": 34343
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 501,
+"listino": 35478
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 550,
+"listino": 27598
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 550,
+"listino": 28832
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 550,
+"listino": 30066
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 550,
+"listino": 31300
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 550,
+"listino": 33327
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 550,
+"listino": 34561
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 550,
+"listino": 35794
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 550,
+"listino": 37028
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 550,
+"listino": 38262
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 400,
+"altezzaMm": 616,
+"listino": 30263
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 450,
+"altezzaMm": 616,
+"listino": 31629
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 500,
+"altezzaMm": 616,
+"listino": 32995
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 550,
+"altezzaMm": 616,
+"listino": 34360
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 600,
+"altezzaMm": 616,
+"listino": 36519
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 650,
+"altezzaMm": 616,
+"listino": 37885
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 700,
+"altezzaMm": 616,
+"listino": 39250
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 750,
+"altezzaMm": 616,
+"listino": 40616
+},
+{
+"tipologia": "RETRA_DOPPIO",
+"larghezzaMm": 800,
+"altezzaMm": 616,
+"listino": 41982
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 601,
+"altezzaMm": 150,
+"listino": 17079
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 667,
+"altezzaMm": 150,
+"listino": 18314
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 700,
+"altezzaMm": 150,
+"listino": 19476
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 766,
+"altezzaMm": 150,
+"listino": 20718
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 832,
+"altezzaMm": 150,
+"listino": 21398
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 898,
+"altezzaMm": 150,
+"listino": 22633
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 964,
+"altezzaMm": 150,
+"listino": 23869
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1030,
+"altezzaMm": 150,
+"listino": 25104
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1096,
+"altezzaMm": 150,
+"listino": 26339
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1162,
+"altezzaMm": 150,
+"listino": 27574
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1228,
+"altezzaMm": 150,
+"listino": 28809
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 601,
+"altezzaMm": 200,
+"listino": 18506
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 667,
+"altezzaMm": 200,
+"listino": 20269
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 700,
+"altezzaMm": 200,
+"listino": 21959
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 766,
+"altezzaMm": 200,
+"listino": 23729
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 832,
+"altezzaMm": 200,
+"listino": 24873
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 898,
+"altezzaMm": 200,
+"listino": 26636
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 964,
+"altezzaMm": 200,
+"listino": 28400
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1030,
+"altezzaMm": 200,
+"listino": 30163
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1096,
+"altezzaMm": 200,
+"listino": 31927
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1162,
+"altezzaMm": 200,
+"listino": 33690
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1228,
+"altezzaMm": 200,
+"listino": 35454
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 601,
+"altezzaMm": 250,
+"listino": 19932
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 667,
+"altezzaMm": 250,
+"listino": 21828
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 700,
+"altezzaMm": 250,
+"listino": 23648
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 766,
+"altezzaMm": 250,
+"listino": 25004
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 832,
+"altezzaMm": 250,
+"listino": 26761
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 898,
+"altezzaMm": 250,
+"listino": 28656
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 964,
+"altezzaMm": 250,
+"listino": 30552
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1030,
+"altezzaMm": 250,
+"listino": 32447
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1096,
+"altezzaMm": 250,
+"listino": 34342
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1162,
+"altezzaMm": 250,
+"listino": 36238
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1228,
+"altezzaMm": 250,
+"listino": 38133
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 601,
+"altezzaMm": 300,
+"listino": 21359
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 667,
+"altezzaMm": 300,
+"listino": 23386
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 700,
+"altezzaMm": 300,
+"listino": 25337
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 766,
+"altezzaMm": 300,
+"listino": 27372
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 832,
+"altezzaMm": 300,
+"listino": 28649
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 898,
+"altezzaMm": 300,
+"listino": 30676
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 964,
+"altezzaMm": 300,
+"listino": 32703
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1030,
+"altezzaMm": 300,
+"listino": 34730
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1096,
+"altezzaMm": 300,
+"listino": 36758
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1162,
+"altezzaMm": 300,
+"listino": 38785
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1228,
+"altezzaMm": 300,
+"listino": 40812
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 601,
+"altezzaMm": 350,
+"listino": 22786
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 667,
+"altezzaMm": 350,
+"listino": 24945
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 700,
+"altezzaMm": 350,
+"listino": 27027
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 766,
+"altezzaMm": 350,
+"listino": 29193
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 832,
+"altezzaMm": 350,
+"listino": 30537
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 898,
+"altezzaMm": 350,
+"listino": 32696
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 964,
+"altezzaMm": 350,
+"listino": 34855
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1030,
+"altezzaMm": 350,
+"listino": 37014
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1096,
+"altezzaMm": 350,
+"listino": 39173
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1162,
+"altezzaMm": 350,
+"listino": 41332
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1228,
+"altezzaMm": 350,
+"listino": 43491
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 601,
+"altezzaMm": 400,
+"listino": 24213
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 667,
+"altezzaMm": 400,
+"listino": 26504
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 700,
+"altezzaMm": 400,
+"listino": 28716
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 766,
+"altezzaMm": 400,
+"listino": 31015
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 832,
+"altezzaMm": 400,
+"listino": 32425
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 898,
+"altezzaMm": 400,
+"listino": 34716
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 964,
+"altezzaMm": 400,
+"listino": 37007
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1030,
+"altezzaMm": 400,
+"listino": 39298
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1096,
+"altezzaMm": 400,
+"listino": 41588
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1162,
+"altezzaMm": 400,
+"listino": 43879
+},
+{
+"tipologia": "RETRA_DOPPIO_RUOTATO",
+"larghezzaMm": 1228,
+"altezzaMm": 400,
+"listino": 46170
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 154,
+"listino": 19975
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 154,
+"listino": 20085
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 154,
+"listino": 20694
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 154,
+"listino": 21304
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 154,
+"listino": 21913
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 154,
+"listino": 22023
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 154,
+"listino": 22632
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 154,
+"listino": 22742
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 154,
+"listino": 23352
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 204,
+"listino": 23399
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 204,
+"listino": 23511
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 204,
+"listino": 24268
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 204,
+"listino": 25025
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 204,
+"listino": 25782
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 204,
+"listino": 25893
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 204,
+"listino": 26650
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 204,
+"listino": 26762
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 204,
+"listino": 27519
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 253,
+"listino": 26794
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 253,
+"listino": 26907
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 253,
+"listino": 27812
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 253,
+"listino": 28716
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 253,
+"listino": 29620
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 253,
+"listino": 29733
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 253,
+"listino": 30637
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 253,
+"listino": 30751
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 253,
+"listino": 31655
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 303,
+"listino": 30218
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 303,
+"listino": 30334
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 303,
+"listino": 31385
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 303,
+"listino": 32437
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 303,
+"listino": 33488
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 303,
+"listino": 33604
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 303,
+"listino": 34655
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 303,
+"listino": 34771
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 303,
+"listino": 35822
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 352,
+"listino": 33627
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 352,
+"listino": 33744
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 352,
+"listino": 34943
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 352,
+"listino": 36142
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 352,
+"listino": 37340
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 352,
+"listino": 37458
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 352,
+"listino": 38657
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 352,
+"listino": 38774
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 352,
+"listino": 39973
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 402,
+"listino": 37062
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 402,
+"listino": 37181
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 402,
+"listino": 38528
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 402,
+"listino": 39874
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 402,
+"listino": 41220
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 402,
+"listino": 41340
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 402,
+"listino": 42686
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 402,
+"listino": 42806
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 402,
+"listino": 44152
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 451,
+"listino": 40460
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 451,
+"listino": 40581
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 451,
+"listino": 42074
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 451,
+"listino": 43568
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 451,
+"listino": 45061
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 451,
+"listino": 45182
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 451,
+"listino": 46676
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 451,
+"listino": 46797
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 451,
+"listino": 48291
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 501,
+"listino": 43884
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 501,
+"listino": 44007
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 501,
+"listino": 45648
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 501,
+"listino": 47289
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 501,
+"listino": 48930
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 501,
+"listino": 49053
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 501,
+"listino": 50694
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 501,
+"listino": 50817
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 501,
+"listino": 52458
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 550,
+"listino": 47292
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 550,
+"listino": 47417
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 550,
+"listino": 49206
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 550,
+"listino": 50994
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 550,
+"listino": 52782
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 550,
+"listino": 52907
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 550,
+"listino": 54695
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 550,
+"listino": 54820
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 550,
+"listino": 56608
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 800,
+"altezzaMm": 616,
+"listino": 51848
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 850,
+"altezzaMm": 616,
+"listino": 51975
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 900,
+"altezzaMm": 616,
+"listino": 53960
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 950,
+"altezzaMm": 616,
+"listino": 55945
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1000,
+"altezzaMm": 616,
+"listino": 57929
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1050,
+"altezzaMm": 616,
+"listino": 58057
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1100,
+"altezzaMm": 616,
+"listino": 60042
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1150,
+"altezzaMm": 616,
+"listino": 60169
+},
+{
+"tipologia": "RETRA_TRIPLO",
+"larghezzaMm": 1200,
+"altezzaMm": 616,
+"listino": 62154
+}
+]

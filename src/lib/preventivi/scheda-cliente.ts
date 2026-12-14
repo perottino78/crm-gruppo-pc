@@ -15,6 +15,7 @@ import { PREFISSO_PANAREA, DESCRIZIONE_CLIENTE_PANAREA, CATALOGHI_PANAREA } from
 import { PREFISSO_VERANDA, DESCRIZIONE_CLIENTE_VERANDA, CATALOGHI_VERANDA } from "../listini/veranda";
 import { PREFISSO_TEMPRA, DESCRIZIONE_CLIENTE_TEMPRA, CATALOGHI_TEMPRA } from "../listini/tempra";
 import { PREFISSO_PAVGAL, DESCRIZIONE_CLIENTE_PAVGAL, CATALOGHI_PAVGAL } from "../listini/pavimenti-galleggianti";
+import { PREFISSO_RETRA, DESCRIZIONE_CLIENTE_RETRA, CATALOGHI_RETRA } from "../listini/retra";
 import { PREFISSO_CELINI, DESCRIZIONE_CLIENTE_CELINI, CATALOGHI_CELINI } from "../listini/celini";
 import { PREFISSO_ECLYPSER, PREFISSO_FOXGARDEN, DESCRIZIONE_CLIENTE_ECLYPSER, DESCRIZIONE_CLIENTE_FOXGARDEN, CATALOGHI_ECLYPSER, CATALOGHI_FOXGARDEN } from "../listini/eclypser-foxgarden";
 import { PREFISSO_FENIX, PREFISSO_FENIX_TV, DESCRIZIONE_CLIENTE_FENIX, DESCRIZIONE_CLIENTE_FENIX_TV, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "../listini/fenix";
@@ -110,6 +111,11 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   {
     prefisso: PREFISSO_TEMPRA,
     scheda: { chiave: "TEMPRA", nome: CATALOGHI_TEMPRA[0].nome, descrizione: DESCRIZIONE_CLIENTE_TEMPRA, pdf: CATALOGHI_TEMPRA[0].url, pagine: pagine("/cataloghi/tempra", 2) },
+  },
+  // Pergola bioclimatica Retra: una scheda per tutte le configurazioni
+  {
+    prefisso: PREFISSO_RETRA,
+    scheda: { chiave: "RETRA", nome: CATALOGHI_RETRA[0].nome, descrizione: DESCRIZIONE_CLIENTE_RETRA, pdf: CATALOGHI_RETRA[0].url, pagine: pagine("/cataloghi/cielo", 2) },
   },
   // Porta d'ingresso Fortis 90: una scheda per tutte le linee
   {
