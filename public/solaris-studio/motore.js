@@ -84,6 +84,13 @@ function battModuli(){ return moduliPerKwh(curBatt(),S.batt); }
 function controllerPer(b,n){ return b&&b.bms&&n>0?Math.ceil(n/(b.bms.maxModuli||n)):0; }
 function battController(){ const b=curBatt(); return controllerPer(b,battModuli()); }
 function battCosto(batt){ const b=curBatt(); if(b&&b.price>0&&batt>0){ const n=moduliPerKwh(b,batt); return n*b.price+controllerPer(b,n)*((b.bms&&b.bms.price)||0); } return batt*S.cbat; }
+/* batteria adatta all'inverter Stealth: SL = bassa tensione 48 V (SP-HE48100, senza controller), S/T = alta tensione (SP-HE10250 con controller SP-HEHV50) */
+function tensioneInv(inv){ if(!inv||!/ST-INV/i.test(inv.n||"")) return null; return /ST-INV-SL/i.test(inv.n)?"BT":"AT"; }
+function tensioneBatt(b){ if(!b) return null; const n=(b.n||"").toUpperCase(); if(/SP-HE48/.test(n)) return "BT"; if(/SP-H/.test(n)) return "AT"; return null; }
+const BATT_PREFERITE={BT:["SP-HE48100","SP-HE4850"],AT:["SP-HE10250","SP-HEHV27","SP-HEV50"]};
+function battPerInverter(){ const t=tensioneInv(curInv()); if(!t) return null; for(const s of BATT_PREFERITE[t]){ const b=BATTERIES.find(x=>(x.n||"").toUpperCase().includes(s)); if(b) return b; } return null; }
+function allineaBatteria(){ if(!(S.batt>0)) return false; const t=tensioneInv(curInv()); if(!t) return false; const b=curBatt(); if(b&&tensioneBatt(b)===t) return false; const p=battPerInverter(); if(!p||p.id===S.battId) return false; S.battId=p.id; return true; }
+function battNotaInverter(){ const b=curBatt(), t=tensioneInv(curInv()), tb=tensioneBatt(b); if(!b||!t||!tb) return ""; if(t!==tb) return " · ⚠️ non adatta all'inverter scelto ("+(t==="BT"?"serve una batteria 48 V":"serve una batteria alta tensione")+")"; return tb==="BT"?" · batteria 48 V: il controller BMS non serve":""; }
 function battTestoController(){ const b=curBatt(), k=battController(); return k?` + ${k} controller ${b.bms.sigla||"BMS"}`:""; }
 // pannelli del catalogo: potenza in kW e misure in metri sempre valide (prima un pannello senza «kw» dava kWp e risparmio «NaN»)
 PANELS.forEach(p=>{
