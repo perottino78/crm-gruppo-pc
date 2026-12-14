@@ -19,13 +19,14 @@ import { sottogruppoCoprifilo, labelCoprifilo } from "@/lib/listini/coprifili";
 import { sottogruppoRasomuro, labelRasomuro, assiSelezioneRasomuro } from "@/lib/listini/rasomuro";
 import { eChirenti, labelChirenti } from "@/lib/listini/chirenti";
 import { eCelino, sottogruppoCelino, assiSelezioneCelini, labelCelino } from "@/lib/listini/celini";
+import { eRetra, etichettaInstallazioneRetra } from "@/lib/listini/retra";
 import { eEclypserFoxGarden, sottogruppoEclypserFoxGarden, assiEclypserFoxGarden, labelEclypserFoxGarden, slugColoriEclypserFoxGarden, listinoEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { posizioneSolarisBC, labelSolarisBC, PREFISSO_SOLARIS_BC } from "@/lib/listini/solaris-bconsole";
 // Le tipologie delle strutture da esterno (pergole, tende, ombreggianti) usano
 // come unità di misura il centimetro nei listini fornitore; i serramenti (Illumia)
 // usano il millimetro. altezzaMm/larghezzaMm restano i nomi dei campi a DB per
 // compatibilità, ma il valore va interpretato secondo questa unità.
-const TIPOLOGIE_IN_CM = ["LUCILLA_", "NUVOLA_", "PANAREA_", "COMPSFUSI_", "WAWE_", "SOLARIA_", "RAINCOVER_", "ISCHIA_", "GIARDINO_PONZA", "CORFU_", "GIARDINO94_", "STANDARD35_", "GRADINI35", "PROLUNGATA35", "STANDARD50_", "GRADINI50", "PROLUNGATA50", "VOGUE", "DELTA_K35", "DELTA_K50", "BETA1002", "BETA1003", "BARLETTA", "CUPOLA", "TENDACADUTA_", "TELAIFISSI_", "TENDABRACCI_", "TENDAORIZZ_", "TENDABRACCICASS_", "TENDAVERANDA_", "VETRATA_", "FRANGISOLE_", "VENEZIANA_", "BEACHWAVE_", "CANCELLI_", "BLINDATI_", "KOPEN_", "SECURZIP85_", "SECURZIP100_", "SECURZIP125_", "EVOZIP100_", "EVOZIP125_", "EVOZIPDUO_",
+const TIPOLOGIE_IN_CM = ["RETRA_", "LUCILLA_", "NUVOLA_", "PANAREA_", "COMPSFUSI_", "WAWE_", "SOLARIA_", "RAINCOVER_", "ISCHIA_", "GIARDINO_PONZA", "CORFU_", "GIARDINO94_", "STANDARD35_", "GRADINI35", "PROLUNGATA35", "STANDARD50_", "GRADINI50", "PROLUNGATA50", "VOGUE", "DELTA_K35", "DELTA_K50", "BETA1002", "BETA1003", "BARLETTA", "CUPOLA", "TENDACADUTA_", "TELAIFISSI_", "TENDABRACCI_", "TENDAORIZZ_", "TENDABRACCICASS_", "TENDAVERANDA_", "VETRATA_", "FRANGISOLE_", "VENEZIANA_", "BEACHWAVE_", "CANCELLI_", "BLINDATI_", "KOPEN_", "SECURZIP85_", "SECURZIP100_", "SECURZIP125_", "EVOZIP100_", "EVOZIP125_", "EVOZIPDUO_",
   // Zanzariere plissettate: il listino a mq (calcolaMqConMinimi) interpreta le misure
   // digitate come centimetri (coerente con SCINTILLA/VETRATA_), quindi anche l'etichetta
   // del campo misura deve essere "cm" — prima mancava da questo elenco e il campo veniva
@@ -121,6 +122,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("WAWE_")) return "WAWE";
   if (tipologia.startsWith("SOLARIA_")) return "SOLARIA";
   if (tipologia.startsWith("RAINCOVER_")) return "RAINCOVER";
+  // Pergola Retra: gli optional (addossata) sono legati alla singola configurazione (listino = tipologia).
+  if (eRetra(tipologia)) return tipologia;
   if (tipologia.startsWith("ISCHIA_")) return "AURORA";
   if (tipologia.startsWith("GIARDINO_PONZA")) return "GIARDINO_PONZA";
   if (tipologia.startsWith("CORFU_")) return "CORFU";
@@ -896,7 +899,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   // avviene con 2 tendine a cascata (linea -> installazione) tramite
   // assiSelezioneBioclimatica, stesso pattern di assiSelezionePergola, invece della
   // lista piatta di 20 voci mischiate sotto il gruppo BIOCLIMATICA.
-  if (tipologia.startsWith("WAWE_") || tipologia.startsWith("SOLARIA_") || tipologia.startsWith("RAINCOVER_") || tipologia.startsWith("ISCHIA_")) {
+  if (tipologia.startsWith("WAWE_") || tipologia.startsWith("SOLARIA_") || tipologia.startsWith("RAINCOVER_") || tipologia.startsWith("ISCHIA_") || eRetra(tipologia)) {
     return "Bioclimatiche";
   }
   if (tipologia.startsWith("KOPEN_")) {
@@ -1454,6 +1457,7 @@ const BIOCLIMATICA_LINEA_LABELS: Record<string, string> = {
   SOLARIA: "Solaria",
   RAINCOVER: "Rain Cover",
   AURORA: "Aurora",
+  RETRA: "Cielo (tetto retrattile)",
 };
 
 const BIOCLIMATICA_INSTALLAZIONE_LABELS: Record<string, string> = {
@@ -1485,8 +1489,9 @@ export function assiSelezioneBioclimatica(tipologia: string): AssiBioclimatica |
   else if (tipologia.startsWith("SOLARIA_")) lineaCodice = "SOLARIA";
   else if (tipologia.startsWith("RAINCOVER_")) lineaCodice = "RAINCOVER";
   else if (tipologia.startsWith("ISCHIA_")) lineaCodice = "AURORA";
+  else if (eRetra(tipologia)) lineaCodice = "RETRA";
   if (!lineaCodice) return null;
-  const installazioneLabel = BIOCLIMATICA_INSTALLAZIONE_LABELS[tipologia];
+  const installazioneLabel = BIOCLIMATICA_INSTALLAZIONE_LABELS[tipologia] ?? etichettaInstallazioneRetra(tipologia);
   if (!installazioneLabel) return null;
   return {
     linea: { valore: lineaCodice, label: BIOCLIMATICA_LINEA_LABELS[lineaCodice] },
@@ -2168,7 +2173,7 @@ export function labelBreveTipologia(tipologia: string): string {
     const assi = assiSelezionePergola(tipologia);
     if (assi) return `${assi.modello.label} — ${assi.installazione.label}`;
   }
-  if (tipologia.startsWith("WAWE_") || tipologia.startsWith("SOLARIA_") || tipologia.startsWith("RAINCOVER_") || tipologia.startsWith("ISCHIA_")) {
+  if (tipologia.startsWith("WAWE_") || tipologia.startsWith("SOLARIA_") || tipologia.startsWith("RAINCOVER_") || tipologia.startsWith("ISCHIA_") || eRetra(tipologia)) {
     const assi = assiSelezioneBioclimatica(tipologia);
     if (assi) return `${assi.linea.label} — ${assi.installazione.label}`;
   }
