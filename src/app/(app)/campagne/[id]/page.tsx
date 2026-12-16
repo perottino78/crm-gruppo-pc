@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { chiaveGiorno } from "@/lib/calendario/tempo";
-import { salvaCampagna, completaProvince, provaCampagna, inviaCampagna, duplicaCampagna, eliminaCampagna, puoFareCampagne, rinominaCampagna, impostaAbTest, programmaCampagna, annullaProgrammazione } from "@/app/campagne-actions";
+import { salvaCampagna, completaProvince, provaCampagna, inviaCampagna, duplicaCampagna, eliminaCampagna, puoFareCampagne, rinominaCampagna, impostaAbTest, programmaCampagna, annullaProgrammazione, mettiInCoda, annullaCoda } from "@/app/campagne-actions";
+import { STATI_CHE_BLOCCANO } from "@/lib/campagne/coda";
 import { contaDestinatari, filtriCampagna, emailCampagna, contenutoDi } from "@/lib/campagne/motore";
 import { CATEGORIE, SENZA_STATO, SITUAZIONI, STATI_RICEVUTA, giorniAllaScadenza, testoGiorni, whereRaggiungibile } from "@/lib/campagne/regole";
 import { PROVINCE } from "@/lib/geo/province";
@@ -13,6 +14,7 @@ import { siglaDaTesto, provinciaDaComune, normalizza } from "@/lib/geo/localita"
 import ScegliLuoghi from "@/components/campagne/ScegliLuoghi";
 import CampiEmail from "@/components/campagne/CampiEmail";
 import GruppiAB from "@/components/campagne/GruppiAB";
+import ConteggioLive from "@/components/campagne/ConteggioLive";
 import FormAutoSalva from "@/components/FormAutoSalva";
 import BottoneConferma from "@/components/BottoneConferma";
 
@@ -47,6 +49,9 @@ export default async function CampagnaPage({ params, searchParams }: { params: P
   // consensi dati e revoche arrivati da questa campagna (link nell'email o «disiscriviti»), per contatto
   const consensiCampagna = await prisma.consensoMarketing.findMany({ where: { campagnaId: c.id }, orderBy: { createdAt: "desc" }, take: 500, select: { id: true, clienteId: true, email: true, stato: true, createdAt: true } });
   const nomiConsensi = new Map((await prisma.cliente.findMany({ where: { id: { in: consensiCampagna.map((x) => x.clienteId).filter((x): x is string => !!x) } }, select: { id: true, nome: true } })).map((x) => [x.id, x.nome]));
+  // campagne davanti alle quali questa può mettersi in coda (stanno ancora spedendo o aspettano) e quella che sta aspettando adesso
+  const davantiPossibili = await prisma.campagna.findMany({ where: { id: { not: c.id }, archiviataIl: null, stato: { in: STATI_CHE_BLOCCANO } }, orderBy: { createdAt: "asc" }, select: { id: true, nome: true, stato: true } });
+  const davantiOra = c.dopoCampagnaId ? await prisma.campagna.findUnique({ where: { id: c.dopoCampagnaId }, select: { nome: true } }) : null;
   const n = (s: string) => c.invii.filter((i) => i.stato === s).length;
   const g = c.validaFino ? giorniAllaScadenza(c.validaFino, new Date()) : null;
   const ab = c.abTest && c.varianti.length > 0;
@@ -78,7 +83,7 @@ export default async function CampagnaPage({ params, searchParams }: { params: P
           <span className="shrink-0 text-xs text-neutral-500">✏️ clicca per rinominare</span>
         </FormAutoSalva>
         <p className="text-sm text-neutral-600">
-          {c.stato === "BOZZA" ? "Bozza" : c.stato === "PROGRAMMATA" ? "🕒 Programmata" : c.stato === "IN_INVIO" ? "In invio" : "Inviata"}{c.creataDa ? ` · creata da ${c.creataDa}` : ""}
+          {c.stato === "BOZZA" ? "Bozza" : c.stato === "PROGRAMMATA" ? "🕒 Programmata" : c.stato === "IN_CODA" ? "📮 In coda" : c.stato === "IN_INVIO" ? "In invio" : "Inviata"}{c.creataDa ? ` · creata da ${c.creataDa}` : ""}
           {g !== null && <span className={g <= 3 ? " text-red-700 font-semibold" : ""}> · {g < 0 ? "scaduta" : `scade ${testoGiorni(g)}`}</span>}
         </p>
       </div>
@@ -151,10 +156,7 @@ export default async function CampagnaPage({ params, searchParams }: { params: P
               <p className="mt-1 text-[11px] text-neutral-600">Chi ha ricevuto (o sta ricevendo) le campagne spuntate non riceve questa: utile per scrivere solo ai contatti nuovi con lo stesso messaggio.</p>
             </details>
           )}
-          <p className="text-sm rounded bg-teal-50 border border-teal-200 px-3 py-2">
-            👥 <b>{conti.raggiungibili}</b> riceveranno l&apos;email · {conti.totale} rientrano nei filtri ({conti.senzaEmail} senza email, {conti.disiscritti} disiscritti{conti.rimbalzati ? `, ${conti.rimbalzati} con email rimbalzata` : ""}).
-            <span className="text-xs text-neutral-600"> Il conteggio si aggiorna quando salvi.</span>
-          </p>
+          <ConteggioLive key={`${conti.raggiungibili}-${conti.totale}-${c.updatedAt.getTime()}`} id={c.id} iniziale={conti} situazioni={SITUAZIONI.map((x) => ({ codice: x.codice, nome: x.nome }))} />
         </div>
 
         <div className="card-fase bg-white rounded-lg border border-neutral-200 p-4 space-y-3">
@@ -226,14 +228,30 @@ export default async function CampagnaPage({ params, searchParams }: { params: P
             <span>🕒 <b>Invio programmato</b> per {c.programmataIl.toLocaleString("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}: parte da sola, ai contatti che rientrano nei filtri in quel momento. Fino ad allora puoi modificarla (ricordati di salvare).</span>
             <form action={annullaProgrammazione}><input type="hidden" name="id" value={c.id} /><button className="btn-3d btn-3d-outline px-3 py-1 text-xs">Annulla la programmazione</button></form>
           </div>
+        ) : c.stato === "IN_CODA" ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-3 py-2 text-sm">
+            <span>📮 <b>In coda</b>: parte da sola quando {davantiOra ? <>«{davantiOra.nome}»</> : "la campagna davanti"} ha finito di spedire, poi manda le email di ogni giorno (limite in Impostazioni › Email automatiche) fino a esaurimento. I destinatari si calcolano in quel momento. Fino ad allora puoi modificarla (ricordati di salvare).</span>
+            <form action={annullaCoda}><input type="hidden" name="id" value={c.id} /><button className="btn-3d btn-3d-outline px-3 py-1 text-xs">Togli dalla coda</button></form>
+          </div>
         ) : c.stato !== "IN_INVIO" && (
-          <form action={programmaCampagna} className="flex flex-wrap items-end gap-2 rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2">
-            <input type="hidden" name="id" value={c.id} />
-            <span className="text-sm font-semibold">🕒 Oppure programma l&apos;invio:</span>
-            <label className="text-xs text-neutral-600">Giorno<input type="date" name="giorno" required min={chiaveGiorno(new Date())} className={`${inp} block`} /></label>
-            <label className="text-xs text-neutral-600">Ora<input type="time" name="ora" required defaultValue="09:00" step={300} className={`${inp} block`} /></label>
-            <button className="btn-3d btn-3d-blue text-sm px-4 py-2">🕒 Programma l&apos;invio</button>
-          </form>
+          <>
+            <form action={programmaCampagna} className="flex flex-wrap items-end gap-2 rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2">
+              <input type="hidden" name="id" value={c.id} />
+              <span className="text-sm font-semibold">🕒 Oppure programma l&apos;invio:</span>
+              <label className="text-xs text-neutral-600">Giorno<input type="date" name="giorno" required min={chiaveGiorno(new Date())} className={`${inp} block`} /></label>
+              <label className="text-xs text-neutral-600">Ora<input type="time" name="ora" required defaultValue="09:00" step={300} className={`${inp} block`} /></label>
+              <button className="btn-3d btn-3d-blue text-sm px-4 py-2">🕒 Programma l&apos;invio</button>
+            </form>
+            {davantiPossibili.length > 0 && (
+              <form action={mettiInCoda} className="flex flex-wrap items-end gap-2 rounded-lg border border-violet-200 bg-violet-50/50 px-3 py-2">
+                <input type="hidden" name="id" value={c.id} />
+                <span className="text-sm font-semibold">📮 Oppure mettila in coda dopo un&apos;altra campagna:</span>
+                <label className="text-xs text-neutral-600">Parte quando ha finito<select name="dopo" required defaultValue="" className={`${inp} block max-w-xs`}><option value="" disabled>scegli la campagna…</option>{davantiPossibili.map((x) => <option key={x.id} value={x.id}>{x.nome} ({x.stato === "IN_INVIO" ? "in invio" : x.stato === "PROGRAMMATA" ? "programmata" : "in coda"})</option>)}</select></label>
+                <button className="btn-3d btn-3d-purple text-sm px-4 py-2">📮 Metti in coda</button>
+                <span className="basis-full text-[11px] text-neutral-500">Quando quella davanti ha mandato l&apos;ultima email, questa parte da sola e manda ogni giorno le email fino a esaurimento (il numero al giorno e l&apos;ora si scelgono in Impostazioni › Email automatiche). Per metterne più in fila: la seconda dopo la prima, la terza dopo la seconda.</span>
+              </form>
+            )}
+          </>
         )}
         <p className="text-xs text-neutral-600">Salva prima di inviare. Le email partono a blocchi da {"promozionale@gruppopec.com"}, ognuna con il link per disiscriversi; chi l&apos;ha già ricevuta non la riceve due volte.</p>
         {c.invii.length > 0 && (

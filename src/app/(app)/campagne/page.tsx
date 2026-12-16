@@ -8,7 +8,7 @@ import { creaCampagnaPrivacy, creaCampagna, puoFareCampagne, duplicaCampagna, el
 import BottoneConferma from "@/components/BottoneConferma";
 import { giorniAllaScadenza, testoGiorni } from "@/lib/campagne/regole";
 
-const STATO: Record<string, string> = { BOZZA: "📝 Bozza", PROGRAMMATA: "🕒 Programmata", IN_INVIO: "📤 In invio", INVIATA: "✅ Inviata" };
+const STATO: Record<string, string> = { BOZZA: "📝 Bozza", PROGRAMMATA: "🕒 Programmata", IN_CODA: "📮 In coda", IN_INVIO: "📤 In invio", INVIATA: "✅ Inviata" };
 
 /** Campagne email di marketing: elenco con scadenze e risultati. */
 export default async function CampagnePage({ searchParams }: { searchParams: Promise<{ errore?: string; ok?: string; tipo?: string }> }) {

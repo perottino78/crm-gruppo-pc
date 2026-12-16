@@ -13,6 +13,7 @@ import { accodaCampagna, inviaProva, CHIAVE_PROMEMORIA_GIORNI, CHIAVE_PROMEMORIA
 import { eseguiDopoRisposta } from "@/lib/automazioni/motore";
 import { emailValida, leggiGiorniPromemoria, giorniAllaScadenza, SITUAZIONI } from "@/lib/campagne/regole";
 import { nomeGruppo, numeroGruppi } from "@/lib/campagne/abtest";
+import { STATI_CHE_BLOCCANO, faCiclo } from "@/lib/campagne/coda";
 import { PROVINCE } from "@/lib/geo/province";
 import { provinciaDelContatto } from "@/lib/geo/localita";
 
@@ -248,7 +249,7 @@ export async function inviaCampagna(fd: FormData) {
   if (!id) return;
   const errore = await primaDiInviare(id);
   if (errore) torna(id, { errore });
-  await prisma.campagna.update({ where: { id }, data: { programmataIl: null } });
+  await prisma.campagna.update({ where: { id }, data: { programmataIl: null, dopoCampagnaId: null } });
   const n = await accodaCampagna(id);
   eseguiDopoRisposta();
   revalidatePath("/campagne");
@@ -268,7 +269,7 @@ export async function programmaCampagna(fd: FormData) {
   if (errore) torna(id, { errore });
   const c = await prisma.campagna.findUniqueOrThrow({ where: { id }, select: { stato: true } });
   if (c.stato === "IN_INVIO") torna(id, { errore: "La campagna sta già partendo: aspetta che finisca, poi programma il prossimo invio." });
-  await prisma.campagna.update({ where: { id }, data: { programmataIl: quando, stato: "PROGRAMMATA" } });
+  await prisma.campagna.update({ where: { id }, data: { programmataIl: quando, stato: "PROGRAMMATA", dopoCampagnaId: null } });
   revalidatePath("/campagne");
   torna(id, { ok: `Invio programmato per ${quando!.toLocaleString("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. Fino ad allora puoi ancora modificarla.` });
 }
@@ -281,6 +282,38 @@ export async function annullaProgrammazione(fd: FormData) {
   await prisma.campagna.updateMany({ where: { id, stato: "PROGRAMMATA" }, data: { programmataIl: null, stato: c.inviataIl ? "INVIATA" : "BOZZA" } });
   revalidatePath("/campagne");
   torna(id, { ok: "Invio programmato annullato." });
+}
+
+/**
+ * Mette la campagna in coda dopo un'altra: quando quella finisce di spedire, questa parte da sola (i destinatari si calcolano in quel momento,
+ * quindi «escludi chi ha già ricevuto» funziona) e manda le email giornaliere fino a esaurimento (richiesta di Ugo 16/12/2026).
+ */
+export async function mettiInCoda(fd: FormData) {
+  await marketing();
+  const id = str(fd, "id"), dopo = str(fd, "dopo");
+  if (!id) return;
+  if (!dopo || dopo === id) torna(id, { errore: "Scegli la campagna dopo la quale deve partire." });
+  const errore = await primaDiInviare(id);
+  if (errore) torna(id, { errore });
+  const c = await prisma.campagna.findUniqueOrThrow({ where: { id }, select: { stato: true } });
+  if (STATI_CHE_BLOCCANO.includes(c.stato)) torna(id, { errore: "La campagna sta già partendo o è già in coda." });
+  const davanti = await prisma.campagna.findUnique({ where: { id: dopo! }, select: { nome: true, stato: true } });
+  if (!davanti || !STATI_CHE_BLOCCANO.includes(davanti.stato)) torna(id, { errore: "Quella campagna ha già finito: usa «Invia adesso» oppure scegline una che sta ancora spedendo." });
+  const inCoda = await prisma.campagna.findMany({ where: { stato: "IN_CODA" }, select: { id: true, dopoCampagnaId: true } });
+  if (faCiclo(id, dopo!, new Map(inCoda.map((x) => [x.id, x.dopoCampagnaId])))) torna(id, { errore: "Quella campagna aspetta già questa: non possono aspettarsi a vicenda." });
+  await prisma.campagna.update({ where: { id }, data: { stato: "IN_CODA", dopoCampagnaId: dopo, programmataIl: null } });
+  revalidatePath("/campagne");
+  torna(id, { ok: `In coda: parte da sola quando «${davanti!.nome}» ha finito di spedire, poi manda le email di ogni giorno fino a esaurimento.` });
+}
+
+export async function annullaCoda(fd: FormData) {
+  await marketing();
+  const id = str(fd, "id");
+  if (!id) return;
+  const c = await prisma.campagna.findUniqueOrThrow({ where: { id }, select: { inviataIl: true } });
+  await prisma.campagna.updateMany({ where: { id, stato: "IN_CODA" }, data: { stato: c.inviataIl ? "INVIATA" : "BOZZA", dopoCampagnaId: null } });
+  revalidatePath("/campagne");
+  torna(id, { ok: "Tolta dalla coda." });
 }
 
 /** Controlla subito la casella aziendale per le email rimbalzate (di solito lo fa da sola ogni 10 minuti). */

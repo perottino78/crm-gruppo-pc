@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const key = req.headers.get("x-seed-key") || req.nextUrl.searchParams.get("key");
   if (key !== SECRET) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const campagne = await prisma.campagna.findMany({
-    where: { OR: [{ stato: { in: ["IN_INVIO", "PROGRAMMATA"] } }, { updatedAt: { gte: new Date(Date.now() - 3 * 86400_000) } }] },
+    where: { OR: [{ stato: { in: ["IN_INVIO", "PROGRAMMATA", "IN_CODA"] } }, { updatedAt: { gte: new Date(Date.now() - 3 * 86400_000) } }] },
     select: { id: true, nome: true, stato: true, inviataIl: true },
     orderBy: { updatedAt: "desc" },
     take: 10,

@@ -5,12 +5,13 @@ import { prisma } from "@/lib/prisma";
 import { inviaMail, invioMassivoPossibile, APP_URL } from "@/lib/mail/invio";
 import { servizioInvio } from "@/lib/mail/servizio";
 import { CONTATTI, htmlEmail, testoEmail, type EmailPronta } from "@/lib/automazioni/email";
-import { whereCampagna, whereRaggiungibile, emailValida, personalizza, promemoriaDiOggi, leggiGiorniPromemoria, testoGiorni, conEsclusi, invioRimasti, minutiInizioInvio, STATI_RICEVUTA, type FiltriCampagna } from "./regole";
+import { whereCampagna, whereRaggiungibile, emailValida, personalizza, promemoriaDiOggi, leggiGiorniPromemoria, testoGiorni, conEsclusi, invioRimasti, minutiInizioInvio, giorniAllaScadenza, STATI_RICEVUTA, type FiltriCampagna } from "./regole";
 import { daOraRoma, chiaveGiorno, inizioGiorno, partiRoma } from "@/lib/calendario/tempo";
 import { linkConsensoCliente, linkInformativa } from "@/lib/privacy/consensi";
 import { conPreheader, conTracciamento, htmlCampagna, testoDaHtml } from "@/lib/mail/tracciamento";
 import { controllaRimbalzi } from "@/lib/mail/rimbalzi-server";
 import { filtriSituazione } from "./situazione";
+import { puoPartire } from "./coda";
 import { INTESTAZIONE } from "@/lib/mail/rimbalzi";
 import { assegnaGruppi } from "./abtest";
 
@@ -144,7 +145,7 @@ export function mittenteCampagna(marchi: string[]): string {
   return solo.length === 1 && solo[0].startsWith("solaris") ? (process.env.MAIL_FROM_SOLARIS || "Solaris Fotovoltaico <promozionale@solarisfotovoltaico.com>") : CONTATTI.mittenteClienti;
 }
 
-export type ResocontoCampagne = { inviate: number; fallite: number; saltate: number; promemoria: number; programmate?: number; ripresi?: number; motivo?: string };
+export type ResocontoCampagne = { inviate: number; fallite: number; saltate: number; promemoria: number; programmate?: number; partite?: number; ripresi?: number; motivo?: string };
 
 /** Avvisi di scadenza (campagne e promozione del recupero) e un blocco di invii in coda. Sicuro da chiamare più volte. */
 export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; entro?: number } = {}): Promise<ResocontoCampagne> {
@@ -157,7 +158,7 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
   // 1. Avvisi di scadenza: "la campagna scade fra N giorni, aggiornala"
   const imp = await impostazioniPromemoria();
   if (imp.a.length && imp.giorni.length) {
-    const attive = await prisma.campagna.findMany({ where: { validaFino: { not: null }, OR: [{ stato: { notIn: ["BOZZA", "PROGRAMMATA"] } }, { inviataIl: { not: null } }] }, select: { id: true, nome: true, validaFino: true, promemoriaInviati: true } });
+    const attive = await prisma.campagna.findMany({ where: { validaFino: { not: null }, OR: [{ stato: { notIn: ["BOZZA", "PROGRAMMATA", "IN_CODA"] } }, { inviataIl: { not: null } }] }, select: { id: true, nome: true, validaFino: true, promemoriaInviati: true } });
     for (const c of attive) {
       const g = promemoriaDiOggi(c.validaFino, imp.giorni, c.promemoriaInviati, ora());
       if (g === null) continue;
@@ -190,6 +191,19 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
     const presa = await prisma.campagna.updateMany({ where: { id: p.id, stato: "PROGRAMMATA" }, data: { stato: "IN_INVIO" } });
     if (presa.count) { await accodaCampagna(p.id, ora()); r.programmate = (r.programmate ?? 0) + 1; }
   }
+  // 2b. Campagne «in coda dopo un'altra»: partono quando quella davanti ha finito (Ugo 16/12/2026)
+  const avviaInCoda = async () => {
+    const inCoda = await prisma.campagna.findMany({ where: { stato: "IN_CODA" }, orderBy: { updatedAt: "asc" }, select: { id: true, dopoCampagnaId: true, validaFino: true } });
+    for (const q of inCoda) {
+      const davanti = q.dopoCampagnaId ? await prisma.campagna.findUnique({ where: { id: q.dopoCampagnaId }, select: { stato: true } }) : null;
+      if (!puoPartire(davanti)) continue;
+      // scaduta mentre aspettava: non parte, torna in bozza
+      const scaduta = q.validaFino && giorniAllaScadenza(q.validaFino, ora()) < 0;
+      const presa = await prisma.campagna.updateMany({ where: { id: q.id, stato: "IN_CODA" }, data: { stato: scaduta ? "BOZZA" : "IN_INVIO", dopoCampagnaId: null } });
+      if (presa.count && !scaduta) { await accodaCampagna(q.id, ora()); r.partite = (r.partite ?? 0) + 1; }
+    }
+  };
+  await avviaInCoda();
 
   // 3. Un blocco di invii in coda (il resto al prossimo controllo: la posta non viene intasata). Con il servizio di invio
   //    (Brevo) il blocco è grande e si ferma dopo 40 secondi (il controllo ha 60 secondi); con la posta aziendale 40 email.
@@ -237,6 +251,9 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
   }
   // campagne finite: niente più in coda
   const inInvio = await prisma.campagna.findMany({ where: { stato: "IN_INVIO" }, select: { id: true, _count: { select: { invii: { where: { stato: { in: ["IN_ATTESA", "IN_CORSO"] } } } } } } });
-  for (const c of inInvio) if (!c._count.invii) await prisma.campagna.update({ where: { id: c.id }, data: { stato: "INVIATA" } });
+  let finita = false;
+  for (const c of inInvio) if (!c._count.invii) { await prisma.campagna.update({ where: { id: c.id }, data: { stato: "INVIATA" } }); finita = true; }
+  // la campagna davanti ha finito: quella in coda si prepara subito (le email partono dal prossimo controllo, rispettando il limite giornaliero)
+  if (finita) await avviaInCoda();
   return r;
 }
