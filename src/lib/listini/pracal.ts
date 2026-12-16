@@ -184,9 +184,11 @@ export function optionalPracal(): OptionalPracal[] {
   return out;
 }
 
-/** Immagine di partenza del modello: un render nostro simile (poi si sostituisce con le foto del catalogo). */
+/** Foto dal catalogo del fornitore per le famiglie che ce l'hanno; per le altre un render nostro simile. */
+const FOTO_FAMIGLIA: Record<string, string> = { ARIEL: "ariel", ZAZA: "zaza", OBLIQUA: "obliqua", LUPIN: "lupin", BICOLORE: "bicolore", PANORAMICA: "panoramica", SOLEIL: "soleil", VEGA4: "vega", VEGA42: "vega", VEGA45: "vega", VEGA5: "vega", VEGA6: "vega", VEGATL: "vega" };
 export function immagineModelloPracal(t: TipologiaPracal): string {
-  if (t.materiale === "PVC") return "/immagini/tapparelle/l14-media-tintaunita.webp";
+  const foto = FOTO_FAMIGLIA[t.famigliaId];
+  if (foto) return `/immagini/tapparelle/pracal/${foto}.jpg`;
   if (t.materiale === "ESTRUSO") return "/immagini/tapparelle/obliqua-raffaello.webp";
   return "/immagini/tapparelle/l14-media-tintaunita.webp";
 }
