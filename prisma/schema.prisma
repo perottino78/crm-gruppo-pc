@@ -2300,6 +2300,17 @@ model FatturaEmessa {
   telefono            String?
   // Giorno in cui l'XML è stato inviato allo SDI (a mano, finché non c'è l'invio automatico): entro 12 giorni dall'emissione
   inviataSdiIl        DateTime?
+  // Invio automatico allo SDI tramite intermediario (Invoicetronic): ambiente SIMULATO | PROVA | REALE, id dell'invio, stato SDI
+  // (Inviato, Consegnato, Scartato, …), identificativo SDI, descrizione (motivo dello scarto), esito chiesto in prova
+  sdiAmbiente         String?
+  sdiInvioId          String?
+  sdiStato            String?
+  sdiIdentificativo   String?
+  sdiDescrizione      String?
+  sdiEsitoProva       String?
+  sdiInviataIl        DateTime?
+  sdiAggiornataIl     DateTime?
+  sdiInviataDaNome    String?
   email              String?
   commessaId         String?
   brand              String?

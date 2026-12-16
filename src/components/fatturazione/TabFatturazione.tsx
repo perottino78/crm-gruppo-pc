@@ -6,6 +6,7 @@ const tab = [
   { href: "/fatturazione", label: "Da fatturare" },
   { href: "/fatturazione/fatture", label: "Fatture" },
   { href: "/fatturazione/ddt", label: "DDT di uscita" },
+  { href: "/fatturazione/sdi", label: "📤 Invio allo SDI" },
   { href: "/fatturazione/impostazioni", label: "Numerazione e impostazioni" },
 ];
 
