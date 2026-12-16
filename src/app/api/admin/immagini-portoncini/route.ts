@@ -5,7 +5,8 @@ import { fotoOptionalPortoncino } from "@/lib/listini/portoncini-foto";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Mette le foto a pannelli decorativi, maniglioni, maniglie, buca delle lettere e spioncino dei portoncini PVC (listino PORTONCINOPVC).
 // Solo dove la foto manca: non tocca prezzi né altro. GET = prova, POST = esegue. Rilanciabile.

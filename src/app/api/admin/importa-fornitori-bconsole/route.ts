@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { convertiFornitore, campiDaCompletare, chiaveNome, normalizzaPiva, type FornitoreBConsole } from "@/lib/fornitori/bconsole";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Importa i fornitori letti da BConsole (array JSON nel corpo). Chiave anche in query (?key=) perché
 // la chiamata parte dal browser aperto su BConsole con un POST "semplice" (text/plain, senza preflight).

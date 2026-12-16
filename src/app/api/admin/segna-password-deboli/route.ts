@@ -4,7 +4,8 @@ import { verificaPassword } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const DEBOLI = ["123456", "12345678", "123456789", "password", "qwerty", "000000", "111111"];
 
 // Una tantum: chi ha ancora una password di default (es. 123456) deve cambiarla al prossimo clic nel CRM.

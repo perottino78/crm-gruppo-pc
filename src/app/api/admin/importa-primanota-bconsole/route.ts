@@ -4,7 +4,8 @@ import { registra } from "@/lib/amministrazione/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Importa i movimenti della prima nota di BConsole (array JSON di MovimentoBC, a blocchi) e li abbina alle fatture.
 // Rilanciabile: impronta BCPN:<id>, i movimenti già in ONE (estratto conto o a mano) si riconoscono. ?prova=1 conta soltanto.

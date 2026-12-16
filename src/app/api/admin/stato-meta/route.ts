@@ -4,7 +4,8 @@ import { configPresence, loadMetaConfig } from "@/lib/meta/config";
 import { catalogo, indirizzoGateway, moduliCollegati, scartati } from "@/lib/meta/moduli-server";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Diagnostica in sola lettura del collegamento Meta: da dove arrivano i lead, quali moduli. Mai dati personali né segreti.
 export async function GET(req: NextRequest) {

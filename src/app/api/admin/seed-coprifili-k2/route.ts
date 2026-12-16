@@ -4,7 +4,8 @@ import { caricaCoprifiliK2 } from "@/lib/listini/coprifili-server";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const ok = (req: NextRequest) => req.headers.get("x-seed-key") === SECRET;
 
 /** Coprifili PVC, alluminio e legno del fornitore dei serramenti (listino × 0,55 × 2): GET = prova, POST = carica (rilanciabile). */

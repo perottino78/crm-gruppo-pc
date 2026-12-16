@@ -5,7 +5,8 @@ import { chiaveGiorno, inizioGiorno } from "@/lib/calendario/tempo";
 import { chiudiLeadDopoVisita } from "@/lib/appuntamenti/esiti-server";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 /** Sola lettura: i lead aperti scaduti (prima di oggi) di una telefonista, con l'appuntamento collegato, per capire perché restano lì. */
 export async function GET(req: NextRequest) {

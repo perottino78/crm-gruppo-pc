@@ -7,7 +7,8 @@ import type { GraphLead } from "@/lib/meta/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const ok = (req: NextRequest) => (req.headers.get("x-seed-key") || req.nextUrl.searchParams.get("key")) === SECRET;
 
 /** Lead di Meta di un modulo negli ultimi N giorni e quanti sono già in P&C ONE (stesso ID Meta, telefono o email). Solo conteggi. */
