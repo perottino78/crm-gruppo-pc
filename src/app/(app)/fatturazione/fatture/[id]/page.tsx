@@ -12,6 +12,9 @@ import { ASPETTO_BENI, BANCHE_AZIENDA, IBAN_BANCHE_AZIENDA, CAUSALI_TRASPORTO, C
 import { importoRiga, rateDaMetodo, serveBollo, totali } from "@/lib/fatturazione/calcoli";
 import { accontiDaDedurre, descrizioneDeduzione } from "@/lib/fatturazione/acconti";
 import { ALIQUOTA_PREDEFINITA, accontiEmessiDellaCommessa, controlliEmissione, emissioneReale, motivoNoRiapertura } from "@/lib/fatturazione/server";
+import { ambienteSdi } from "@/lib/sdi/server";
+import { ESITI_PROVA, infoStato, motivoNoInvio, NOMI_AMBIENTE } from "@/lib/sdi/regole";
+import { aggiornaStatoSdi, inviaAlloSdi } from "@/app/sdi-actions";
 import { salvaTestataFattura, salvaRigheFattura, aggiungiAccontiDaDedurre, emettiFattura, eliminaFattura, creaNotaCredito, duplicaFattura, inviaFatturaEmail, segnaInviataSdi, segnaScartataSdi, riapriFattura } from "@/app/fatturazione-actions";
 
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean });
@@ -21,7 +24,7 @@ const dataIt = (d: Date) => d.toLocaleDateString("it-IT", { timeZone: "Europe/Ro
 const inp = "border border-neutral-300 rounded px-2 py-1.5 text-sm w-full disabled:bg-neutral-50 disabled:text-neutral-700";
 const giornoInput = (d: Date) => d.toISOString().slice(0, 10);
 
-export default async function FatturaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ errore?: string; salvato?: string; emessa?: string; inviata?: string }> }) {
+export default async function FatturaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ errore?: string; salvato?: string; emessa?: string; inviata?: string; ok?: string }> }) {
   const { id } = await params;
   const msg = await searchParams;
   const f = await prisma.fatturaEmessa.findUnique({ where: { id }, include: { righe: { orderBy: [{ posizione: "asc" }, { id: "asc" }] }, ddt: { orderBy: { numero: "asc" } } } });
@@ -29,11 +32,12 @@ export default async function FatturaPage({ params, searchParams }: { params: Pr
   const conti = await prisma.contoFinanziario.findMany({ where: { tipo: "BANCA", attivo: true, iban: { not: null } }, select: { nome: true, banca: true, iban: true } });
   const ibanPerBanca: Record<string, string> = {};
   for (const b of BANCHE_AZIENDA) { const parola = b.replace(/^Banca\s+/i, "").split(/\s+/)[0].toLowerCase(); const c = conti.find((x) => `${x.nome} ${x.banca ?? ""}`.toLowerCase().includes(parola)); const iban = c?.iban ?? IBAN_BANCHE_AZIENDA[b]; if (iban) ibanPerBanca[b] = iban; }
-  const [commessa, collegata, note, reale] = await Promise.all([
+  const [commessa, collegata, note, reale, ambiente] = await Promise.all([
     f.commessaId ? prisma.commessa.findUnique({ where: { id: f.commessaId }, select: { id: true, numero: true, anno: true } }) : null,
     f.fatturaCollegataId ? prisma.fatturaEmessa.findUnique({ where: { id: f.fatturaCollegataId }, select: { id: true, numero: true, data: true } }) : null,
     prisma.fatturaEmessa.findMany({ where: { fatturaCollegataId: f.id }, select: { id: true, numero: true, stato: true } }),
     emissioneReale(),
+    ambienteSdi(),
   ]);
   const tf = tipoFattura(f.tipo);
   const noRiapertura = f.stato === "EMESSA" ? await motivoNoRiapertura(f) : "x";
@@ -51,6 +55,7 @@ export default async function FatturaPage({ params, searchParams }: { params: Pr
   return (
     <div className="space-y-4">
       {msg.errore && <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">⚠️ {msg.errore}</p>}
+      {msg.ok && <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">✓ {msg.ok}</p>}
       {msg.salvato && <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">✓ Salvato</p>}
       {msg.inviata && <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">✓ Fattura inviata per email</p>}
       {msg.emessa && <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">✓ {f.stato === "PROVA" ? "Fattura di prova emessa (numero «PROVA», non valida)" : "Fattura emessa"}: n. {f.numero}. Scarica il PDF per il cliente{f.xml ? " e l'XML da caricare" : ""}.</p>}
@@ -87,6 +92,37 @@ export default async function FatturaPage({ params, searchParams }: { params: Pr
           {f.stato !== "EMESSA" && <form action={eliminaFattura}><input type="hidden" name="id" value={f.id} /><button className="btn-3d btn-3d-red text-sm px-3 py-1.5">Elimina</button></form>}
         </div>
       </div>
+
+      {/* Invio automatico allo SDI tramite l'intermediario */}
+      {(f.stato === "EMESSA" || f.stato === "PROVA") && (() => {
+        const no = motivoNoInvio(f, ambiente);
+        const st = infoStato(f.sdiStato);
+        const prova = ambiente !== "REALE";
+        return (
+          <section className={`rounded-lg border-2 p-3 space-y-2 ${prova ? "border-violet-300 bg-violet-50" : "border-green-300 bg-green-50"}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-bold text-neutral-900">📤 Invio allo SDI <span className="text-xs font-normal text-neutral-700">· {NOMI_AMBIENTE[ambiente]} · <Link href="/fatturazione/sdi" className="underline">impostazioni</Link></span></h3>
+              {f.sdiInvioId && <form action={aggiornaStatoSdi}><input type="hidden" name="torna" value={`/fatturazione/fatture/${f.id}`} /><button className="text-xs underline">🔄 Aggiorna stato</button></form>}
+            </div>
+            {f.sdiInvioId && (
+              <p className="text-sm">
+                Ultimo invio ({f.sdiAmbiente === "REALE" ? "reale" : f.sdiAmbiente === "PROVA" ? "prova Invoicetronic" : "simulatore"}) il {f.sdiInviataIl?.toLocaleString("it-IT", { timeZone: "Europe/Rome" })}{f.sdiInviataDaNome ? ` da ${f.sdiInviataDaNome}` : ""}: <b style={{ color: st.colore }}>{st.etichetta}</b>
+                {f.sdiIdentificativo && <span className="text-xs text-neutral-600"> · id SDI {f.sdiIdentificativo}</span>}
+                <br /><span className="text-xs text-neutral-700">{st.spiega}</span>
+                {f.sdiDescrizione && <><br /><span className="text-xs text-red-800 font-semibold">Motivo: {f.sdiDescrizione}</span></>}
+              </p>
+            )}
+            {no ? <p className="text-xs text-neutral-700">{no}</p> : (
+              <form action={inviaAlloSdi} className="flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={f.id} />
+                {prova && <label className="text-xs text-neutral-700">Esito da simulare <select name="esito" defaultValue="CONSEGNATA" className="border border-neutral-300 rounded px-2 py-1 text-xs">{ESITI_PROVA.map((e) => <option key={e.valore} value={e.valore}>{e.nome}</option>)}</select></label>}
+                <button className={`btn-3d ${prova ? "btn-3d-purple" : "btn-3d-green"} text-sm px-3 py-1.5`}>{prova ? "🧪 Prova l'invio allo SDI" : f.sdiInvioId ? "📤 Rimanda allo SDI" : "📤 Manda allo SDI"}</button>
+                {!prova && <span className="text-xs text-neutral-700">La fattura parte davvero: dopo l&apos;invio non si riapre più (se scartata, si corregge e si rimanda).</span>}
+              </form>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Testata */}
       <form action={salvaTestataFattura} className="card-fase">

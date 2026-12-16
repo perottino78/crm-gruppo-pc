@@ -25,10 +25,12 @@ async function eseguiTutto() {
   const consumi = await import("@/lib/database/consumi-server").then((m) => m.controllaConsumi()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   // backup sul NAS: email agli amministratori se da 36 ore non ne arriva uno riuscito (una volta al giorno)
   const backup = await import("@/lib/backup/server").then((m) => m.controllaBackup()).catch((e) => ({ errore: String(e).slice(0, 200) }));
+  // esiti dello SDI delle fatture inviate tramite l'intermediario (max ogni 2 minuti)
+  const sdi = await import("@/lib/sdi/server").then((m) => m.aggiornaStatiSdi()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   const cestino = await import("@/lib/cestino").then((m) => m.svuotaScaduti()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   // le campagne per ultime, con il tempo che resta: il blocco di email si ferma prima che Vercel chiuda il controllo (60 s)
   const campagne = await eseguiCampagne({ entro: avvio + 55_000 }).catch((e) => ({ errore: String(e).slice(0, 200) }));
-  return { ...lead, campagne, obiettivi, reportLead, esiti, filtri, nextcloud, google, consumi, backup, cestinoSvuotati: cestino };
+  return { ...lead, campagne, obiettivi, reportLead, esiti, filtri, nextcloud, google, consumi, backup, sdi, cestinoSvuotati: cestino };
 }
 
 // Controllo periodico degli invii programmati dei lead e delle campagne (coda e avvisi di scadenza) (Vercel Cron o un servizio esterno ogni 5 minuti,
