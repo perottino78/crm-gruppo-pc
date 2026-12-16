@@ -6,7 +6,8 @@ import optionaliData from "../../../../../prisma/seed-data/verticali_optional.js
 
 export const dynamic = "force-dynamic";
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const BRAND = "P&C";
 // Zanzariere verticali a rullo (Incasso: Casper/Comoda/Wind Incas Verticale;
 // Scorrimento: Vera/Clik-Clak/Ketty/Wind Verticale) condividono il gruppo

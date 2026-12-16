@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Backfill una tantum: assegna numeroOfferta ai preventivi creati prima dell'introduzione
 // del campo, in ordine cronologico (createdAt asc), progressivo per brand+anno solare.

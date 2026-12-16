@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Sola lettura: cosa Vercel ha collegato al database Neon (nomi delle variabili, ID progetto, indirizzo senza credenziali).
 // Non mostra mai password, chiavi o valori segreti.

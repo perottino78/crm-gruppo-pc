@@ -6,7 +6,8 @@ import { statoAutomazioni, CHIAVE_ATTIVE } from "@/lib/automazioni/motore";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const roma = (d: Date | null | undefined) => (d ? d.toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" }) : null);
 const nomePasso = (percorso: string, passo: number) => PERCORSI[percorso]?.[passo]?.nome ?? `${percorso}#${passo}`;
 

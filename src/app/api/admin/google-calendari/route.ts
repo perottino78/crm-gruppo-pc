@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { configGoogle, elencaCalendariGoogle } from "@/lib/calendario/google";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 /** Diagnosi in sola lettura: tutti i calendari che l'account Google collegato vede e quelli salvati in P&C ONE. */
 export async function GET(req: NextRequest) {

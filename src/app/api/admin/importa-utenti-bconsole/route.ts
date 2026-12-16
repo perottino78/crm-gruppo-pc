@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { PERSONALE_BCONSOLE, pianoImportUtenti } from "@/lib/utenti/bconsole";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Carica nel CRM il personale scelto da BConsole (elenco in src/lib/utenti/bconsole.ts).
 // Senza password: nessuno entra finché l'amministratore non imposta l'accesso da Impostazioni.

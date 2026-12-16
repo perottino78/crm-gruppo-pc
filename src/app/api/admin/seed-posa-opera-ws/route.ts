@@ -6,7 +6,8 @@ import modelliData from "../../../../../prisma/seed-data/posa_opera_ws_modelli.j
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 // A differenza di seed-posa-opera (che scrive gli STESSI dati come Optional sotto
 // brand P&C, per agganciare la posa a una vendita di prodotto reale), questa route
 // scrive lo stesso listino come catalogo "a scelta nome" (senza misura, vedi

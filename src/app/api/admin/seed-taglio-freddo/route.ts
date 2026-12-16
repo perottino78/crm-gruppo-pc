@@ -5,7 +5,8 @@ import { LISTINO_TAGLIO_FREDDO, PREFISSO_TAGLIO_FREDDO, SEGNAPOSTO_TAGLIO_FREDDO
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const ok = (req: NextRequest) => req.headers.get("x-seed-key") === SECRET;
 type Riga = { tipologia: string; colore: string; larghezzaMm: number; altezzaMm: number; prezzoBase: number };
 const kP = (p: Riga) => `${p.tipologia}|${p.colore}|${p.larghezzaMm}|${p.altezzaMm}`;

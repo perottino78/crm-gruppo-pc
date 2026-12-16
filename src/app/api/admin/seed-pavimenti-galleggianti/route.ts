@@ -6,7 +6,8 @@ import { catalogoPavgal, type ArticoloPavgal } from "@/lib/listini/pavimenti-gal
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 const ok = (req: NextRequest) => req.headers.get("x-seed-key") === SECRET;
 type Riga = { tipologia: string; colore: string; larghezzaMm: number; altezzaMm: number; prezzoBase: number };
 const kO = (o: { categoria: string; nome: string; listino: string | null }) => `${o.listino ?? ""}|${o.categoria}|${o.nome}`;

@@ -5,7 +5,8 @@ import { invitaRiunione } from "@/lib/calendario/server";
 import { stessaPersona } from "@/lib/provvigioni/calcoli";
 
 export const dynamic = "force-dynamic";
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 /**
  * Promemoria nel calendario di P&C ONE per una o più persone (come una riunione interna, con invito .ics via email), su richiesta di Ugo.

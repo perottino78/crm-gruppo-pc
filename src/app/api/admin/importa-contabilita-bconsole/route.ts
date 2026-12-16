@@ -4,7 +4,8 @@ import { registra } from "@/lib/amministrazione/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-const SECRET = process.env.SEED_SECRET || "gpc-2026-seed-x7f2";
+// Senza SEED_SECRET su Vercel nessuna chiave è valida (la vecchia chiave scritta nel codice non vale più).
+const SECRET = process.env.SEED_SECRET || `chiave-non-impostata-${crypto.randomUUID()}`;
 
 // Importa fatture di vendita e d'acquisto lette da BConsole (array JSON di DocumentoBC, a blocchi).
 // Rilanciabile: niente doppioni, aggiorna solo lo stato delle rate venute da BConsole. ?prova=1 conta soltanto.

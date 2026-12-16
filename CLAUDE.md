@@ -53,6 +53,9 @@ login nel `matcher` del middleware.
   `calendario-actions.ts`, `magazzino-actions.ts`, `fatture-actions.ts`, `ordini-actions.ts`, …).
 - Logica in `src/lib/…`; le parti "pure" (senza DB) hanno i test in `tests/<area>/*.test.ts`.
 - Route admin `src/app/api/admin/*`: protette da header `x-seed-key` (env `SEED_SECRET`), usate per seed/backfill.
+  Dal 16/12/2026 la chiave vale SOLO se `SEED_SECRET` è impostata su Vercel (il repository è pubblico: la vecchia chiave scritta nel
+  codice è stata tolta e non vale più; senza la variabile ogni rotta admin risponde 401). Mai rimettere una chiave scritta nel codice;
+  nei collaudi locali la imposta `tests/collaudo/registra.cjs`. Fornitori doppi: `api/admin/unisci-fornitori` (GET `?q=`, POST `{da,a}`, `?esegui=1`).
 
 ## Funzioni principali (stato attuale)
 - **Flusso pratica fra uffici** (`src/lib/flusso.ts`, `FlussoFase` configurabile in Impostazioni › Flusso; flusso reale descritto da Ugo il 16/11/2026):
