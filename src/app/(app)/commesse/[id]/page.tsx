@@ -26,7 +26,8 @@ import FornitoreRiga from "@/components/commesse/FornitoreRiga";
 import { creaProgetto, confermaMaterialeProgetto, aggiungiCorrelato, salvaConsegnaPrevista, complementoDaListino, complementoDaListinoPerMisura, spostaRigheProgetto, taskDaRighe, eliminaRigheMateriale, confermaFotoAmbiente, cambiaMarchioCommessa } from "@/app/commesse-actions";
 import BarraAzioniMateriale from "@/components/commesse/BarraAzioniMateriale";
 import FotoProgetto from "@/components/commesse/FotoProgetto";
-import { agganciaOffertaONE } from "@/app/commesse-actions";
+import { agganciaOffertaONE, ricaricaRigheDaOrdineBC } from "@/app/commesse-actions";
+import { righeDaOrdiniBC } from "@/lib/commesse/ordini-bc";
 import { aggiungiCicloFiltriAction } from "@/app/filtri-actions";
 import { scegliTaskDoppi } from "@/lib/pratica/task-doppi";
 import AzioniRigaMateriale from "@/components/commesse/AzioniRigaMateriale";
@@ -270,6 +271,11 @@ export default async function CommessaPage({ params, searchParams }: { params: P
   const offerteAgganciabili = c.ordineBC
     ? await prisma.preventivo.findMany({ where: { clienteId: c.clienteId, id: { not: c.preventivoId }, righe: { some: {} } }, select: { id: true, numeroOfferta: true, oggetto: true, totaleNetto: true }, orderBy: { createdAt: "desc" }, take: 30 })
     : [];
+  // pratica da BConsole con meno righe degli ordini BConsole dello stesso progetto: «Ricarica le righe» (Ugo 16/12/2026)
+  const righeBCDisponibili = c.ordineBC
+    ? righeDaOrdiniBC(await prisma.documentoBC.findMany({ where: { tipo: "ORDINE", OR: [{ progetto: c.progettoBC ?? c.ordineBC }, { numero: c.ordineBC }], AND: [{ OR: [{ commessaId: null }, { commessaId: c.id }] }] }, select: { numero: true, imponibile: true, totale: true, righe: true } })).length
+    : 0;
+  const righeOffertaOra = c.ordineBC ? await prisma.rigaPreventivo.count({ where: { preventivoId: c.preventivoId } }) : 0;
   // percorso a passi: si vede solo il passo in corso (o uno già fatto che si rivede); i passi dopo non si aprono finché il corrente non è salvato
   const pp = await passiDiCommessa(c.id);
   // Purafonte: prossimo cambio filtri del depuratore (solo per questo marchio)
@@ -453,6 +459,13 @@ export default async function CommessaPage({ params, searchParams }: { params: P
       )}
       {puoGestireOrdini(utente) && !["CHIUSA", "ANNULLATA"].includes(c.stato) && (materialePratica.length + materialeRimandato.length > 0) && (materialeTutto.length - materialePratica.length - materialeRimandato.length > 0 || materialeRimandato.length > 0) && (
         <AvvisoMaterialeDaOrdinare commessaId={c.id} ordinate={materialeTutto.length - materialePratica.length - materialeRimandato.length} adesso={materialePratica.length} rimandate={materialeRimandato.length} motivi={[...new Set(materialeRimandato.map((r) => r.rimandataMotivo).filter(Boolean) as string[])].slice(0, 3)} />
+      )}
+      {c.ordineBC && righeBCDisponibili > righeOffertaOra && (
+        <form action={ricaricaRigheDaOrdineBC} className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-sky-400 bg-sky-50 px-4 py-3">
+          <input type="hidden" name="commessaId" value={c.id} />
+          <p className="text-sm text-sky-900 flex-1 min-w-[16rem]">🔄 <b>In BConsole questo progetto ha {righeBCDisponibili} righe, qui ne vedo {righeOffertaOra}.</b> Ricarica tutte le righe dall&apos;ordine BConsole (prodotti, quantità e prezzi): sostituiscono quelle di adesso e il materiale non ancora ordinato.</p>
+          <button className="btn-3d btn-3d-blue text-sm px-4 py-2">🔄 Ricarica le righe dall&apos;ordine BConsole</button>
+        </form>
       )}
       {c.ordineBC && (offerteAgganciabili.length > 0 ? (
           <form id="offerta-one" action={agganciaOffertaONE} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3">

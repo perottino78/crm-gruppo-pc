@@ -1,7 +1,7 @@
 // Collaudo: «Prendi in carico nel CRM» di un ordine BConsole (pratica, fatture agganciate, task dalla fase scelta).
 // DATABASE_URL=postgresql://t:t@localhost:5432/crmtest node --require ./tests/collaudo/registra.cjs --import tsx tests/collaudo/presa-in-carico-bc.collaudo.ts
 import { prisma } from "../../src/lib/prisma";
-import { prendiInCaricoOrdineBC, agganciaOffertaONE } from "../../src/app/commesse-actions";
+import { prendiInCaricoOrdineBC, agganciaOffertaONE, ricaricaRigheDaOrdineBC } from "../../src/app/commesse-actions";
 import { sincronizzaScadenzeCommesse } from "../../src/lib/amministrazione/server";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
@@ -78,6 +78,32 @@ async function main() {
   r = await dove(agganciaOffertaONE(fd({ commessaId: c!.id, preventivoId: prod2.id, eliminaAltra: "1" })));
   verifica((await prisma.commessa.findUnique({ where: { id: altra.id } })) === null && (await prisma.commessa.findUnique({ where: { id: c!.id } })) !== null, "l'altra pratica di ONE, ancora vuota, viene cancellata e resta quella di BConsole", r);
   verifica((await prisma.preventivo.findUnique({ where: { id: prod2.id } })) === null && (await prisma.cestino.count({ where: { rifId: prod2.id } })) === 1, "anche l'offerta di ONE è cancellata e finisce nel cestino");
+
+  // Villa Veziano (Ugo 16/12/2026): progetto con ordine importato di più righe → la pratica nasce con tutte le righe dell'ordine
+  await prisma.progettoBC.create({ data: { id: "PRJ-694", numero: "694/26", clienteNome: cliente.nome, descrizione: "Vetrate Rif.prev. n.734/2026", tipologia: "P&C", totaleOfferto: 10000 } });
+  const righeVetrate = [
+    { dsc: "SCINTILLA VETRATA 2300x3000 COLORE TELAIO BIANCO", qta: 6.9, imponibile: 4416 },
+    { dsc: "SCINTILLA VETRATA 5300x2200 COLORE TELAIO ANTRACITE", qta: 11.66, imponibile: 7462.4 },
+    { dsc: "FISSO/POLI TIMPANO POLICARBONATO 4700x200", qta: 4.7, imponibile: 987 },
+  ];
+  await prisma.documentoBC.create({ data: { id: "ORD|338", tipo: "ORDINE", numero: "338/2026", clienteId: cliente.id, clienteNome: cliente.nome, imponibile: 12865.4, totale: 14151.94, progetto: "694/26", righe: righeVetrate } });
+  r = await dove(prendiInCaricoOrdineBC(fd({ progettoId: "PRJ-694", clienteId: cliente.id, fase: "ORDINI" })));
+  const c694 = await prisma.commessa.findFirst({ where: { ordineBC: "338/2026" }, include: { preventivo: { include: { righe: true } } } });
+  verifica(c694 && c694.preventivo.righe.length === 3 && c694.totaleImponibile === 12865.4, "progetto con ordine importato: la pratica ha tutte le righe dell'ordine", { r, n: c694?.preventivo.righe.length });
+  verifica((await prisma.documentoBC.findUnique({ where: { id: "ORD|338" } }))?.commessaId === c694?.id, "l'ordine ricorda la sua pratica");
+
+  // pratica già creata con una riga sola (dal progetto): «Ricarica le righe» porta quelle dell'ordine
+  await prisma.progettoBC.create({ data: { id: "PRJ-700", numero: "700/26", clienteNome: cliente.nome, descrizione: "Vetrate vecchia pratica", tipologia: "P&C", totaleOfferto: 1000 } });
+  await dove(prendiInCaricoOrdineBC(fd({ progettoId: "PRJ-700", clienteId: cliente.id, fase: "ORDINI" })));
+  const c700 = await prisma.commessa.findFirst({ where: { progettoBC: "700/26" }, include: { preventivo: { include: { righe: true } } } });
+  verifica(c700?.preventivo.righe.length === 1, "senza ordine importato la pratica ha la riga unica del progetto");
+  await prisma.documentoBC.create({ data: { id: "ORD|701", tipo: "ORDINE", numero: "701/2026", clienteId: cliente.id, clienteNome: cliente.nome, imponibile: 300, totale: 366, progetto: "700/26", righe: [{ dsc: "Vetrata A", qta: 1, imponibile: 100 }, { dsc: "Vetrata B", qta: 2, imponibile: 200 }] } });
+  r = await dove(ricaricaRigheDaOrdineBC(fd({ commessaId: c700!.id })));
+  const d700 = await prisma.commessa.findUnique({ where: { id: c700!.id }, include: { preventivo: { include: { righe: true } } } });
+  verifica(r?.includes("ok=") && d700?.preventivo.righe.length === 2 && d700.totaleImponibile === 300 && d700.totaleVendita === 366, "ricarica le righe dall'ordine BConsole e riallinea i totali", { r, n: d700?.preventivo.righe.length });
+  verifica((await prisma.rigaOrdine.count({ where: { commessaId: c700!.id } })) >= 2, "le righe entrano nel materiale");
+  r = await dove(ricaricaRigheDaOrdineBC(fd({ commessaId: c700!.id })));
+  verifica((await prisma.rigaPreventivo.count({ where: { preventivoId: c700!.preventivoId } })) === 2, "rilanciata non crea doppioni");
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }
 main().catch((e) => { console.error(e); ko++; }).finally(async () => { await prisma.$disconnect(); process.exit(ko ? 1 : 0); });

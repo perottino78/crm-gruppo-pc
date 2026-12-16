@@ -20,6 +20,7 @@ import { inviaMailPratica, ringraziaPagamentoAcconto, avvisaCommerciale } from "
 import { mailRilievoFissato, mailPosaFissata, mailPosaCompletata, mailPosaParziale } from "@/lib/pratica/mail-cliente";
 import { tipoValido, nomeIntervento, chiusuraIntervento, eAperto } from "@/lib/pratica/interventi";
 import { passoDaFaseBC } from "@/lib/pratica/passi";
+import { righeDaOrdiniBC, totaliOrdiniBC } from "@/lib/commesse/ordini-bc";
 import { datiAcquisto } from "@/lib/ordini/server";
 import { percorsoDiCommessa } from "@/lib/progetti/percorso-server";
 import { trovaFasciaPrezzo, trovaBarraPiuVicina } from "@/lib/prezzoPerMisura";
@@ -1428,9 +1429,21 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
     if (!pr) return dove({ errore: "Progetto BConsole non trovato" });
     const giaPresa = await prisma.commessa.findFirst({ where: { progettoBC: pr.numero }, select: { id: true } });
     if (giaPresa) redirect(`/commesse/${giaPresa.id}`);
-    // se c'è un ordine importato dello stesso progetto, si usa quello
-    const ord = await prisma.documentoBC.findFirst({ where: { tipo: "ORDINE", progetto: pr.numero }, select: { id: true, commessaId: true } });
-    if (ord?.commessaId) redirect(`/commesse/${ord.commessaId}`);
+    // se c'è un ordine importato dello stesso progetto, si usa quello (Ugo 16/12/2026: prima si prendeva la riga unica del progetto
+    // e le vetrate dell'ordine restavano fuori)
+    const ordini = await prisma.documentoBC.findMany({ where: { tipo: "ORDINE", progetto: pr.numero }, orderBy: { numero: "asc" } });
+    const giaLegato = ordini.find((o) => o.commessaId);
+    if (giaLegato?.commessaId) redirect(`/commesse/${giaLegato.commessaId}`);
+    const ord = ordini[0];
+    const righeOrdini = righeDaOrdiniBC(ordini);
+    if (ord && righeOrdini.length) {
+      const t = totaliOrdiniBC(ordini);
+      src = {
+        docId: ord.id, numero: ord.numero, progetto: pr.numero, clienteId: ord.clienteId ?? str(formData, "clienteId") ?? null,
+        agente: ord.agente, marchio: ord.marchio ?? pr.tipologia, riferimento: ord.riferimento ?? pr.descrizione, offertaRif: ord.offertaRif, pagamento: ord.pagamento,
+        imponibile: t.imponibile, totale: t.totale, righe: righeOrdini, daProgetto: false,
+      };
+    } else {
     const fv = await prisma.fatturaVendita.findMany({ where: { progetto: pr.numero }, select: { imponibile: true, totale: true, venditore: true, brand: true } });
     const impF = fv.reduce((t, f) => t + f.imponibile, 0), totF = fv.reduce((t, f) => t + f.totale, 0);
     const imponibile = pr.totaleOfferto || impF;
@@ -1441,6 +1454,7 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
       totale: impF > 0 && totF > 0 ? Math.round(imponibile * (totF / impF) * 100) / 100 : imponibile,
       righe: [{ dsc: pr.descrizione ?? `Progetto BConsole ${pr.numero}`, qta: 1, imponibile }], daProgetto: true,
     };
+    }
   }
   if (!src.clienteId) dove({ errore: "Il lavoro BConsole non è collegato a un cliente del CRM" });
   await assicuraFlusso();
@@ -1506,6 +1520,51 @@ export async function prendiInCaricoOrdineBC(formData: FormData) {
   redirect(`/commesse/${c.id}?ok=${encodeURIComponent(`Pratica presa in carico da BConsole: il task è passato a ${f!.nome}`)}`);
 }
 
+
+/**
+ * Ricarica nella pratica le righe degli ordini BConsole dello stesso progetto (Ugo 16/12/2026, pratica C2026-046: la pratica era nata dal
+ * progetto con una riga sola, ma l'ordine BConsole ha tutte le vetrate). Sostituisce le righe di testo dell'offerta e il materiale non ancora
+ * ordinato; rifiutata con ordini ai fornitori già fatti. Se gli ordini sono più di uno (stesso progetto) si prendono tutti.
+ */
+export async function ricaricaRigheDaOrdineBC(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const commessaId = str(formData, "commessaId") ?? "";
+  const torna = (m: Record<string, string>) => redirect(`/commesse/${commessaId}?${new URLSearchParams(m)}#progetto`);
+  if (!puo(u, "amministrazione") && !puo(u, "provvigioni") && !puo(u, "ordini")) torna({ avviso: "Non hai il permesso di ricaricare le righe" });
+  const c = await prisma.commessa.findUnique({ where: { id: commessaId }, select: { id: true, ordineBC: true, progettoBC: true, preventivoId: true, ordiniFornitore: { select: { id: true } }, righeOrdine: { select: { ordinato: true } } } });
+  if (!c || !c.ordineBC) torna({ avviso: "Si può usare solo su una pratica presa da BConsole" });
+  if (c!.ordiniFornitore.length || c!.righeOrdine.some((r) => r.ordinato)) torna({ avviso: "Ci sono già ordini ai fornitori: il materiale non si cambia più da qui" });
+  const progetto = c!.progettoBC ?? c!.ordineBC!;
+  const ordini = await prisma.documentoBC.findMany({
+    where: { tipo: "ORDINE", OR: [{ progetto }, { numero: c!.ordineBC! }], AND: [{ OR: [{ commessaId: null }, { commessaId: c!.id }] }] },
+    orderBy: { numero: "asc" },
+  });
+  const righe = righeDaOrdiniBC(ordini);
+  if (!righe.length) torna({ avviso: "Non trovo ordini BConsole con righe per questo progetto" });
+  const t = totaliOrdiniBC(ordini);
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.rigaOrdine.deleteMany({ where: { commessaId: c!.id, ordinato: false, complemento: false } });
+      await tx.rigaPreventivo.deleteMany({ where: { preventivoId: c!.preventivoId } });
+      await tx.sezionePreventivo.deleteMany({ where: { preventivoId: c!.preventivoId } });
+      await tx.rigaPreventivo.createMany({ data: righe.map((r, i) => {
+        const q = Math.max(1, Math.round(r.qta ?? 1));
+        return { preventivoId: c!.preventivoId, testoLibero: (r.dsc || "—").slice(0, 2000), quantita: q, prezzoUnitario: Math.round(((r.imponibile ?? 0) / q) * 100) / 100, ordine: i };
+      }) });
+      await tx.preventivo.update({ where: { id: c!.preventivoId }, data: { totaleNetto: t.imponibile, totaleIva: Math.round(Math.max(0, t.totale - t.imponibile) * 100) / 100 } });
+      await tx.commessa.update({ where: { id: c!.id }, data: { totaleVendita: t.totale, totaleImponibile: t.imponibile } });
+      await tx.documentoBC.updateMany({ where: { id: { in: ordini.map((o) => o.id) } }, data: { commessaId: c!.id } });
+    }, { timeout: 30000 });
+    await assicuraRigheOfferta(c!.id);
+  } catch (e) {
+    console.error("ricaricaRigheDaOrdineBC", e);
+    torna({ avviso: `Non sono riuscito a ricaricare le righe (${(e instanceof Error ? e.message : String(e)).split("\n").filter(Boolean).slice(-2).join(" ").slice(0, 300)}). Controlla la pratica.` });
+  }
+  await log(c!.id, `Righe ricaricate dagli ordini BConsole ${ordini.map((o) => o.numero).join(", ")} (${righe.length} righe) da ${u.nome}.`);
+  revalidatePath(`/commesse/${c!.id}`);
+  torna({ ok: `Ricaricate ${righe.length} righe dagli ordini BConsole ${ordini.map((o) => o.numero).join(", ")}.` });
+}
 
 /**
  * Mette i prodotti e i prezzi di un'offerta già fatta in ONE dentro la pratica presa da BConsole (Ugo 22/11/2026: «inserire l'offerta direttamente
