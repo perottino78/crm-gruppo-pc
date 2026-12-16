@@ -21,6 +21,7 @@ import { PREFISSO_ECLYPSER, PREFISSO_FOXGARDEN, DESCRIZIONE_CLIENTE_ECLYPSER, DE
 import { PREFISSO_FENIX, PREFISSO_FENIX_TV, DESCRIZIONE_CLIENTE_FENIX, DESCRIZIONE_CLIENTE_FENIX_TV, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "../listini/fenix";
 import { PREFISSO_LUMEN, DESCRIZIONE_CLIENTE_LUMEN, CATALOGHI_LUMEN } from "../listini/lumen";
 import { PREFISSO_PLASMA30WOOD, DESCRIZIONE_CLIENTE_PLASMA30WOOD, CATALOGHI_PLASMA30WOOD } from "../listini/plasma30wood";
+import { SCHEDE_TAPPARELLE, CATALOGHI_TAPPARELLE } from "../listini/tapparelle-schede";
 import { PREFISSO_PLASMA30, PREFISSO_PLASMA30_TV, DESCRIZIONE_CLIENTE_PLASMA30, DESCRIZIONE_CLIENTE_PLASMA30_TV, CATALOGHI_PLASMA30 } from "../listini/plasma30";
 
 export type SchedaCliente = {
@@ -136,6 +137,11 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   ...Object.values(SCHEDE_CHIRENTI).map((c) => ({
     prefisso: `VETRATA_${c.chiave}_`,
     scheda: { chiave: c.chiave, nome: c.nome, descrizione: c.descrizione, pdf: c.pdf, pagine: pagine(c.cartella, c.pagine) },
+  })),
+  // Tapparelle avvolgibili (Ariel, Zazà, Obliqua, Lupin, Bicolore, Panoramica, Soleil, Vega): una scheda P&C di 1 pagina per famiglia
+  ...SCHEDE_TAPPARELLE.map((t) => ({
+    prefisso: t.prefisso,
+    scheda: { chiave: t.chiave, nome: t.nome, descrizione: t.descrizioneCliente, pdf: CATALOGHI_TAPPARELLE[t.chiave][0].url, pagine: pagine(`/cataloghi/${t.slug}`, 1) },
   })),
   // Vetrate panoramiche Scintilla e Brillante: una scheda ciascuna
   ...Object.values(SCHEDE_VETRATE).map((c) => ({
