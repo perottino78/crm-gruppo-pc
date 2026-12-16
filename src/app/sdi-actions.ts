@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { registra } from "@/lib/amministrazione/server";
 import { puoFatturazione } from "@/lib/fatturazione/server";
-import { aggiornaStatiSdi, inviaFatturaSdi, salvaChiave, togliChiave } from "@/lib/sdi/server";
+import { aggiornaStatiSdi, inviaFatturaSdi, salvaChiave, scaricaRicevute, togliChiave } from "@/lib/sdi/server";
 import { ambienteDaChiave, chiaveValida, ESITI_PROVA, type EsitoProva } from "@/lib/sdi/regole";
 
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === "string" && v.trim() ? v.trim() : null; };
@@ -62,4 +62,20 @@ export async function aggiornaStatoSdi(fd: FormData) {
   revalidatePath(torna);
   if (r.errori.length) vai(torna, "errore", `Non riuscito per: ${r.errori.slice(0, 3).join(" · ")}`);
   vai(torna, "ok", r.controllate ? `Controllate ${r.controllate} fatture, ${r.cambiate} con un esito nuovo.` : "Nessuna fattura in attesa di esito.");
+}
+
+/** Scarica subito le fatture dei fornitori arrivate all'intermediario (in prova: le legge soltanto). */
+export async function scaricaRicevuteOra() {
+  await utente();
+  let msg = "";
+  try {
+    const r = await scaricaRicevute({ forza: true });
+    if (r.motivo) vai("/fatturazione/sdi", "errore", `Niente da scaricare: ${r.motivo}.`);
+    msg = r.lette === 0 ? "Nessuna fattura nuova dai fornitori."
+      : r.ambiente === "REALE" ? `${r.nuove} fatture nuove tra quelle da verificare${r.doppie ? `, ${r.doppie} erano già nel CRM` : ""}${r.errori ? `, ${r.errori} da guardare a mano` : ""}.`
+      : `Prova: ${r.nuove} fatture finte lette correttamente${r.errori ? `, ${r.errori} non lette` : ""} (in prova non entrano nel CRM).`;
+  } catch (e) { vai("/fatturazione/sdi", "errore", (e as Error).message); }
+  revalidatePath("/fatturazione/sdi");
+  revalidatePath("/amministrazione/fatture-acquisto");
+  vai("/fatturazione/sdi", "ok", msg);
 }

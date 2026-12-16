@@ -2,9 +2,9 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { ambienteSdi, chiaveSdi, creditiRimasti, elencoRicevute, ultimiInvii } from "@/lib/sdi/server";
+import { ambienteSdi, chiaveSdi, creditiRimasti, esitiRicevute, ultimiInvii } from "@/lib/sdi/server";
 import { chiaveNascosta, infoStato, NOMI_AMBIENTE } from "@/lib/sdi/regole";
-import { aggiornaStatoSdi, salvaChiaveSdi, togliChiaveSdi } from "@/app/sdi-actions";
+import { aggiornaStatoSdi, salvaChiaveSdi, scaricaRicevuteOra, togliChiaveSdi } from "@/app/sdi-actions";
 
 const dataOra = (d: Date | null) => (d ? d.toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean });
@@ -13,8 +13,10 @@ export default async function SdiPage({ searchParams }: { searchParams: Promise<
   const msg = await searchParams;
   const u = await getCurrentUser();
   const admin = u?.ruolo === "AMMINISTRATORE";
-  const [chiave, ambiente, invii] = await Promise.all([chiaveSdi(), ambienteSdi(), ultimiInvii()]);
-  const [conto, ricevute] = chiave ? await Promise.all([creditiRimasti(), elencoRicevute()]) : [{ crediti: null, errore: null }, { ricevute: [], errore: null }];
+  const [chiave, ambiente, invii, esiti] = await Promise.all([chiaveSdi(), ambienteSdi(), ultimiInvii(), esitiRicevute()]);
+  const conto = chiave ? await creditiRimasti() : { crediti: null, errore: null };
+  const coloreEsito: Record<string, string> = { NUOVA: "text-green-800", PROVA: "text-violet-800", DOPPIA: "text-neutral-600", ERRORE: "text-red-700" };
+  const nomeEsito: Record<string, string> = { NUOVA: "✅ Entrata nel CRM", PROVA: "🧪 Letta (prova)", DOPPIA: "↺ Già nel CRM", ERRORE: "⚠️ Da guardare" };
   const colore = ambiente === "REALE" ? "border-green-400 bg-green-50" : "border-violet-300 bg-violet-50";
 
   return (
@@ -77,19 +79,27 @@ export default async function SdiPage({ searchParams }: { searchParams: Promise<
         )}
       </section>
 
-      {chiave && (
-        <section className="card-fase space-y-2">
-          <h3 className="font-bold text-neutral-900">📥 Fatture dei fornitori arrivate all&apos;intermediario</h3>
-          {ambiente === "PROVA" && <p className="text-xs text-violet-900">In prova sono fatture finte create dalla sandbox (spariscono dopo 24 ore): qui si vedono soltanto, non entrano nel CRM.</p>}
-          {ricevute.errore ? <p className="text-sm text-red-700">{ricevute.errore}</p> : ricevute.ricevute.length === 0 ? <p className="text-sm text-neutral-600">Nessuna.</p> : (
-            <ul className="text-sm space-y-1">
-              {ricevute.ricevute.slice(0, 20).map((r) => (
-                <li key={r.id}>{r.nome_prestatore ?? r.prestatore ?? "—"} · {r.documents?.map((d) => `n. ${d.number ?? "?"} del ${d.date?.slice(0, 10) ?? "?"}${typeof d.amount === "number" ? ` · ${eur(d.amount)}` : ""}`).join(", ") || r.file_name}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      <section className="card-fase space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-neutral-900">📥 Fatture dei fornitori dallo SDI</h3>
+          {chiave && <form action={scaricaRicevuteOra}><button className="btn-3d btn-3d-outline text-sm px-3 py-1.5">⬇️ Scarica ora</button></form>}
+        </div>
+        {!chiave ? <p className="text-sm text-neutral-700">Funziona quando c&apos;è la chiave di Invoicetronic (anche quella di prova).</p>
+          : ambiente === "REALE"
+            ? <p className="text-xs text-neutral-700">Ogni 10 minuti le fatture nuove dei fornitori entrano da sole in <Link href="/amministrazione/fatture-acquisto" className="underline">Amministrazione › Fatture d&apos;acquisto</Link> come «da verificare», con fornitore, righe, scadenze e abbinamento a ordini e DDT, come quando si caricano gli XML. Quelle già presenti (es. da BConsole o caricate a mano) non si doppiano.</p>
+            : <p className="text-xs text-violet-900">In prova la sandbox crea fatture finte: ONE le scarica e le legge per mostrarti che funziona, ma <b>non le mette</b> tra le fatture d&apos;acquisto.</p>}
+        {esiti.length > 0 && (
+          <ul className="text-sm divide-y">
+            {esiti.slice(0, 30).map((e) => (
+              <li key={`${e.id}-${e.quando}`} className="py-1.5 flex flex-wrap gap-x-3">
+                <span className={`font-semibold ${coloreEsito[e.stato]}`}>{nomeEsito[e.stato]}</span>
+                {e.fatturaId ? <Link href={`/amministrazione/fatture-acquisto/${e.fatturaId}`} className="underline">{e.titolo}</Link> : <span>{e.titolo}</span>}
+                <span className="text-xs text-neutral-500">{dataOra(new Date(e.quando))}{e.messaggio ? ` · ${e.messaggio}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="card-fase space-y-2 text-sm text-neutral-800">
         <h3 className="font-bold text-neutral-900">🧭 Come si prova e come si parte</h3>
@@ -97,7 +107,7 @@ export default async function SdiPage({ searchParams }: { searchParams: Promise<
           <li><b>Subito, senza account:</b> il simulatore del CRM. Apri una fattura (anche di prova), scegli l&apos;esito e premi «Manda allo SDI»: dopo un minuto arriva l&apos;esito.</li>
           <li><b>Prova vera con Invoicetronic (gratis):</b> registrati su invoicetronic.com, prendi la chiave di prova «ik_test_…» e incollala qui sopra. Le fatture passano dai controlli veri dell&apos;intermediario; l&apos;esito arriva entro circa 2 ore.</li>
           <li><b>Per partire (dal 1° gennaio):</b> compra un pacchetto di crediti (1.000 fatture = 100 €, non scadono), metti la chiave «ik_live_…» e accendi l&apos;emissione vera in «Numerazione e impostazioni».</li>
-          <li><b>Per ricevere le fatture dei fornitori:</b> sul portale «Fatture e Corrispettivi» dell&apos;Agenzia delle Entrate registrare il codice destinatario <b>7HD37X0</b> (lo fa il titolare o il commercialista). Finché non si cambia, le fatture dei fornitori continuano ad arrivare dove arrivano oggi.</li>
+          <li><b>Per ricevere le fatture dei fornitori in ONE:</b> sul portale «Fatture e Corrispettivi» dell&apos;Agenzia delle Entrate registrare il codice destinatario <b>7HD37X0</b> (lo fa il titolare o il commercialista). Da quel momento tutte le fatture dei fornitori arrivano a Invoicetronic e da lì in ONE, qualunque codice abbia scritto il fornitore. Prima di farlo, se BConsole riceve le fatture con il suo codice, chiudere quel servizio.</li>
           <li><b>Conservazione a norma:</b> Invoicetronic non la fa: attivare il servizio gratuito dell&apos;Agenzia delle Entrate nello stesso portale (va rinnovato ogni 3 anni).</li>
         </ol>
       </section>

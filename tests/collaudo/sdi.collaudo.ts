@@ -35,10 +35,37 @@ const api = http.createServer((req, res) => {
       if (!i || i.latest_state !== "Scartato") return json(200, []);
       return json(200, [{ id: 1, send_id: i.id, state: "Scartato", description: "Notifica di scarto", errors: [{ code: "00404", description: "Fattura duplicata" }] }]);
     }
-    if (u.pathname === "/receive") return json(200, [{ id: 7, nome_prestatore: "Fornitore Finto Srl", file_name: "IT01234567890_00001.xml", documents: [{ number: "12", date: "2026-12-15", amount: 122 }] }]);
+    if (u.pathname === "/receive") {
+      const lista = ricevute.filter((x) => x.chiave === chiave).sort((a, b) => (u.searchParams.get("sort") === "created" ? a.id - b.id : b.id - a.id));
+      const pag = Number(u.searchParams.get("page") ?? 1), per = Number(u.searchParams.get("page_size") ?? 50);
+      return json(200, lista.slice((pag - 1) * per, pag * per).map(({ payload: _p, ...m }) => m));
+    }
+    const mr = u.pathname.match(/^\/receive\/(\d+)\/payload$/);
+    if (mr) {
+      const x = ricevute.find((y) => y.id === Number(mr[1]) && y.chiave === chiave);
+      if (!x) return json(404, {});
+      if (x.guasta) { x.guasta = false; res.writeHead(500); return res.end("errore temporaneo"); }
+      x.is_read = true; res.writeHead(200, { "content-type": "text/plain" }); return res.end(x.payload);
+    }
     json(404, {});
   });
 });
+// fatture dei fornitori arrivate all'intermediario
+type Ricevuta = { id: number; chiave: string; file_name: string; nome_prestatore: string; encoding: string; payload: string; is_read?: boolean; guasta?: boolean };
+const ricevute: Ricevuta[] = [];
+const xmlAcquisto = (numero: string, piva: string, nome: string, imponibile: number) => `<?xml version="1.0" encoding="UTF-8"?>
+<p:FatturaElettronica versione="FPR12" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2"><FatturaElettronicaHeader>
+<CedentePrestatore><DatiAnagrafici><IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>${piva}</IdCodice></IdFiscaleIVA><Anagrafica><Denominazione>${nome}</Denominazione></Anagrafica></DatiAnagrafici><Sede><Indirizzo>Via Po 1</Indirizzo><CAP>10100</CAP><Comune>Torino</Comune><Provincia>TO</Provincia></Sede></CedentePrestatore>
+<CessionarioCommittente><DatiAnagrafici><IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>10741080013</IdCodice></IdFiscaleIVA><Anagrafica><Denominazione>P&amp;C S.R.L.</Denominazione></Anagrafica></DatiAnagrafici><Sede><Indirizzo>Corso Moncenisio 28</Indirizzo><Comune>Rosta</Comune></Sede></CessionarioCommittente>
+</FatturaElettronicaHeader><FatturaElettronicaBody><DatiGenerali><DatiGeneraliDocumento><TipoDocumento>TD01</TipoDocumento><Divisa>EUR</Divisa><Data>2026-12-15</Data><Numero>${numero}</Numero><ImportoTotaleDocumento>${(imponibile * 1.22).toFixed(2)}</ImportoTotaleDocumento></DatiGeneraliDocumento></DatiGenerali>
+<DatiBeniServizi><DettaglioLinee><NumeroLinea>1</NumeroLinea><Descrizione>Profili in alluminio</Descrizione><Quantita>1.00</Quantita><PrezzoUnitario>${imponibile.toFixed(2)}</PrezzoUnitario><PrezzoTotale>${imponibile.toFixed(2)}</PrezzoTotale><AliquotaIVA>22.00</AliquotaIVA></DettaglioLinee>
+<DatiRiepilogo><AliquotaIVA>22.00</AliquotaIVA><ImponibileImporto>${imponibile.toFixed(2)}</ImponibileImporto><Imposta>${(imponibile * 0.22).toFixed(2)}</Imposta></DatiRiepilogo></DatiBeniServizi>
+<DatiPagamento><CondizioniPagamento>TP02</CondizioniPagamento><DettaglioPagamento><ModalitaPagamento>MP05</ModalitaPagamento><DataScadenzaPagamento>2027-01-31</DataScadenzaPagamento><ImportoPagamento>${(imponibile * 1.22).toFixed(2)}</ImportoPagamento></DettaglioPagamento></DatiPagamento></FatturaElettronicaBody></p:FatturaElettronica>`;
+const riceve = (chiave: string, numero: string, piva: string, nome: string, imp: number, base64 = false) => {
+  const xml = xmlAcquisto(numero, piva, nome, imp);
+  ricevute.push({ id: ricevute.length + 500, chiave, file_name: `IT${piva}_${numero}.xml`, nome_prestatore: nome, encoding: base64 ? "Base64" : "Xml", payload: base64 ? Buffer.from(xml).toString("base64") : xml });
+};
+
 // la sandbox decide l'esito dal codice destinatario riservato
 const processaSandbox = () => {
   for (const i of invii) {
@@ -50,8 +77,8 @@ const processaSandbox = () => {
 };
 
 import { prisma } from "../../src/lib/prisma";
-import { aggiornaStatiSdi } from "../../src/lib/sdi/server";
-import { aggiornaStatoSdi, inviaAlloSdi, salvaChiaveSdi, togliChiaveSdi } from "../../src/app/sdi-actions";
+import { aggiornaStatiSdi, esitiRicevute, scaricaRicevute } from "../../src/lib/sdi/server";
+import { aggiornaStatoSdi, inviaAlloSdi, salvaChiaveSdi, scaricaRicevuteOra, togliChiaveSdi } from "../../src/app/sdi-actions";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -65,7 +92,7 @@ const leggi = (id: string) => prisma.fatturaEmessa.findUniqueOrThrow({ where: { 
 async function main() {
   await new Promise<void>((r) => api.listen(2541, r));
   process.env.SDI_API_BASE = "http://127.0.0.1:2541";
-  await prisma.$executeRawUnsafe('TRUNCATE "Configurazione","Utente","FatturaEmessa","RegistroAmministrazione" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE "Configurazione","Utente","FatturaEmessa","RegistroAmministrazione","RigaFatturaAcquisto","FatturaAcquisto","Soggetto" CASCADE');
   const ugo = await prisma.utente.create({ data: { nome: "Ugo Perottino", email: "ugo@x.it", username: "ugo", ruolo: "AMMINISTRATORE" } });
   const giorgia = await prisma.utente.create({ data: { nome: "Giorgia", email: "gio@x.it", username: "gio", ruolo: "AMMINISTRATIVO", ufficio: "FATTURAZIONE" } });
   const prova = await prisma.fatturaEmessa.create({ data: { stato: "PROVA", numero: "PROVA 1/FE/2026", anno: 2026, data: new Date(), clienteNome: "Mario Rossi", totale: 122, xml: XML } });
@@ -111,6 +138,14 @@ async function main() {
   verifica(f.sdiStato === "Consegnato" && f.sdiIdentificativo?.startsWith("SDI") && r?.includes("1 con un esito nuovo"), "rimandata: consegnata, con l'identificativo SDI", { r, s: f.sdiStato });
   verifica(invii.at(-1)!.file_name !== invii.at(-2)!.file_name, "nome del file nuovo a ogni reinvio (lo SDI rifiuta i doppioni)");
 
+  console.log("3b. Fatture dei fornitori in prova: lette, non salvate");
+  riceve("ik_test_provaprova123", "F-1", "01234567890", "Sandbox Fornitore Srl", 100);
+  riceve("ik_test_provaprova123", "F-2", "01234567890", "Sandbox Fornitore Srl", 50, true);
+  r = await dove(scaricaRicevuteOra());
+  verifica(r?.includes("2 fatture finte lette") && (await prisma.fatturaAcquisto.count()) === 0, "in prova lette 2 (anche in Base64), nessuna fattura d'acquisto creata", r);
+  const es = await esitiRicevute();
+  verifica(es.length === 2 && es.every((e) => e.stato === "PROVA") && es[0].titolo.includes("F-2"), "esiti mostrati, il più recente per primo", es.map((e) => e.titolo));
+
   console.log("4. Reale");
   g.__utente = ugo;
   await dove(salvaChiaveSdi(fd({ chiave: "ik_live_veraverav123" })));
@@ -136,6 +171,29 @@ async function main() {
   verifica(r?.includes("a mano"), "segnata inviata a mano: non riparte in automatico", r);
   const reg = await prisma.registroAmministrazione.count({ where: { entita: "FATTURA_SDI" } });
   verifica(reg >= 6, "invii ed esiti nel registro", reg);
+
+  console.log("4b. Fatture dei fornitori in reale: entrano tra le fatture d'acquisto");
+  const ferr = await prisma.soggetto.create({ data: { ragioneSociale: "FERRAMENTA ROSSI SRL", ruoli: ["FORNITORE"], partitaIva: "09876543210", giorniPagamento: 30 } });
+  riceve("ik_live_veraverav123", "A-77", "09876543210", "Ferramenta Rossi S.r.l.", 1000);
+  riceve("ik_live_veraverav123", "B-5", "05556667778", "Fornitore Nuovo Spa", 200, true);
+  riceve("ik_live_veraverav123", "C-9", "01112223334", "Fornitore Guasto Srl", 10);
+  ricevute.at(-1)!.guasta = true;
+  let sc = await scaricaRicevute({ forza: true });
+  const fa = await prisma.fatturaAcquisto.findMany({ include: { righe: true }, orderBy: { numero: "asc" } });
+  verifica(sc.nuove === 2 && fa.length === 2 && fa[0].fornitoreId === ferr.id && fa[0].totale === 1220 && fa[0].righe.length === 1 && fa[0].xml?.includes("A-77"), "2 fatture entrate, la prima agganciata al fornitore esistente per P.IVA", { sc, n: fa.length });
+  verifica(fa[1].fornitoreId && (await prisma.soggetto.count({ where: { partitaIva: "05556667778" } })) === 1, "fornitore nuovo creato dalla fattura (arrivata in Base64)");
+  verifica(fa.every((f) => f.creatoDaNome === "SDI (Invoicetronic)"), "segnate come arrivate dallo SDI");
+  const esitiDopo = await esitiRicevute();
+  verifica(esitiDopo[0].stato === "ERRORE" && esitiDopo[0].messaggio?.includes("riprova"), "una non scaricabile: segnata, si riprova dopo", esitiDopo[0]);
+  sc = await scaricaRicevute({ forza: true });
+  verifica(sc.nuove === 1 && (await prisma.fatturaAcquisto.count()) === 3 && (await esitiRicevute())[0].stato === "NUOVA", "al giro dopo entra anche quella, senza riprendere le altre", sc);
+  sc = await scaricaRicevute();
+  verifica(sc.motivo === "controllato da poco", "dal controllo automatico al massimo ogni 10 minuti", sc);
+  // stessa fattura già caricata a mano (es. dagli XML del cassetto fiscale): non si doppia
+  riceve("ik_live_veraverav123", "A-77", "09876543210", "Ferramenta Rossi S.r.l.", 1000);
+  sc = await scaricaRicevute({ forza: true });
+  verifica(sc.doppie === 1 && (await prisma.fatturaAcquisto.count()) === 3, "fattura già presente: niente doppione", sc);
+  verifica((await prisma.registroAmministrazione.count({ where: { azione: "RICEVUTE_SDI" } })) >= 2, "arrivi nel registro");
 
   console.log("5. Scollegare");
   g.__utente = ugo;

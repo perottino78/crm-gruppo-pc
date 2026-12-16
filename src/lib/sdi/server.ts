@@ -6,7 +6,10 @@ import { cifra, decifra } from "@/lib/mail/caselle";
 import { registra } from "@/lib/amministrazione/server";
 import { nomeFileXml } from "@/lib/fatturazione/xml";
 import { ambienteDaChiave, infoStato, motivoNoInvio, statoSimulato, xmlPerProva, type AmbienteSdi, type EsitoProva } from "./regole";
-import { aggiornamentiInvio, fattureRicevute, inviaXml, leggiInvio, statoAccount, ErroreSdi } from "./invoicetronic";
+import { aggiornamentiInvio, contenutoRicevuta, fattureRicevute, inviaXml, leggiInvio, ricevuteInOrdine, statoAccount, ErroreSdi, type RicevutaSdi } from "./invoicetronic";
+import { leggiFileFatture } from "@/lib/fatture/fatturapa";
+import { importaFattura } from "@/lib/fatture/server";
+import { bufferRicevuta, esitiRecenti, type EsitoRicevuta } from "./regole";
 
 const CHIAVE = "sdi_chiave";
 const ULTIMO_CONTROLLO = "sdi_ultimo_controllo";
@@ -183,4 +186,73 @@ export async function ultimiInvii(n = 40) {
     orderBy: { sdiInviataIl: "desc" }, take: n,
     select: { id: true, numero: true, stato: true, clienteNome: true, totale: true, sdiAmbiente: true, sdiStato: true, sdiDescrizione: true, sdiEsitoProva: true, sdiInviataIl: true, sdiAggiornataIl: true, sdiInviataDaNome: true, sdiIdentificativo: true },
   });
+}
+
+// ── Fatture dei fornitori: dall'intermediario dentro ONE ──────────────────
+// REALE: ogni fattura nuova diventa una fattura d'acquisto «da verificare» (come il caricamento degli XML), senza doppioni.
+// PROVA: le fatture finte della sandbox si leggono soltanto (si vede cosa entrerebbe), nel CRM non entra nulla.
+// Si va avanti dall'ultima fattura dell'intermediario già trattata (`sdi_ricevute_ultimo_<ambiente>`): una fattura che non si riesce
+// a scaricare ferma il giro e si riprova al controllo dopo; una che non si riesce a leggere resta negli esiti da guardare a mano.
+
+const ULTIMO_RICEVUTE = (a: AmbienteSdi) => `sdi_ricevute_ultimo_${a.toLowerCase()}`;
+const ESITI_RICEVUTE = "sdi_ricevute_esiti";
+const CONTROLLO_RICEVUTE = "sdi_ricevute_controllo";
+
+export async function esitiRicevute(): Promise<EsitoRicevuta[]> {
+  try { return JSON.parse((await getConfig(ESITI_RICEVUTE)) ?? "[]") as EsitoRicevuta[]; } catch { return []; }
+}
+
+export async function scaricaRicevute(opz: { forza?: boolean; massimo?: number } = {}): Promise<{ ambiente: AmbienteSdi; lette: number; nuove: number; doppie: number; errori: number; motivo?: string }> {
+  const chiave = await chiaveSdi();
+  const ambiente = ambienteDaChiave(chiave);
+  const vuoto = { ambiente, lette: 0, nuove: 0, doppie: 0, errori: 0 };
+  if (!chiave) return { ...vuoto, motivo: "nessun intermediario collegato" };
+  if (!opz.forza) {
+    const ultimo = Number((await getConfig(CONTROLLO_RICEVUTE)) ?? 0);
+    if (Date.now() - ultimo < 10 * 60_000) return { ...vuoto, motivo: "controllato da poco" };
+  }
+  await setConfig(CONTROLLO_RICEVUTE, String(Date.now()));
+  let ultimoId = Number((await getConfig(ULTIMO_RICEVUTE(ambiente))) ?? 0);
+  const massimo = opz.massimo ?? 40;
+  const nuoviEsiti: EsitoRicevuta[] = [];
+  const conto = { ...vuoto };
+  // scorre le pagine dalla più vecchia fino a trovare quelle dopo l'ultima trattata
+  const daFare: RicevutaSdi[] = [];
+  for (let pagina = 1; pagina <= 50 && daFare.length < massimo; pagina++) {
+    const lista = await ricevuteInOrdine(chiave, pagina, 100);
+    daFare.push(...lista.filter((r) => r.id > ultimoId));
+    if (lista.length < 100) break;
+  }
+  for (const r of daFare.sort((a, b) => a.id - b.id).slice(0, massimo)) {
+    let contenuto: string;
+    try { contenuto = await contenutoRicevuta(chiave, r.id); }
+    catch (e) { nuoviEsiti.push({ id: r.id, quando: new Date().toISOString(), ambiente, stato: "ERRORE", titolo: r.nome_prestatore ?? r.file_name ?? `n. ${r.id}`, messaggio: `Non scaricata, si riprova: ${(e as Error).message}`.slice(0, 300) }); break; }
+    const nome = r.file_name ?? `ricevuta-${r.id}.xml`;
+    const base = { id: r.id, quando: new Date().toISOString(), ambiente };
+    try {
+      const letti = leggiFileFatture(nome, bufferRicevuta(contenuto, r.encoding));
+      const fatture = letti.flatMap((l) => (l.errore ? [] : l.fatture.map((f) => ({ f, xml: l.xml }))));
+      const erroreLettura = letti.find((l) => l.errore)?.errore;
+      if (!fatture.length) {
+        conto.errori++;
+        nuoviEsiti.push({ ...base, stato: "ERRORE", titolo: r.nome_prestatore ?? nome, messaggio: erroreLettura ?? "Nessuna fattura nel file." });
+      }
+      for (const { f, xml } of fatture) {
+        const titolo = `${f.fornitore.denominazione} n. ${f.numero} del ${f.data.split("-").reverse().join("/")} · ${f.totale.toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" as unknown as boolean })}`;
+        if (ambiente !== "REALE") { conto.nuove++; nuoviEsiti.push({ ...base, stato: "PROVA", titolo, messaggio: "Letta correttamente: in prova non entra nel CRM." }); continue; }
+        const es = await importaFattura(f, { xml, origine: "XML", creatoDaNome: "SDI (Invoicetronic)" });
+        if (es.stato === "NUOVA") conto.nuove++; else if (es.stato === "DOPPIA") conto.doppie++; else conto.errori++;
+        nuoviEsiti.push({ ...base, stato: es.stato, titolo, fatturaId: es.id, messaggio: es.messaggio });
+      }
+    } catch (e) {
+      conto.errori++;
+      nuoviEsiti.push({ ...base, stato: "ERRORE", titolo: r.nome_prestatore ?? nome, messaggio: (e as Error).message.slice(0, 300) });
+    }
+    conto.lette++;
+    ultimoId = r.id;
+    await setConfig(ULTIMO_RICEVUTE(ambiente), String(ultimoId));
+  }
+  if (nuoviEsiti.length) await setConfig(ESITI_RICEVUTE, JSON.stringify(esitiRecenti(await esitiRicevute(), nuoviEsiti)));
+  if (ambiente === "REALE" && conto.nuove) await registra("FATTURA_ACQUISTO", null, "RICEVUTE_SDI", `${conto.nuove} fatture fornitori arrivate dallo SDI${conto.doppie ? `, ${conto.doppie} già presenti` : ""}${conto.errori ? `, ${conto.errori} non lette` : ""}`, "SDI");
+  return conto;
 }

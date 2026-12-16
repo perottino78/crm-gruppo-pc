@@ -8,7 +8,7 @@ export class ErroreSdi extends Error {
   constructor(messaggio: string, public stato: number) { super(messaggio); }
 }
 
-async function chiama<T>(chiave: string, metodo: "GET" | "POST", percorso: string, corpo?: unknown, intestazioni: Record<string, string> = {}): Promise<T> {
+async function chiama<T>(chiave: string, metodo: "GET" | "POST", percorso: string, corpo?: unknown, intestazioni: Record<string, string> = {}, testoRisposta = false): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 25_000);
   try {
@@ -16,7 +16,7 @@ async function chiama<T>(chiave: string, metodo: "GET" | "POST", percorso: strin
       method: metodo,
       headers: {
         Authorization: `Basic ${Buffer.from(`${chiave}:`).toString("base64")}`,
-        Accept: "application/json",
+        Accept: testoRisposta ? "text/plain" : "application/json",
         "Accept-Language": "it",
         ...(corpo !== undefined ? { "Content-Type": "application/json" } : {}),
         ...intestazioni,
@@ -25,18 +25,19 @@ async function chiama<T>(chiave: string, metodo: "GET" | "POST", percorso: strin
       signal: ctrl.signal,
       cache: "no-store",
     });
-    const testo = await r.text();
+    const testoGrezzo = await r.text();
     if (!r.ok) {
-      let msg = testo.slice(0, 400);
+      let msg = testoGrezzo.slice(0, 400);
       try {
-        const j = JSON.parse(testo) as { title?: string; detail?: string; errors?: Record<string, string[]> };
+        const j = JSON.parse(testoGrezzo) as { title?: string; detail?: string; errors?: Record<string, string[]> };
         const dett = j.errors ? Object.values(j.errors).flat().join("; ") : "";
         msg = [j.title, j.detail, dett].filter(Boolean).join(" — ") || msg;
       } catch { /* risposta non JSON */ }
       if (r.status === 401) msg = "Chiave di Invoicetronic non valida o revocata.";
       throw new ErroreSdi(msg || `Errore ${r.status}`, r.status);
     }
-    return (testo ? JSON.parse(testo) : {}) as T;
+    if (testoRisposta) return testoGrezzo as T;
+    return (testoGrezzo ? JSON.parse(testoGrezzo) : {}) as T;
   } catch (e) {
     if (e instanceof ErroreSdi) throw e;
     throw new ErroreSdi(`Invoicetronic non raggiungibile: ${(e as Error).message}`, 0);
@@ -48,7 +49,7 @@ async function chiama<T>(chiave: string, metodo: "GET" | "POST", percorso: strin
 export type StatoAccount = { operation_left?: number; signature_left?: number };
 export type InvioSdi = { id: number; identifier?: string | null; file_name?: string; latest_state?: string | null; date_sent?: string | null; last_update?: string | null };
 export type AggiornamentoSdi = { id: number; send_id: number; state?: string; description?: string | null; last_update?: string; errors?: { code?: string; description?: string }[] | null };
-export type RicevutaSdi = { id: number; identifier?: string | null; file_name?: string; prestatore?: string; nome_prestatore?: string | null; created?: string; documents?: { number?: string; date?: string; amount?: number }[] | null };
+export type RicevutaSdi = { id: number; identifier?: string | null; file_name?: string; prestatore?: string; nome_prestatore?: string | null; created?: string; encoding?: string | null; is_read?: boolean; documents?: { number?: string; date?: string; amount?: number }[] | null };
 
 /** Crediti rimasti: serve anche a provare che la chiave funziona. */
 export const statoAccount = (chiave: string) => chiama<StatoAccount>(chiave, "GET", "/status");
@@ -69,3 +70,10 @@ export const aggiornamentiInvio = (chiave: string, id: string | number) =>
 
 /** Fatture dei fornitori ricevute (senza contenuto: non le segna lette e non consuma crediti). */
 export const fattureRicevute = (chiave: string) => chiama<RicevutaSdi[]>(chiave, "GET", "/receive?sort=-created&page_size=50&include_payload=false");
+
+/** Fatture ricevute dalla più vecchia, una pagina (max 200), senza contenuto. */
+export const ricevuteInOrdine = (chiave: string, pagina: number, perPagina = 100) =>
+  chiama<RicevutaSdi[]>(chiave, "GET", `/receive?sort=created&page=${pagina}&page_size=${perPagina}&include_payload=false`);
+
+/** Contenuto di una fattura ricevuta (XML in chiaro o Base64 del file originale, vedi `encoding`). La segna letta. */
+export const contenutoRicevuta = (chiave: string, id: number) => chiama<string>(chiave, "GET", `/receive/${id}/payload`, undefined, {}, true);

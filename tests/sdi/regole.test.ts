@@ -53,3 +53,17 @@ test("quando si può mandare", () => {
   // in prova si ripete quanto si vuole
   assert.equal(motivoNoInvio({ ...base, sdiAmbiente: "PROVA", sdiInvioId: "1", sdiStato: "Consegnato" }, "PROVA"), null);
 });
+
+import { bufferRicevuta, esitiRecenti } from "../../src/lib/sdi/regole";
+
+test("contenuto delle fatture ricevute: XML in chiaro o Base64", () => {
+  assert.equal(bufferRicevuta("<a/>", "Xml").toString(), "<a/>");
+  assert.equal(bufferRicevuta(Buffer.from("<a/>").toString("base64"), "Base64").toString(), "<a/>");
+  assert.equal(bufferRicevuta(JSON.stringify("<a/>"), "Xml").toString(), "<a/>", "stringa JSON tra virgolette");
+});
+
+test("esiti delle ricevute: più recenti prima, niente doppioni dello stesso id", () => {
+  const e = (id: number, stato: "NUOVA" | "ERRORE") => ({ id, quando: "", ambiente: "REALE" as const, stato, titolo: String(id) });
+  const r = esitiRecenti([e(1, "NUOVA"), e(2, "ERRORE")], [e(2, "NUOVA"), e(3, "NUOVA")]);
+  assert.deepEqual(r.map((x) => `${x.id}${x.stato}`), ["3NUOVA", "2NUOVA", "1NUOVA"]);
+});

@@ -110,3 +110,20 @@ export const NOMI_AMBIENTE: Record<AmbienteSdi, string> = {
   PROVA: "🧪 Prova Invoicetronic (sandbox, niente arriva allo SDI)",
   REALE: "✅ Reale: le fatture vanno allo SDI",
 };
+
+// ── Fatture ricevute dai fornitori ─────────────────────────────────────
+export type EsitoRicevuta = { id: number; quando: string; ambiente: AmbienteSdi; stato: "NUOVA" | "DOPPIA" | "ERRORE" | "PROVA"; titolo: string; fatturaId?: string; messaggio?: string };
+
+/** Il contenuto dato dall'intermediario come byte del file: XML in chiaro o Base64 (file firmati .p7m e XML non UTF-8). */
+export function bufferRicevuta(contenuto: string, encoding: string | null | undefined): Buffer {
+  let t = contenuto.trim();
+  if (t.startsWith('"') && t.endsWith('"')) { try { t = JSON.parse(t) as string; } catch { /* lasciato com'è */ } }
+  if ((encoding ?? "").toLowerCase() === "base64" || (!t.startsWith("<") && /^[A-Za-z0-9+/=\s]+$/.test(t))) return Buffer.from(t, "base64");
+  return Buffer.from(t, "utf8");
+}
+
+/** Ultimi esiti, i più recenti per primi, al massimo 60. */
+export function esitiRecenti(vecchi: EsitoRicevuta[], nuovi: EsitoRicevuta[], massimo = 60): EsitoRicevuta[] {
+  const ids = new Set(nuovi.map((n) => n.id));
+  return [...nuovi.slice().reverse(), ...vecchi.filter((v) => !ids.has(v.id))].slice(0, massimo);
+}
