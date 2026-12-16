@@ -43,6 +43,8 @@ const keyOptional = (o: { categoria: string; nome: string; listino: string | nul
 export async function POST(req: NextRequest) {
   const key = req.headers.get("x-seed-key");
   if (key !== SECRET) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Tapparelle: catalogo rifatto dal listino 2026 (Ugo 16/12/2026, vedi src/lib/listini/pracal.ts): il vecchio caricamento è spento.
+  if (process.env.TAPPARELLE_VECCHIE !== "1") return NextResponse.json({ error: "Il vecchio listino tapparelle non si carica più: vale il catalogo nuovo (pracal)." }, { status: 410 });
 
   try {
     const brand = await prisma.brand.findUnique({ where: { nome: BRAND } });
@@ -223,6 +225,8 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const key = req.headers.get("x-seed-key");
   if (key !== SECRET) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Tapparelle: catalogo rifatto dal listino 2026 (Ugo 16/12/2026, vedi src/lib/listini/pracal.ts): il vecchio caricamento è spento.
+  if (process.env.TAPPARELLE_VECCHIE !== "1") return NextResponse.json({ error: "Il vecchio listino tapparelle non si carica più: vale il catalogo nuovo (pracal)." }, { status: 410 });
 
   const brand = await prisma.brand.findUnique({ where: { nome: BRAND } });
   if (!brand) return NextResponse.json({ error: "brand P&C non trovato" }, { status: 400 });

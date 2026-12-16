@@ -5,6 +5,7 @@ import { visibilitaArticoliWhere } from "@/lib/articoli/server";
 import { categorieDelListino } from "@/lib/articoli/posizione";
 import { assicuraArticoliLegno } from "@/lib/ordini/legno-server";
 import { assicuraRicambiVetrate } from "@/lib/listini/ricambi-vetrate-server";
+import { assicuraPracal } from "@/lib/listini/pracal-server";
 import { assicuraPlisseRicambi } from "@/lib/listini/plisse-ricambi-server";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
   const gruppo = req.nextUrl.searchParams.get("gruppo") || null;
   if (!famiglia) return NextResponse.json({ articoli: [] });
   await assicuraRicambiVetrate(); // accessori e ricambi delle vetrate (una volta per versione)
+  await assicuraPracal(); // tapparelle e accessori dal listino 2026 (una volta per versione)
   await assicuraPlisseRicambi(); // cambio rete e accessori della zanzariera plissé (una volta per versione)
   await assicuraArticoliLegno(); // i legni piallati delle vetrate (una volta sola)
   const cat = await prisma.categoriaArticolo.findMany({ select: { id: true, padreId: true, famiglia: true, gruppoListino: true } });

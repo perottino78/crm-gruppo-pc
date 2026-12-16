@@ -1,3 +1,4 @@
+import { ePracal, infoTipologiaPracal, assiSelezionePracal, LISTINO_PRACAL } from "@/lib/listini/pracal";
 import { WPC_TIPOLOGIE } from "@/lib/wpcCatalogo";
 import { SOTTOGRUPPO_FIDRA, labelFidra, TIPOLOGIE_FIDRA } from "@/lib/listini/fidra";
 import { SOTTOGRUPPO_OPTIMA, labelOptima, TIPOLOGIE_OPTIMA } from "@/lib/listini/optima";
@@ -245,6 +246,7 @@ export function listinoDiTipologia(tipologia: string): string | null {
   // motorizzazione) restano scopati su tutta la famiglia.
   if (tipologia.startsWith("PERSIANEGOCCIA_")) return "PERSIANE_GOCCIA";
   if (tipologia.startsWith("PENSILINA_")) return "PENSILINA_CURVA";
+  if (ePracal(tipologia)) return LISTINO_PRACAL;
   if (tipologia.startsWith("TAPPARELLE_")) return "TAPPARELLE";
   // Zanzariere plissettate: ogni tipo prodotto ha il proprio "listino" cosi' gli optional
   // specifici (es. GIANIN/GIANSU/CA06 solo su Apertura Centrale, aumenti percentuali solo
@@ -854,6 +856,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   // Tapparelle: sottogruppo "Tapparelle in PVC e Alluminio" per i modelli veri e
   // propri (L14, Obliqua e futuri); "Accessori" (guide, kit di manovra) seguira' a
   // parte nello stesso gruppo TAPPARELLE, cosi' da poterli ordinare come voci separate.
+  if (ePracal(tipologia)) return "Tapparelle avvolgibili";
   if (tipologia.startsWith("TAPPARELLE_L14_") || tipologia.startsWith("TAPPARELLE_OBLIQUA_") || tipologia.startsWith("TAPPARELLE_LUPIN_") || tipologia === "TAPPARELLE_PVC_PLACEHOLDER") return "Tapparelle in PVC e Alluminio";
   if (tipologia.startsWith("TAPPARELLE_GUIDA_") || tipologia.startsWith("TAPPARELLE_ACCESSORIO_") || tipologia.startsWith("TAPPARELLE_KIT_")) return "Accessori";
   // Minibox: un unico sottogruppo per tutte le misure di cassonetto (165/185/205/250),
@@ -1789,6 +1792,8 @@ const TAPPARELLE_L14_PREZZI_MQ: Record<string, number> = {
 };
 
 export function assiSelezioneTapparelle(tipologia: string): AssiTapparelle | null {
+  const prc = assiSelezionePracal(tipologia);
+  if (prc) return prc;
   // Segnaposto Tapparelle in PVC: nessun modello/colore reale finche' non arriva il
   // listino (prezzo a mq con colori), ma compare nella stessa tendina Materiale delle
   // tipologie in Alluminio gia' caricate (L14/Obliqua/Lupin), disabilitato (vedi IN_ARRIVO).
@@ -2138,6 +2143,7 @@ export function notaInArrivo(tipologia: string): string | null {
 }
 
 export function labelBreveTipologia(tipologia: string): string {
+  { const prc = infoTipologiaPracal(tipologia); if (prc) return `${prc.nomeModello} — ${prc.categoriaLabel}`; }
   if (tipologia === "PLISSE_CAMBIORETE") return "Cambio rete (kit)";
   if (eEclypserFoxGarden(tipologia)) { const l = labelEclypserFoxGarden(tipologia); if (l) return l; }
   if (eCelino(tipologia)) { const l = labelCelino(tipologia); if (l) return l; }
@@ -2198,6 +2204,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (tipologia === "PENSILINA_DRITTA_PLACEHOLDER") return "Dritta (listino in arrivo)";
   if (SERRAMENTI_MATERIALE_LABELS[tipologia]) return `${SERRAMENTI_MATERIALE_LABELS[tipologia]} (listino in arrivo)`;
   if (PENSILINA_LABELS[tipologia]) return PENSILINA_LABELS[tipologia];
+  { const prc = infoTipologiaPracal(tipologia); if (prc) return `${prc.nomeModello} — ${prc.categoriaLabel}`; }
   if (TAPPARELLE_LABELS[tipologia]) return TAPPARELLE_LABELS[tipologia];
   if (tipologia.startsWith("ACCIAIO_")) {
     const match = tipologia.match(/^ACCIAIO_(.+)_(1ANTA|2ANTE|3ANTE|4ANTE|WASISTAS)$/);
