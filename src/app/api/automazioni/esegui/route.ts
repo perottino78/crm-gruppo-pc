@@ -14,6 +14,8 @@ async function eseguiTutto() {
   const lead = await eseguiInviiScaduti().catch((e) => ({ errore: String(e).slice(0, 200) }));
   // il punto della settimana sugli obiettivi dei commerciali (una volta a settimana, dal lunedì)
   const obiettivi = await inviaEmailObiettivi().catch((e) => ({ errore: String(e).slice(0, 200) }));
+  // report dei lead per email (giornaliero dalle 8, mensile il primo del mese): una volta sola ciascuno
+  const reportLead = await import("@/lib/marketing/lead-report-server").then((m) => m.inviaReportLead()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   const esiti = await inviaPromemoriaEsiti().catch((e) => ({ errore: String(e).slice(0, 200) }));
   // cambio filtri Purafonte: avvisi al cliente (1 mese, 15 giorni, scadenza) e a ufficio ordini + amministrazione (1 mese prima)
   const filtri = await import("@/lib/purafonte/filtri-server").then((m) => m.controllaCambioFiltri()).catch((e) => ({ errore: String(e).slice(0, 200) }));
@@ -26,7 +28,7 @@ async function eseguiTutto() {
   const cestino = await import("@/lib/cestino").then((m) => m.svuotaScaduti()).catch((e) => ({ errore: String(e).slice(0, 200) }));
   // le campagne per ultime, con il tempo che resta: il blocco di email si ferma prima che Vercel chiuda il controllo (60 s)
   const campagne = await eseguiCampagne({ entro: avvio + 55_000 }).catch((e) => ({ errore: String(e).slice(0, 200) }));
-  return { ...lead, campagne, obiettivi, esiti, filtri, nextcloud, google, consumi, backup, cestinoSvuotati: cestino };
+  return { ...lead, campagne, obiettivi, reportLead, esiti, filtri, nextcloud, google, consumi, backup, cestinoSvuotati: cestino };
 }
 
 // Controllo periodico degli invii programmati dei lead e delle campagne (coda e avvisi di scadenza) (Vercel Cron o un servizio esterno ogni 5 minuti,
