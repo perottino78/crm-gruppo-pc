@@ -2,6 +2,7 @@
 // appuntamento fissato, chiusi). Calcoli puri sulle date di Roma: testabili senza database.
 import { FASI_APPUNTAMENTO } from "@/lib/automazioni/percorsi";
 import { aggiungiGiorni, chiaveGiorno, giornoBreve, lunediDi, nomeMese } from "@/lib/calendario/tempo";
+import { dittaControPersona, normalizzaEmail, telefoniDi } from "@/lib/lead/importa";
 
 export type LeadRiga = {
   creatoIl: Date; canale: string; fase: string;
@@ -131,4 +132,98 @@ export function perCanale(lead: LeadRiga[], dal: string, al: string, adesso = ne
     }
   }
   return { righe: [...mappa.values()].sort((a, b) => b.arrivati - a.arrivati), totale };
+}
+
+// ---- Lead doppi: stesso telefono o stessa email (solo segnalati, mai cancellati da soli) ----
+export type LeadPerDoppi = { id: string; nome: string; telefono: string | null; email: string | null; creatoIl: Date; canale: string; fase: string };
+export type GruppoDoppi = { motivo: string; lead: LeadPerDoppi[] };
+const EMAIL_VALIDA = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Gruppi di lead che sembrano la stessa persona: stesso telefono (anche con +39 o spazi) o stessa email.
+ * Una ditta e una persona con lo stesso recapito NON si uniscono (es. «Macelleria De Luca Laura» e «De Luca Laura»).
+ * Con `dal`/`al` (chiavi giorno di Roma) restano solo i gruppi in cui almeno un lead è arrivato in quel periodo:
+ * il report del giorno segnala i doppi nuovi, non quelli di sempre.
+ */
+export function doppiLead(lead: LeadPerDoppi[], dal?: string, al?: string): GruppoDoppi[] {
+  const padre = new Map<string, string>();
+  const trova = (x: string): string => { let r = x; while (padre.get(r) !== r) r = padre.get(r)!; padre.set(x, r); return r; };
+  for (const l of lead) padre.set(l.id, l.id);
+  const perChiave = new Map<string, LeadPerDoppi[]>();
+  const motivi = new Map<string, Set<string>>();
+  for (const l of lead) {
+    const chiavi = [...new Set(telefoniDi(l.telefono ?? "").map((t) => `T:${t}`)), ...(EMAIL_VALIDA.test(normalizzaEmail(l.email)) ? [`E:${normalizzaEmail(l.email)}`] : [])];
+    for (const c of chiavi) {
+      const gia = perChiave.get(c) ?? [];
+      for (const altro of gia) if (!dittaControPersona(altro.nome, l.nome)) {
+        padre.set(trova(l.id), trova(altro.id));
+        (motivi.get(c) ?? motivi.set(c, new Set()).get(c)!).add(altro.id).add(l.id);
+      }
+      perChiave.set(c, [...gia, l]);
+    }
+  }
+  const gruppi = new Map<string, LeadPerDoppi[]>();
+  for (const l of lead) {
+    const r = trova(l.id);
+    gruppi.set(r, [...(gruppi.get(r) ?? []), l]);
+  }
+  const fuori: GruppoDoppi[] = [];
+  for (const membri of gruppi.values()) {
+    if (membri.length < 2) continue;
+    const ids = new Set(membri.map((m) => m.id));
+    const chiavi = [...motivi.entries()].filter(([, v]) => [...v].some((i) => ids.has(i))).map(([c]) => c);
+    const tel = chiavi.some((c) => c.startsWith("T:")), em = chiavi.some((c) => c.startsWith("E:"));
+    if (dal && al && !membri.some((m) => { const g = chiaveGiorno(m.creatoIl); return g >= dal && g < al; })) continue;
+    fuori.push({ motivo: tel && em ? "stesso telefono e stessa email" : tel ? "stesso telefono" : "stessa email", lead: [...membri].sort((a, b) => a.creatoIl.getTime() - b.creatoIl.getTime()) });
+  }
+  return fuori.sort((a, b) => b.lead[b.lead.length - 1].creatoIl.getTime() - a.lead[a.lead.length - 1].creatoIl.getTime());
+}
+
+// ---- Testo dell'email (giornaliera e mensile) ----
+export type DatiEmailReport = {
+  tipo: "GIORNALIERO" | "MENSILE";
+  etichetta: string;             // «martedì 15 dicembre» oppure «novembre 2026»
+  totale: RigaCanale;            // lead arrivati nel periodo, con la loro situazione di adesso
+  righe: RigaCanale[];           // per provenienza
+  daLavorareTotali: number;      // tutti i lead ancora da lavorare (non solo quelli del periodo)
+  richiamiScadutiTotali: number;
+  fermi: { canale: string; giorni: number }[]; // provenienze senza arrivi da più di 7 giorni
+  doppi: GruppoDoppi[];
+  link: string;
+};
+
+export function emailReportLead(d: DatiEmailReport): { oggetto: string; testo: string } {
+  const st = (r: RigaCanale) => STATI.filter((s) => r.perStato[s.chiave]).map((s) => `${s.nome.toLowerCase()} ${r.perStato[s.chiave]}`).join(" · ") || "—";
+  const righe: string[] = [];
+  righe.push(d.tipo === "GIORNALIERO" ? `Lead arrivati ${d.etichetta}: ${d.totale.arrivati}` : `Lead arrivati a ${d.etichetta}: ${d.totale.arrivati}`);
+  righe.push("");
+  if (d.totale.arrivati === 0) righe.push("Nessun lead in questo periodo.");
+  else {
+    righe.push("DA DOVE ARRIVANO");
+    for (const r of d.righe) righe.push(`• ${r.canale}: ${r.arrivati}  (${st(r)})`);
+    righe.push("");
+    righe.push(`Hanno già un appuntamento (fissato, svolto o poi annullato): ${d.totale.conAppuntamento} su ${d.totale.arrivati}`);
+    if (d.totale.appuntamentiFuturi) righe.push(`Appuntamenti ancora da fare: ${d.totale.appuntamentiFuturi}`);
+  }
+  righe.push("");
+  righe.push("DA FARE ADESSO (su tutti i lead)");
+  righe.push(`• Da lavorare: ${d.daLavorareTotali}`);
+  righe.push(`• Richiami scaduti: ${d.richiamiScadutiTotali}`);
+  if (d.fermi.length) {
+    righe.push("");
+    righe.push("ATTENZIONE: PROVENIENZE FERME (nessun lead da più di 7 giorni)");
+    for (const f of d.fermi) righe.push(`• ${f.canale}: ultimo lead ${f.giorni} giorni fa`);
+  }
+  righe.push("");
+  if (d.doppi.length) {
+    righe.push(`POSSIBILI LEAD DOPPI (${d.doppi.length}) — da controllare, non vengono cancellati`);
+    for (const g of d.doppi.slice(0, 15)) righe.push(`• ${g.lead.map((l) => `${l.nome}${l.canale ? ` (${l.canale})` : ""}`).join(" / ")} — ${g.motivo}`);
+    if (d.doppi.length > 15) righe.push(`… e altri ${d.doppi.length - 15}: li vedi tutti nel report.`);
+  } else righe.push("Lead doppi: nessuno.");
+  righe.push("");
+  righe.push(`Report completo in P&C ONE: ${d.link}`);
+  const oggetto = d.tipo === "GIORNALIERO"
+    ? `[P&C ONE] Lead di ${d.etichetta}: ${d.totale.arrivati}${d.doppi.length ? ` · ${d.doppi.length} possibili doppi` : ""}`
+    : `[P&C ONE] Report lead di ${d.etichetta}: ${d.totale.arrivati} arrivati`;
+  return { oggetto, testo: righe.join("\n") };
 }

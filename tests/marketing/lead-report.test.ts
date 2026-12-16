@@ -81,3 +81,32 @@ test("a che punto sono i lead di ogni canale", () => {
   assert.equal(fb.richiamiScaduti, 1);
   assert.equal(fb.conAppuntamento, 1); // solo quello con l'appuntamento fissato
 });
+
+import { doppiLead, emailReportLead, type LeadPerDoppi } from "@/lib/marketing/lead-report";
+test("lead doppi: stesso telefono o email, non ditta contro persona", () => {
+  const d = (id: string, nome: string, telefono: string | null, email: string | null, giorno: string): LeadPerDoppi => ({ id, nome, telefono, email, creatoIl: new Date(`${giorno}T10:00:00Z`), canale: "FACEBOOK", fase: "NUOVO" });
+  const lead = [
+    d("1", "Mario Rossi", "+39 333 1234567", null, "2026-12-01"),
+    d("2", "Rossi Mario", "3331234567", "m@x.it", "2026-12-15"),
+    d("3", "Anna Bianchi", null, "m@x.it", "2026-12-15"),     // stessa email di 2 → stesso gruppo
+    d("4", "Macelleria De Luca Laura", "011 987654", null, "2026-12-15"),
+    d("5", "De Luca Laura", "011987654", null, "2026-12-15"),  // ditta contro persona: non si uniscono
+    d("6", "Luigi Verdi", "340 1111111", null, "2026-11-01"),
+    d("7", "Verdi Luigi", "3401111111", null, "2026-11-02"),   // doppio ma vecchio
+  ];
+  const tutti = doppiLead(lead);
+  assert.equal(tutti.length, 2);
+  assert.deepEqual(tutti.find((g) => g.lead.some((l) => l.id === "1"))!.lead.map((l) => l.id), ["1", "2", "3"]);
+  // solo quelli che coinvolgono lead arrivati il 15 dicembre
+  const nuovi = doppiLead(lead, "2026-12-15", "2026-12-16");
+  assert.equal(nuovi.length, 1);
+  assert.equal(nuovi[0].motivo, "stesso telefono e stessa email");
+});
+test("testo dell'email del report", () => {
+  const r = { canale: "FACEBOOK", arrivati: 3, perStato: { DA_LAVORARE: 2, DA_RICONTATTARE: 0, APPUNTAMENTO: 1, SVOLTO: 0, NON_INTERESSATO: 0, FUORI_REGIONE: 0 }, conAppuntamento: 1, appuntamentiFuturi: 1, richiamiScaduti: 0 };
+  const m = emailReportLead({ tipo: "GIORNALIERO", etichetta: "mar 15 dicembre", totale: r, righe: [r], daLavorareTotali: 12, richiamiScadutiTotali: 4, fermi: [{ canale: "QUOTALO", giorni: 9 }], doppi: [], link: "https://x/marketing/lead" });
+  assert.match(m.oggetto, /Lead di mar 15 dicembre: 3/);
+  assert.match(m.testo, /FACEBOOK: 3/);
+  assert.match(m.testo, /QUOTALO: ultimo lead 9 giorni fa/);
+  assert.match(m.testo, /Lead doppi: nessuno/);
+});

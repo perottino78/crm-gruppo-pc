@@ -7,7 +7,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { puoMarketing } from "@/lib/utenti/stato";
 import { provenienzaDaFonte } from "@/lib/clienti/provenienza";
 import { inizioGiorno } from "@/lib/calendario/tempo";
-import { arriviPerPeriodo, intervallo, perCanale, periodoValido, PERIODI, STATI, type LeadRiga, type RigaPeriodo } from "@/lib/marketing/lead-report";
+import { salvaReportLead, mandaReportLeadAdesso } from "@/app/report-lead-actions";
+import { impostazioniReportLead, leadPerReport } from "@/lib/marketing/lead-report-server";
+import { arriviPerPeriodo, doppiLead, intervallo, perCanale, periodoValido, PERIODI, STATI, type LeadRiga, type RigaPeriodo } from "@/lib/marketing/lead-report";
 
 const perc = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 const dataRoma = (d: Date) => d.toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "short", year: "numeric" });
@@ -36,7 +38,7 @@ function TabellaArrivi({ titolo, righe, canali }: { titolo: string; righe: RigaP
 }
 
 /** Report dei lead (richiesta di Ugo 16/12/2026): quanti arrivano al giorno, alla settimana, al mese, da dove, e a che punto sono. */
-export default async function ReportLeadPage({ searchParams }: { searchParams: Promise<{ periodo?: string }> }) {
+export default async function ReportLeadPage({ searchParams }: { searchParams: Promise<{ periodo?: string; salvato?: string; prova?: string }> }) {
   const u = await getCurrentUser();
   if (!u || !puoMarketing(u)) notFound();
   const p = await searchParams;
@@ -60,6 +62,8 @@ export default async function ReportLeadPage({ searchParams }: { searchParams: P
   const settimane = arriviPerPeriodo(lead, "settimana", 8, adesso);
   const mesi = arriviPerPeriodo(lead, "mese", 6, adesso);
   const { righe, totale } = perCanale(lead, dal, al, adesso);
+  const [imp, tuttiLead] = await Promise.all([impostazioniReportLead(), leadPerReport()]);
+  const doppi = doppiLead(tuttiLead.perDoppi, dal, al);
 
   const ultimoPerCanale = new Map<string, Date>();
   for (const x of ultimi) {
@@ -128,6 +132,45 @@ export default async function ReportLeadPage({ searchParams }: { searchParams: P
           <li><b>Chiusi</b> = appuntamento svolto, non interessato, fuori regione. Ogni lead sta in una sola colonna, quindi i numeri sommano sempre agli arrivati.</li>
           <li><b>Hanno avuto un appuntamento</b> conta anche chi l&apos;ha già fatto o poi l&apos;ha annullato. <b>Richiami scaduti</b>: da ricontattare con la data già passata.</li>
         </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-bold text-neutral-900">⚠️ Possibili lead doppi del periodo ({doppi.length})</h2>
+        {doppi.length === 0 ? <p className="rounded-lg border border-neutral-200 bg-white p-3 text-sm text-neutral-600">Nessun doppio fra i lead arrivati nel periodo: stesso telefono o stessa email non compaiono due volte.</p> : (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 divide-y divide-amber-200">
+            {doppi.slice(0, 40).map((g, i) => (
+              <div key={i} className="p-3 text-sm">
+                <p className="text-xs font-semibold text-amber-800">{g.motivo}</p>
+                <ul className="mt-1 space-y-0.5">
+                  {g.lead.map((l) => (
+                    <li key={l.id}><Link href={`/lead/${l.id}`} className="font-semibold text-blue-700 underline">{l.nome}</Link>
+                      <span className="text-neutral-600"> · {l.canale} · {dataRoma(l.creatoIl)}{l.telefono ? ` · ${l.telefono}` : ""}{l.email ? ` · ${l.email}` : ""}</span></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {doppi.length > 40 && <p className="p-3 text-xs text-neutral-600">… e altri {doppi.length - 40}.</p>}
+          </div>
+        )}
+        <p className="text-xs text-neutral-600">I doppi vengono solo segnalati, mai cancellati da soli. Quando un lead diventa cliente si controlla se è già un cliente (stessa partita IVA, associazione ecc.) e allora si elimina il doppione.</p>
+      </section>
+
+      <section id="email" className="space-y-2">
+        <h2 className="font-bold text-neutral-900">📬 Report per email</h2>
+        {p.salvato && <p className="rounded bg-green-50 border border-green-300 p-2 text-sm text-green-800">✓ Impostazioni salvate.</p>}
+        {p.prova && <p className="rounded bg-blue-50 border border-blue-300 p-2 text-sm text-blue-900">Prova — {p.prova}</p>}
+        <form action={salvaReportLead} className="rounded-lg border border-neutral-200 bg-white p-3 space-y-2 text-sm">
+          <label className="flex items-center gap-2"><input type="checkbox" name="giornaliero" defaultChecked={imp.giornaliero} /> Ogni mattina dalle 8: i lead di ieri</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="mensile" defaultChecked={imp.mensile} /> Il primo del mese: il riepilogo del mese scorso</label>
+          <label className="block"><span className="text-xs text-neutral-600">A chi arriva (più indirizzi separati da virgola)</span>
+            <input name="destinatari" defaultValue={imp.destinatari.join(", ")} className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1" /></label>
+          <button className="btn-3d btn-3d-green">💾 Salva</button>
+        </form>
+        <div className="flex flex-wrap gap-2">
+          <form action={mandaReportLeadAdesso}><input type="hidden" name="tipo" value="GIORNALIERO" /><button className="btn-3d btn-3d-blue">✉️ Prova adesso: giornaliero (ieri)</button></form>
+          <form action={mandaReportLeadAdesso}><input type="hidden" name="tipo" value="MENSILE" /><button className="btn-3d btn-3d-blue">✉️ Prova adesso: mensile (mese scorso)</button></form>
+        </div>
+        <p className="text-xs text-neutral-600">Le email dicono quanti lead sono arrivati, da dove, a che punto sono, quali provenienze sono ferme e i possibili doppi. Partono dalla posta aziendale.</p>
       </section>
     </div>
   );
