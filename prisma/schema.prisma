@@ -1977,9 +1977,11 @@ model Campagna {
   /// id di altre campagne: chi le ha già ricevute non riceve questa (richiesta di Ugo, nov 2026)
   escludiCampagne       String[]           @default([])
   validaFino            DateTime?
-  stato                 String             @default("BOZZA") // BOZZA | PROGRAMMATA | IN_INVIO | INVIATA
+  stato                 String             @default("BOZZA") // BOZZA | PROGRAMMATA | IN_CODA | IN_INVIO | INVIATA
   // Invio programmato: alla data e ora (di Roma) la campagna parte da sola (stato PROGRAMMATA → IN_INVIO)
   programmataIl         DateTime?
+  /// In coda (stato IN_CODA): parte da sola quando la campagna indicata ha finito di spedire (richiesta di Ugo 16/12/2026)
+  dopoCampagnaId        String?
   promemoriaInviati     String[]           @default([]) // giorni alla scadenza già avvisati, es. ["3","2"]
   creataDa              String?
   inviataIl             DateTime?

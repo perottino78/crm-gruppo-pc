@@ -89,6 +89,28 @@ async function main() {
   const r7 = await eseguiCampagne({ adesso: () => new Date(`${giorno}T19:31:00+01:00`) });
   verifica(r7.inviate <= 2, "alle 19:31 partono (al massimo il limite)", r7);
 
+  // coda fra campagne (Ugo 16/12/2026): B aspetta A; quando A ha finito B si prepara da sola e manda ogni giorno fino al tetto
+  posta.length = 0;
+  await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna","Configurazione" CASCADE');
+  await prisma.configurazione.create({ data: { chiave: "campagne_limite_giorno", valore: "2" } });
+  const A = await prisma.campagna.create({ data: { nome: "A", oggetto: "A {nome}", testo: "Ciao {nome}", marchi: ["P&C"], stato: "IN_INVIO" } });
+  const B = await prisma.campagna.create({ data: { nome: "B", oggetto: "B {nome}", testo: "Ciao {nome}", marchi: ["P&C"], stato: "IN_CODA", dopoCampagnaId: A.id } });
+  const C = await prisma.campagna.create({ data: { nome: "C", oggetto: "C {nome}", testo: "Ciao {nome}", marchi: ["P&C"], stato: "IN_CODA", dopoCampagnaId: B.id } });
+  for (let i = 0; i < 3; i++) await prisma.campagnaInvio.create({ data: { campagnaId: A.id, clienteId: cl[i].id, email: cl[i].email!, stato: "IN_ATTESA" } });
+  const q1 = await eseguiCampagne();
+  verifica(q1.inviate === 2 && (await prisma.campagna.findUnique({ where: { id: B.id } }))?.stato === "IN_CODA", "A manda 2 (tetto) e B aspetta ancora", q1);
+  // giorno dopo: A manda l'ultima, finisce, B si prepara subito (parte con il limite del giorno: ne restava 1 sotto il tetto)
+  await prisma.campagnaInvio.updateMany({ where: { stato: "INVIATA" }, data: { inviataIl: new Date(Date.now() - 36 * 3600_000) } });
+  const q2 = await eseguiCampagne();
+  const statoB = await prisma.campagna.findUnique({ where: { id: B.id } });
+  verifica((await prisma.campagna.findUnique({ where: { id: A.id } }))?.stato === "INVIATA" && statoB?.stato === "IN_INVIO" && q2.partite === 1, "finita A, B parte da sola", { q2, statoB });
+  verifica(statoB?.dopoCampagnaId === null && (await prisma.campagnaInvio.count({ where: { campagnaId: B.id } })) === 4, "B ha i suoi 4 destinatari in coda");
+  verifica((await prisma.campagna.findUnique({ where: { id: C.id } }))?.stato === "IN_CODA", "C aspetta ancora B");
+  // campagna davanti eliminata: quella in coda non resta ferma
+  await prisma.campagna.delete({ where: { id: B.id } });
+  const q3 = await eseguiCampagne();
+  verifica((await prisma.campagna.findUnique({ where: { id: C.id } }))?.stato !== "IN_CODA" && q3.partite === 1, "se la campagna davanti non c'è più, parte", q3);
+
   console.log(`\n${ok} verifiche riuscite, ${ko} fallite`);
 }
 main().catch((e) => { console.error(e); ko++; }).finally(async () => { smtp.close(); await prisma.$disconnect(); process.exit(ko ? 1 : 0); });

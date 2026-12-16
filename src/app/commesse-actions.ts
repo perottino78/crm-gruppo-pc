@@ -1671,11 +1671,21 @@ export type Complemento = {
   quantita?: number | string | null; fornitoreId?: string | null; descrizione?: string | null; note?: string | null;
   /** tipo «ANG»: angolare in alluminio su misura, codice ANGALL-… (forma, lati, spessore, bello, colore, lunghezza) */
   codice?: string | null;
+  /** prodotto a formula (vetrate al m², al metro…): il prezzo si ricalcola dalla misura invece di cercare una cella di griglia */
+  formula?: boolean;
   /** file allegato al complemento (foto o PDF del disegno, data URI): va nei documenti della pratica, cartella «Rilievi misura» */
   allegato?: { nome?: string; dataUri?: string } | null;
 };
 const numero = (v: unknown) => { if (v === null || v === undefined || v === "") return null; const n = Number(String(v).replace(",", ".")); return Number.isFinite(n) ? n : null; };
 const testo = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+/** Prodotti a formula (es. vetrate Scintilla al m², Brillante al metro): prezzo dalla misura in cm, null se il modello è a griglia. */
+async function prezzoAFormula(brandId: string, tipologia: string, larghezzaCm: number, altezzaCm: number) {
+  const m = await prisma.modelloProdotto.findUnique({ where: { brandId_tipologia: { brandId, tipologia } }, select: { modalitaCalcolo: true, parametriCalcolo: true } });
+  if (!m || m.modalitaCalcolo === "GRIGLIA") return undefined;
+  const { calcolaPrezzoAFormula } = await import("@/lib/prezzoPerMisura");
+  return (await calcolaPrezzoAFormula({ brandId, tipologia, modalitaCalcolo: m.modalitaCalcolo, parametriCalcolo: m.parametriCalcolo, larghezzaCm, altezzaCm })) ?? null;
+}
 
 /**
  * Crea la riga del complemento: diventa materiale da ordinare al fornitore con il costo previsto; la vendita non cambia.
@@ -1707,7 +1717,12 @@ async function creaComplemento(commessaId: string, x: Complemento): Promise<{ er
     fornitoreId = fornitoreId ?? m?.fornitoreId ?? null;
     const f = fornitoreId ? await prisma.soggetto.findUnique({ where: { id: fornitoreId }, select: { scontoFornitore: true } }) : null;
     const sconto = m?.scontoAcquisto ?? f?.scontoFornitore ?? null;
-    const prezzo = numero(x.larghezza) && testo(x.note) === "AL_METRO" ? Math.round(p.prezzoBase * (numero(x.larghezza) ?? 0) / 100 * 100) / 100 : p.prezzoBase;
+    let prezzo = numero(x.larghezza) && testo(x.note) === "AL_METRO" ? Math.round(p.prezzoBase * (numero(x.larghezza) ?? 0) / 100 * 100) / 100 : p.prezzoBase;
+    if (x.formula) {
+      const f = await prezzoAFormula(p.brandId, p.tipologia, numero(x.larghezza) ?? 0, numero(x.altezza) ?? 0);
+      if (!f) return { errore: `${labelBreveTipologia(p.tipologia)}: tariffa non disponibile per questa misura, scrivilo come testo libero.` };
+      prezzo = f.prezzoUnitario;
+    }
     Object.assign(dati, {
       codiceFornitore: m?.codiceFornitore ?? null, prezzoAcquisto: prezzo, scontoAcquisto: f ? sconto : null,
       costoPrevisto: f ? costoPrevisto({ prezzoUnitario: prezzo, quantita: q }, sconto) : null,
@@ -1724,11 +1739,15 @@ async function creaComplemento(commessaId: string, x: Complemento): Promise<{ er
     if (griglia && L <= 0) return { errore: `${nome}: scrivi la misura.` };
     // profili e pezzi a barre: la barra più vicina alla misura scritta (anche se scritta in mm)
     const barra = griglia && H <= 0 ? await trovaBarraPiuVicina({ brandId, tipologia, colore, larghezza: L }) : null;
-    const p = barra
-      ? barra.prodotto
-      : griglia
-        ? await trovaFasciaPrezzo({ brandId, tipologia, colore, larghezza: L, altezza: H })
-        : await prisma.prodotto.findFirst({ where: { brandId, tipologia, colore } });
+    const formulaP = griglia && !barra ? await prezzoAFormula(brandId, tipologia, L, H) : undefined;
+    if (formulaP === null) return { errore: `${nome}: tariffa non disponibile per questa misura, scrivilo come testo libero.` };
+    const p = formulaP
+      ? await prisma.prodotto.findUnique({ where: { id: formulaP.prodottoRiferimentoId } })
+      : barra
+        ? barra.prodotto
+        : griglia
+          ? await trovaFasciaPrezzo({ brandId, tipologia, colore, larghezza: L, altezza: H })
+          : await prisma.prodotto.findFirst({ where: { brandId, tipologia, colore } });
     if (!p) return { errore: `${nome}: misura fuori listino, scrivilo come testo libero.` };
     prodottoKit = p.id;
     const m = await prisma.modelloProdotto.findUnique({ where: { brandId_tipologia: { brandId, tipologia } }, select: { fornitoreId: true, codiceFornitore: true, scontoAcquisto: true } });
@@ -1737,8 +1756,8 @@ async function creaComplemento(commessaId: string, x: Complemento): Promise<{ er
     const sconto = m?.scontoAcquisto ?? f?.scontoFornitore ?? null;
     const misura = barra ? ` (barra ${p.larghezzaMm} ${unitaMisura(tipologia)}${barra.richiesta !== p.larghezzaMm ? `, richiesto ${L}${barra.inMm ? " mm" : ""}` : ""})` : griglia ? ` (${L}${H > 0 ? `×${H}` : ""} ${unitaMisura(tipologia)})` : "";
     Object.assign(dati, {
-      codiceFornitore: m?.codiceFornitore ?? null, prezzoAcquisto: p.prezzoBase, scontoAcquisto: f ? sconto : null,
-      costoPrevisto: f ? costoPrevisto({ prezzoUnitario: p.prezzoBase, quantita: q }, sconto) : null,
+      codiceFornitore: m?.codiceFornitore ?? null, prezzoAcquisto: formulaP ? formulaP.prezzoUnitario : p.prezzoBase, scontoAcquisto: f ? sconto : null,
+      costoPrevisto: f ? costoPrevisto({ prezzoUnitario: formulaP ? formulaP.prezzoUnitario : p.prezzoBase, quantita: q }, sconto) : null,
     });
     descrizione = `${nome} — ${colore}${misura}`;
   } else if (tipo === "ANG") {
@@ -1926,6 +1945,10 @@ export async function complementoDaListinoPerMisura(formData: FormData) {
     const brandId = str(formData, "brandId"), tipologia = str(formData, "tipologia");
     const L = flt(formData, "larghezza"), H = flt(formData, "altezza") ?? 0;
     if (!brandId || !tipologia || !L) return "Scrivi la misura.";
+    // vetrate al m², al metro, cambi teli…: prezzo a formula dalla misura (come nell'offerta), non una cella di griglia
+    const formula = await prezzoAFormula(brandId, tipologia, L, H);
+    if (formula === null) return `${labelBreveTipologia(tipologia)}: tariffa non disponibile per questa misura, scrivilo come testo libero nel rilievo.`;
+    if (formula) return { tipo: "PR", articoloId: formula.prodottoRiferimentoId, quantita: str(formData, "quantita"), larghezza: L, altezza: H || null, formula: true, note: null };
     const barra = H <= 0 ? await trovaBarraPiuVicina({ brandId, tipologia, larghezza: L }) : null;
     const p = barra ? barra.prodotto : await trovaFasciaPrezzo({ brandId, tipologia, larghezza: L, altezza: H });
     if (!p) return `${labelBreveTipologia(tipologia)}: misura fuori listino, scrivilo come testo libero nel rilievo.`;

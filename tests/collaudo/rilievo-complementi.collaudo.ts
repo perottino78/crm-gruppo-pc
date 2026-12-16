@@ -95,6 +95,16 @@ async function main() {
   await prisma.prodotto.deleteMany({ where: { tipologia: "COMPSFUSI_PROFILO_M" } });
   await prisma.modelloProdotto.deleteMany({ where: { tipologia: "COMPSFUSI_PROFILO_M" } });
 
+  // vetrata Scintilla (Ugo 16/12/2026): tariffa al m², una sola riga di listino; al rilievo 570 × 220 non deve dire «fuori listino»
+  await prisma.modelloProdotto.upsert({ where: { brandId_tipologia: { brandId: brand.id, tipologia: "VETRATA_SCINTILLA" } }, create: { brandId: brand.id, tipologia: "VETRATA_SCINTILLA", famiglia: "OUTDOOR", gruppo: "VETRATE SCINTILLA", modalitaCalcolo: "MQ_CON_MINIMI", parametriCalcolo: { arrotondamentoCm: 5, areaMinimaM2: 3 } }, update: { modalitaCalcolo: "MQ_CON_MINIMI", parametriCalcolo: { arrotondamentoCm: 5, areaMinimaM2: 3 } } });
+  await prisma.prodotto.create({ data: { brandId: brand.id, tipologia: "VETRATA_SCINTILLA", colore: "TARIFFA AL M²", altezzaMm: 280, larghezzaMm: 100, prezzoBase: 640, coefficienteRicarico: 1 } });
+  const dScint = await dove(C.complementoDaListinoPerMisura(fd({ commessaId: c.id, preventivoId: c.id, brandId: brand.id, tipologia: "VETRATA_SCINTILLA", larghezza: "570", altezza: "220", quantita: "1" })));
+  const rScint = await prisma.rigaOrdine.findFirst({ where: { commessaId: c.id, descrizione: { contains: "570" } } });
+  verifica(!!rScint && !dScint?.includes("avviso=") && rScint.prezzoAcquisto === Math.round(640 * 5.7 * 2.2 * 100) / 100, "vetrata Scintilla 570 × 220: prezzo a m², non «fuori listino»", { dScint, d: rScint?.descrizione, p: rScint?.prezzoAcquisto });
+  await prisma.rigaOrdine.deleteMany({ where: { commessaId: c.id, descrizione: { contains: "570" } } });
+  await prisma.prodotto.deleteMany({ where: { tipologia: "VETRATA_SCINTILLA" } });
+  await prisma.modelloProdotto.deleteMany({ where: { tipologia: "VETRATA_SCINTILLA" } });
+
   console.log("2. Ricerca nel listino e negli articoli");
   const r1 = await (await cerca(new NextRequest("http://x/api/complementi?q=scossalina"))).json();
   const p = r1.risultati.find((x: { tipo: string }) => x.tipo === "P");
