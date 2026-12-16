@@ -22,6 +22,7 @@ import { assicuraCambiTeli } from "@/lib/listini/cambi-teli-server";
 import { assicuraStealth2027 } from "@/lib/solaris/stealth-2027-server";
 import { assicuraEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden-server";
 import { assicuraCelini } from "@/lib/listini/celini-server";
+import { assicuraPracal } from "@/lib/listini/pracal-server";
 import { assicuraRetra } from "@/lib/listini/retra-server";
 import { assicuraFenix } from "@/lib/listini/fenix-server";
 import { assicuraLumen } from "@/lib/listini/lumen-server";
@@ -158,7 +159,7 @@ export default async function PreventivoPage({
   await assicuraOptionalSerramenti();
   await assicuraCoprifili();
   await assicuraVeranda();
-  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraRetra(), assicuraFenix(), assicuraLumen(), assicuraPlasma30Wood(), assicuraAlzanti(), assicuraScuretti(), assicuraPurafonte()]);
+  await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraRetra(), assicuraFenix(), assicuraLumen(), assicuraPlasma30Wood(), assicuraAlzanti(), assicuraScuretti(), assicuraPurafonte(), assicuraPracal()]);
   await assicuraImmaginiSerramenti();
   await assicuraImmaginiPersiane();
   await assicuraImmaginiTapparelle();

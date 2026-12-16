@@ -16,6 +16,7 @@ export type RisultatoComplemento =
 
 import { assicuraArticoliLegno } from "@/lib/ordini/legno-server";
 import { assicuraRicambiVetrate } from "@/lib/listini/ricambi-vetrate-server";
+import { assicuraPracal } from "@/lib/listini/pracal-server";
 import { assicuraPlisseRicambi } from "@/lib/listini/plisse-ricambi-server";
 import { assicuraCoprifili } from "@/lib/listini/coprifili-server";
 import { assicuraColoriCompsfusi } from "@/lib/listini/compsfusi-server";
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest) {
   const utente = await getCurrentUser();
   if (!utente) return NextResponse.json({ errore: "Non autorizzato" }, { status: 401 });
   await assicuraRicambiVetrate(); // accessori e ricambi delle vetrate (una volta per versione)
+  await assicuraPracal(); // tapparelle e accessori dal listino 2026 (una volta per versione)
   await assicuraPlisseRicambi(); // cambio rete e accessori della zanzariera plissé (una volta per versione)
   await assicuraArticoliLegno(); // i legni piallati delle vetrate si trovano anche al rilievo (una volta sola)
   await assicuraCoprifili();
