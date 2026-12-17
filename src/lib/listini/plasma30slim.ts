@@ -1,6 +1,6 @@
 // Serramenti PLASMA 30 SLIM (Ugo 17/12/2026: «carichiamo i listini Plasma 30 PVC e PVC-alluminio», anta sottile «slim»).
 // Due prodotti con le stesse aperture di Lumen K e Plasma 30 Wood, poi Finestre/Portefinestre e il tipo di anta:
-//   «PVC — Plasma 30 Slim» (PLASMASLIM_) e «PVC Alluminio — Plasma 30 Slim» (PLASMASLIMK_, cover esterna in alluminio).
+//   «PVC — Plasma 30 Slim» (PLASMASLIM_) e «PVC Alluminio — Plasma 30 K» (PLASMASLIMK_, cover esterna in alluminio; nome scelto da Ugo il 17/12/2026).
 // Le griglie larghezza × altezza (mm) in prisma/seed-data/plasma30slim_prodotti.json sono GIÀ PREZZO AL CLIENTE (listino × 0,5 × 3,2), con vetro di
 // serie, maniglia e cerniere comprese (scripts/listini/calcola_plasma30slim.py, regola verificata sul configurator del fornitore il 17/12/2026
 // su 12 misure). Colori a percentuale; altri vetri al m² di vetro sulla misura della riga (come Lumen K). Il fornitore non si nomina mai.
@@ -12,7 +12,7 @@ import { VETRI_LUMEN, COLORI_INTERNI_LUMEN, COLORI_ESTERNI_LUMEN } from "./lumen
 
 export const PREFISSO_SLIM_PVC = "PLASMASLIM_";
 export const PREFISSO_SLIM_ALU = "PLASMASLIMK_";
-export const VERSIONE_PLASMA30SLIM = "2026-12-17";
+export const VERSIONE_PLASMA30SLIM = "2026-12-17b"; // b: la versione PVC-alluminio si chiama «Plasma 30 K»
 const RICARICO = 0.5 * 3.2;
 
 export type SerieSlim = "PVC" | "ALU";
@@ -24,8 +24,8 @@ export function serieSlim(tipologia: string): SerieSlim | null {
 }
 export const ePlasma30Slim = (tipologia: string) => serieSlim(tipologia) !== null;
 
-export const SOTTOGRUPPO_SLIM: Record<SerieSlim, string> = { PVC: "PVC — Plasma 30 Slim", ALU: "PVC Alluminio — Plasma 30 Slim" };
-const NOME: Record<SerieSlim, string> = { PVC: "Plasma 30 Slim PVC", ALU: "Plasma 30 Slim PVC-alluminio" };
+export const SOTTOGRUPPO_SLIM: Record<SerieSlim, string> = { PVC: "PVC — Plasma 30 Slim", ALU: "PVC Alluminio — Plasma 30 K" };
+const NOME: Record<SerieSlim, string> = { PVC: "Plasma 30 Slim PVC", ALU: "Plasma 30 K PVC-alluminio" };
 const LISTINO: Record<SerieSlim, string> = { PVC: "PLASMASLIM", ALU: "PLASMASLIMK" };
 const PREFISSO: Record<SerieSlim, string> = { PVC: PREFISSO_SLIM_PVC, ALU: PREFISSO_SLIM_ALU };
 
@@ -66,16 +66,16 @@ export function listiniPlasma30Slim(tipologia: string): string[] {
 }
 
 export const GUIDA_PLASMA30SLIM =
-  "Prezzo al cliente dalla griglia Plasma 30 Slim (misura uguale o subito superiore): vetro di serie, maniglia e cerniere comprese (nella versione PVC-alluminio anche la cover esterna in alluminio). " +
+  "Prezzo al cliente dalla griglia (misura uguale o subito superiore): vetro di serie, maniglia e cerniere comprese (nel Plasma 30 K in PVC-alluminio anche la cover esterna in alluminio). " +
   "Colori a percentuale: bianco in massa compreso, pellicole, RAL ed effetto legno in più. " +
   "Altri vetri (tendina Vetri): prezzo al m² di vetro, calcolato in automatico sulla misura e sui pezzi della riga. Misure fuori griglia: chiedere fattibilità tecnica.";
 
 export function descrizionePlasma30Slim(tipologia: string): string {
   const t = TIPOLOGIE_PLASMA30SLIM[tipologia];
   if (!t) return "";
-  const mat = t.serie === "ALU" ? "in PVC-alluminio" : "in PVC";
+  const nome = t.serie === "ALU" ? "Plasma 30 K in PVC-alluminio" : "Plasma 30 Slim in PVC";
   const cover = t.serie === "ALU" ? ", cover esterna in alluminio" : "";
-  return `Serramento Plasma 30 Slim ${mat} con anta sottile. ${t.descrizione}. Prezzo al cliente con vetro di serie basso emissivo e gas argon${cover}, maniglia e cerniere compresi.`;
+  return `Serramento ${nome} con anta sottile. ${t.descrizione}. Prezzo al cliente con vetro di serie basso emissivo e gas argon${cover}, maniglia e cerniere compresi.`;
 }
 
 /** m² di vetro come il configurator del fornitore: 1 anta (L − 92) × (H − 100); 2 ante 2 lastre (L − 190)/2 × (H − 100). Ogni lastra almeno 0,5 m². */
@@ -87,7 +87,7 @@ export function areaVetroPlasma30Slim(tipologia: string, larghezzaMm: number, al
   return Math.round(a * 1000) / 1000;
 }
 
-/** Prezzo al cliente del cambio vetro per UN Plasma 30 Slim di quella misura. */
+/** Prezzo al cliente del cambio vetro per UN Plasma 30 Slim / Plasma 30 K di quella misura. */
 export function prezzoCambioVetroPlasma30Slim(valoreMq: number, tipologia: string, larghezzaMm: number, altezzaMm: number): { prezzo: number; area: number } | null {
   const area = areaVetroPlasma30Slim(tipologia, larghezzaMm, altezzaMm);
   if (area == null) return null;
@@ -132,7 +132,7 @@ export function optionalPlasma30Slim(): OptionalSlim[] {
 
 export const CATALOGHI_PLASMA30SLIM: Record<SerieSlim, { nome: string; url: string }[]> = {
   PVC: [{ nome: "Scheda tecnica Plasma 30 Slim (PVC)", url: "/cataloghi/plasma30-slim/Plasma-30-Slim-PVC-scheda-tecnica.pdf" }],
-  ALU: [{ nome: "Scheda tecnica Plasma 30 Slim (PVC-alluminio)", url: "/cataloghi/plasma30-slim-alu/Plasma-30-Slim-PVC-alluminio-scheda-tecnica.pdf" }],
+  ALU: [{ nome: "Scheda tecnica Plasma 30 K (PVC-alluminio)", url: "/cataloghi/plasma30-slim-alu/Plasma-30-K-scheda-tecnica.pdf" }],
 };
 export const cataloghiPlasma30Slim = (tipologia: string) => { const s = serieSlim(tipologia); return s ? CATALOGHI_PLASMA30SLIM[s] : []; };
 
@@ -143,7 +143,7 @@ export const DESCRIZIONE_CLIENTE_PLASMA30SLIM: Record<SerieSlim, string> = {
     "Trasmittanza telaio Uf 1,22 W/m²K, permeabilità all'aria classe 4, tenuta all'acqua E1200, resistenza al vento C5. " +
     "Vetrocamera basso emissivo con gas argon, ferramenta perimetrale con anta-ribalta e microaerazione.",
   ALU:
-    "Serramento Plasma 30 Slim in PVC-alluminio: anta a sezione ridotta per una superficie vetrata più ampia, profilo in PVC con cover esterna in alluminio verniciato, rinforzi in acciaio. " +
+    "Serramento Plasma 30 K in PVC-alluminio: anta a sezione ridotta per una superficie vetrata più ampia, profilo in PVC con cover esterna in alluminio verniciato, rinforzi in acciaio. " +
     "Trasmittanza telaio Uf 1,22 W/m²K, permeabilità all'aria classe 4, tenuta all'acqua E1200, resistenza al vento C5. " +
     "Vetrocamera basso emissivo con gas argon, ferramenta perimetrale con anta-ribalta e microaerazione.",
 };

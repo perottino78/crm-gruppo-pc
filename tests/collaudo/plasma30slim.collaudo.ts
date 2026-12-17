@@ -33,7 +33,7 @@ async function main() {
   console.log("2. Listino dell'offerta");
   svuotaCacheListino();
   const ser = JSON.stringify(await tassonomiaListino(b.id));
-  verifica(ser.includes("PLASMASLIM_F1A") && ser.includes("PLASMASLIMK_PF2A_SOGLIA") && ser.includes("Plasma 30 Slim"), "Plasma 30 Slim PVC e PVC-alluminio nel listino");
+  verifica(ser.includes("PLASMASLIM_F1A") && ser.includes("PLASMASLIMK_PF2A_SOGLIA") && ser.includes("Plasma 30 Slim") && ser.includes("Plasma 30 K"), "Plasma 30 Slim (PVC) e Plasma 30 K (PVC-alluminio) nel listino");
   verifica(ser.includes("ALZLEGNO_MIN_2A_FISSA_SOGLIA") && ser.includes("SERRAMENTI · Legno-Alluminio"), "alzante legno-alluminio nei Serramenti legno-alluminio");
   verifica(!ser.includes("LUMENK_"), "Lumen K non compare più nel listino");
 

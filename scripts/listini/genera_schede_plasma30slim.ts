@@ -1,4 +1,4 @@
-// Genera le schede tecniche P&C (1 pagina A4) di Plasma 30 Slim in PVC, Plasma 30 Slim in PVC-alluminio e dell'alzante in legno-alluminio
+// Genera le schede tecniche P&C (1 pagina A4) di Plasma 30 Slim in PVC, Plasma 30 K in PVC-alluminio e dell'alzante in legno-alluminio
 // (Ugo 17/12/2026). Dati dal configurator del fornitore (prestazioni del sistema), mai il nome del fornitore. PDF in public/cataloghi/<cartella>/
 // e pagina JPG in .../pagine/p-1.jpg. Uso: npx tsx scripts/listini/genera_schede_plasma30slim.ts   (serve Playwright e pdftoppm)
 import { createRequire } from "node:module";
@@ -41,7 +41,7 @@ const SCHEDE: Scheda[] = [
     nota: "Valori di prestazione del sistema di profili. Le misure e i dati della fornitura sono quelli della conferma d'ordine.",
   },
   {
-    cartella: "plasma30-slim-alu", pdf: CATALOGHI_PLASMA30SLIM.ALU[0].url, nome: "Plasma 30 Slim — PVC-alluminio", foto: "immagini/serramenti/pf2a.webp",
+    cartella: "plasma30-slim-alu", pdf: CATALOGHI_PLASMA30SLIM.ALU[0].url, nome: "Plasma 30 K — PVC-alluminio", foto: "immagini/serramenti/pf2a.webp",
     sottotitolo: "PVC all'interno, cover in alluminio verniciato all'esterno, con anta a sezione ridotta.",
     punti: [
       "Anta sottile: superficie vetrata più ampia rispetto a un'anta tradizionale",

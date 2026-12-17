@@ -51,6 +51,11 @@ export async function caricaPlasma30Slim(opzioni: { prova?: boolean; riallinea?:
     });
   }
 
+  // Nome «Plasma 30 K» per la versione PVC-alluminio (Ugo 17/12/2026): riallinea la descrizione dei modelli già creati con il nome di prima
+  const vecchi = (await prisma.modelloProdotto.findMany({ where: { brandId: brand.id, tipologia: { startsWith: "PLASMASLIMK" }, descrizioneTecnica: { contains: "Plasma 30 Slim" } }, select: { id: true, tipologia: true } }))
+    .filter((m) => m.tipologia.startsWith("PLASMASLIMK_"));
+  if (!prova) for (const m of vecchi) await prisma.modelloProdotto.update({ where: { id: m.id }, data: { descrizioneTecnica: descrizionePlasma30Slim(m.tipologia) } });
+
   const opt = optionalPlasma30Slim();
   const optEsistenti = (await prisma.optional.findMany({ where: { brandId: brand.id, listino: { startsWith: "PLASMASLIM" } } })).filter((o) => (o.listino ?? "").startsWith("PLASMASLIM"));
   const mappaO = new Map(optEsistenti.map((o) => [kO(o), o]));

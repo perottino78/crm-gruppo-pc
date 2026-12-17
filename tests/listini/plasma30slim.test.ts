@@ -40,11 +40,12 @@ test("18 tipologie: due sottogruppi (PVC, PVC Alluminio), tendine, etichette e l
   for (const t of Object.keys(TIPOLOGIE_PLASMA30SLIM)) {
     assert.ok(righe.filter((p) => p.tipologia === t).length >= 56, t);
     const alu = t.startsWith("PLASMASLIMK_");
-    assert.equal(sottogruppoDiTipologia(t), alu ? "PVC Alluminio — Plasma 30 Slim" : "PVC — Plasma 30 Slim");
+    assert.equal(sottogruppoDiTipologia(t), alu ? "PVC Alluminio — Plasma 30 K" : "PVC — Plasma 30 Slim");
     assert.equal(labelBreveTipologia(t), labelPlasma30Slim(t));
     assert.equal(listinoDiTipologia(t), alu ? "PLASMASLIMK" : "PLASMASLIM");
     assert.ok(assiSelezioneZenith(t), t);
-    assert.ok(descrizionePlasma30Slim(t).includes(alu ? "PVC-alluminio" : "in PVC"));
+    assert.ok(descrizionePlasma30Slim(t).includes(alu ? "Plasma 30 K in PVC-alluminio" : "Plasma 30 Slim in PVC"));
+    assert.ok(labelPlasma30Slim(t)!.startsWith(alu ? "Plasma 30 K" : "Plasma 30 Slim"));
   }
   assert.equal(serieSlim("PLASMASLIMK_F1A"), "ALU");
   assert.equal(serieSlim("PLASMASLIM_F1A"), "PVC");
