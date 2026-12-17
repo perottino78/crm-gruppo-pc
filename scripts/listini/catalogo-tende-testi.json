@@ -1,0 +1,1681 @@
+{
+ "copertina": {
+  "titolo": "Tende da sole",
+  "sottotitolo": "L'ombra giusta, per ogni casa, balcone e vetrina"
+ },
+ "manifesto": {
+  "titolo": "La bella stagione si vive fuori",
+  "testo": "Il caffè del mattino sul balcone, il pranzo della domenica in terrazza, la vetrina del negozio che resta fresca anche ad agosto. Una tenda non è solo un telo: è il pezzo di casa che si apre quando il sole si alza e si chiude quando arriva il vento. Per questo le scegliamo una per una con te, le misuriamo sul posto e le montiamo con le nostre squadre. In queste pagine trovi tutte le nostre tende da esterno, dalla più semplice alla più evoluta."
+ },
+ "comeScegliere": [
+  {
+   "domanda": "Dove la monti?",
+   "risposta": "Su una finestra o un ingresso basta una cappottina; sul balcone una tenda a caduta o una veranda; sul terrazzo o in giardino una tenda a bracci; sotto un pergolato una tenda orizzontale."
+  },
+  {
+   "domanda": "Quanto ti serve di ombra?",
+   "risposta": "La sporgenza decide l'ombra: da 80 cm delle cappottine fino a 4 metri delle tende a bracci più grandi e 5 metri delle tende orizzontali."
+  },
+  {
+   "domanda": "C'è molto vento?",
+   "risposta": "Ogni tenda ha la sua classe di resistenza al vento secondo la norma UNI EN 13561. Nelle zone esposte le tende Zip, con il telo trattenuto nelle guide, arrivano alla classe 6."
+  },
+  {
+   "domanda": "Vuoi proteggere il telo quando è chiuso?",
+   "risposta": "Le tende con cassonetto a chiusura integrale racchiudono telo e bracci: il tessuto resta pulito e dura di più."
+  },
+  {
+   "domanda": "Comando a mano o a motore?",
+   "risposta": "Quasi tutte nascono con argano o fune e si possono motorizzare, con telecomando e sensori che chiudono la tenda da soli quando si alza il vento."
+  },
+  {
+   "domanda": "Che tessuto scegliere?",
+   "risposta": "Acrilico per l'ombra classica, tessuto tecnico microforato per filtrare la luce senza perdere la vista, PVC trasparente per chiudere il balcone d'inverno."
+  }
+ ],
+ "famiglie": [
+  {
+   "chiave": "cappottine",
+   "nome": "Cappottine",
+   "titolo": "Un tocco di carattere alla facciata",
+   "racconto": "La serranda si alza, la cappottina si apre sulla vetrina e la luce del mattino diventa morbida. Sotto, le scarpe in esposizione non si scoloriscono e il cliente si ferma a guardare. A casa è la stessa cosa: una finestra protetta, una stanza più fresca, una facciata che si fa notare.",
+   "intro": "Piccole tende a spicchi con struttura in alluminio da 35 o 50 mm, per finestre, porte, ingressi, ville e negozi. Si aprono e si chiudono come un soffietto, a fune, ad arganello o a motore; alcune sono fisse.",
+   "idealePer": "Finestre, ingressi e vetrine che vogliono ombra e stile in poco spazio."
+  },
+  {
+   "chiave": "caduta",
+   "nome": "Tende a caduta per balconi e finestre",
+   "titolo": "Il balcone diventa una stanza in più",
+   "racconto": "Alle tre del pomeriggio il sole batte dritto sulla portafinestra. Giri l'argano, il telo scende fino alla ringhiera e il soggiorno torna fresco. La sera lo risali di qualche palmo e il balcone è di nuovo tuo, per una cena con vista sulla strada che si accende.",
+   "intro": "Tende che scendono in verticale davanti a balconi, logge e finestre, con o senza cassonetto, agganciate a pavimento o alla ringhiera, su guide o cavetti. Comando ad argano o a motore.",
+   "idealePer": "Balconi, logge e finestre esposti al sole del pomeriggio."
+  },
+  {
+   "chiave": "classiche",
+   "nome": "Tende classiche per facciate e negozi",
+   "titolo": "Eleganza d'altri tempi",
+   "racconto": "Nel centro storico ogni facciata racconta qualcosa. La tenda della pasticceria si apre a metà, il ferro battuto disegna una curva leggera, il volant si muove appena col vento. È l'ombra che fa sentire il passante già invitato a entrare.",
+   "intro": "Tende a bracci laterali con sporgenza uguale all'ingombro, pensate per prospetti di ville, case nei centri storici, bar, ristoranti e negozi. Si bloccano aperte a qualsiasi altezza.",
+   "idealePer": "Facciate storiche, vetrine e locali che vogliono stile e ordine."
+  },
+  {
+   "chiave": "bracci",
+   "nome": "Tende a bracci",
+   "titolo": "L'ombra che allunga l'estate",
+   "racconto": "Domenica, tavola apparecchiata sul terrazzo, i bambini che giocano a piedi nudi. Apri la tenda e i bracci si distendono piano: in un minuto l'ombra copre tutto, dal tavolo al divanetto. Il sole resta fuori, l'estate resta dentro fino a sera.",
+   "intro": "Le tende da sole per eccellenza: bracci di estensione in alluminio con catena triplex in acciaio inox, inclinazione regolabile e larghezze fino a 10 metri. Per terrazzi, giardini, attività commerciali.",
+   "idealePer": "Terrazzi, giardini e dehors che vogliono tanta ombra."
+  },
+  {
+   "chiave": "orizzontali",
+   "nome": "Tende orizzontali per pergolati",
+   "titolo": "Il cielo, quando lo vuoi",
+   "racconto": "Sotto il pergolato di legno l'uva non basta a fermare il sole di luglio. Il telo scorre in orizzontale, teso come una vela, e sul tavolo cala un'ombra uniforme. Quando la sera rinfresca lo riavvolgi e torni a guardare le stelle.",
+   "intro": "Tende che si stendono in orizzontale sotto pergolati o tra due appoggi, con sporgenze fino a 5 metri. Il telo resta teso grazie a cinghie, molle e cavi.",
+   "idealePer": "Pergolati, coperture leggere e spazi da ombreggiare dall'alto."
+  },
+  {
+   "chiave": "zip",
+   "nome": "Tende tecniche Zip",
+   "titolo": "Ferme anche quando il vento soffia",
+   "racconto": "Sul lago il vento del pomeriggio arriva sempre puntuale. Premi il telecomando e il telo scende lungo le guide, cucito alla cerniera dal primo all'ultimo centimetro. Dentro la luce si fa morbida, il panorama resta lì, la tenda non si muove.",
+   "intro": "Tende a scorrimento verticale con il telo trattenuto nelle guide laterali da una cerniera saldata ai bordi. Teli filtranti, oscuranti, trasparenti o rete antinsetto, per finestre e grandi vetrate esposte al vento.",
+   "idealePer": "Vetrate ampie, case al mare o al lago, zone ventose."
+  },
+  {
+   "chiave": "veranda",
+   "nome": "Tenda veranda",
+   "titolo": "Il balcone vive tutto l'anno",
+   "racconto": "A gennaio il telo trasparente scende e il balcone diventa una piccola veranda: le piante restano al riparo, il sole d'inverno scalda la sedia dove leggi il giornale. A giugno arriva il tessuto estivo e lo stesso balcone torna fresco e ombreggiato.",
+   "intro": "Una sola struttura con due rulli: un telo invernale semitrasparente e un tessuto estivo, da usare insieme o separati, anche motorizzati.",
+   "idealePer": "Balconi e logge da vivere in inverno e in estate."
+  },
+  {
+   "chiave": "cassonetto",
+   "nome": "Tende a bracci con cassonetto",
+   "titolo": "Pulita, protetta, quasi invisibile",
+   "racconto": "Quando la tenda è chiusa sulla facciata resta solo una linea sottile: il telo dorme nel cassonetto, al riparo da pioggia e smog. Basta un tocco e si apre, ampia e tesa, sopra il salotto all'aperto. La sera, con le luci accese nei bracci, il terrazzo cambia volto.",
+   "intro": "Tende a bracci con cassonetto che racchiude telo e bracci quando sono chiusi, per una facciata ordinata e un tessuto che dura più a lungo. Sporgenze fino a 4 metri.",
+   "idealePer": "Facciate moderne e chi vuole il telo sempre protetto."
+  }
+ ],
+ "serie": [
+  {
+   "chiave": "delta",
+   "famiglia": "cappottine",
+   "nome": "Delta",
+   "fascia": 1,
+   "claim": "La piccola tenda che fa ombra subito",
+   "descrizione": "Cappottina a struttura fissa per porte e finestre, con profili da 35 o 50 mm. Si monta a parete e protegge ingressi e davanzali con poco ingombro.",
+   "punti": [
+    "Struttura fissa, sempre pronta",
+    "Profili in alluminio da 35 o 50 mm",
+    "Montaggio a parete",
+    "Ideale sopra porte e finestre piccole"
+   ],
+   "dati": [
+    [
+     "Struttura",
+     "Alluminio, profili K35 o K50, fissa"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 350 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 80 a 100 cm"
+    ],
+    [
+     "Comando",
+     "Fissa, senza motorizzazione"
+    ]
+   ],
+   "confronto": {
+    "tipo": "cappottina fissa",
+    "vento": "—",
+    "sporgenzaMax": "100 cm",
+    "motore": "—",
+    "ideale": "porte e finestre"
+   }
+  },
+  {
+   "chiave": "standard",
+   "famiglia": "cappottine",
+   "nome": "Standard 35 e 50",
+   "fascia": 1,
+   "claim": "La cappottina classica, sempre elegante",
+   "descrizione": "La cappottina a spicchi più versatile: abbellisce finestre, portoni, negozi e ville. La sporgenza è uguale all'ingombro, con profili da 35 mm o da 50 mm per le misure più grandi.",
+   "punti": [
+    "Sporgenza uguale all'ingombro, da 80 a 200 cm",
+    "Profili da 35 o 50 mm, il 50 più robusto",
+    "Da 4 a 6 profili secondo la sporgenza",
+    "Comando a fune, ad arganello o a motore"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Sporgenza",
+     "Da 80 a 200 cm"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 700 cm"
+    ],
+    [
+     "Struttura",
+     "Alluminio, profili da 35 o 50 mm"
+    ],
+    [
+     "Comando",
+     "Fune di serie, arganello o motore"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Standard 35",
+     "nota": "Profilo da 35 mm, fino a 200 cm di sporgenza"
+    },
+    {
+     "nome": "Standard 50",
+     "nota": "Profilo da 50 mm, più robusto"
+    }
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi.",
+   "confronto": {
+    "tipo": "cappottina",
+    "vento": "classe 3",
+    "sporgenzaMax": "200 cm",
+    "motore": "a richiesta",
+    "ideale": "finestre, portoni, negozi"
+   }
+  },
+  {
+   "chiave": "cupola",
+   "famiglia": "cappottine",
+   "nome": "Cupola",
+   "fascia": 2,
+   "claim": "Forma arrotondata, grande personalità",
+   "descrizione": "Cappottina dalla forma arrotondata e armoniosa, che dà carattere a qualsiasi edificio. Disponibile a raggio costante o non costante, con profili da 35 o 50 mm.",
+   "punti": [
+    "Linea a cupola, morbida e scenografica",
+    "Raggio costante o non costante",
+    "Profili da 35 o 50 mm",
+    "Fune, arganello o motore"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Sporgenza massima",
+     "200 cm"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 700 cm"
+    ],
+    [
+     "Struttura",
+     "Alluminio, profili da 35 o 50 mm"
+    ],
+    [
+     "Comando",
+     "Fune di serie, arganello o motore"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Raggio costante",
+     "nota": "Curva regolare"
+    },
+    {
+     "nome": "Raggio non costante",
+     "nota": "Curva più slanciata"
+    }
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi.",
+   "confronto": {
+    "tipo": "cappottina",
+    "vento": "classe 3",
+    "sporgenzaMax": "200 cm",
+    "motore": "a richiesta",
+    "ideale": "ingressi, vetrine"
+   }
+  },
+  {
+   "chiave": "gradini",
+   "famiglia": "cappottine",
+   "nome": "Gradini",
+   "fascia": 2,
+   "claim": "Il disegno a gradini che caratterizza la facciata",
+   "descrizione": "Cappottina dal profilo a gradini, versatile ed elegante su finestre, portoni, negozi e ville. Particolarmente indicata dove l'altezza disponibile sul muro è bassa.",
+   "punti": [
+    "Profilo a gradini, molto riconoscibile",
+    "Adatta ad altezze di muro ridotte",
+    "Profili da 35 o 50 mm",
+    "Fune, arganello o motore"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Sporgenza massima",
+     "180 cm"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 700 cm"
+    ],
+    [
+     "Struttura",
+     "Alluminio, profili da 35 o 50 mm"
+    ],
+    [
+     "Comando",
+     "Fune di serie, arganello o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi.",
+   "confronto": {
+    "tipo": "cappottina",
+    "vento": "classe 3",
+    "sporgenzaMax": "180 cm",
+    "motore": "a richiesta",
+    "ideale": "muri bassi, negozi"
+   }
+  },
+  {
+   "chiave": "barletta",
+   "famiglia": "cappottine",
+   "nome": "Barletta",
+   "fascia": 2,
+   "claim": "L'arco ribassato che abbellisce ogni ingresso",
+   "descrizione": "Cappottina dal design elegante ad arco ribassato, scelta per finestre, ingressi, ville e negozi. Struttura in alluminio con profili da 35 o 50 mm.",
+   "punti": [
+    "Forma ad arco ribassato, raffinata",
+    "Profili da 35 o 50 mm",
+    "Da 4 a 6 profili secondo la sporgenza",
+    "Fune, arganello o motore"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Sporgenza",
+     "Da 80 a 200 cm"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 700 cm"
+    ],
+    [
+     "Struttura",
+     "Alluminio, profili da 35 o 50 mm"
+    ],
+    [
+     "Comando",
+     "Fune di serie, arganello o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi.",
+   "confronto": {
+    "tipo": "cappottina",
+    "vento": "classe 3",
+    "sporgenzaMax": "200 cm",
+    "motore": "a richiesta",
+    "ideale": "ville e ingressi"
+   }
+  },
+  {
+   "chiave": "prolungata",
+   "famiglia": "cappottine",
+   "nome": "Prolungata",
+   "fascia": 3,
+   "claim": "Più estensione davanti, più ombra",
+   "descrizione": "Cappottina con una maggiore estensione frontale, per portare l'ombra più avanti davanti a finestre e vetrine. Profili da 35 o 50 mm.",
+   "punti": [
+    "Estensione frontale maggiorata",
+    "Profili da 35 o 50 mm",
+    "Struttura in alluminio",
+    "Fune, arganello o motore"
+   ],
+   "dati": [
+    [
+     "Sporgenza massima",
+     "180 cm"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 700 cm"
+    ],
+    [
+     "Struttura",
+     "Alluminio, profili da 35 o 50 mm"
+    ]
+   ],
+   "confronto": {
+    "tipo": "cappottina",
+    "vento": "—",
+    "sporgenzaMax": "180 cm",
+    "motore": "a richiesta",
+    "ideale": "vetrine esposte"
+   }
+  },
+  {
+   "chiave": "vogue",
+   "famiglia": "cappottine",
+   "nome": "Vogue",
+   "fascia": 3,
+   "claim": "Linea diagonale, struttura fissa",
+   "descrizione": "Cappottina a struttura fissa con forma diagonale, in quattro misure predefinite con rapporto fisso tra sporgenza e larghezza.",
+   "punti": [
+    "Forma diagonale, pulita e moderna",
+    "Struttura fissa",
+    "Quattro misure pronte"
+   ],
+   "dati": [
+    [
+     "Larghezza",
+     "Da 150 a 300 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 75 a 150 cm"
+    ],
+    [
+     "Misure",
+     "4 misure predefinite"
+    ],
+    [
+     "Comando",
+     "Fissa, senza motorizzazione"
+    ]
+   ],
+   "confronto": {
+    "tipo": "cappottina fissa",
+    "vento": "—",
+    "sporgenzaMax": "150 cm",
+    "motore": "—",
+    "ideale": "ingressi moderni"
+   }
+  },
+  {
+   "chiave": "beta",
+   "famiglia": "cappottine",
+   "nome": "Beta",
+   "fascia": 3,
+   "claim": "Fissa e su misura, in larghezza e altezza",
+   "descrizione": "Cappottina a struttura fissa con doppia dimensione, larghezza e altezza, e un'ampia gamma di misure. La 1003 è la versione più compatta della 1002.",
+   "punti": [
+    "Struttura fissa",
+    "Si sceglie larghezza e altezza",
+    "Ampia gamma di misure"
+   ],
+   "dati": [
+    [
+     "Larghezza",
+     "Da 150 a 400 cm"
+    ],
+    [
+     "Altezza",
+     "Da 80 a 200 cm"
+    ],
+    [
+     "Comando",
+     "Fissa, senza motorizzazione"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Beta 1002",
+     "nota": "Gamma di misure completa"
+    },
+    {
+     "nome": "Beta 1003",
+     "nota": "Versione compatta"
+    }
+   ],
+   "confronto": {
+    "tipo": "cappottina fissa",
+    "vento": "—",
+    "sporgenzaMax": "200 cm",
+    "motore": "—",
+    "ideale": "porte e passaggi"
+   }
+  },
+  {
+   "chiave": "t3000",
+   "famiglia": "caduta",
+   "nome": "3000 Cavetto",
+   "fascia": 1,
+   "claim": "La tenda da balcone di tutti i giorni",
+   "descrizione": "Tenda a caduta che si aggancia a pavimento o alla ringhiera con appositi fermi e si fissa a soffitto o a parete. Il telo scende guidato da due cavetti laterali in acciaio, uno per lato, che lo tengono fermo anche quando c'è aria.",
+   "punti": [
+    "Si aggancia a pavimento o alla ringhiera",
+    "Telo guidato da due cavetti in acciaio",
+    "Senza cassonetto o con cassonetto Round o Square",
+    "Argano, molla o motore"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 120 a 500 cm"
+    ],
+    [
+     "Altezza",
+     "Da 200 a 350 cm"
+    ],
+    [
+     "Comando",
+     "Argano di serie, a molla o a motore"
+    ],
+    [
+     "Viteria",
+     "Acciaio inox o acciaio trattato"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Senza cassonetto",
+     "nota": "Cavetti in acciaio da 4 mm"
+    },
+    {
+     "nome": "Con cassonetto Round o Square",
+     "nota": "Il telo resta protetto quando è chiuso; cavetto da 4 mm o tondino da 6 mm"
+    }
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; nero 9005 opaco; tinte soft 9010, 7016, 1013, 7035, 6005; bronzo chiaro.",
+   "confronto": {
+    "tipo": "a caduta",
+    "vento": "classe 3",
+    "sporgenzaMax": "350 cm",
+    "motore": "a richiesta",
+    "ideale": "balconi e logge"
+   }
+  },
+  {
+   "chiave": "s5000",
+   "famiglia": "caduta",
+   "nome": "5000/S",
+   "fascia": 1,
+   "claim": "Semplice, con braccetti di ancoraggio",
+   "descrizione": "Tenda a caduta con braccetti di ancoraggio, per balconi e finestre. Comando ad argano o motorizzato.",
+   "punti": [
+    "Braccetti di ancoraggio",
+    "Argano o motore",
+    "Fino a 5 m di larghezza"
+   ],
+   "dati": [
+    [
+     "Larghezza",
+     "Da 120 a 500 cm"
+    ],
+    [
+     "Altezza",
+     "Da 180 a 300 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "confronto": {
+    "tipo": "a caduta con braccetti",
+    "vento": "—",
+    "sporgenzaMax": "300 cm",
+    "motore": "a richiesta",
+    "ideale": "finestre e balconi"
+   }
+  },
+  {
+   "chiave": "s7000",
+   "famiglia": "caduta",
+   "nome": "7000 T ed E",
+   "fascia": 2,
+   "claim": "Braccetti che portano l'ombra in avanti",
+   "descrizione": "Tenda a caduta con braccetti, in due versioni. La 7000/E si può confezionare anche in PVC, con sporgenza fino a 200 cm.",
+   "punti": [
+    "Due versioni, T ed E",
+    "La E anche in PVC",
+    "Argano o motore"
+   ],
+   "dati": [
+    [
+     "Larghezza",
+     "Da 120 a 500 cm"
+    ],
+    [
+     "Altezza",
+     "Da 180 a 300 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "7000/T",
+     "nota": "Versione con braccetti"
+    },
+    {
+     "nome": "7000/E",
+     "nota": "Anche in PVC, sporgenza fino a 200 cm"
+    }
+   ],
+   "confronto": {
+    "tipo": "a caduta con braccetti",
+    "vento": "—",
+    "sporgenzaMax": "300 cm",
+    "motore": "a richiesta",
+    "ideale": "finestre e balconi"
+   }
+  },
+  {
+   "chiave": "t4",
+   "famiglia": "caduta",
+   "nome": "T4",
+   "fascia": 2,
+   "claim": "La tenda che disegna le facciate dei palazzi",
+   "descrizione": "Tenda da balcone dalla forma caratteristica, che movimenta le facciate di palazzi e grandi fabbricati. Scorre su guide fissate tra soffitto e ringhiera; braccetti laterali e frangitratta tengono il telo ben teso.",
+   "punti": [
+    "Scorre su guide tra soffitto e ringhiera",
+    "Braccetti laterali e frangitratta",
+    "Telo sempre ben teso",
+    "Senza cassonetto o con cassonetto Round"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 120 a 500 cm"
+    ],
+    [
+     "Altezza",
+     "Da 220 a 300 cm"
+    ],
+    [
+     "Comando",
+     "Arganello interno alla piastra"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; nero 9005 opaco; bronzo chiaro.",
+   "confronto": {
+    "tipo": "da balcone su guide",
+    "vento": "classe 3",
+    "sporgenzaMax": "300 cm",
+    "motore": "a richiesta",
+    "ideale": "condomini e palazzi"
+   }
+  },
+  {
+   "chiave": "neworizzonte",
+   "famiglia": "caduta",
+   "nome": "New Orizzonte",
+   "fascia": 3,
+   "claim": "Vista chiara e luminosa, anche di sera",
+   "descrizione": "Tenda a caduta dal design moderno, interamente in alluminio, con cassonetto a testate autoportanti e ispezione con chiusura di sicurezza di serie. Il telo centrale trasparente apre la vista; si può aggiungere una striscia LED dimmerabile sotto il cassonetto.",
+   "punti": [
+    "Telo centrale trasparente per la vista",
+    "Cassonetto autoportante ispezionabile",
+    "Luce LED dimmerabile a richiesta",
+    "Montaggio a parete o a soffitto"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 150 a 400 cm"
+    ],
+    [
+     "Altezza massima",
+     "350 cm"
+    ],
+    [
+     "Comando",
+     "Argano di serie o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; tinte soft 9010, 7016, 1013, 8017, 7035.",
+   "optional": "Strip LED dimmerabile sul carter, staffa per montaggio a parete o a soffitto.",
+   "confronto": {
+    "tipo": "a caduta in PVC",
+    "vento": "classe 3",
+    "sporgenzaMax": "350 cm",
+    "motore": "a richiesta",
+    "ideale": "verande e porticati"
+   }
+  },
+  {
+   "chiave": "retro6000",
+   "famiglia": "classiche",
+   "nome": "Retrò 6000",
+   "fascia": 2,
+   "claim": "Si apre fin dove vuoi tu",
+   "descrizione": "Tenda a bracci laterali con sporgenza uguale all'ingombro, da fissare a parete o a soffitto su ville e negozi. L'arganello blocca l'apertura a qualsiasi altezza; esiste anche con cassonetto Round.",
+   "punti": [
+    "Sporgenza uguale all'ingombro",
+    "Blocco dell'apertura a qualsiasi altezza",
+    "A parete o a soffitto",
+    "Senza cassonetto o con cassonetto Round"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 200 a 500 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 80 a 160 cm"
+    ],
+    [
+     "Comando",
+     "Arganello o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; tinte soft 9010, 7016, 1013, 7035.",
+   "confronto": {
+    "tipo": "a bracci laterali",
+    "vento": "classe 3",
+    "sporgenzaMax": "160 cm",
+    "motore": "a richiesta",
+    "ideale": "ville e negozi"
+   }
+  },
+  {
+   "chiave": "classique",
+   "famiglia": "classiche",
+   "nome": "Classique",
+   "fascia": 3,
+   "claim": "Ferro battuto per i centri storici",
+   "descrizione": "Tenda elegante per ville in stile antico, case nei centri storici, bar, ristoranti, boutique e negozi. Struttura in ferro battuto verniciata a polveri, ingombro sempre uguale alla sporgenza, facile da usare e da montare.",
+   "punti": [
+    "Struttura in ferro battuto verniciato",
+    "Perfetta per i centri storici",
+    "Ingombro uguale alla sporgenza",
+    "Volant decorato di serie"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 200 a 400 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 70 a 150 cm"
+    ],
+    [
+     "Struttura",
+     "Ferro battuto verniciato a polveri"
+    ],
+    [
+     "Comando",
+     "Argano"
+    ]
+   ],
+   "colori": "Grigio arabesque.",
+   "confronto": {
+    "tipo": "a bracci laterali",
+    "vento": "classe 3",
+    "sporgenzaMax": "150 cm",
+    "motore": "—",
+    "ideale": "centri storici, locali"
+   }
+  },
+  {
+   "chiave": "sambasmart",
+   "famiglia": "bracci",
+   "nome": "Samba Smart",
+   "fascia": 1,
+   "claim": "Compatta, si monta anche a soffitto",
+   "descrizione": "Tenda a bracci senza cassonetto, nata per il montaggio a soffitto, sotto balconi e porticati. Bracci in alluminio con catena triplex in acciaio inox e inclinazione regolabile.",
+   "punti": [
+    "Montaggio a soffitto",
+    "Bracci in alluminio, catena in acciaio inox",
+    "Inclinazione da 10° a 80°",
+    "Perfetta per balconi e terrazzini"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 245 a 475 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "250 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 10° a 80°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; tinte soft 9010, 7016, 1013, 7035.",
+   "confronto": {
+    "tipo": "a bracci, a soffitto",
+    "vento": "classe 2",
+    "sporgenzaMax": "250 cm",
+    "motore": "a richiesta",
+    "ideale": "balconi e terrazzini"
+   }
+  },
+  {
+   "chiave": "bilbao",
+   "famiglia": "bracci",
+   "nome": "Bilbao",
+   "fascia": 1,
+   "claim": "La prima tenda a bracci, solida e semplice",
+   "descrizione": "Tenda da sole a bracci senza cassonetto, con bracci in alluminio, catena triplex in acciaio inox e regolazione micrometrica dell'inclinazione al montaggio. Montaggio universale.",
+   "punti": [
+    "Bracci in alluminio su bronzine autolubrificanti",
+    "Catena triplex in acciaio inox",
+    "Regolazione fine dell'inclinazione",
+    "Montaggio a parete o a soffitto"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 245 a 475 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "250 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 8° a 75°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; tinte soft 9010, 7016, 1013, 8017, 7035.",
+   "confronto": {
+    "tipo": "a bracci",
+    "vento": "classe 2",
+    "sporgenzaMax": "250 cm",
+    "motore": "a richiesta",
+    "ideale": "terrazzi piccoli e medi"
+   }
+  },
+  {
+   "chiave": "madrid",
+   "famiglia": "bracci",
+   "nome": "Madrid",
+   "fascia": 2,
+   "claim": "Fino a 10 metri di ombra sul terrazzo",
+   "descrizione": "La tenda a bracci per i terrazzi grandi: larghezza fino a 10 metri, bracci aggiuntivi a richiesta e luci LED nei bracci per le serate all'aperto. Consegnata assemblata fino a 7 metri.",
+   "punti": [
+    "Larghezza fino a 10 m",
+    "Braccio aggiuntivo a richiesta",
+    "Bracci con luce LED a richiesta",
+    "Inclinazione da 8° a 70°"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 245 a 1.000 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "350 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 8° a 70°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; grigio ferro micaceo DB703; tinte soft 9010, 7016, 1013, 8017, 7035.",
+   "optional": "Bracci aggiuntivi, bracci con strip LED, motore con telecomando e sensori.",
+   "confronto": {
+    "tipo": "a bracci",
+    "vento": "classe 2",
+    "sporgenzaMax": "350 cm",
+    "motore": "a richiesta",
+    "ideale": "terrazzi grandi"
+   }
+  },
+  {
+   "chiave": "samba",
+   "famiglia": "bracci",
+   "nome": "Samba",
+   "fascia": 2,
+   "claim": "Inclinazione libera, anche a soffitto",
+   "descrizione": "Tenda a bracci senza cassonetto pensata per il montaggio a soffitto, con un'inclinazione regolabile molto ampia e bracci con luce LED a richiesta.",
+   "punti": [
+    "Montaggio a soffitto",
+    "Inclinazione da 5° a 80°",
+    "Bracci con luce LED a richiesta",
+    "Sporgenza fino a 3 m"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 240 a 500 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "300 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 5° a 80°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; tinte soft 9010, 7016, 1013, 7035.",
+   "optional": "Bracci con strip LED, motore con telecomando e sensori.",
+   "confronto": {
+    "tipo": "a bracci, a soffitto",
+    "vento": "classe 2",
+    "sporgenzaMax": "300 cm",
+    "motore": "a richiesta",
+    "ideale": "logge e porticati"
+   }
+  },
+  {
+   "chiave": "america",
+   "famiglia": "bracci",
+   "nome": "America",
+   "fascia": 3,
+   "claim": "Una barra in più contro il vento",
+   "descrizione": "Tenda a bracci con una barra frangivento centrale che tende meglio il telo e migliora la tenuta al vento. Bracci in alluminio con catena triplex in acciaio inox.",
+   "punti": [
+    "Barra frangivento centrale",
+    "Telo più teso e stabile",
+    "Larghezza fino a 6 m",
+    "Bracci su bronzine autolubrificanti"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 300 a 600 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "300 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi.",
+   "confronto": {
+    "tipo": "a bracci con frangivento",
+    "vento": "classe 2",
+    "sporgenzaMax": "300 cm",
+    "motore": "a richiesta",
+    "ideale": "terrazzi esposti"
+   }
+  },
+  {
+   "chiave": "panama",
+   "famiglia": "bracci",
+   "nome": "Panama",
+   "fascia": 3,
+   "claim": "Quattro metri di ombra, dieci di larghezza",
+   "descrizione": "La tenda a bracci più grande: sporgenza fino a 4 metri e larghezza fino a 10, con snodi, puntali e attacchi dei bracci in alluminio. Bracci aggiuntivi a richiesta; consegnata assemblata fino a 7 metri.",
+   "punti": [
+    "Sporgenza fino a 4 m",
+    "Larghezza fino a 10 m",
+    "Bracci aggiuntivi a richiesta",
+    "Inclinazione da 8° a 70°"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 400 a 1.000 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 300 a 400 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 8° a 70°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi.",
+   "optional": "Bracci aggiuntivi, motore con telecomando e sensori.",
+   "confronto": {
+    "tipo": "a bracci",
+    "vento": "classe 2",
+    "sporgenzaMax": "400 cm",
+    "motore": "a richiesta",
+    "ideale": "dehors e grandi terrazzi"
+   }
+  },
+  {
+   "chiave": "tendaroll",
+   "famiglia": "orizzontali",
+   "nome": "Tenda Roll",
+   "fascia": 3,
+   "claim": "Il telo scorre teso sotto il pergolato",
+   "descrizione": "Tenda orizzontale con cinghie di traino e richiamo a molla, che si stende sotto pergolati e coperture leggere. Montaggio a parete, con o senza cassonetto a chiusura integrale.",
+   "punti": [
+    "Cinghie di traino e richiamo a molla",
+    "Sporgenza fino a 5 m",
+    "Con o senza cassonetto",
+    "Argano o motore"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 200 a 450 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 200 a 500 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Senza cassonetto",
+     "nota": "La soluzione più semplice"
+    },
+    {
+     "nome": "Con cassonetto",
+     "nota": "Telo protetto quando è chiuso"
+    }
+   ],
+   "colori": "Bianco 9010 e avorio 1013 lucidi; marrone 8017 soft.",
+   "confronto": {
+    "tipo": "orizzontale",
+    "vento": "classe 2",
+    "sporgenzaMax": "500 cm",
+    "motore": "a richiesta",
+    "ideale": "pergolati"
+   }
+  },
+  {
+   "chiave": "millenium",
+   "famiglia": "orizzontali",
+   "nome": "Millenium",
+   "fascia": 4,
+   "claim": "Tutta alluminio, tesa da un motore",
+   "descrizione": "Tenda orizzontale interamente in alluminio: la tensione del telo è affidata a un sistema motorizzato con una molla nel terminale, carrucole e cavi collegati al rullo. Si muove solo a motore.",
+   "punti": [
+    "Struttura interamente in alluminio",
+    "Telo sempre teso da molla, carrucole e cavi",
+    "Solo a motore",
+    "Sporgenza fino a 5 m"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 1 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 200 a 450 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 150 a 500 cm"
+    ],
+    [
+     "Comando",
+     "Motore"
+    ]
+   ],
+   "colori": "Bianco 9010 lucido; marrone 8017 soft.",
+   "confronto": {
+    "tipo": "orizzontale",
+    "vento": "classe 1",
+    "sporgenzaMax": "500 cm",
+    "motore": "di serie",
+    "ideale": "pergolati grandi"
+   }
+  },
+  {
+   "chiave": "securzip",
+   "famiglia": "zip",
+   "nome": "Secur Zip",
+   "fascia": 3,
+   "claim": "Telo nelle guide, anche ad argano",
+   "descrizione": "Tenda a scorrimento verticale con cerniera saldata ai bordi del telo, che non esce dalle guide nemmeno col vento. Cassonetto da 85, 100 o 125 mm ispezionabile, comando ad argano o a motore; anche in versione autoportante.",
+   "punti": [
+    "Cerniera saldata ai bordi del telo",
+    "Cassonetto da 85, 100 o 125 mm",
+    "Argano o motore, anche radiocomandato",
+    "Teli filtranti, oscuranti, trasparenti o rete"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 6"
+    ],
+    [
+     "Larghezza",
+     "Da 80 a 440 cm"
+    ],
+    [
+     "Altezza",
+     "Da 100 a 360 cm"
+    ],
+    [
+     "Cassonetto",
+     "85, 100 o 125 mm, ispezionabile"
+    ],
+    [
+     "Comando",
+     "Argano (asta fino a 180 cm) o motore"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Argano",
+     "nota": "Comando manuale"
+    },
+    {
+     "nome": "Motore",
+     "nota": "Anche con radiocomando"
+    },
+    {
+     "nome": "Autoportante",
+     "nota": "Con adattatore in acciaio"
+    }
+   ],
+   "confronto": {
+    "tipo": "zip verticale",
+    "vento": "classe 6",
+    "sporgenzaMax": "360 cm",
+    "motore": "a richiesta",
+    "ideale": "finestre ventose"
+   }
+  },
+  {
+   "chiave": "boxinox",
+   "famiglia": "zip",
+   "nome": "Box Inox",
+   "fascia": 3,
+   "claim": "Cassonetto in acciaio inox, telo tecnico",
+   "descrizione": "Tenda a caduta con cassonetto in acciaio inox da 85, 100 o 125 mm e telo in tessuto tecnico, filtrante o oscurante. Comando ad argano o motorizzato.",
+   "punti": [
+    "Cassonetto in acciaio inox",
+    "Tre misure di cassonetto",
+    "Tessuti tecnici filtranti o oscuranti",
+    "Argano o motore"
+   ],
+   "dati": [
+    [
+     "Cassonetto",
+     "Acciaio inox, 85, 100 o 125 mm"
+    ],
+    [
+     "Larghezza",
+     "Da 80 a 600 cm"
+    ],
+    [
+     "Altezza",
+     "Da 80 a 400 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "confronto": {
+    "tipo": "a caduta tecnica",
+    "vento": "—",
+    "sporgenzaMax": "400 cm",
+    "motore": "a richiesta",
+    "ideale": "case al mare"
+   }
+  },
+  {
+   "chiave": "evozip",
+   "famiglia": "zip",
+   "nome": "Evo Zip",
+   "fascia": 4,
+   "claim": "La vetrata resta, il sole si ammorbidisce",
+   "descrizione": "Tenda motorizzata a scorrimento verticale per finestre e grandi vetrate esposte al vento. Cassonetto squadrato autoportante da 100 o 125 mm, ispezionabile senza smontare nulla; avvolgimento telescopico su cuscinetti che tiene il telo teso anche nelle grandi larghezze.",
+   "punti": [
+    "Cerniera saldata, telo sempre nelle guide",
+    "Avvolgimento telescopico su cuscinetti",
+    "Cassonetto 100 o 125 mm ispezionabile",
+    "Teli filtranti, oscuranti, trasparenti o rete"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 6 (con teli tecnici)"
+    ],
+    [
+     "Larghezza",
+     "Da 80 a 590 cm"
+    ],
+    [
+     "Altezza",
+     "Da 100 a 400 cm"
+    ],
+    [
+     "Cassonetto",
+     "100 o 125 mm, autoportante"
+    ],
+    [
+     "Comando",
+     "Motore, anche radiocomandato"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Evo Zip 100",
+     "nota": "Cassonetto compatto"
+    },
+    {
+     "nome": "Evo Zip 125",
+     "nota": "Per le misure più grandi"
+    },
+    {
+     "nome": "Guide plus",
+     "nota": "Guide rinforzate"
+    }
+   ],
+   "colori": "Accessori in vista a colore: bianco, avorio, grigio e nero.",
+   "optional": "Rilevamento ostacoli con i motori radiocomandati, guide plus, telo trasparente.",
+   "confronto": {
+    "tipo": "zip verticale",
+    "vento": "classe 6",
+    "sporgenzaMax": "400 cm",
+    "motore": "di serie",
+    "ideale": "grandi vetrate"
+   }
+  },
+  {
+   "chiave": "evozipduo",
+   "famiglia": "zip",
+   "nome": "Evo Zip Duo",
+   "fascia": 5,
+   "claim": "Due rulli: tenda e zanzariera insieme",
+   "descrizione": "Tenda Zip a doppio rullo: un telo tecnico e una rete antinsetto nello stesso cassonetto da 130 × 280 mm, ispezionabile. Motorizzata, per finestre e portefinestre anche molto larghe in zone ventose.",
+   "punti": [
+    "Doppio rullo: telo e rete antinsetto",
+    "Cerniera saldata ai bordi",
+    "Cassonetto 130 × 280 mm ispezionabile",
+    "Rilevamento ostacoli con motori radiocomandati"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 6"
+    ],
+    [
+     "Larghezza",
+     "Da 80 a 400 cm"
+    ],
+    [
+     "Altezza",
+     "Da 100 a 400 cm"
+    ],
+    [
+     "Cassonetto",
+     "130 × 280 mm, autoportante"
+    ],
+    [
+     "Comando",
+     "Motore, anche radiocomandato"
+    ]
+   ],
+   "colori": "Accessori in vista a colore: bianco, avorio, grigio, marrone e nero.",
+   "optional": "Telo trasparente, tessuti oscuranti o filtranti, rilevamento ostacoli.",
+   "confronto": {
+    "tipo": "zip doppio rullo",
+    "vento": "classe 6",
+    "sporgenzaMax": "400 cm",
+    "motore": "di serie",
+    "ideale": "vetrate con zanzariera"
+   }
+  },
+  {
+   "chiave": "veranda",
+   "famiglia": "veranda",
+   "nome": "Tenda veranda",
+   "fascia": 3,
+   "claim": "Un telo per l'inverno, uno per l'estate",
+   "descrizione": "Una sola struttura con due rulli: un telo invernale semitrasparente che trasforma il balcone in una piccola veranda e un tessuto estivo su braccetti che fa ombra come una tenda tradizionale. Si usano insieme o separati, anche motorizzati.",
+   "punti": [
+    "Doppio rullo: telo invernale e tessuto estivo",
+    "Sgancio automatico del terminale",
+    "Carter esterno e autoblocchi di serie",
+    "Versione TOP con guide laterali e frangivento"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 3 (100 N/m²) · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 120 a 400 cm"
+    ],
+    [
+     "Altezza",
+     "Da 200 a 350 cm"
+    ],
+    [
+     "Braccetti",
+     "Sporgenza 75, 85 o 95 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore, per ogni rullo"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Base",
+     "nota": "La più versatile per il tessuto estivo"
+    },
+    {
+     "nome": "TOP",
+     "nota": "Guide laterali, più tenuta al vento"
+    },
+    {
+     "nome": "Frangivento",
+     "nota": "Barra orizzontale nel telo invernale"
+    },
+    {
+     "nome": "TOP + frangivento",
+     "nota": "Steccatura opzionale a 100 cm da terra"
+    }
+   ],
+   "colori": "Bianco 9010 e grigio 7035 lucidi; bronzo chiaro; altri colori a richiesta.",
+   "optional": "Solo telo invernale, solo tessuto estivo o entrambi; motore per ciascun rullo. Il tessuto estivo non arriva a chiusura totale.",
+   "confronto": {
+    "tipo": "doppio rullo",
+    "vento": "classe 3",
+    "sporgenzaMax": "350 cm",
+    "motore": "a richiesta",
+    "ideale": "balconi tutto l'anno"
+   }
+  },
+  {
+   "chiave": "caraibismart",
+   "famiglia": "cassonetto",
+   "nome": "Caraibi Smart",
+   "fascia": 3,
+   "claim": "Il cassonetto anche sul terrazzo piccolo",
+   "descrizione": "La versione compatta della tenda con cassonetto a chiusura integrale: quando è chiusa telo e bracci spariscono nel cassonetto. Bracci in alluminio con catena triplex in acciaio inox.",
+   "punti": [
+    "Cassonetto a chiusura integrale",
+    "Sporgenza fino a 2,5 m",
+    "Regolazione fine dell'inclinazione",
+    "Bracci su bronzine autolubrificanti"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 fino a 475 cm di larghezza · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 245 a 500 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "250 cm"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; grigio ferro micaceo DB703; tinte soft 9010, 7016, 1013, 8017, 7035.",
+   "confronto": {
+    "tipo": "a bracci con cassonetto",
+    "vento": "classe 2",
+    "sporgenzaMax": "250 cm",
+    "motore": "a richiesta",
+    "ideale": "terrazzi medi"
+   }
+  },
+  {
+   "chiave": "europa",
+   "famiglia": "cassonetto",
+   "nome": "Europa",
+   "fascia": 3,
+   "claim": "Cassonetto e barra quadra, inclinazione ampia",
+   "descrizione": "Tenda con cassonetto e barra quadra a chiusura parziale, con bracci in alluminio e catena triplex in acciaio inox. Montaggio universale e inclinazione molto ampia.",
+   "punti": [
+    "Cassonetto con barra quadra",
+    "Inclinazione da 8° a 85°",
+    "Larghezza fino a 7 m",
+    "Montaggio universale"
+   ],
+   "dati": [
+    [
+     "Certificazione",
+     "UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 245 a 700 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "350 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 8° a 85°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "confronto": {
+    "tipo": "a bracci, cassonetto parziale",
+    "vento": "—",
+    "sporgenzaMax": "350 cm",
+    "motore": "a richiesta",
+    "ideale": "terrazzi e locali"
+   }
+  },
+  {
+   "chiave": "caraibi",
+   "famiglia": "cassonetto",
+   "nome": "Caraibi",
+   "fascia": 4,
+   "claim": "Linee semplici, sere illuminate",
+   "descrizione": "Tenda dalle forme semplici e lineari, elegante e facile da usare, con cassonetto a chiusura integrale che protegge il telo quando non serve. Nei bracci si può inserire una luce LED dimmerabile.",
+   "punti": [
+    "Cassonetto a chiusura integrale",
+    "Luce LED dimmerabile nei bracci a richiesta",
+    "Sporgenza fino a 3,5 m",
+    "Inclinazione da 15° a 70°"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 fino a 300 cm di sporgenza · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 245 a 600 cm"
+    ],
+    [
+     "Sporgenza massima",
+     "350 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 15° a 70°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, avorio 1013 e grigio 7035 lucidi; grigio ferro micaceo DB703; tinte soft 9010, 7016, 1013, 8017, 7035.",
+   "optional": "Luce LED dimmerabile nei bracci, motore con telecomando e sensori.",
+   "confronto": {
+    "tipo": "a bracci con cassonetto",
+    "vento": "classe 2",
+    "sporgenzaMax": "350 cm",
+    "motore": "a richiesta",
+    "ideale": "terrazzi moderni"
+   }
+  },
+  {
+   "chiave": "cover400",
+   "famiglia": "cassonetto",
+   "nome": "Cover 400",
+   "fascia": 5,
+   "claim": "Quattro metri di ombra, tutto racchiuso",
+   "descrizione": "La più grande delle nostre tende con cassonetto a chiusura integrale: fino a 4 metri di sporgenza e 7 di larghezza, con 2 o 3 bracci secondo la misura. Montaggio a parete.",
+   "punti": [
+    "Sporgenza fino a 4 m",
+    "2 o 3 bracci secondo la misura",
+    "Cassonetto a chiusura integrale",
+    "Tre colori di struttura"
+   ],
+   "dati": [
+    [
+     "Resistenza al vento",
+     "Classe 2 · UNI EN 13561"
+    ],
+    [
+     "Larghezza",
+     "Da 400 a 700 cm"
+    ],
+    [
+     "Sporgenza",
+     "Da 250 a 400 cm"
+    ],
+    [
+     "Inclinazione",
+     "Da 15° a 70°"
+    ],
+    [
+     "Comando",
+     "Argano o motore"
+    ]
+   ],
+   "colori": "Bianco 9010, beige 1013, grigio 7035.",
+   "confronto": {
+    "tipo": "a bracci con cassonetto",
+    "vento": "classe 2",
+    "sporgenzaMax": "400 cm",
+    "motore": "a richiesta",
+    "ideale": "grandi terrazzi"
+   }
+  }
+ ],
+ "tessuti": [
+  {
+   "nome": "Acrilico tinto in massa",
+   "testo": "Il tessuto classico delle tende da sole: colore che dura, buona traspirazione, tante tinte unite e rigate. Disponibile anche in versione impermeabile, saldata di serie."
+  },
+  {
+   "nome": "Poliestere tinto in pasta",
+   "testo": "Consigliato per le cappottine: resiste meglio alle pieghe di apertura e chiusura ed evita i piccoli fori lungo i soffietti."
+  },
+  {
+   "nome": "Tessuto tecnico microforato",
+   "testo": "Per le tende Zip e a caduta: filtra il sole e il calore ma lascia vedere fuori. Esiste in versioni più aperte o più dense e in tante tinte."
+  },
+  {
+   "nome": "Tessuto oscurante",
+   "testo": "Blocca la luce: ideale davanti a camere e vetrate dove serve buio o privacy."
+  },
+  {
+   "nome": "PVC trasparente",
+   "testo": "Per chiudere balconi e verande d'inverno: ripara da vento e pioggia e lascia passare la luce e la vista. Esiste anche fumé."
+  },
+  {
+   "nome": "Rete antinsetto",
+   "testo": "Nelle tende Zip a doppio rullo: maglie robuste che tornano in posizione dopo piccole perforazioni."
+  }
+ ],
+ "comandi": [
+  {
+   "nome": "Fune e argano",
+   "testo": "Il comando a mano di serie: una fune per le cappottine, un'asta con argano per tende a bracci e a caduta. Semplice e senza corrente."
+  },
+  {
+   "nome": "Motore",
+   "testo": "Un motore nel rullo apre e chiude la tenda con un tasto. Si può scegliere con soccorso manuale, per muoverla anche senza corrente."
+  },
+  {
+   "nome": "Telecomando",
+   "testo": "Motori radio con telecomandi da 1 a più canali: un solo telecomando può muovere più tende, anche insieme."
+  },
+  {
+   "nome": "Sensori vento, sole e pioggia",
+   "testo": "Il sensore vento chiude la tenda da solo quando soffia forte; il sensore sole la apre quando serve ombra; quello pioggia la richiude al primo temporale."
+  },
+  {
+   "nome": "Casa connessa",
+   "testo": "Centraline e un gateway domotico portano le tende nella casa intelligente: comando dallo smartphone, scenari e orari."
+  },
+  {
+   "nome": "Luce LED",
+   "testo": "Su alcuni modelli una luce LED dimmerabile nei bracci o sotto il cassonetto trasforma la tenda in un lampadario per le sere d'estate."
+  }
+ ],
+ "colori": [
+  {
+   "nome": "Bianco 9010",
+   "hex": "#f1ede1"
+  },
+  {
+   "nome": "Avorio 1013",
+   "hex": "#e3d9c3"
+  },
+  {
+   "nome": "Grigio luce 7035",
+   "hex": "#c6c9c5"
+  },
+  {
+   "nome": "Nero 9005 opaco",
+   "hex": "#141416"
+  },
+  {
+   "nome": "Antracite 7016 soft",
+   "hex": "#383e42"
+  },
+  {
+   "nome": "Marrone 8017 soft",
+   "hex": "#45302b"
+  },
+  {
+   "nome": "Verde 6005 soft",
+   "hex": "#1e4334"
+  },
+  {
+   "nome": "Grigio ferro micaceo DB703",
+   "hex": "#4d4f51"
+  },
+  {
+   "nome": "Bronzo chiaro",
+   "hex": "#8c7653"
+  },
+  {
+   "nome": "Corten",
+   "hex": "#8b4a2b"
+  }
+ ],
+ "glossario": [
+  {
+   "termine": "Sporgenza",
+   "spiegazione": "Quanto la tenda aperta esce dal muro: decide quanta ombra fa."
+  },
+  {
+   "termine": "Classe di resistenza al vento",
+   "spiegazione": "Misura, secondo la norma UNI EN 13561, quanto vento la tenda aperta sopporta: più alta è la classe, più resiste."
+  },
+  {
+   "termine": "UNI EN 13561",
+   "spiegazione": "La norma europea delle tende da esterno: prestazioni e sicurezza."
+  },
+  {
+   "termine": "Cassonetto",
+   "spiegazione": "La scatola che racchiude il rullo e, nelle versioni integrali, anche i bracci quando la tenda è chiusa."
+  },
+  {
+   "termine": "Catena triplex",
+   "spiegazione": "La catena in acciaio inox dentro il gomito dei bracci: dà la forza che tiene teso il telo."
+  },
+  {
+   "termine": "Volant o mantovana",
+   "spiegazione": "La fascia di tessuto che pende dal frontale della tenda, liscia o sagomata."
+  },
+  {
+   "termine": "Argano",
+   "spiegazione": "Il meccanismo che si gira con un'asta per aprire e chiudere la tenda a mano."
+  },
+  {
+   "termine": "Zip",
+   "spiegazione": "La cerniera saldata ai bordi del telo che lo tiene nelle guide laterali, anche col vento."
+  },
+  {
+   "termine": "Frangivento",
+   "spiegazione": "Una barra che irrigidisce il telo e migliora la tenuta al vento."
+  },
+  {
+   "termine": "Soccorso manuale",
+   "spiegazione": "Il sistema che permette di muovere a mano una tenda motorizzata quando manca la corrente."
+  }
+ ],
+ "chiusura": {
+  "titolo": "Vieni a vederle dal vero",
+  "testo": "Tessuti da toccare, colori da confrontare, meccanismi da provare: ti aspettiamo nel nostro showroom. Poi veniamo noi da te, prendiamo le misure e montiamo la tenda con le nostre squadre."
+ }
+}

@@ -21,6 +21,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
+    gruppo: "Tende da sole", chiave: "CATALOGO_TENDE", titolo: "Catalogo tende da sole P&C",
+    descrizione: "Tutte le tende da esterno in un unico catalogo da sfogliare con il cliente: cappottine, tende a caduta, classiche, a bracci, orizzontali per pergolati, tecniche Zip, tenda veranda e tende con cassonetto, con tessuti, comandi e colori.",
+    pdf: "/cataloghi/catalogo-tende/Catalogo-tende-PC.pdf", copertina: "/cataloghi/catalogo-tende/copertina.jpg", pagine: 36, completo: true,
+  },
+  {
     gruppo: "Pergole", chiave: "CATALOGO_PERGOLE", titolo: "Catalogo pergole P&C",
     descrizione: "Tutte le pergole in un unico catalogo da sfogliare con il cliente: tende a pergola (Nuvola, Lucilla, Panarea), Tempra coibentata, bioclimatiche (Wawe, Rain Cover, Solaria, Cielo, Aurora) e coperture All Season Nubes.",
     pdf: "/cataloghi/catalogo-pergole/Catalogo-pergole-PC.pdf", copertina: "/cataloghi/catalogo-pergole/copertina.jpg", pagine: 30, completo: true,
@@ -59,7 +64,7 @@ export const SCHEDE_NASCOSTE = ["LUMENK"];
 export const NEL_CATALOGO_SERRAMENTI = (chiave: string) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|ALZANTE_)/.test(chiave);
 /** Schede di tapparelle e pergole raccolte nei loro cataloghi unici (Ugo 17/12/2026: «lasciale solo nella scheda prodotto»). */
 export const NEL_CATALOGO_TAPPARELLE_PERGOLE = (chiave: string) =>
-  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(chiave);
+  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA"].includes(chiave);
 /** Schede che nella pagina Cataloghi non si mostrano da sole (restano nel prodotto e allegabili alle offerte). */
 export const fuoriElenco = (chiave: string) =>
   SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave) || NEL_CATALOGO_TAPPARELLE_PERGOLE(chiave);
