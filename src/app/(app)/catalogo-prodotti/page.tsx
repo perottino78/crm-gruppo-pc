@@ -24,9 +24,15 @@ export default async function CatalogoProdotti({ searchParams }: { searchParams:
         {q && <a href="/catalogo-prodotti" className="btn-3d btn-3d-outline text-sm">Tutti</a>}
       </form>
       {gruppi.length === 0 && <p className="text-sm text-neutral-600">Nessun catalogo trovato per «{q}».</p>}
-      {gruppi.map((g) => (
+      {(["INDOOR", "OUTDOOR"] as const).map((f) => {
+        const dellaFamiglia = gruppi.filter((g) => g.famiglia === f);
+        if (!dellaFamiglia.length) return null;
+        return (
+      <div key={f} className="space-y-4">
+        <h2 className="rounded-lg bg-neutral-900 px-4 py-2 text-lg font-extrabold tracking-wide text-white">{f === "INDOOR" ? "🏠 INDOOR" : "🌳 OUTDOOR"}</h2>
+      {dellaFamiglia.map((g) => (
         <section key={g.gruppo} className="card-fase rounded-lg border border-neutral-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-lg font-bold text-neutral-900">{g.icona} {g.gruppo} <span className="text-sm font-normal text-neutral-500">({g.voci.length})</span></h2>
+          <h3 className="mb-3 text-lg font-bold text-neutral-900">{g.icona} {g.gruppo} <span className="text-sm font-normal text-neutral-500">({g.voci.length})</span></h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {g.voci.map((v) => (
               <div key={v.chiave} className={`flex gap-3 rounded-lg border p-3 ${v.completo ? "border-amber-300 bg-amber-50 sm:col-span-2 lg:col-span-3" : "border-neutral-200"}`}>
@@ -49,6 +55,9 @@ export default async function CatalogoProdotti({ searchParams }: { searchParams:
           </div>
         </section>
       ))}
+      </div>
+        );
+      })}
     </div>
   );
 }
