@@ -21,6 +21,7 @@ import { sottogruppoCoprifilo, labelCoprifilo } from "@/lib/listini/coprifili";
 import { sottogruppoRasomuro, labelRasomuro, assiSelezioneRasomuro } from "@/lib/listini/rasomuro";
 import { eChirenti, labelChirenti } from "@/lib/listini/chirenti";
 import { eCelino, sottogruppoCelino, assiSelezioneCelini, labelCelino } from "@/lib/listini/celini";
+import { ePortaEco, sottogruppoPortaEco, assiSelezionePortaEco, labelPortaEco, listinoPortaEco } from "@/lib/listini/porte-eco";
 import { eRetra, etichettaInstallazioneRetra } from "@/lib/listini/retra";
 import { eEclypserFoxGarden, sottogruppoEclypserFoxGarden, assiEclypserFoxGarden, labelEclypserFoxGarden, slugColoriEclypserFoxGarden, listinoEclypserFoxGarden } from "@/lib/listini/eclypser-foxgarden";
 import { posizioneSolarisBC, labelSolarisBC, PREFISSO_SOLARIS_BC } from "@/lib/listini/solaris-bconsole";
@@ -320,6 +321,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   // cosi' le maggiorazioni spessore muro (valori diversi tra A/B) e l'optional Colore
   // si scopano correttamente indipendentemente dal modello/apertura specifici.
   if (tipologia.startsWith("ISOMAX_")) return isomaxListino(tipologia);
+  // Porte ECO P&C: un listino di optional per apertura (battente / scorrevole)
+  if (ePortaEco(tipologia)) return listinoPortaEco(tipologia);
   return null;
 }
 
@@ -930,6 +933,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (tipologia.startsWith("TAGLIOTESSUTO_")) return "Tagli Tessuto";
   if (eEclypserFoxGarden(tipologia)) return sottogruppoEclypserFoxGarden(tipologia);
   if (eCelino(tipologia)) return sottogruppoCelino(tipologia);
+  if (ePortaEco(tipologia)) return sottogruppoPortaEco(tipologia);
   if (tipologia === "PORTEPC_PLACEHOLDER") return "Porte P&C";
   // Serramenti: segnaposto "in arrivo" per i materiali oltre al PVC (gia' a listino
   // come Zenith) — ciascuno appare come proprio sottogruppo dentro SERRAMENTI, cosi'
@@ -1312,6 +1316,8 @@ export function assiSelezioneIsomax(tipologia: string): AssiIsomax | null {
   if (tipologia.startsWith("CAMBIOTELO_")) return assiSelezioneCambiTeli(tipologia);
   // Celini in PVC: 2 tendine (celino -> colore).
   if (eCelino(tipologia)) return assiSelezioneCelini(tipologia);
+  // Porte ECO: 2 tendine (finitura -> apertura).
+  if (ePortaEco(tipologia)) return assiSelezionePortaEco(tipologia);
   if (!tipologia.startsWith("ISOMAX_")) return null;
   const match = tipologia.match(/^ISOMAX_([A-Z0-9]+)_([A-Z0-9]+)$/);
   if (!match) return null;
@@ -2151,6 +2157,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (tipologia === "PLISSE_CAMBIORETE") return "Cambio rete (kit)";
   if (eEclypserFoxGarden(tipologia)) { const l = labelEclypserFoxGarden(tipologia); if (l) return l; }
   if (eCelino(tipologia)) { const l = labelCelino(tipologia); if (l) return l; }
+  if (ePortaEco(tipologia)) { const l = labelPortaEco(tipologia); if (l) return l; }
   if (tipologia.startsWith("SERAFRANG_")) {
     const a = assiSelezioneSeraFrangisole(tipologia);
     if (a) return a.materiale.valore === "VEL" ? `${a.materiale.label} — ${a.modello.label}` : `${a.materiale.label} — ${a.modello.label} — ${a.colore.label}`;

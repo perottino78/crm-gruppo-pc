@@ -46,7 +46,7 @@ const testa = (titolo: string) => `<div class="testa">${logo(13)}<span>Catalogo 
 const N_FAM = FAMIGLIE_CATALOGO.length;
 const PRIMA_FAMIGLIA = 4; // 1 copertina, 2 indice, 3 riepilogo
 const PAG_COLORI = PRIMA_FAMIGLIA + N_FAM;
-const PAG_MOTORI = PAG_COLORI + 1;
+const PAG_MOTORI = PAG_COLORI + 5;
 const PAG_GUIDA = PAG_MOTORI + 1; // prima pagina della guida alla scelta
 const paginaFamiglia = (f: FamigliaCatalogo) => PRIMA_FAMIGLIA + FAMIGLIE_CATALOGO.indexOf(f);
 const paginaGuida = (chiave: string) => PAG_GUIDA + Math.floor(GUIDA_MOTORI.findIndex((g) => g.chiave === chiave) / 4);
@@ -83,22 +83,20 @@ function riepilogo(): string {
 }
 
 // ---------- colori ----------
-function colori(): string {
-  return doc(`<div class="pag">${testa("Colori")}<div class="band">COLORI E FINITURE</div>
-<div class="intro">Il campionario (la mazzetta colori) è il riferimento per la scelta: colori a video e in stampa sono indicativi. I codici del campionario indicano il materiale: <b>A…</b> per alluminio e acciaio, <b>V…</b> per il PVC, <b>R…</b> per gli accessori in colori RAL.</div>
-<h3>Tapparelle in alluminio e in acciaio</h3>
-<ul><li><b>Tinte unite</b> e <b>colori particolari</b>: dal bianco e dall'avorio ai grigi, ai verdi, ai marroni, fino ai colori più ricercati.</li>
-<li><b>Colori Raffaello</b>: finiture dedicate (grigio, verde, rosso e testa di moro Raffaello).</li>
-<li><b>Effetto legno</b>: castagno, ciliegio, pino, olmo, rovere, douglas e altre essenze.</li>
-<li><b>Matt</b>: disponibile su alcune famiglie (per esempio L15 e le nuove Ariel e Zazà); non su Aléa Essential e Maxi.</li>
-<li>Per la Bicolore si scelgono due colori: uno per l'esterno e uno per l'interno.</li></ul>
-<h3>Tapparelle in PVC</h3>
-<ul><li>Colori del campionario PVC (codici <b>V…</b>): bianco, avorio, grigi, marroni, verdi, rosso mattone, blu e altri.</li></ul>
-<h3>Guide, terminali e accessori</h3>
-<ul><li><b>Colori ossidati</b>: argento, bronzo e nero.</li>
-<li><b>Colori RAL</b> (codici <b>R…</b>): bianco, avorio, sabbia, beige, grigi, verdi, rossi, marroni, blu e molti altri.</li>
-<li>Guide e terminali si scelgono in tinta con la tapparella o a contrasto.</li></ul>
-<div class="intro" style="font-size:9pt;color:#666;margin-top:5mm">Il numero e i nomi dei colori disponibili cambiano da famiglia a famiglia: alcune finiture non sono disponibili su tutti i profili. L'elenco completo è nel campionario e nel listino dell'offerta.</div>${PIEDE}</div>`);
+// Campionari dei colori ritagliati dal catalogo del fornitore (solo le campiture di colore e i codici, senza intestazioni né marchi): public/immagini/tapparelle/colori/
+const imgColore = (f: string, larg = 100) =>
+  `<img src="data:image/jpeg;base64,${readFileSync(path.join(radice, "public/immagini/tapparelle/colori", f)).toString("base64")}" style="display:block;margin:0 auto;width:${larg}%">`;
+function colori(): string[] {
+  const pag = (titolo: string, corpo: string) => doc(`<div class="pag">${testa("Colori")}<div class="band" style="margin-top:2mm;padding:3mm 6mm;font-size:17pt">${esc(titolo)}</div>
+<div style="margin-top:3mm">${corpo}</div>${PIEDE}</div>`);
+  const nota = `<div style="font-size:7.6pt;color:#777;margin-top:2mm">Colori a video e in stampa indicativi: fa fede il campionario. I codici sono quelli da indicare nell'ordine.</div>`;
+  return [
+    pag("COLORI TAPPARELLE IN ALLUMINIO", imgColore("alluminio-1.jpg", 92) + nota),
+    pag("ALLUMINIO: RAFFAELLO, EFFETTO LEGNO E MATT", imgColore("alluminio-2.jpg", 72) + `<h4 style="margin:2mm 0 0 0">Accessori: colori ossidati e Raffaello</h4>` + imgColore("accessori-2.jpg", 66)),
+    pag("COLORI TAPPARELLE IN ACCIAIO", imgColore("acciaio.jpg", 92) + nota),
+    pag("COLORI TAPPARELLE IN PVC", imgColore("pvc.jpg", 100) + nota),
+    pag("COLORI GUIDE E TERMINALI", imgColore("accessori-1.jpg", 92) + nota),
+  ];
 }
 
 // ---------- motori ----------
@@ -199,7 +197,7 @@ function indice(p: { riepilogo: number; flussi: { titolo: string; pagina: number
   const fam = SEZIONI_FAMIGLIE.map((s) => `<div class="isez">${esc(s.titolo)}</div>` + FAMIGLIE_CATALOGO.filter((f) => f.sezione === s.id).map((f) => `<div class="ir"><span>${esc(f.nome.replace(/^Tapparella (blindata |di sicurezza |frangisole |antizanzara |in acciaio |in PVC )?/, "Tapparella $1").replace(/^Tapparella $/, f.nome))}</span><i>${paginaFamiglia(f)}</i></div>`).join("")).join("");
   const riga = (t: string, n: number) => `<div class="ir"><span>${esc(t)}</span><i>${n}</i></div>`;
   const altro = `<div class="isez">In sintesi</div>${riga("Le famiglie a colpo d'occhio", p.riepilogo)}
-<div class="isez">Colori</div>${riga("Colori e finiture", PAG_COLORI)}
+<div class="isez">Colori</div>${riga("Tapparelle in alluminio", PAG_COLORI)}${riga("Tapparelle in acciaio", PAG_COLORI + 2)}${riga("Tapparelle in PVC", PAG_COLORI + 3)}${riga("Guide e terminali", PAG_COLORI + 4)}
 <div class="isez">Motori</div>${riga("Motoriduttori per tapparelle", PAG_MOTORI)}${riga("Guida alla scelta del motore", PAG_GUIDA)}${riga(p.flussi[0].titolo, p.flussi[0].pagina)}
 <div class="isez">Minicassonetti</div>${riga("Minicassonetti: profili, fianchi, compatibilità", p.minicass)}${riga(p.flussi[1].titolo, p.flussi[1].pagina)}
 <div class="isez">Guide, terminali e accessori</div>${riga(p.flussi[2].titolo, p.flussi[2].pagina)}${riga(p.flussi[3].titolo, p.flussi[3].pagina)}
@@ -237,7 +235,7 @@ async function main() {
     if (f.guidaMotore && GUIDA_MOTORI.some((g) => g.chiave === f.guidaMotore)) dati.splice(Math.max(dati.length - 1, 0), 0, ["Motore", `Guida alla scelta alla pagina ${paginaGuida(f.guidaMotore)}`]);
     await aggiungi(await stampa(htmlFamiglia({ ...f, dati, fotoIntera: !!f.foto.match(/\/(alea|l08|l8p|l09|l14|l15|c09|c12|secure\d+)\.jpg$/), compatta: true }, "")));
   }
-  await aggiungi(await stampa(colori()));
+  for (const h of colori()) await aggiungi(await stampa(h));
   await aggiungi(await stampa(motori()));
   for (const h of guidaMotori()) await aggiungi(await stampa(h));
   const flussi: { titolo: string; pagina: number }[] = [];

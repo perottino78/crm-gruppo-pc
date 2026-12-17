@@ -37,8 +37,8 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   },
   {
     gruppo: "Tapparelle", chiave: "CATALOGO_TAPPARELLE", titolo: "Catalogo tapparelle avvolgibili P&C",
-    descrizione: "Il catalogo unico di tutte le tapparelle: 20 famiglie in alluminio, acciaio, estrusi di sicurezza e PVC, colori, motori con guida alla scelta, minicassonetti, guide, terminali, accessori e serrande.",
-    pdf: "/cataloghi/catalogo-tapparelle/Catalogo-tapparelle-PC.pdf", copertina: "/cataloghi/catalogo-tapparelle/copertina.jpg", pagine: 40, completo: true,
+    descrizione: "Il catalogo unico di tutte le tapparelle: 20 famiglie in alluminio, acciaio, estrusi di sicurezza e PVC, campionari colori, motori con guida alla scelta, minicassonetti, guide, terminali, accessori e serrande.",
+    pdf: "/cataloghi/catalogo-tapparelle/Catalogo-tapparelle-PC.pdf", copertina: "/cataloghi/catalogo-tapparelle/copertina.jpg", pagine: 44, completo: true,
   },
 ];
 
@@ -47,7 +47,7 @@ export type Famiglia = "INDOOR" | "OUTDOOR";
 // poi le categorie del sito nello stesso ordine. Le categorie senza schede (Inferriate, Persiane, Zanzariere, Piscine) compaiono da sole quando arrivano.
 const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: string) => boolean }[] = [
   { famiglia: "INDOOR", gruppo: "Infissi", icona: "🪟", chiavi: (c) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|CELINI|ALZANTE_)/.test(c) },
-  { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => c === "KOPEN" },
+  { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => ["KOPEN", "PORTEECO"].includes(c) },
   { famiglia: "INDOOR", gruppo: "Tapparelle", icona: "🎚️", chiavi: (c) => c.startsWith("TAPPARELLE_") },
   { famiglia: "INDOOR", gruppo: "Tende per infissi", icona: "🪟", chiavi: (c) => ["ECLYPSER", "FOXGARDEN"].includes(c) },
   { famiglia: "OUTDOOR", gruppo: "Pergole", icona: "⛱️", chiavi: (c) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(c) },
