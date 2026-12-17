@@ -64,3 +64,16 @@ test("catalogo vetrate: unico nelle Vetrate, testi senza fornitori", async () =>
   assert.ok(!/seeglass|\bc3\b|vepa|chirenti|spagn|seesky|habitat|main door|moving door|golf/i.test(t));
   assert.ok(existsSync("public/cataloghi/catalogo-vetrate/Catalogo-vetrate-PC.pdf"));
 });
+
+test("il catalogo unico delle porte interne apre le Porte e assorbe la scheda ECO, senza nomi del fornitore", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Porte")!;
+  assert.equal(g.voci[0].chiave, "CATALOGO_PORTE");
+  assert.ok(!g.voci.some((v) => v.chiave === "PORTEECO"));
+  assert.ok(g.voci.some((v) => v.chiave === "KOPEN"));
+  assert.ok(tutteLeSchede().some((s) => s.chiave === "PORTEECO"));
+  const t = readFileSync("scripts/listini/catalogo-porte-testi.json", "utf8");
+  assert.ok(!/isomax|come tu le vuoi|\bmya\b|kiuso|\bstrip\b|mimetika|e-slide|tito scalo|€/i.test(t));
+  assert.ok(!readdirSync("public/immagini/catalogo-porte").some((f) => /isomax|mya|kiuso/i.test(f)));
+  assert.ok(existsSync("public/cataloghi/catalogo-porte/Catalogo-porte-interne-PC.pdf"));
+});

@@ -1,0 +1,840 @@
+{
+ "copertina": {
+  "titolo": "Porte interne",
+  "sottotitolo": "Le porte che vivi ogni giorno"
+ },
+ "manifesto": {
+  "titolo": "La porta è il mobile che apri di più",
+  "testo": "La apri cento volte al giorno. Al mattino, con il caffè in mano. La sera, quando i bambini dormono e la chiudi piano. La porta non è un dettaglio: è il primo mobile che tocchi, quello che dà il tono a ogni stanza. Per questo la scegliamo con te, modello per modello, finitura per finitura. La misuriamo sul tuo muro, la facciamo su misura e la montiamo noi. Deve chiudersi bene, muoversi senza rumore e piacerti ancora tra vent'anni."
+ },
+ "comeScegliere": [
+  {
+   "titolo": "Parti dallo stile",
+   "testo": "Casa classica o moderna? Le bugne e le pantografature parlano di tradizione, le linee pulite e i laccati lisci di oggi."
+  },
+  {
+   "titolo": "Legno o laccato",
+   "testo": "L'effetto legno scalda e nasconde i segni del tempo. Il laccato porta luce e si abbina a pareti e arredi in qualsiasi colore."
+  },
+  {
+   "titolo": "Luce e vetro",
+   "testo": "Un corridoio buio rinasce con una porta con vetro. Scegli dove serve luce e dove serve riservatezza."
+  },
+  {
+   "titolo": "Come si apre",
+   "testo": "Battente, scorrevole, a libro, rototraslante: decidi in base allo spazio davanti e dietro la porta, non solo al gusto."
+  },
+  {
+   "titolo": "Spazio e muro",
+   "testo": "Lo spessore del muro e lo spazio libero cambiano la scelta. Al sopralluogo misuriamo tutto e ti diciamo cosa funziona."
+  },
+  {
+   "titolo": "Su misura, sempre",
+   "testo": "Colore, larghezza, altezza, apertura: ogni porta si adatta alla tua casa. Non sei tu ad adattarti alla porta."
+  }
+ ],
+ "famiglie": [
+  {
+   "chiave": "eco",
+   "nome": "Porte ECO",
+   "tipo": "Essenziali e pratiche",
+   "fascia": 1,
+   "claim": "Il giusto, senza fronzoli.",
+   "racconto": "Una casa in affitto da rinnovare, la mansarda dei ragazzi, il primo appartamento. Le Porte ECO sono la scelta di chi vuole ordine e pulizia a ogni stanza. Superfici facili da pulire, quattro finiture che stanno bene ovunque, una chiusura sicura. Semplici, ma fatte per durare.",
+   "descrizione": "Anta tamburata reversibile con intelaiatura in abete finger-joint e nido d'ape, superfici in MDF rivestito. Tre cerniere anuba reversibili e serratura mediana con chiave. Stipite e mostre coprifilo in MDF rivestito. Luce netta 70 e 80 cm, anche 90 cm; 60 cm nel bianco liscio.",
+   "punti": [
+    "Anta tamburata reversibile",
+    "Struttura in abete e nido d'ape",
+    "Serratura con chiave di serie",
+    "Quattro finiture facili da abbinare"
+   ],
+   "finiture": "Olmo bianco · Olmo nocciola · Palissandro bianco · Bianco liscio",
+   "aperture": "Battente a un'anta o scorrevole interno muro",
+   "hero": "eco",
+   "modelli": [
+    {
+     "codice": "Olmo bianco",
+     "descrizione": "Venatura chiara e luminosa, per ambienti freschi"
+    },
+    {
+     "codice": "Olmo nocciola",
+     "descrizione": "Tono caldo e naturale, accogliente in ogni stanza"
+    },
+    {
+     "codice": "Palissandro bianco",
+     "descrizione": "Bianco con venatura delicata, elegante e discreto"
+    },
+    {
+     "codice": "Bianco liscio",
+     "descrizione": "Superficie bianca uniforme, disponibile anche da 60 cm"
+    }
+   ]
+  },
+  {
+   "chiave": "tamburate-legno",
+   "nome": "Effetto legno",
+   "tipo": "Anta liscia con venatura in rilievo",
+   "fascia": 1,
+   "claim": "Il calore del legno, al tatto.",
+   "racconto": "Passi la mano sull'anta e senti la venatura. È la porta per la casa di famiglia, quella che si vive davvero: corridoi, camere, bagno. Calda come il legno, tranquilla da curare. Quattordici tonalità, dal larice ghiaccio al rovere chiaro, per seguire il pavimento o creare un contrasto.",
+   "descrizione": "Anta tamburata liscia effetto legno con venatura in rilievo. Telaio in listellare, mostrine in multistrato da 100 mm esterna senza aletta e 70 mm interna con aletta da 24 mm. Cerniere a scomparsa e serratura magnetica con doppio scivolo.",
+   "punti": [
+    "Venatura in rilievo da toccare",
+    "Quattordici finiture effetto legno",
+    "Cerniere a scomparsa di serie",
+    "Tutte le aperture disponibili"
+   ],
+   "finiture": "14 effetti legno con venatura in rilievo",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "SKL",
+   "modelli": [
+    {
+     "codice": "SKL",
+     "descrizione": "Anta liscia effetto legno, venatura in rilievo"
+    }
+   ]
+  },
+  {
+   "chiave": "legno-inserti",
+   "nome": "Effetto legno con inserti",
+   "tipo": "Legno e sottili linee in alluminio",
+   "fascia": 1,
+   "claim": "Una linea di luce sul legno.",
+   "racconto": "Un filo d'alluminio attraversa l'anta e cambia tutto. Orizzontale per allargare un corridoio stretto, verticale per slanciare una stanza bassa, ad arco per un tocco morbido. È la porta per chi ama il legno ma vuole una casa contemporanea, pulita, con un dettaglio che si nota.",
+   "descrizione": "Anta tamburata effetto legno con inserti in alluminio: orizzontale, verticale, ad arco o a «L». Quattordici finiture effetto legno. Telaio in listellare, mostrine in multistrato da 100 e 70 mm, cerniere a scomparsa e serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Inserti in alluminio sull'anta",
+    "Quattro disegni diversi",
+    "Quattordici finiture effetto legno",
+    "Stile moderno e caldo insieme"
+   ],
+   "finiture": "14 effetti legno con inserti in alluminio",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "S1I",
+   "modelli": [
+    {
+     "codice": "S1I",
+     "descrizione": "Inserto orizzontale in alluminio"
+    },
+    {
+     "codice": "S1V",
+     "descrizione": "Inserto verticale in alluminio"
+    },
+    {
+     "codice": "SKA",
+     "descrizione": "Inserto in alluminio ad arco"
+    },
+    {
+     "codice": "S2L",
+     "descrizione": "Inserti in alluminio a «L»"
+    }
+   ]
+  },
+  {
+   "chiave": "legno-venature",
+   "nome": "Effetto legno a venature contrapposte",
+   "tipo": "Sezioni di legno che si incontrano",
+   "fascia": 2,
+   "claim": "Il legno che cambia direzione.",
+   "racconto": "Le venature si incrociano, orizzontali e verticali, come in un pavimento a spina. La luce scivola in modo diverso su ogni sezione e l'anta prende movimento. È la porta per un living di carattere, per chi vuole un legno vivo e un disegno che si riconosce da lontano.",
+   "descrizione": "Anta effetto legno composta da sezioni con venature contrapposte, in alcuni modelli separate da inserti in alluminio. Telaio in listellare, mostrine in multistrato da 100 mm esterna e 70 mm interna, cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Venature orizzontali e verticali",
+    "Inserti in alluminio su alcuni modelli",
+    "Disegno riconoscibile e dinamico",
+    "Finiture indicate per ogni modello"
+   ],
+   "finiture": "Effetti legno scelti modello per modello",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "FLS",
+   "modelli": [
+    {
+     "codice": "FLS",
+     "descrizione": "Sezioni di legno a venature contrapposte"
+    },
+    {
+     "codice": "RS4",
+     "descrizione": "Venature contrapposte tra inserti in alluminio"
+    },
+    {
+     "codice": "SVO",
+     "descrizione": "Venature contrapposte tra inserti in alluminio, altra composizione"
+    },
+    {
+     "codice": "RSL",
+     "descrizione": "Cinque sezioni a venature contrapposte"
+    }
+   ]
+  },
+  {
+   "chiave": "laccate-opache",
+   "nome": "Laccate opache",
+   "tipo": "Anta liscia nel colore che vuoi",
+   "fascia": 2,
+   "claim": "Il tuo colore, senza riflessi.",
+   "racconto": "Una superficie liscia, morbida alla vista, che si fonde con la parete o la fa risaltare. Bianca per una casa luminosa, grigia per un loft, verde salvia per una camera tranquilla. La laccata opaca sparisce quando vuoi e diventa protagonista quando serve. Silenziosa ed elegante.",
+   "descrizione": "Anta tamburata laccata opaca, liscia, in qualsiasi colore RAL. Telaio in listellare, mostrine in multistrato da 100 mm esterna e 70 mm interna con aletta. Cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Qualsiasi colore RAL opaco",
+    "Superficie liscia e uniforme",
+    "Telaio abbinato o a contrasto",
+    "Tutte le aperture disponibili"
+   ],
+   "finiture": "Qualsiasi colore RAL opaco",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "PLL",
+   "modelli": [
+    {
+     "codice": "PLL",
+     "descrizione": "Anta laccata opaca liscia, in ogni colore"
+    }
+   ]
+  },
+  {
+   "chiave": "complanari",
+   "nome": "Complanari",
+   "tipo": "Anta a filo del coprifilo",
+   "fascia": 2,
+   "claim": "Un solo piano, nessuno scalino.",
+   "racconto": "Anta e coprifilo stanno sullo stesso piano. Niente sporgenze, niente ombre: la porta diventa un rettangolo pulito sulla parete. È la scelta di chi ama l'architettura essenziale, gli spazi ordinati, le case dove ogni linea è pensata. Ideale nei corridoi lunghi, dove le porte si allineano.",
+   "descrizione": "Anta complanare al coprifilo su telaio senza battuta. Effetto legno o laccata in qualsiasi colore RAL. Mostrine in multistrato da 100 mm esterna e 70 mm interna con aletta, cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Anta allineata al coprifilo",
+    "Telaio senza battuta",
+    "Effetto legno o laccato RAL",
+    "Linee pulite e architettoniche"
+   ],
+   "finiture": "Effetti legno o qualsiasi colore RAL",
+   "aperture": "Battente a 1 o 2 ante",
+   "hero": "SFC",
+   "modelli": [
+    {
+     "codice": "SFC",
+     "descrizione": "Anta complanare al coprifilo, telaio senza battuta"
+    }
+   ]
+  },
+  {
+   "chiave": "laccate-incise",
+   "nome": "Laccate opache incise",
+   "tipo": "Linee incise sul colore",
+   "fascia": 2,
+   "claim": "Un disegno sottile, inciso nel colore.",
+   "racconto": "Poche linee incise bastano a dare ritmo a una superficie liscia. Orizzontali per un ambiente rilassato, a griglia per uno studio ordinato, sfalsate per chi ama un tocco grafico. Sono porte per case moderne che non vogliono essere fredde: il colore è tuo, il disegno resta discreto.",
+   "descrizione": "Anta tamburata laccata opaca con incisioni orizzontali, verticali o sfalsate, in qualsiasi colore RAL. Telaio in listellare, mostrine in multistrato da 100 mm esterna e 70 mm interna con aletta, cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Incisioni sull'anta laccata",
+    "Cinque disegni diversi",
+    "Qualsiasi colore RAL opaco",
+    "Moderne con un tocco grafico"
+   ],
+   "finiture": "Qualsiasi colore RAL opaco",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "PT4",
+   "modelli": [
+    {
+     "codice": "P13",
+     "descrizione": "Tredici incisioni sull'anta laccata opaca"
+    },
+    {
+     "codice": "PT3",
+     "descrizione": "Tre incisioni in alto e tre in basso, sfalsate"
+    },
+    {
+     "codice": "PT4",
+     "descrizione": "Due incisioni verticali e quattro orizzontali"
+    },
+    {
+     "codice": "PT6",
+     "descrizione": "Due incisioni verticali e sei orizzontali"
+    },
+    {
+     "codice": "PT8",
+     "descrizione": "Otto incisioni orizzontali"
+    }
+   ]
+  },
+  {
+   "chiave": "legno-vetro",
+   "nome": "Effetto legno con vetro",
+   "tipo": "Il legno che lascia passare la luce",
+   "fascia": 2,
+   "claim": "Più luce, stessa intimità.",
+   "racconto": "La cucina che dà sul corridoio, l'ingresso senza finestre, il soggiorno da collegare alla zona giorno. Un vetro nell'anta porta la luce dove serve e lascia la casa unita. Il legno resta caldo intorno, il vetro si sceglie trasparente, satinato o decorato. La luce entra, la privacy resta.",
+   "descrizione": "Anta tamburata effetto legno con vetro laterale, centrale o sul lato maniglia. Vetro portante e personalizzabile; nel modello SKV con fermavetri smontabile. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo.",
+   "punti": [
+    "Vetro laterale o centrale",
+    "Vetro personalizzabile e decorato",
+    "Quattordici finiture effetto legno",
+    "Porta luce nei corridoi bui"
+   ],
+   "finiture": "14 effetti legno · vetro a scelta",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, rototraslante, ventola; a libro su alcuni modelli",
+   "hero": "SCV",
+   "modelli": [
+    {
+     "codice": "FVP",
+     "descrizione": "Inserto laterale in vetro"
+    },
+    {
+     "codice": "SVP",
+     "descrizione": "Sezione in vetro sul lato maniglia"
+    },
+    {
+     "codice": "SCV",
+     "descrizione": "Vetro centrale portante"
+    },
+    {
+     "codice": "SKV",
+     "descrizione": "Vetro centrale con fermavetri smontabile"
+    },
+    {
+     "codice": "S1G",
+     "descrizione": "Anta effetto legno con vetro"
+    },
+    {
+     "codice": "S5V",
+     "descrizione": "Vetro centrale portante, altra composizione"
+    }
+   ]
+  },
+  {
+   "chiave": "legno-opaco",
+   "nome": "Effetto legno e laccato opaco",
+   "tipo": "Legno con fasce colorate opache",
+   "fascia": 3,
+   "claim": "Il legno incontra il colore.",
+   "racconto": "Una fascia di colore opaco attraversa il legno e lo rende tuo. Riprendi il blu del divano, il grigio della cucina, il bianco delle pareti. È la porta per chi vuole un pezzo unico, coordinato con l'arredo, senza rinunciare al calore del legno. Un abbinamento che nessun vicino avrà uguale.",
+   "descrizione": "Anta tamburata effetto legno con fasce verticali laccate opache in qualsiasi colore RAL. Telaio e mostrine effetto legno, telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Fasce laccate opache verticali",
+    "Laccatura in qualsiasi RAL",
+    "Base in quattordici effetti legno",
+    "Pezzo unico coordinato all'arredo"
+   ],
+   "finiture": "14 effetti legno · laccatura in qualsiasi RAL opaco",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "F2L",
+   "modelli": [
+    {
+     "codice": "F2L",
+     "descrizione": "Due fasce verticali laccate opache"
+    },
+    {
+     "codice": "FLL",
+     "descrizione": "Una fascia verticale laccata"
+    }
+   ]
+  },
+  {
+   "chiave": "legno-lucido",
+   "nome": "Effetto legno e laccato lucido",
+   "tipo": "Legno con sezioni laccate lucide",
+   "fascia": 3,
+   "claim": "Calore e brillantezza nella stessa anta.",
+   "racconto": "Il legno caldo da una parte, il lucido che riflette la luce dall'altra. Un contrasto deciso, che dà profondità a un soggiorno o a un ingresso importante. È la porta per chi ama gli abbinamenti audaci, la casa che sorprende, il dettaglio che fa dire agli ospiti: questa dove l'hai trovata?",
+   "descrizione": "Anta tamburata effetto legno con sezioni laccate lucide laterali, verticali, centrali, orizzontali o ad arco, in qualsiasi colore RAL lucido. Telaio e mostrine effetto legno, telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica.",
+   "punti": [
+    "Sezioni laccate lucide",
+    "Laccatura in qualsiasi RAL lucido",
+    "Sei composizioni diverse",
+    "Contrasto deciso e raffinato"
+   ],
+   "finiture": "14 effetti legno · laccatura in qualsiasi RAL lucido",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "SLL",
+   "modelli": [
+    {
+     "codice": "SLL",
+     "descrizione": "Laccatura lucida laterale"
+    },
+    {
+     "codice": "RSN",
+     "descrizione": "Sezioni effetto legno e sezioni laccate"
+    },
+    {
+     "codice": "SLC",
+     "descrizione": "Sezione laccata ad arco"
+    },
+    {
+     "codice": "SLF",
+     "descrizione": "Sezione laccata verticale"
+    },
+    {
+     "codice": "SLM",
+     "descrizione": "Fascia laccata al centro"
+    },
+    {
+     "codice": "SKF",
+     "descrizione": "Fascia orizzontale laccata"
+    }
+   ]
+  },
+  {
+   "chiave": "laccate-pantografate",
+   "nome": "Laccate pantografate",
+   "tipo": "Bugne, rettangoli ed effetto boiserie",
+   "fascia": 3,
+   "claim": "La tradizione, scolpita nel colore.",
+   "racconto": "Bugne classiche per l'appartamento d'epoca con i soffitti alti, rettangoli moderni per la villa di oggi, effetto boiserie per chi sogna atmosfere da casa francese. Le pantografature disegnano luci e ombre sull'anta laccata. Sono porte che arredano da sole, anche in una stanza ancora vuota, appena entri in casa.",
+   "descrizione": "Anta tamburata laccata opaca con pantografature: bugne classiche o moderne, rettangoli, effetto boiserie quadra, triangolare o rotonda, fasce verticali o laterali. Qualsiasi colore RAL. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo.",
+   "punti": [
+    "Bugne classiche o moderne",
+    "Effetto boiserie in più disegni",
+    "Qualsiasi colore RAL opaco",
+    "Tredici modelli tra cui scegliere"
+   ],
+   "finiture": "Qualsiasi colore RAL opaco",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "PP2",
+   "modelli": [
+    {
+     "codice": "PPO",
+     "descrizione": "Classica con bugne, una ovale"
+    },
+    {
+     "codice": "PP2",
+     "descrizione": "Classica con due bugne"
+    },
+    {
+     "codice": "PP3",
+     "descrizione": "Classica con tre bugne"
+    },
+    {
+     "codice": "LL2",
+     "descrizione": "Moderna con due bugne"
+    },
+    {
+     "codice": "LL3",
+     "descrizione": "Moderna con tre bugne"
+    },
+    {
+     "codice": "LL4",
+     "descrizione": "Moderna con quattro bugne"
+    },
+    {
+     "codice": "PLR",
+     "descrizione": "Moderna con rettangoli pantografati"
+    },
+    {
+     "codice": "BFV",
+     "descrizione": "Fascia verticale effetto boiserie"
+    },
+    {
+     "codice": "BDQ",
+     "descrizione": "Due bugne effetto boiserie quadra"
+    },
+    {
+     "codice": "BDT",
+     "descrizione": "Due bugne effetto boiserie triangolare"
+    },
+    {
+     "codice": "BDR",
+     "descrizione": "Due bugne effetto boiserie rotonda"
+    },
+    {
+     "codice": "BFL",
+     "descrizione": "Fascia laterale effetto boiserie"
+    },
+    {
+     "codice": "BQL",
+     "descrizione": "Boiserie con fascia laterale lucida"
+    }
+   ]
+  },
+  {
+   "chiave": "legno-laccatura",
+   "nome": "Effetto legno con bugne laccate",
+   "tipo": "Base in legno, bugne colorate",
+   "fascia": 3,
+   "claim": "Il classico, con un colpo di colore.",
+   "racconto": "Una porta a bugne come quelle di una volta, ma con il colore dentro. La cornice resta in legno, le bugne si laccano nel tono che vuoi. È perfetta per la casa di campagna rinnovata, per la cucina in stile, per chi ama la tradizione e vuole renderla personale.",
+   "descrizione": "Anta tamburata con base effetto legno e laccatura nelle bugne della pantografatura, in qualsiasi colore RAL. Due, tre o quattro bugne. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Base effetto legno",
+    "Bugne laccate in qualsiasi RAL",
+    "Due, tre o quattro bugne",
+    "Stile classico personalizzato"
+   ],
+   "finiture": "Effetti legno · bugne in qualsiasi colore RAL",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "Q3P",
+   "modelli": [
+    {
+     "codice": "Q2P",
+     "descrizione": "Laccatura nelle due bugne"
+    },
+    {
+     "codice": "Q3P",
+     "descrizione": "Laccatura nelle tre bugne"
+    },
+    {
+     "codice": "Q4P",
+     "descrizione": "Laccatura nelle quattro bugne"
+    }
+   ]
+  },
+  {
+   "chiave": "laccate-lucide",
+   "nome": "Laccate lucide",
+   "tipo": "Anta lucida a specchio",
+   "fascia": 4,
+   "claim": "Luce che si riflette in casa.",
+   "racconto": "Una superficie lucida che riflette la stanza e la moltiplica. In un ingresso piccolo allarga lo spazio, in un living moderno diventa un gioiello. Nera per una casa di design, bianca per un ambiente luminoso, rossa per chi osa. È la porta che si nota appena entri.",
+   "descrizione": "Anta tamburata laccata lucida in qualsiasi colore RAL. Telaio e mostrine laccati opachi in qualsiasi RAL oppure nelle finiture effetto legno. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo.",
+   "punti": [
+    "Anta lucida in qualsiasi RAL",
+    "Telaio laccato opaco o effetto legno",
+    "Riflette e porta luce",
+    "Effetto elegante e moderno"
+   ],
+   "finiture": "Anta in qualsiasi RAL lucido · telaio RAL opaco o effetto legno",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "RLT",
+   "modelli": [
+    {
+     "codice": "RLL",
+     "descrizione": "Anta lucida, telaio e mostrine effetto legno"
+    },
+    {
+     "codice": "RLT",
+     "descrizione": "Anta lucida, telaio e mostrine laccati opachi"
+    }
+   ]
+  },
+  {
+   "chiave": "lucide-inserti",
+   "nome": "Laccate lucide con inserti",
+   "tipo": "Lucido e un segno in alluminio",
+   "fascia": 4,
+   "claim": "Brillante, con un tratto deciso.",
+   "racconto": "Sull'anta lucida corre un inserto: orizzontale, verticale o ad arco. Un segno solo, preciso, che dà carattere alla superficie. È la porta per un appartamento in città, per un ufficio in casa, per chi vuole un design pulito e un dettaglio che resta negli occhi.",
+   "descrizione": "Anta tamburata laccata lucida in qualsiasi colore RAL con un inserto orizzontale, verticale o ad arco. Telaio e mostrine nelle finiture effetto legno. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo.",
+   "punti": [
+    "Anta lucida in qualsiasi RAL",
+    "Inserto orizzontale, verticale o ad arco",
+    "Telaio e mostrine effetto legno",
+    "Design pulito e deciso"
+   ],
+   "finiture": "Anta in qualsiasi RAL lucido · telaio effetto legno",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "R1I",
+   "modelli": [
+    {
+     "codice": "R1I",
+     "descrizione": "Un inserto orizzontale"
+    },
+    {
+     "codice": "R1V",
+     "descrizione": "Un inserto verticale"
+    },
+    {
+     "codice": "RIA",
+     "descrizione": "Un inserto ad arco"
+    }
+   ]
+  },
+  {
+   "chiave": "lucide-fascia",
+   "nome": "Laccate lucide con fascia legno",
+   "tipo": "Lucido con fascia centrale effetto legno",
+   "fascia": 4,
+   "claim": "Il lucido abbraccia il legno.",
+   "racconto": "Al centro dell'anta lucida, una fascia di legno. Un abbinamento che unisce due mondi: la luminosità del laccato e il calore delle venature. Sta bene in un soggiorno con parquet, in una camera con arredi in legno, ovunque serva un ponte tra moderno e naturale.",
+   "descrizione": "Anta tamburata laccata lucida in qualsiasi colore RAL con fascia centrale effetto legno. Fascia, telaio e mostrine nelle finiture effetto legno. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo e mandata meccanica.",
+   "punti": [
+    "Anta lucida in qualsiasi RAL",
+    "Fascia centrale effetto legno",
+    "Telaio abbinato alla fascia",
+    "Unisce moderno e naturale"
+   ],
+   "finiture": "Anta in qualsiasi RAL lucido · fascia e telaio effetto legno",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro, a ribalta, rototraslante, ventola",
+   "hero": "R2F",
+   "modelli": [
+    {
+     "codice": "R2F",
+     "descrizione": "Laccata lucida con fascia centrale effetto legno"
+    }
+   ]
+  },
+  {
+   "chiave": "lucide-vetro",
+   "nome": "Laccate lucide con vetro",
+   "tipo": "Lucido e vetro, ad arco o verticale",
+   "fascia": 5,
+   "claim": "La porta che diventa luce.",
+   "racconto": "Lucido e vetro insieme: la porta più luminosa della collezione. Il vetro ad arco porta un tocco morbido in una zona notte, quello verticale slancia un ingresso o una cucina. La superficie riflette, il vetro lascia passare. È la porta per le case dove la luce è il primo arredo.",
+   "descrizione": "Anta tamburata laccata lucida in qualsiasi colore RAL con vetro ad arco o verticale. Telaio e mostrine nelle finiture effetto legno. Telaio in listellare, mostrine in multistrato, cerniere a scomparsa, serratura magnetica con doppio scivolo.",
+   "punti": [
+    "Anta lucida in qualsiasi RAL",
+    "Vetro ad arco o verticale",
+    "Telaio e mostrine effetto legno",
+    "Massima luce in casa"
+   ],
+   "finiture": "Anta in qualsiasi RAL lucido · vetro a scelta",
+   "aperture": "Battente 1 o 2 ante, scorrevole interno o esterno muro, binario nascosto, a libro asimmetrica, a ribalta, rototraslante, ventola",
+   "hero": "RVP",
+   "modelli": [
+    {
+     "codice": "RSP",
+     "descrizione": "Laccata lucida con vetro ad arco"
+    },
+    {
+     "codice": "RVP",
+     "descrizione": "Laccata lucida con vetro verticale"
+    }
+   ]
+  },
+  {
+   "chiave": "rasomuro",
+   "nome": "Raso muro",
+   "tipo": "La porta che scompare nella parete",
+   "fascia": 5,
+   "claim": "Dove finisce il muro, comincia la porta.",
+   "racconto": "Niente coprifili, niente cornici: solo una linea sottile sulla parete. La porta raso muro si dipinge come il muro o si veste di vetro e laccato lucido. Sparisce in un corridoio minimale, diventa protagonista in un living a tutta altezza. È il massimo per chi progetta la casa come un'opera.",
+   "descrizione": "Anta a filo parete su telaio filo muro, per muri da 44 o 102 mm oppure da 85 a 150 mm. Aperture battente, pieghevole, a bilico anche bidirezionale fino a 188 cm di larghezza e 305 cm di altezza, scorrevole esterno o centro muro. Anta in laminato, laccato opaco, RAL lucido o vetro.",
+   "punti": [
+    "A filo parete, senza coprifili",
+    "Altezze fino a 305 cm",
+    "Anta in laccato, laminato o vetro",
+    "Chiusure raso muro per vani tecnici",
+    "Battiscopa filo muro in alluminio"
+   ],
+   "finiture": "Laminato · laccato opaco · laccato RAL lucido · vetro trasparente, satinato, riflettente, laccato, opaco",
+   "aperture": "Battente, pieghevole, bilico, bilico bidirezionale, scorrevole esterno, scorrevole a scomparsa",
+   "hero": "rasomuro",
+   "modelli": [
+    {
+     "codice": "Battente",
+     "descrizione": "Anta a filo parete, apertura tradizionale"
+    },
+    {
+     "codice": "Pieghevole",
+     "descrizione": "Anta che si piega, ingombro ridotto"
+    },
+    {
+     "codice": "Bilico",
+     "descrizione": "Ruota su un perno, anche grandi dimensioni"
+    },
+    {
+     "codice": "Bilico bidirezionale",
+     "descrizione": "Si apre nei due sensi, fino a 305 cm"
+    },
+    {
+     "codice": "Scorrevole esterno",
+     "descrizione": "Scorre lungo la parete, a filo"
+    },
+    {
+     "codice": "Scorrevole a scomparsa",
+     "descrizione": "Scompare nel muro, telaio a filo"
+    }
+   ]
+  }
+ ],
+ "finitureLegno": {
+  "titolo": "Quattordici sfumature di legno",
+  "testo": "Dai toni ghiaccio ai rovere più caldi, ogni finitura riproduce la venatura del legno, in molti modelli anche in rilievo da toccare. Telaio e coprifili si abbinano all'anta. Sceglile accanto al tuo pavimento, in showroom.",
+  "nomi": [
+   "Artide",
+   "Aster",
+   "Bianco soft",
+   "Ibisco",
+   "Iris",
+   "Larice bianco",
+   "Larice ghiaccio",
+   "Larice grigio",
+   "Loto",
+   "Quercia bianco",
+   "Quercia naturale",
+   "Rovere chiaro",
+   "Savana",
+   "Tundra"
+  ],
+  "nota": "L'anta in quercia bianco si abbina al telaio bianco soft."
+ },
+ "laccati": {
+  "titolo": "Laccati in ogni colore",
+  "testo": "Opaco per un effetto morbido e vellutato, lucido per riflettere la luce. Scegli qualsiasi colore della scala RAL. Telaio e coprifili si laccano uguali all'anta, per un effetto continuo, oppure in contrasto, anche in effetto legno."
+ },
+ "vetri": {
+  "titolo": "Vetri che raccontano",
+  "testo": "Decine di disegni sabbiati, dai motivi geometrici ai decori più ricchi, per portare luce con discrezione. Oppure un vetro con stampa digitale, creato anche da una tua foto o da un tuo disegno. Unico, come la tua casa."
+ },
+ "aperture": [
+  {
+   "chiave": "battente",
+   "nome": "Battente",
+   "testo": "La soluzione classica e più versatile. Serve lo spazio per l'apertura dell'anta davanti alla porta."
+  },
+  {
+   "chiave": "dueAnte",
+   "nome": "Battente a due ante",
+   "testo": "Per passaggi ampi tra soggiorno e sala da pranzo. Ante uguali o una più grande dell'altra."
+  },
+  {
+   "chiave": "scomparsa",
+   "nome": "Scorrevole a scomparsa",
+   "testo": "L'anta entra nel muro e sparisce. Ideale in bagni piccoli e corridoi stretti. Richiede il controtelaio."
+  },
+  {
+   "chiave": "esterno",
+   "nome": "Scorrevole esterno muro",
+   "testo": "Scorre lungo la parete, senza opere murarie. Perfetta nelle ristrutturazioni, se accanto c'è un tratto di muro libero."
+  },
+  {
+   "chiave": "binarioNascosto",
+   "nome": "Scorrevole esterno con binario nascosto",
+   "testo": "Scorre davanti al muro ma il binario non si vede. Effetto pulito, senza rompere le pareti."
+  },
+  {
+   "chiave": "libroSim",
+   "nome": "A libro simmetrica",
+   "testo": "L'anta si piega in due metà uguali. Occupa poco spazio quando la porta battente non ci sta."
+  },
+  {
+   "chiave": "libroAsim",
+   "nome": "A libro asimmetrica",
+   "testo": "Si piega in due parti diverse. Un buon compromesso tra ingombro ridotto e passaggio comodo."
+  },
+  {
+   "chiave": "ribalta",
+   "nome": "Libro a ribalta",
+   "testo": "L'anta si ripiega su sé stessa aprendosi. Utile dove davanti alla porta lo spazio è poco."
+  },
+  {
+   "chiave": "rototraslante",
+   "nome": "Rototraslante",
+   "testo": "Ruota e trasla insieme, dividendo l'ingombro tra i due lati. Comoda in disimpegni e bagni piccoli."
+  },
+  {
+   "chiave": "ventola",
+   "nome": "Ventola",
+   "testo": "Si apre nei due sensi, a spinta. Pratica nei passaggi frequenti, tra cucina e sala da pranzo."
+  }
+ ],
+ "misure": {
+  "titolo": "Le misure, spiegate semplici",
+  "testo": "La luce netta è il passaggio libero quando la porta è aperta. Il foro muro è l'apertura da preparare nella parete. L'ingombro è lo spazio occupato con i coprifili. Non preoccuparti: misuriamo tutto noi al sopralluogo."
+ },
+ "muro": {
+  "titolo": "Per ogni muro, la porta giusta",
+  "testo": "Ogni parete è diversa: sottile, spessa, fuori squadra. Telaio, imbotte e tagli su misura adattano la porta al tuo muro. Al sopralluogo verifichiamo spessori e misure e scegliamo insieme la soluzione.",
+  "punti": [
+   "Telaio da 8, 11 o 13 cm",
+   "Imbotte fino a muri da 60 cm",
+   "Tagli in altezza, larghezza e obliqui",
+   "Luce netta da 60 a 90 cm",
+   "Oltre 100 cm su verifica"
+  ]
+ },
+ "costruzione": {
+  "titolo": "Fatte bene, dentro e fuori",
+  "punti": [
+   {
+    "nome": "Telaio in listellare",
+    "testo": "Legno listellare stabile, che non si deforma. Montaggio più rapido e componenti autolubrificanti per una porta che dura."
+   },
+   {
+    "nome": "Mostrine in multistrato",
+    "testo": "Da 100 mm all'esterno senza aletta e da 70 mm all'interno con aletta da 24 mm, per coprire bene ogni muro."
+   },
+   {
+    "nome": "Cerniere a scomparsa",
+    "testo": "Non si vedono a porta chiusa. Cromo satinato di serie, anche nere o bianche."
+   },
+   {
+    "nome": "Serratura magnetica",
+    "testo": "Doppio scivolo e mandata meccanica: la porta si chiude dolce e silenziosa, senza scatti."
+   }
+  ]
+ },
+ "accessori": [
+  {
+   "nome": "Cerniere a scomparsa",
+   "testo": "Invisibili a porta chiusa, in cromo satinato di serie oppure nere o bianche."
+  },
+  {
+   "nome": "Kit per scorrevole",
+   "testo": "Tondo o quadrato, in cromo satinato, nero, bianco, antracite e altre finiture."
+  },
+  {
+   "nome": "Serratura con chiave",
+   "testo": "Per chiudere a chiave anche le porte scorrevoli."
+  },
+  {
+   "nome": "Serratura libero/occupato",
+   "testo": "Ideale per il bagno: si chiude dall'interno e segnala se è occupato."
+  },
+  {
+   "nome": "Serratura con cilindro",
+   "testo": "Più sicurezza per studio, archivio o stanze da proteggere."
+  },
+  {
+   "nome": "Scatto elettrico",
+   "testo": "Predispone la serratura a un comando elettrico."
+  }
+ ],
+ "maniglie": {
+  "titolo": "La maniglia, il gesto di ogni giorno",
+  "testo": "Tante forme, dalle più classiche alle più minimali, in cromo satinato, nero, antracite, ottone e bronzo antico. La scegli in showroom con il consulente, provandola in mano."
+ },
+ "suMisura": {
+  "titolo": "Pensata per la tua casa",
+  "testo": "Nessuna porta è uguale all'altra. Colore, dimensione, apertura e dettagli si decidono stanza per stanza. Partiamo dalle tue misure e dalle tue idee, e costruiamo la porta intorno a te."
+ },
+ "glossario": [
+  {
+   "termine": "Luce netta",
+   "spiegazione": "Il passaggio libero, in larghezza e altezza, quando la porta è aperta."
+  },
+  {
+   "termine": "Foro muro / controtelaio",
+   "spiegazione": "L'apertura da preparare nella parete, o il telaio nascosto in cui scorre la porta."
+  },
+  {
+   "termine": "Telaio",
+   "spiegazione": "La struttura fissata al muro su cui è montata l'anta."
+  },
+  {
+   "termine": "Coprifilo / mostrina",
+   "spiegazione": "La cornice che copre il giunto tra telaio e muro, sui due lati."
+  },
+  {
+   "termine": "Imbotte",
+   "spiegazione": "Il rivestimento che copre lo spessore del muro dentro il vano porta."
+  },
+  {
+   "termine": "Porta tamburata",
+   "spiegazione": "Anta con struttura interna leggera e rigida, rivestita su entrambi i lati."
+  },
+  {
+   "termine": "Pantografatura",
+   "spiegazione": "Disegno scavato nell'anta con una macchina di precisione, per creare rilievi."
+  },
+  {
+   "termine": "Bugna",
+   "spiegazione": "Il pannello in rilievo, o incassato, che decora le porte classiche."
+  },
+  {
+   "termine": "Complanare",
+   "spiegazione": "Porta con anta e coprifilo sullo stesso piano, senza sporgenze."
+  },
+  {
+   "termine": "Raso muro",
+   "spiegazione": "Porta a filo della parete, senza coprifili, che si confonde con il muro."
+  },
+  {
+   "termine": "Scorrevole a scomparsa",
+   "spiegazione": "Porta che scorre dentro un controtelaio nel muro e non si vede da aperta."
+  },
+  {
+   "termine": "Laccato RAL",
+   "spiegazione": "Verniciatura in uno dei colori del codice RAL, la scala internazionale dei colori."
+  }
+ ],
+ "chiusura": {
+  "titolo": "Scegliamo insieme la tua porta",
+  "testo": "Vieni a trovarci nello showroom di Rosta: tocca le finiture, apri le porte, prova le maniglie. Oppure veniamo noi da te. Prendiamo le misure, ti aiutiamo a scegliere e montiamo tutto con le nostre squadre."
+ }
+}

@@ -64,8 +64,9 @@ test("scheda tecnica P&C: PDF di 2 pagine e pagine JPG, nel gruppo Porte dei cat
   assert.equal(s.pagine.length, 2);
   const root = new URL("../../public", import.meta.url).pathname;
   for (const f of [s.pdf, ...s.pagine]) assert.ok(fs.existsSync(root + f), f);
+  // dal 17/12/2026 la scheda ECO è dentro il catalogo unico delle porte interne
   const porte = elencoCataloghi().find((g) => g.gruppo === "Porte");
-  assert.ok(porte?.voci.some((v) => v.chiave === "PORTEECO"));
+  assert.ok(porte?.voci.some((v) => v.chiave === "CATALOGO_PORTE") && !porte?.voci.some((v) => v.chiave === "PORTEECO"));
 });
 
 test("in stampa la luce netta non è un colore", () => {

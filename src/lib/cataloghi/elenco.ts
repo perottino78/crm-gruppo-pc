@@ -21,6 +21,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
+    gruppo: "Porte", chiave: "CATALOGO_PORTE", titolo: "Catalogo porte interne P&C",
+    descrizione: "Tutte le porte interne in un unico catalogo da sfogliare con il cliente: dalle Porte ECO all'effetto legno, alle laccate opache, pantografate e lucide, fino al raso muro, con i 54 modelli, le finiture, i vetri, le aperture, le misure, gli accessori e le maniglie.",
+    pdf: "/cataloghi/catalogo-porte/Catalogo-porte-interne-PC.pdf", copertina: "/cataloghi/catalogo-porte/copertina.jpg", pagine: 34, completo: true,
+  },
+  {
     gruppo: "Vetrate", chiave: "CATALOGO_VETRATE", titolo: "Catalogo vetrate panoramiche P&C",
     descrizione: "Tutte le vetrate in un unico catalogo da sfogliare con il cliente: Fisso, Scintilla e Brillante a vetro singolo, Solco Pro Cam e Book Pro Cam con vetrocamera, con aperture, pomoli, serrature, chiusure, configurazioni, vetri, colori, porte a vetro e ricambi.",
     pdf: "/cataloghi/catalogo-vetrate/Catalogo-vetrate-PC.pdf", copertina: "/cataloghi/catalogo-vetrate/copertina.jpg", pagine: 26, completo: true,
@@ -69,7 +74,7 @@ export const SCHEDE_NASCOSTE = ["LUMENK"];
 export const NEL_CATALOGO_SERRAMENTI = (chiave: string) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|ALZANTE_)/.test(chiave);
 /** Schede di tapparelle e pergole raccolte nei loro cataloghi unici (Ugo 17/12/2026: «lasciale solo nella scheda prodotto»). */
 export const NEL_CATALOGO_TAPPARELLE_PERGOLE = (chiave: string) =>
-  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA", "SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM"].includes(chiave);
+  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA", "SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM", "PORTEECO"].includes(chiave);
 /** Schede che nella pagina Cataloghi non si mostrano da sole (restano nel prodotto e allegabili alle offerte). */
 export const fuoriElenco = (chiave: string) =>
   SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave) || NEL_CATALOGO_TAPPARELLE_PERGOLE(chiave);
