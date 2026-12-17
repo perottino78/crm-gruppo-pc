@@ -19,8 +19,8 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
     gruppo: "Tapparelle", chiave: "CATALOGO_TAPPARELLE", titolo: "Catalogo tapparelle avvolgibili P&C",
-    descrizione: "Copertina, indice e le 8 famiglie: Ariel, Zazà, Obliqua, Lupin, Bicolore, Panoramica, Soleil e Vega, con dati tecnici e colori.",
-    pdf: "/cataloghi/catalogo-tapparelle/Catalogo-tapparelle-PC.pdf", copertina: "/cataloghi/catalogo-tapparelle/copertina.jpg", pagine: 10, completo: true,
+    descrizione: "Il catalogo unico di tutte le tapparelle: 20 famiglie in alluminio, acciaio, estrusi di sicurezza e PVC, colori, motori con guida alla scelta, minicassonetti, guide, terminali, accessori e serrande.",
+    pdf: "/cataloghi/catalogo-tapparelle/Catalogo-tapparelle-PC.pdf", copertina: "/cataloghi/catalogo-tapparelle/copertina.jpg", pagine: 40, completo: true,
   },
 ];
 
