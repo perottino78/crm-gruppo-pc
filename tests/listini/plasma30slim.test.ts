@@ -91,7 +91,8 @@ test("schede P&C senza il nome del fornitore; Lumen K tolto dai cataloghi", () =
   assert.ok(eLumen("LUMENK_F1A"));
   const chiavi = elencoCataloghi().flatMap((g) => g.voci.map((v) => v.chiave));
   assert.ok(!chiavi.includes("LUMENK"));
-  assert.ok(chiavi.includes("PLASMASLIM") && chiavi.includes("PLASMASLIMK") && chiavi.includes("ALZANTE_LEGNO"));
+  // le schede dei serramenti sono nel catalogo unico (non più sciolte), ma restano allegabili alle offerte
+  assert.ok(chiavi.includes("CATALOGO_SERRAMENTI") && !chiavi.includes("PLASMASLIM"));
   const testi = [GUIDA_PLASMA30SLIM, ...Object.values(DESCRIZIONE_CLIENTE_PLASMA30SLIM), DESCRIZIONE_SCHEDA_ALZANTI.LEGNO, ...Object.keys(TIPOLOGIE_PLASMA30SLIM).map((t) => `${labelPlasma30Slim(t)} ${descrizionePlasma30Slim(t)}`)].join(" ");
   assert.ok(!/korus|kompany|fiber|skywood|k2|slide/i.test(testi));
 });

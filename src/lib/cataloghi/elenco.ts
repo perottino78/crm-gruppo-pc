@@ -2,6 +2,9 @@
 // mai il nome del fornitore) divise per tipo di prodotto, più i cataloghi completi. Modulo puro e testato.
 import { tutteLeSchede, type SchedaCliente } from "../preventivi/scheda-cliente";
 
+/** Pagine del catalogo serramenti (si aggiorna quando si rigenera il PDF). */
+const PAGINE_CATALOGO_SERRAMENTI = 29;
+
 export type VoceCatalogo = {
   chiave: string;
   titolo: string;
@@ -17,6 +20,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
+  {
+    gruppo: "Infissi", chiave: "CATALOGO_SERRAMENTI", titolo: "Catalogo serramenti P&C",
+    descrizione: "Il catalogo unico di finestre e portefinestre, dalla serie più accessibile alla più prestigiosa: Optima 70, Zenith 72, Fidra, Fenix, Plasma 30, Plasma 30 Slim, Plasma 30 K, Linea Acciaio, Plasma 30 Wood e, in fondo, gli alzanti scorrevoli. Da sfogliare con il cliente.",
+    pdf: "/cataloghi/catalogo-serramenti/Catalogo-serramenti-PC.pdf", copertina: "/cataloghi/catalogo-serramenti/copertina.jpg", pagine: PAGINE_CATALOGO_SERRAMENTI, completo: true,
+  },
   {
     gruppo: "Tapparelle", chiave: "CATALOGO_TAPPARELLE", titolo: "Catalogo tapparelle avvolgibili P&C",
     descrizione: "Il catalogo unico di tutte le tapparelle: 20 famiglie in alluminio, acciaio, estrusi di sicurezza e PVC, colori, motori con guida alla scelta, minicassonetti, guide, terminali, accessori e serrande.",
@@ -41,6 +49,12 @@ const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: s
 /** Schede di prodotti tolti dal listino (restano nelle offerte già fatte): Lumen K, per noi è il Fenix K (Ugo 17/12/2026). */
 export const SCHEDE_NASCOSTE = ["LUMENK"];
 
+/** Schede dei serramenti raccolte nel catalogo unico (Ugo 17/12/2026: «al posto delle schede tecniche sciolte»): nei Cataloghi non compaiono
+ *  più da sole. Restano allegabili alle offerte (spunta «Allega la scheda tecnica» sulla riga). */
+export const NEL_CATALOGO_SERRAMENTI = (chiave: string) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|ALZANTE_)/.test(chiave);
+/** Schede che nella pagina Cataloghi non si mostrano da sole. */
+export const fuoriElenco = (chiave: string) => SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave);
+
 export const titoloPulito = (nome: string) => nome.replace(/^Scheda tecnica\s+/i, "").replace(/^./, (c) => c.toUpperCase());
 
 function daScheda(s: SchedaCliente): VoceCatalogo {
@@ -52,7 +66,7 @@ export function elencoCataloghi(ricerca = ""): GruppoCatalogo[] {
   const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const parole = norm(ricerca).split(/\s+/).filter(Boolean);
   const ok = (v: VoceCatalogo) => { const t = norm(`${v.titolo} ${v.descrizione}`); return parole.every((p) => t.includes(p)); };
-  const schede = tutteLeSchede().filter((s) => !SCHEDE_NASCOSTE.includes(s.chiave));
+  const schede = tutteLeSchede().filter((s) => !fuoriElenco(s.chiave));
   const gruppi: GruppoCatalogo[] = GRUPPI.map((g) => ({
     famiglia: g.famiglia, gruppo: g.gruppo, icona: g.icona,
     voci: [...CATALOGHI_COMPLETI.filter((c) => c.gruppo === g.gruppo), ...schede.filter((s) => g.chiavi(s.chiave)).map(daScheda)].filter(ok),
