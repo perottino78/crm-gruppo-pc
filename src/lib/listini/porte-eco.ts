@@ -62,13 +62,21 @@ export function descrizionePortaEco(t: string): string {
 }
 
 export type OptionalPortaEco = { categoria: string; nome: string; tipoPrezzo: "FISSO"; valore: number; listino: string; note: string };
-const DA_DEFINIRE = "Prezzo da definire: finché è a 0 € l'optional non cambia il totale. Si corregge dalla scheda del modello.";
-/** Optional della porta: la maniglia non è compresa (la porta ha solo il foro). Prezzi da definire con P&C. */
+/** Maniglie (Ugo 17/12/2026): argento e bronzo 20 €, oro 25 € ciascuna; la porta ha solo il foro, la maniglia non è compresa. */
+export const MANIGLIE_ECO = [
+  { finitura: "argento", prezzo: 20 },
+  { finitura: "bronzo", prezzo: 20 },
+  { finitura: "oro", prezzo: 25 },
+] as const;
 export function optionalPorteEco(): OptionalPortaEco[] {
-  return [
-    { categoria: "Maniglia", nome: "Maniglia con rosetta e bocchetta per chiave", tipoPrezzo: "FISSO", valore: 0, listino: "PORTEECO_BATT", note: DA_DEFINIRE },
-    { categoria: "Maniglia", nome: "Maniglia a conchiglia per scorrevole", tipoPrezzo: "FISSO", valore: 0, listino: "PORTEECO_SCORR", note: DA_DEFINIRE },
-  ];
+  return (["BATT", "SCORR"] as const).flatMap((ap) =>
+    MANIGLIE_ECO.map((m) => ({
+      categoria: "Maniglia",
+      nome: `${ap === "SCORR" ? "Maniglia a conchiglia" : "Maniglia con rosetta e bocchetta per chiave"} ${m.finitura}`,
+      tipoPrezzo: "FISSO" as const, valore: m.prezzo, listino: `PORTEECO_${ap}`,
+      note: "Maniglia non compresa nel prezzo della porta (la porta ha solo il foro).",
+    })),
+  );
 }
 
 export const DESCRIZIONE_CLIENTE_PORTE_ECO =

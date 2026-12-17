@@ -47,7 +47,9 @@ test("in Porte interne › Porte ECO con le 2 tendine finitura → apertura", ()
 
 test("optional: la maniglia ha il suo listino per apertura e il listino della tipologia coincide", () => {
   const listini = optionalPorteEco().map((o) => o.listino);
-  assert.deepEqual([...listini].sort(), ["PORTEECO_BATT", "PORTEECO_SCORR"]);
+  assert.deepEqual([...new Set(listini)].sort(), ["PORTEECO_BATT", "PORTEECO_SCORR"]);
+  const prezzi = optionalPorteEco().filter((o) => o.listino === "PORTEECO_BATT").map((o) => [o.nome.split(" ").pop(), o.valore]);
+  assert.deepEqual(prezzi, [["argento", 20], ["bronzo", 20], ["oro", 25]]);
   for (const t of TIPOLOGIE_PORTE_ECO) { assert.equal(listinoDiTipologia(t), listinoPortaEco(t)); assert.ok(listini.includes(listinoDiTipologia(t)!)); }
 });
 
