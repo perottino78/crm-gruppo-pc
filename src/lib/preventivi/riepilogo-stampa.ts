@@ -32,7 +32,9 @@ export function vociRiepilogo(d: DatiRiepilogo): { etichetta: string; valore: st
   const tipo = [d.gruppo ? nomeLeggibile(d.gruppo) : null, d.sottogruppo ?? null].filter(Boolean).join(" — ");
   if (tipo) voci.push({ etichetta: "Tipo", valore: tipo });
   const colore = coloreLeggibile(d.colore);
-  if (colore) voci.push({ etichetta: "Colore", valore: colore });
+  // porte a luce netta fissa (Porte ECO): «Luce netta 80 cm» non è un colore
+  const luce = colore?.match(/^luce netta\s+(.+)$/i);
+  if (colore) voci.push(luce ? { etichetta: "Luce netta", valore: luce[1] } : { etichetta: "Colore", valore: colore });
   if (d.misura) voci.push({ etichetta: "Misure", valore: d.misura });
   const opt = (d.optionali ?? []).map((o) => o.trim()).filter(Boolean);
   if (opt.length) voci.push({ etichetta: "Optional", valore: opt.join(" · ") });

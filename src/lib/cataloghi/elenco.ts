@@ -29,7 +29,7 @@ export type Famiglia = "INDOOR" | "OUTDOOR";
 // poi le categorie del sito nello stesso ordine. Le categorie senza schede (Inferriate, Persiane, Zanzariere, Piscine) compaiono da sole quando arrivano.
 const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: string) => boolean }[] = [
   { famiglia: "INDOOR", gruppo: "Infissi", icona: "🪟", chiavi: (c) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|LUMENK|CELINI|ALZANTE_)/.test(c) },
-  { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => c === "KOPEN" },
+  { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => ["KOPEN", "PORTEECO"].includes(c) },
   { famiglia: "INDOOR", gruppo: "Tapparelle", icona: "🎚️", chiavi: (c) => c.startsWith("TAPPARELLE_") },
   { famiglia: "INDOOR", gruppo: "Tende per infissi", icona: "🪟", chiavi: (c) => ["ECLYPSER", "FOXGARDEN"].includes(c) },
   { famiglia: "OUTDOOR", gruppo: "Pergole", icona: "⛱️", chiavi: (c) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(c) },

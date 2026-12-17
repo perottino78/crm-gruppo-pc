@@ -17,6 +17,7 @@ import { PREFISSO_TEMPRA, DESCRIZIONE_CLIENTE_TEMPRA, CATALOGHI_TEMPRA } from ".
 import { PREFISSO_PAVGAL, DESCRIZIONE_CLIENTE_PAVGAL, CATALOGHI_PAVGAL } from "../listini/pavimenti-galleggianti";
 import { PREFISSO_RETRA, DESCRIZIONE_CLIENTE_RETRA, CATALOGHI_RETRA } from "../listini/retra";
 import { PREFISSO_CELINI, DESCRIZIONE_CLIENTE_CELINI, CATALOGHI_CELINI } from "../listini/celini";
+import { PREFISSO_PORTE_ECO, DESCRIZIONE_CLIENTE_PORTE_ECO, CATALOGHI_PORTE_ECO } from "../listini/porte-eco";
 import { PREFISSO_ECLYPSER, PREFISSO_FOXGARDEN, DESCRIZIONE_CLIENTE_ECLYPSER, DESCRIZIONE_CLIENTE_FOXGARDEN, CATALOGHI_ECLYPSER, CATALOGHI_FOXGARDEN } from "../listini/eclypser-foxgarden";
 import { PREFISSO_FENIX, PREFISSO_FENIX_TV, DESCRIZIONE_CLIENTE_FENIX, DESCRIZIONE_CLIENTE_FENIX_TV, CATALOGHI_FENIX, CATALOGHI_FENIX_TV } from "../listini/fenix";
 import { PREFISSO_LUMEN, DESCRIZIONE_CLIENTE_LUMEN, CATALOGHI_LUMEN } from "../listini/lumen";
@@ -46,6 +47,10 @@ const SCHEDE: { prefisso: string; scheda: SchedaCliente }[] = [
   {
     prefisso: PREFISSO_CELINI,
     scheda: { chiave: "CELINI", nome: CATALOGHI_CELINI[0].nome, descrizione: DESCRIZIONE_CLIENTE_CELINI, pdf: CATALOGHI_CELINI[0].url, pagine: pagine("/cataloghi/celini", 1) },
+  },
+  {
+    prefisso: PREFISSO_PORTE_ECO,
+    scheda: { chiave: "PORTEECO", nome: CATALOGHI_PORTE_ECO[0].nome, descrizione: DESCRIZIONE_CLIENTE_PORTE_ECO, pdf: CATALOGHI_PORTE_ECO[0].url, pagine: pagine("/cataloghi/porte-eco", 2) },
   },
   {
     prefisso: PREFISSO_ECLYPSER,
