@@ -30,8 +30,8 @@ export async function GET(req: NextRequest) {
   const vis = visibilitaArticoliWhere(u);
   const articoli = await prisma.articolo.findMany({
     where: { attivo: true, categoriaId: { in: ids }, ...(vis ? { AND: [vis] } : {}) },
-    select: { id: true, codice: true, descrizione: true, descrizioneEstesa: true, note: true, immagineUrl: true, um: true, prezzoVendita: true, aliquotaIva: true, categoria: { select: { nome: true } } },
-    orderBy: [{ descrizione: "asc" }], take: 150,
+    select: { id: true, codice: true, descrizione: true, descrizioneEstesa: true, note: true, immagineUrl: true, um: true, prezzoVendita: true, aliquotaIva: true, categoria: { select: { nome: true, padre: { select: { nome: true } } } } },
+    orderBy: [{ descrizione: "asc" }], take: 2000,
   });
   return NextResponse.json({ articoli });
 }

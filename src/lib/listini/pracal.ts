@@ -10,7 +10,7 @@ import articoliData from "../../../prisma/seed-data/pracal_articoli.json";
 
 export const PREFISSO_PRACAL = "TAPPARELLE_PRC_";
 export const LISTINO_PRACAL = "TAPPARELLE_PRC";
-export const VERSIONE_PRACAL = "2026-12-16";
+export const VERSIONE_PRACAL = "2026-12-17";
 /** Listino × 0,45 (−55%) × 3,2 */
 export const RICARICO_PRACAL = 1.44;
 /** Sconto d'acquisto del modello (%) che, applicato alla vendita, ridà il costo (listino × 0,45). */
