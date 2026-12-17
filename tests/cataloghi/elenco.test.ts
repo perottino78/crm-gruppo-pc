@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { elencoCataloghi, CATALOGHI_COMPLETI } from "../../src/lib/cataloghi/elenco";
+import { elencoCataloghi, CATALOGHI_COMPLETI, SCHEDE_NASCOSTE } from "../../src/lib/cataloghi/elenco";
 import { tutteLeSchede } from "../../src/lib/preventivi/scheda-cliente";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 test("ogni scheda compare in un gruppo, una volta sola", () => {
   const voci = elencoCataloghi().flatMap((g) => g.voci).filter((v) => !v.completo);
-  assert.equal(voci.length, tutteLeSchede().length);
+  assert.equal(voci.length, tutteLeSchede().filter((s) => !SCHEDE_NASCOSTE.includes(s.chiave)).length);
   assert.equal(new Set(voci.map((v) => v.chiave)).size, voci.length);
 });
 test("il catalogo tapparelle completo è in testa al gruppo Tapparelle e il file esiste", () => {

@@ -28,7 +28,7 @@ export type Famiglia = "INDOOR" | "OUTDOOR";
 // Stessa struttura del sito gruppopec.com (Catalogo › Prodotti Indoor / Prodotti Outdoor) e del listino delle offerte: una linea unica,
 // poi le categorie del sito nello stesso ordine. Le categorie senza schede (Inferriate, Persiane, Zanzariere, Piscine) compaiono da sole quando arrivano.
 const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: string) => boolean }[] = [
-  { famiglia: "INDOOR", gruppo: "Infissi", icona: "🪟", chiavi: (c) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|LUMENK|CELINI|ALZANTE_)/.test(c) },
+  { famiglia: "INDOOR", gruppo: "Infissi", icona: "🪟", chiavi: (c) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|CELINI|ALZANTE_)/.test(c) },
   { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => c === "KOPEN" },
   { famiglia: "INDOOR", gruppo: "Tapparelle", icona: "🎚️", chiavi: (c) => c.startsWith("TAPPARELLE_") },
   { famiglia: "INDOOR", gruppo: "Tende per infissi", icona: "🪟", chiavi: (c) => ["ECLYPSER", "FOXGARDEN"].includes(c) },
@@ -37,6 +37,9 @@ const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: s
   { famiglia: "OUTDOOR", gruppo: "Vetrate", icona: "🔲", chiavi: (c) => ["SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM"].includes(c) },
   { famiglia: "OUTDOOR", gruppo: "Pavimenti", icona: "🧱", chiavi: (c) => c === "PAVGAL" },
 ];
+
+/** Schede di prodotti tolti dal listino (restano nelle offerte già fatte): Lumen K, per noi è il Fenix K (Ugo 17/12/2026). */
+export const SCHEDE_NASCOSTE = ["LUMENK"];
 
 export const titoloPulito = (nome: string) => nome.replace(/^Scheda tecnica\s+/i, "").replace(/^./, (c) => c.toUpperCase());
 
@@ -49,7 +52,7 @@ export function elencoCataloghi(ricerca = ""): GruppoCatalogo[] {
   const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const parole = norm(ricerca).split(/\s+/).filter(Boolean);
   const ok = (v: VoceCatalogo) => { const t = norm(`${v.titolo} ${v.descrizione}`); return parole.every((p) => t.includes(p)); };
-  const schede = tutteLeSchede();
+  const schede = tutteLeSchede().filter((s) => !SCHEDE_NASCOSTE.includes(s.chiave));
   const gruppi: GruppoCatalogo[] = GRUPPI.map((g) => ({
     famiglia: g.famiglia, gruppo: g.gruppo, icona: g.icona,
     voci: [...CATALOGHI_COMPLETI.filter((c) => c.gruppo === g.gruppo), ...schede.filter((s) => g.chiavi(s.chiave)).map(daScheda)].filter(ok),

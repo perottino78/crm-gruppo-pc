@@ -7,6 +7,7 @@ import { SOTTOGRUPPO_FENIX, SOTTOGRUPPO_FENIX_TV, labelFenix, eFenix, triploVetr
 import { SOTTOGRUPPO_ALZANTI, materialeAlzante, labelAlzante, assiAlzante } from "@/lib/listini/alzanti";
 import { SOTTOGRUPPO_LUMEN, TIPOLOGIE_LUMEN, eLumen, labelLumen } from "@/lib/listini/lumen";
 import { SOTTOGRUPPO_PLASMA30WOOD, TIPOLOGIE_PLASMA30WOOD, ePlasma30Wood, labelPlasma30Wood } from "@/lib/listini/plasma30wood";
+import { SOTTOGRUPPO_SLIM, TIPOLOGIE_PLASMA30SLIM, ePlasma30Slim, serieSlim, labelPlasma30Slim, listinoPlasma30Slim } from "@/lib/listini/plasma30slim";
 import { SOTTOGRUPPO_SCURETTI, LISTINO_SCURETTI, eScuretto, labelScuretto } from "@/lib/listini/scuretti";
 import { labelPortaVetro } from "@/lib/listini/porte-vetro";
 import { SOTTOGRUPPO_TEMPRA, labelTempra, assiSelezioneTempra } from "@/lib/listini/tempra";
@@ -101,6 +102,8 @@ export function listinoDiTipologia(tipologia: string): string | null {
   if (eLumen(tipologia)) return "LUMENK";
   // Serramenti legno-alluminio Plasma 30 Wood: colori e servizi comuni (i vetri da listiniPlasma30Wood).
   if (ePlasma30Wood(tipologia)) return "PLASMAWOOD";
+  // Serramenti Plasma 30 Slim in PVC / PVC-alluminio: colori e servizi comuni della serie (i vetri da listiniPlasma30Slim).
+  if (ePlasma30Slim(tipologia)) return listinoPlasma30Slim(tipologia);
   // Alzanti scorrevoli PVC / PVC-alluminio / alluminio: optional comuni (i colori del materiale da listiniAlzanti).
   if (materialeAlzante(tipologia)) return "ALZANTI";
   // Scuretto interno in PVC: colore, accessori e forma speciale.
@@ -818,6 +821,7 @@ export function sottogruppoDiTipologia(tipologia: string): string | null {
   if (eFenix(tipologia)) return triploVetroFenix(tipologia) ? SOTTOGRUPPO_FENIX_TV : SOTTOGRUPPO_FENIX;
   if (eLumen(tipologia)) return SOTTOGRUPPO_LUMEN;
   if (ePlasma30Wood(tipologia)) return SOTTOGRUPPO_PLASMA30WOOD;
+  if (ePlasma30Slim(tipologia)) return SOTTOGRUPPO_SLIM[serieSlim(tipologia)!];
   // Alzanti scorrevoli: una famiglia per materiale (SERRAMENTI · PVC / · PVC Alluminio / · Alluminio › Alzante scorrevole).
   { const m = materialeAlzante(tipologia); if (m) return SOTTOGRUPPO_ALZANTI[m]; }
   if (eScuretto(tipologia)) return SOTTOGRUPPO_SCURETTI;
@@ -1649,9 +1653,9 @@ const ZENITH_CATEGORIA_LABEL: Record<string, string> = {
  * 16/11/2026 («unifichiamo i listini serramenti»). Il modello è la sigla dell'apertura (F1A, PF2A_SOGLIA…) con l'etichetta del listino.
  */
 function assiSerramentoListino(tipologia: string): AssiZenith | null {
-  const t = TIPOLOGIE_OPTIMA[tipologia] ?? TIPOLOGIE_FIDRA[tipologia] ?? TIPOLOGIE_PLASMA30[tipologia] ?? TIPOLOGIE_FENIX[tipologia] ?? TIPOLOGIE_LUMEN[tipologia] ?? TIPOLOGIE_PLASMA30WOOD[tipologia];
+  const t = TIPOLOGIE_OPTIMA[tipologia] ?? TIPOLOGIE_FIDRA[tipologia] ?? TIPOLOGIE_PLASMA30[tipologia] ?? TIPOLOGIE_FENIX[tipologia] ?? TIPOLOGIE_LUMEN[tipologia] ?? TIPOLOGIE_PLASMA30WOOD[tipologia] ?? TIPOLOGIE_PLASMA30SLIM[tipologia];
   if (!t) return null;
-  const sigla = tipologia.replace(/^(OPTIMA|FIDRA|PLASMA30TV|PLASMA30|FENIXTV|FENIX|LUMENK|PLASMAWOOD)_/, "");
+  const sigla = tipologia.replace(/^(OPTIMA|FIDRA|PLASMA30TV|PLASMA30|FENIXTV|FENIX|LUMENK|PLASMAWOOD|PLASMASLIMK|PLASMASLIM)_/, "");
   const categoria = t.portafinestra ? "PORTEFINESTRE" : "FINESTRE";
   return { categoria: { valore: categoria, label: ZENITH_CATEGORIA_LABEL[categoria] }, modello: { valore: sigla, label: t.label } };
 }
@@ -2164,6 +2168,7 @@ export function labelBreveTipologia(tipologia: string): string {
   if (eFenix(tipologia)) return labelFenix(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eLumen(tipologia)) return labelLumen(tipologia) ?? tipologia.replace(/_/g, " ");
   if (ePlasma30Wood(tipologia)) return labelPlasma30Wood(tipologia) ?? tipologia.replace(/_/g, " ");
+  if (ePlasma30Slim(tipologia)) return labelPlasma30Slim(tipologia) ?? tipologia.replace(/_/g, " ");
   if (materialeAlzante(tipologia)) return labelAlzante(tipologia) ?? tipologia.replace(/_/g, " ");
   if (eScuretto(tipologia)) return labelScuretto(tipologia) ?? tipologia.replace(/_/g, " ");
   if (tipologia.startsWith("PORTAVETRO_")) return labelPortaVetro(tipologia) ?? tipologia.replace(/_/g, " ");
