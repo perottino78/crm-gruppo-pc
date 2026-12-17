@@ -21,6 +21,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
+    gruppo: "Pergole", chiave: "CATALOGO_PERGOLE", titolo: "Catalogo pergole P&C",
+    descrizione: "Tutte le pergole in un unico catalogo da sfogliare con il cliente: tende a pergola (Nuvola, Lucilla, Panarea), Tempra coibentata, bioclimatiche (Wawe, Rain Cover, Solaria, Cielo, Aurora) e coperture All Season Nubes.",
+    pdf: "/cataloghi/catalogo-pergole/Catalogo-pergole-PC.pdf", copertina: "/cataloghi/catalogo-pergole/copertina.jpg", pagine: 30, completo: true,
+  },
+  {
     gruppo: "Infissi", chiave: "CATALOGO_SERRAMENTI", titolo: "Catalogo serramenti P&C",
     descrizione: "Il catalogo unico di finestre e portefinestre, dalla serie più accessibile alla più prestigiosa: Optima 70, Zenith 72, Fidra, Fenix, Plasma 30, Plasma 30 Slim, Plasma 30 K, Linea Acciaio, Plasma 30 Wood e, in fondo, gli alzanti scorrevoli. Da sfogliare con il cliente.",
     pdf: "/cataloghi/catalogo-serramenti/Catalogo-serramenti-PC.pdf", copertina: "/cataloghi/catalogo-serramenti/copertina.jpg", pagine: PAGINE_CATALOGO_SERRAMENTI, completo: true,

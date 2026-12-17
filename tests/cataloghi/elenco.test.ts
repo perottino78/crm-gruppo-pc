@@ -36,3 +36,13 @@ test("catalogo serramenti: testi senza fornitori, ordine dal più accessibile, a
   assert.ok(serie.slice(-4).every((s) => s.chiave.startsWith("alzante-")));
   assert.ok(existsSync("public/cataloghi/catalogo-serramenti/Catalogo-serramenti-PC.pdf"));
 });
+test("catalogo pergole: in testa alle Pergole, testi senza fornitori", async () => {
+  const { readFileSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Pergole")!;
+  assert.equal(g.voci[0].chiave, "CATALOGO_PERGOLE");
+  const t = readFileSync("scripts/listini/catalogo-pergole-testi.json", "utf8");
+  assert.ok(!/stabyla|retra\b|ischia|protezioni srl|nesos|ermes|somfy|nexta|teleco\b|ondeis|lipari/i.test(t));
+  const serie = JSON.parse(t).serie as { chiave: string }[];
+  assert.equal(serie[0].chiave, "nuvola");
+  assert.equal(serie.at(-1)!.chiave, "nubes");
+});
