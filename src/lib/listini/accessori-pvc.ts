@@ -124,7 +124,7 @@ export function prezzoCambioVetroPvc(valoreMq: number, tipologia: string, larghe
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Minimi fatturabili: sotto la prima misura di listino si accetta fino al minimo producibile e si paga la prima misura di listino.
-const CON_MINIMO_FATTURABILE = /^(FENIX_|FENIXTV_|ZENITH_|LUMENK_)/;
+const CON_MINIMO_FATTURABILE = /^(FENIX_|FENIXTV_|ZENITH_|LUMENK_|PLASMASLIMK?_)/;
 export const MINIMO_PRODUCIBILE = { larghezza: 400, altezzaFinestra: 400, altezzaPortafinestra: 1200 };
 
 /** Misura minima accettata (mm) per la tipologia, o null se si resta alla prima misura di listino. */

@@ -1,0 +1,439 @@
+{
+  "copertina": {
+    "titolo": "Serramenti P&C",
+    "sottotitolo": "Finestre, portefinestre e alzanti scorrevoli: dalla scelta più accessibile alla più prestigiosa"
+  },
+  "introduzione": {
+    "titolo": "Una finestra per ogni casa",
+    "testo": "In queste pagine trovi tutte le nostre serie di serramenti, ordinate dalla più accessibile alla più prestigiosa: PVC, PVC-alluminio, alluminio, acciaio e legno-alluminio, fino agli alzanti scorrevoli per le grandi aperture. Ogni serie ha la sua scheda con i punti di forza e i dati tecnici, così puoi confrontarle con calma insieme al tuo consulente P&C. Rilievo, fornitura e posa li seguiamo noi, dall'inizio alla fine."
+  },
+  "comeScegliere": [
+    {
+      "domanda": "Quanto deve isolare la finestra?",
+      "risposta": "Dipende dalla zona climatica e da quanto vuoi risparmiare. Per la zona E bastano le serie a doppio vetro (Optima 70, Zenith 72, Fenix, Plasma 30); per le zone più fredde (F) o per il massimo comfort scegli le versioni a triplo vetro di Zenith 72, Fenix e Plasma 30."
+    },
+    {
+      "domanda": "Vuoi più luce in casa?",
+      "risposta": "Plasma 30 ha un nodo centrale asimmetrico da 100 mm, Plasma 30 Slim e Plasma 30 K hanno l'anta a sezione ridotta, Fidra ha profili minimali: a parità di foro entra più luce."
+    },
+    {
+      "domanda": "Ti piace l'aspetto dell'alluminio o del legno?",
+      "risposta": "Fidra, Plasma 30 K e Fenix hanno l'alluminio all'esterno; Plasma 30 Wood unisce il calore del legno di frassino all'interno con l'alluminio all'esterno. La Linea Acciaio è pensata per chi vuole profili sottili dal gusto industriale."
+    },
+    {
+      "domanda": "Ti preoccupa la sicurezza?",
+      "risposta": "Tutte le serie hanno vetrocamera stratificata di sicurezza e ferramenta a più punti di chiusura; molte hanno ferramenta perimetrale antieffrazione e, su richiesta, vetri antieffrazione. La Linea Acciaio ha di serie la serratura a montante a 3 punti."
+    },
+    {
+      "domanda": "Hai una grande apertura sul giardino o sul terrazzo?",
+      "risposta": "Scegli un alzante scorrevole: l'anta si solleva con il maniglione, scorre leggera e si riabbassa sulle guarnizioni. Lo trovi in PVC, PVC-alluminio, alluminio e legno-alluminio, in fondo al catalogo."
+    }
+  ],
+  "glossario": [
+    {"termine": "Uf / Uw", "spiegazione": "Indicano quanto calore passa attraverso il serramento (W/m²K): Uf riguarda solo il telaio, Uw tutta la finestra con il vetro. Più il numero è basso, più la finestra isola."},
+    {"termine": "Camere", "spiegazione": "Le cavità interne del profilo in PVC. Più camere ci sono, più il profilo trattiene il calore e attenua i rumori."},
+    {"termine": "Anta-ribalta", "spiegazione": "L'anta si apre come una finestra normale oppure si inclina in alto per arieggiare la stanza in sicurezza, anche di notte."},
+    {"termine": "Soglia ribassata", "spiegazione": "Una soglia bassa e calpestabile sulle portefinestre: niente gradino per passare all'esterno, comoda anche con passeggini e carrozzine."},
+    {"termine": "Vetrocamera e gas argon", "spiegazione": "Due o tre lastre di vetro separate da una camera riempita di gas argon, che isola meglio dell'aria. Il vetro basso emissivo trattiene il calore dentro casa."},
+    {"termine": "Zona climatica E / F", "spiegazione": "L'Italia è divisa in zone climatiche in base al freddo invernale: la zona E comprende gran parte del Nord, la F è la più fredda (zone alpine). Più la zona è fredda, più serve isolamento."}
+  ],
+  "serie": [
+    {
+      "chiave": "optima",
+      "nome": "Optima 70",
+      "materiale": "PVC",
+      "fascia": 1,
+      "claim": "Il PVC solido e affidabile",
+      "intro": "La finestra in PVC che fa bene il suo lavoro, senza rinunce: profilo da 70 mm a 5 camere, rinforzi in acciaio e doppia guarnizione. È la scelta giusta per sostituire i vecchi serramenti con un ottimo rapporto qualità-prezzo.",
+      "punti": [
+        "Profilo a 5 camere isolanti, classe A",
+        "Rinforzi in acciaio zincato per stabilità nel tempo",
+        "Doppia guarnizione in EPDM su tutto il perimetro",
+        "Isolamento acustico fino a 45 dB",
+        "Oltre 30 colori pellicolati, garantiti 10 anni"
+      ],
+      "dati": [
+        ["Profondità telaio", "70 mm"],
+        ["Camere", "5 (classe A, EN 12608)"],
+        ["Trasmittanza telaio", "Uf 1,3 W/m²K"],
+        ["Trasmittanza finestra", "Uw ≈ 1,1 W/m²K con vetro basso emissivo"],
+        ["Isolamento acustico", "fino a 45 dB"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 9A"],
+        ["Resistenza al vento", "Classe C4"]
+      ],
+      "vetroDiSerie": "Vetrocamera basso emissivo con gas argon; a richiesta vetri laminati di sicurezza, tripli, a controllo solare e decorativi.",
+      "colori": "Bianco compreso; oltre 30 pellicole in tinta unita, effetto legno e bicolore, con garanzia colore 10 anni.",
+      "aperture": ["F1A", "F2A", "F3A", "FF", "W", "PF1A", "PF2A", "PF3A", "SOGLIA", "TRASLANTE"],
+      "versioni": [],
+      "idealePer": "Chi vuole cambiare le finestre con una spesa contenuta e un buon isolamento.",
+      "confronto": {"profondita": "70 mm", "camere": "5", "uf": "1,3", "vetro": "doppio", "garanzia": "colore 10 anni"}
+    },
+    {
+      "chiave": "zenith",
+      "nome": "Zenith 72",
+      "materiale": "PVC",
+      "fascia": 1,
+      "claim": "Sei camere, vetro di sicurezza di serie",
+      "intro": "Un gradino in più di isolamento: il profilo ha 6 camere e il vetro è sempre stratificato di sicurezza su entrambi i lati. Si sceglie a doppio vetro per la zona E o a triplo vetro per la zona F.",
+      "punti": [
+        "Profilo a 6 camere con rinforzi in acciaio",
+        "Vetrocamera stratificata di sicurezza 3+3 su entrambi i lati",
+        "Doppia guarnizione in EPDM che non secca nel tempo",
+        "Soglia ribassata a taglio termico, calpestabile",
+        "Doppio vetro (zona E) o triplo vetro (zona F)"
+      ],
+      "dati": [
+        ["Profondità profilo", "70 mm"],
+        ["Camere", "6"],
+        ["Trasmittanza telaio", "Uf 1,3 W/m²K"],
+        ["Trasmittanza finestra", "Uw 1,3 (doppio vetro) · Uw 1,0 (triplo vetro)"],
+        ["Guarnizioni", "Doppia in EPDM"],
+        ["Consegna indicativa", "60 giorni lavorativi"]
+      ],
+      "vetroDiSerie": "Doppio vetro: 3+3 basso emissivo / 18 gas argon / 3+3, stratificato di sicurezza. Versione triplo vetro per la zona climatica F.",
+      "colori": "Bianco in massa compreso; pellicole effetto legno e tinte fuori standard, anche con interno ed esterno diversi.",
+      "aperture": ["F1A", "F2A", "F3A", "FF", "W", "PF1A", "PF2A", "PF3A", "SOGLIA", "TRASLANTE"],
+      "versioni": [
+        {"nome": "Doppio vetro · Uw 1,3", "nota": "Zona climatica E"},
+        {"nome": "Triplo vetro · Uw 1,0", "nota": "Zona climatica F"}
+      ],
+      "idealePer": "Chi vuole sicurezza del vetro e isolamento in più, anche nelle zone più fredde.",
+      "confronto": {"profondita": "70 mm", "camere": "6", "uf": "1,3", "vetro": "doppio o triplo", "garanzia": "—"}
+    },
+    {
+      "chiave": "fidra",
+      "nome": "Fidra",
+      "materiale": "Alluminio con cuore in PVC",
+      "fascia": 2,
+      "claim": "L'aspetto dell'alluminio, il cuore isolante",
+      "intro": "Fuori sembra una finestra in alluminio, dentro ha un nucleo in PVC riciclato che isola. Profili sottili per più luce, angoli saldati e oltre 50 finiture, anche bicolore.",
+      "punti": [
+        "Cover in alluminio all'esterno, nucleo isolante in PVC riciclato",
+        "Profili minimali: nodo laterale 80 mm per più luce",
+        "Chiusura multipunto con incontri antieffrazione",
+        "Vetro stratificato di sicurezza con gas argon",
+        "Oltre 50 finiture, dal legno al bicolore"
+      ],
+      "dati": [
+        ["Profondità", "telaio 60 mm · anta 71 mm"],
+        ["Nodo laterale / centrale", "80 mm / 86 mm"],
+        ["Trasmittanza finestra", "Uw 1,3 W/m²K"],
+        ["Isolamento acustico", "Rw 35 dB (fino a 40 dB in versione acustica)"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe E750"],
+        ["Resistenza al vento", "Classe C4"]
+      ],
+      "vetroDiSerie": "Vetrocamera stratificata di sicurezza 3+3 basso emissiva con gas argon (Ug 1,0 W/m²K).",
+      "colori": "Colori standard compresi; RAL, effetti legno e bicolore interno/esterno.",
+      "aperture": ["F1A", "F2A", "F3A", "FF", "W", "PF1A", "PF2A", "PF3A", "SOGLIA", "TRASLANTE"],
+      "versioni": [],
+      "idealePer": "Chi vuole l'eleganza dell'alluminio con un isolamento da PVC.",
+      "confronto": {"profondita": "60 mm (anta 71)", "camere": "—", "uf": "Uw 1,3", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "fenix",
+      "nome": "Fenix",
+      "materiale": "PVC",
+      "fascia": 2,
+      "claim": "Isolamento alto, garanzia lunga",
+      "intro": "Profilo a 6 camere con tre guarnizioni di battuta e ferramenta perimetrale antieffrazione. La versione K per la zona E ha le cartelline in alluminio all'esterno e 20 anni di garanzia; la versione a triplo vetro è pensata per la zona F.",
+      "punti": [
+        "Profilo a 6 camere con rinforzi in acciaio zincato",
+        "Tre guarnizioni di battuta per una tenuta superiore",
+        "Ferramenta perimetrale antieffrazione",
+        "Versione K con cartelline in alluminio all'esterno",
+        "Garanzia 20 anni (K) o 15 anni (triplo vetro)"
+      ],
+      "dati": [
+        ["Telaio / anta", "82 / 78 mm (K) · 76 / 76 mm (triplo vetro)"],
+        ["Camere", "6"],
+        ["Trasmittanza telaio", "Uf 1,1 W/m²K (K) · Uf 1,02 W/m²K (triplo vetro)"],
+        ["Trasmittanza finestra", "Uw 1,2 (doppio vetro) · Uw 1,0 (triplo vetro)"],
+        ["Spazio vetro", "da 28 a 44 mm"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 9A"],
+        ["Resistenza al vento", "Classe C4"]
+      ],
+      "vetroDiSerie": "Vetrocamera basso emissiva con gas argon (Ug da 0,6 a 1,1 W/m²K); triplo vetro di serie nella versione per la zona F.",
+      "colori": "Colori interno ed esterno combinabili; altri colori a campione.",
+      "aperture": ["F1A", "F2A", "F3A", "FF", "W", "BILICO", "PF1A", "PF2A", "PF3A", "SOGLIA", "TRASLANTE", "TRASLANTE_RIP"],
+      "versioni": [
+        {"nome": "Fenix K · doppio vetro · Uw 1,2", "nota": "Zona climatica E, cartelline in alluminio esterne, garanzia 20 anni"},
+        {"nome": "Fenix · triplo vetro · Uw 1,0", "nota": "Zona climatica F, garanzia 15 anni"}
+      ],
+      "idealePer": "Chi cerca il massimo isolamento con una garanzia lunga, anche in montagna.",
+      "confronto": {"profondita": "82 mm (K) / 76 mm", "camere": "6", "uf": "1,1 / 1,02", "vetro": "doppio o triplo", "garanzia": "20 / 15 anni"}
+    },
+    {
+      "chiave": "plasma30",
+      "nome": "Plasma 30",
+      "materiale": "PVC",
+      "fascia": 3,
+      "claim": "Fino al 30% di luce in più",
+      "intro": "Linee squadrate e un nodo centrale asimmetrico di soli 100 mm: a parità di foro entra fino al 30% di luce in più. Telaio e anta da 74 mm, tre guarnizioni e un isolamento del telaio di Uf 1,0.",
+      "punti": [
+        "Nodo centrale asimmetrico da 100 mm: fino al 30% di luce in più",
+        "6 camere nel telaio e 5 nell'anta",
+        "3 guarnizioni di battuta tra anta e telaio",
+        "Saldatura di precisione per angoli perfetti",
+        "PVC rigenerato e riciclabile al 100%"
+      ],
+      "dati": [
+        ["Profondità telaio e anta", "74 mm"],
+        ["Camere", "6 nel telaio, 5 nell'anta"],
+        ["Trasmittanza telaio", "Uf 1,0 W/m²K"],
+        ["Isolamento acustico", "Rw 34-42 dB"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 9A"],
+        ["Resistenza al vento", "Classe C4"]
+      ],
+      "vetroDiSerie": "Vetrocamera doppia oppure tripla, secondo la versione scelta.",
+      "colori": "Bianco compreso; avorio, pellicole effetto legno e tinte fuori standard, anche diverse tra interno ed esterno.",
+      "aperture": ["F1A", "F2A", "F3A", "FF", "W", "PF1A", "PF2A", "PF3A", "SOGLIA", "TRASLANTE"],
+      "versioni": [
+        {"nome": "Doppio vetro", "nota": "Per la maggior parte delle case"},
+        {"nome": "Triplo vetro", "nota": "Per chi vuole il massimo isolamento"}
+      ],
+      "idealePer": "Chi vuole più luce e linee pulite, con un telaio molto isolante.",
+      "confronto": {"profondita": "74 mm", "camere": "6 + 5", "uf": "1,0", "vetro": "doppio o triplo", "garanzia": "—"}
+    },
+    {
+      "chiave": "plasma30-slim",
+      "nome": "Plasma 30 Slim",
+      "materiale": "PVC",
+      "fascia": 3,
+      "claim": "Anta sottile, più vetro",
+      "intro": "La stessa qualità del PVC multicamera con un'anta a sezione ridotta: il vetro si allarga e la finestra diventa più leggera alla vista. Anta-ribalta e microaerazione sono di serie.",
+      "punti": [
+        "Anta sottile: superficie vetrata più ampia",
+        "Profilo multicamera con rinforzi in acciaio",
+        "Ferramenta perimetrale con anta-ribalta e microaerazione",
+        "Vetrocamera basso emissivo con argon compresa",
+        "Tenuta all'acqua E1200 e vento classe C5"
+      ],
+      "dati": [
+        ["Materiale", "PVC multicamera con rinforzi in acciaio"],
+        ["Trasmittanza telaio", "Uf 1,22 W/m²K"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe E1200"],
+        ["Resistenza al vento", "Classe C5"]
+      ],
+      "vetroDiSerie": "Finestre 4/18/33.1 basso emissivo con gas argon; portefinestre 33.1/16/33.1 stratificato su entrambi i lati.",
+      "colori": "Bianco in massa compreso; avorio, pellicole, RAL ed effetto legno.",
+      "aperture": ["F1A", "F2A", "FF", "W", "PF1A", "PF2A", "PFF", "SOGLIA"],
+      "versioni": [],
+      "idealePer": "Chi vuole finestre in PVC più luminose e dal profilo snello.",
+      "confronto": {"profondita": "—", "camere": "multicamera", "uf": "1,22", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "plasma30-k",
+      "nome": "Plasma 30 K",
+      "materiale": "PVC-alluminio",
+      "fascia": 3,
+      "claim": "Dentro PVC, fuori alluminio",
+      "intro": "L'anta sottile della Plasma 30 Slim con una cover in alluminio verniciato all'esterno: fuori ha i colori e la resistenza dell'alluminio, dentro il comfort e l'isolamento del PVC.",
+      "punti": [
+        "Cover esterna in alluminio verniciato",
+        "Anta sottile per una superficie vetrata più ampia",
+        "Interno in PVC multicamera con rinforzi in acciaio",
+        "Anta-ribalta e microaerazione di serie",
+        "Esterno in tinta, texture o effetto legno"
+      ],
+      "dati": [
+        ["Materiale", "PVC multicamera con cover esterna in alluminio"],
+        ["Trasmittanza telaio", "Uf 1,22 W/m²K"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe E1200"],
+        ["Resistenza al vento", "Classe C5"]
+      ],
+      "vetroDiSerie": "Finestre 4/18/33.1 basso emissivo con gas argon; portefinestre 33.1/16/33.1 stratificato su entrambi i lati.",
+      "colori": "Esterno: bianco, avorio, grigi, antracite e marrone in tinta o texture compresi; effetto legno e speciali a richiesta. Interno come la versione in PVC.",
+      "aperture": ["F1A", "F2A", "FF", "W", "PF1A", "PF2A", "PFF", "SOGLIA"],
+      "versioni": [],
+      "idealePer": "Chi vuole l'aspetto dell'alluminio in facciata e il calore del PVC in casa.",
+      "confronto": {"profondita": "—", "camere": "multicamera", "uf": "1,22", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "acciaio",
+      "nome": "Linea Acciaio",
+      "materiale": "Acciaio",
+      "fascia": 4,
+      "claim": "Profili sottili, carattere industriale",
+      "intro": "Infissi in acciaio dalle linee sottili, ideali per loft, case d'epoca e ambienti dal gusto industriale. Si sceglie tra profilo ferro-finestra e cornice liscia o lavorata, a sormonto o complanare.",
+      "punti": [
+        "Profilo ferro-finestra o cornice liscia o lavorata",
+        "Versioni a sormonto o complanari",
+        "Serratura a montante di sicurezza a 3 punti di serie",
+        "Doppia verniciatura a forno da 120 micron",
+        "Vetri anche di sicurezza 6+6 e 8+8 o vetrocamera"
+      ],
+      "dati": [
+        ["Materiale", "Acciaio"],
+        ["Chiusura", "Serratura a montante di sicurezza a 3 punti, mezzo cilindro europeo"],
+        ["Aste di chiusura", "Ø 18 mm regolabili"],
+        ["Verniciatura", "Doppia verniciatura a forno, 120 micron"],
+        ["Versioni", "1, 2, 3, 4 ante, wasistas e fissi"]
+      ],
+      "vetroDiSerie": "Vetro scelto a parte: stratificati 4+4, 6+6 e 8+8 (trasparenti, satinati, fumè, bianco latte) o vetrocamera.",
+      "colori": "Colori RAL standard compresi; corten, effetti legno, bicolore e RAL a campione a richiesta.",
+      "aperture": ["F1A", "F2A", "F3A", "F4A", "W", "FF"],
+      "versioni": [
+        {"nome": "Profilo ferro-finestra", "nota": "La linea più sottile"},
+        {"nome": "Cornice liscia", "nota": "A sormonto o complanare"},
+        {"nome": "Cornice lavorata", "nota": "A sormonto o complanare"}
+      ],
+      "idealePer": "Chi vuole un serramento di design, sottile e robusto, per ambienti di carattere.",
+      "confronto": {"profondita": "—", "camere": "—", "uf": "—", "vetro": "a scelta", "garanzia": "—"}
+    },
+    {
+      "chiave": "plasma30-wood",
+      "nome": "Plasma 30 Wood",
+      "materiale": "Legno-alluminio",
+      "fascia": 5,
+      "claim": "Il calore del legno, la forza dell'alluminio",
+      "intro": "All'interno una cornice in legno di frassino massello, all'esterno alluminio a taglio termico che non teme sole e pioggia. È la nostra finestra più prestigiosa, per chi vuole il legno in casa senza la manutenzione del legno fuori.",
+      "punti": [
+        "Interno in legno di frassino massello",
+        "Esterno in alluminio a taglio termico",
+        "Guarnizione centrale a giunto aperto per una tenuta superiore",
+        "Ferramenta antieffrazione con anta-ribalta e microaerazione",
+        "Isolamento acustico fino a 42 dB"
+      ],
+      "dati": [
+        ["Telaio / anta", "80 mm / 96 mm"],
+        ["Trasmittanza telaio", "Uf 1,7 W/m²K"],
+        ["Isolamento acustico", "Rw 28-42 dB"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 9A"],
+        ["Resistenza al vento", "Classe C5"],
+        ["Spazio vetro", "da 28 a 48 mm"]
+      ],
+      "vetroDiSerie": "Finestre 4/18/33.1 basso emissivo con gas argon; portefinestre 33.1/16/33.1 stratificato su entrambi i lati.",
+      "colori": "Interno in frassino tinto, laccato o zero gloss; esterno in alluminio verniciato in tinta, texture o effetto legno.",
+      "aperture": ["F1A", "F2A", "FF", "W", "PF1A", "PF2A", "PFF", "SOGLIA"],
+      "versioni": [],
+      "idealePer": "Chi vuole il legno vero in casa e zero manutenzione all'esterno.",
+      "confronto": {"profondita": "80 mm (anta 96)", "camere": "—", "uf": "1,7", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "alzante-pvc",
+      "nome": "Alzante scorrevole PVC",
+      "materiale": "PVC",
+      "fascia": 0,
+      "claim": "Grandi vetrate, scorrono leggere",
+      "intro": "Per aprire la casa sul giardino o sul terrazzo: l'anta si solleva con il maniglione, scorre su carrelli a sfere e si riabbassa sulle guarnizioni. In PVC a 5 camere, la soluzione più accessibile per le grandi aperture.",
+      "punti": [
+        "Profili in PVC a 5 camere con rinforzi in acciaio",
+        "Carrelli a sfere in acciaio, fino a 300 kg per coppia",
+        "Vetro stratificato di sicurezza su entrambi i lati",
+        "2, 3 o 4 ante, soglia standard o ribassata",
+        "Colore in massa o pellicolato, anche effetto legno"
+      ],
+      "dati": [
+        ["Telaio / anta", "179 mm / 76 mm"],
+        ["Trasmittanza telaio", "Uf 1,4 W/m²K"],
+        ["Isolamento acustico", "Rw 32-43 dB"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 6A-9A"],
+        ["Resistenza al vento", "Classe C2/B3"]
+      ],
+      "vetroDiSerie": "Vetrocamera 33.1/16/33.1 stratificata basso emissiva con gas argon (Ug 1,0 W/m²K, Rw 36 dB); 35 vetri alternativi a richiesta.",
+      "colori": "PVC in massa o pellicolato in tinta unita ed effetto legno.",
+      "aperture": ["2A-FISSA", "2A-SCORREVOLI", "3A", "4A", "4A-SCORREVOLI", "SOGLIA"],
+      "versioni": [],
+      "idealePer": "Chi vuole una grande vetrata scorrevole con un ottimo isolamento.",
+      "confronto": {"profondita": "179 mm", "camere": "5", "uf": "1,4", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "alzante-pvcalu",
+      "nome": "Alzante scorrevole PVC-alluminio",
+      "materiale": "PVC-alluminio",
+      "fascia": 0,
+      "claim": "Comfort del PVC, facciata in alluminio",
+      "intro": "Lo stesso alzante in PVC a 5 camere, con una cartellina in alluminio verniciato all'esterno: fuori i colori dell'alluminio, dentro il calore del PVC.",
+      "punti": [
+        "PVC a 5 camere all'interno, alluminio verniciato all'esterno",
+        "Carrelli a sfere in acciaio, fino a 300 kg per coppia",
+        "Vetro stratificato di sicurezza su entrambi i lati",
+        "2, 3 o 4 ante, soglia standard o ribassata",
+        "Maniglione interno o doppio maniglione con cilindro"
+      ],
+      "dati": [
+        ["Telaio / anta", "189,5 mm / 79 mm"],
+        ["Trasmittanza telaio", "Uf 1,4 W/m²K"],
+        ["Isolamento acustico", "Rw 32-43 dB"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 6A-9A"],
+        ["Resistenza al vento", "Classe C2/B3"]
+      ],
+      "vetroDiSerie": "Vetrocamera 33.1/16/33.1 stratificata basso emissiva con gas argon (Ug 1,0 W/m²K, Rw 36 dB); 35 vetri alternativi a richiesta.",
+      "colori": "Esterno in alluminio verniciato; interno in PVC in massa o pellicolato.",
+      "aperture": ["2A-FISSA", "2A-SCORREVOLI", "3A", "4A", "4A-SCORREVOLI", "SOGLIA"],
+      "versioni": [],
+      "idealePer": "Chi vuole l'alzante in PVC con l'aspetto dell'alluminio in facciata.",
+      "confronto": {"profondita": "189,5 mm", "camere": "5", "uf": "1,4", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "alzante-alu",
+      "nome": "Alzante scorrevole alluminio",
+      "materiale": "Alluminio",
+      "fascia": 0,
+      "claim": "Linee sottili, anche con telaio minimale",
+      "intro": "Alluminio a taglio termico per vetrate ampie e profili sottili. Si sceglie con telaio simmetrico o con telaio fisso minimale, che lascia vedere quasi solo il vetro.",
+      "punti": [
+        "Alluminio a taglio termico con listelli isolanti",
+        "Telaio simmetrico o fisso minimale",
+        "Vetro stratificato di sicurezza su entrambi i lati",
+        "42 colori, anche effetto legno e sublimati",
+        "Soglia standard o ribassata"
+      ],
+      "dati": [
+        ["Telaio / anta", "166 mm / 74,5 mm"],
+        ["Trasmittanza telaio", "Uf 2,78 W/m²K (medio)"],
+        ["Isolamento acustico", "Rw 33-43 dB"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe A4"],
+        ["Resistenza al vento", "Classe C2"]
+      ],
+      "vetroDiSerie": "Vetrocamera 33.1/16/33.1 stratificata basso emissiva con gas argon (Ug 1,0 W/m²K, Rw 36 dB); 35 vetri alternativi a richiesta.",
+      "colori": "42 colori, anche effetto legno e sublimati.",
+      "aperture": ["2A-FISSA", "2A-SCORREVOLI", "MINIMALE", "SOGLIA"],
+      "versioni": [
+        {"nome": "Telaio simmetrico", "nota": "1 o 2 ante scorrevoli"},
+        {"nome": "Telaio fisso minimale", "nota": "Più vetro, meno telaio"}
+      ],
+      "idealePer": "Chi vuole una vetrata dal design essenziale, con profili sottili.",
+      "confronto": {"profondita": "166 mm", "camere": "—", "uf": "2,78", "vetro": "doppio", "garanzia": "—"}
+    },
+    {
+      "chiave": "alzante-legno",
+      "nome": "Alzante scorrevole legno-alluminio",
+      "materiale": "Legno-alluminio",
+      "fascia": 0,
+      "claim": "Il legno in casa, fino a 6 metri",
+      "intro": "Legno di frassino all'interno e alluminio a taglio termico all'esterno, con telaio fisso minimale. È l'alzante più prestigioso: grandi dimensioni, da 1,80 a 6,00 metri di larghezza.",
+      "punti": [
+        "Interno in legno di frassino, esterno in alluminio verniciato",
+        "Telaio fisso minimale: 1 anta scorrevole e 1 fissa",
+        "Soglia ribassata di serie",
+        "Da 1,80 a 6,00 m di larghezza, fino a 3,00 m di altezza",
+        "Vetro stratificato basso emissivo con argon compreso"
+      ],
+      "dati": [
+        ["Materiale", "Alluminio a taglio termico con rivestimento interno in legno"],
+        ["Configurazione", "1 anta scorrevole + 1 fissa, soglia ribassata"],
+        ["Misure", "larghezza 1.800-6.000 mm, altezza 1.300-3.000 mm"],
+        ["Permeabilità all'aria", "Classe 4"],
+        ["Tenuta all'acqua", "Classe 4A"],
+        ["Resistenza al vento", "Classe C2"]
+      ],
+      "vetroDiSerie": "Vetrocamera 33.1/16/33.1 basso emissiva con gas argon; a richiesta controllo solare, satinati, acustici, antieffrazione e tripli.",
+      "colori": "Interno in frassino e laccati nelle tinte standard; esterno in tinte e texture, effetto legno e sublimati a richiesta.",
+      "aperture": ["MINIMALE", "SOGLIA"],
+      "versioni": [],
+      "idealePer": "Chi vuole una grande vetrata scorrevole con il legno vero in casa.",
+      "confronto": {"profondita": "—", "camere": "—", "uf": "—", "vetro": "doppio", "garanzia": "—"}
+    }
+  ]
+}

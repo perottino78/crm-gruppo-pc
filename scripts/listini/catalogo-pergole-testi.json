@@ -1,0 +1,402 @@
+{
+  "copertina": {
+    "titolo": "Pergole P&C",
+    "sottotitolo": "Il tuo spazio all'aperto, in ogni stagione. Dalle tende a pergola alle bioclimatiche, fino al tetto che si apre sul cielo."
+  },
+  "manifesto": {
+    "titolo": "Fuori casa, ma a casa.",
+    "testo": "La colazione al sole del mattino. Un temporale d'estate ascoltato all'asciutto. Una cena che si allunga fino a tardi, con le luci accese e gli amici che non vogliono andare via. Una pergola non è solo una copertura: è una stanza in più, senza pareti, che vivi ogni giorno dell'anno. In queste pagine trovi tutte le nostre pergole, dalla più semplice alla più evoluta. Le progettiamo su misura e le installiamo noi, con la stessa cura che metteremmo a casa nostra."
+  },
+  "comeScegliere": [
+    {
+      "domanda": "Ti serve riparo anche quando piove forte?",
+      "risposta": "Nuvola fa ombra e aiuta a far scorrere l'acqua, ma con la pioggia va chiusa. Lucilla e Panarea hanno il telo in PVC che porta l'acqua verso la gronda. Le bioclimatiche a lamelle e Cielo, da chiuse, ti riparano dalla pioggia; Tempra ha un tetto pieno sempre chiuso."
+    },
+    {
+      "domanda": "Vuoi decidere tu quanta luce far entrare?",
+      "risposta": "Con le lamelle orientabili di Wawe, Rain Cover, Solaria e Aurora dosi luce e aria con il telecomando. Con Cielo le lamelle si impacchettano e sopra di te resta tutto il cielo."
+    },
+    {
+      "domanda": "La userai anche in autunno e in inverno?",
+      "risposta": "Tempra ha una copertura piena a pannelli coibentati, che isola più di una veranda tradizionale. Se vuoi chiudere tutto con le vetrate e creare un giardino d'inverno, c'è Nubes, la copertura All Season."
+    },
+    {
+      "domanda": "Cerchi una soluzione semplice e leggera?",
+      "risposta": "Nuvola è la pergola più accessibile, con il telo che scorre sulle guide e il comando a fune di serie. Panarea Easy è la tenda a pergola più leggera, con una linea essenziale."
+    },
+    {
+      "domanda": "Va appoggiata al muro di casa o messa in mezzo al giardino?",
+      "risposta": "Quasi tutte le pergole si fanno a parete, addossate alla facciata, oppure a isola, autoportanti su quattro piantoni. Alcune hanno anche la versione patio, fissata a soffitto o tra le pareti, senza piantoni davanti."
+    }
+  ],
+  "glossario": [
+    {
+      "termine": "Lamelle orientabili",
+      "spiegazione": "Profili in alluminio che ruotano su sé stessi. Aperti lasciano passare luce e aria, chiusi formano un tetto che ripara da sole e pioggia."
+    },
+    {
+      "termine": "Pergola bioclimatica",
+      "spiegazione": "Pergola con tetto a lamelle che si regolano per controllare luce, ombra e ricambio d'aria: d'estate l'aria calda esce dall'alto e sotto resta fresco."
+    },
+    {
+      "termine": "Telo impacchettabile",
+      "spiegazione": "Telo in tessuto o PVC che scorre sulle guide e si raccoglie in pieghe quando la pergola viene aperta."
+    },
+    {
+      "termine": "Pannello coibentato",
+      "spiegazione": "Pannello a sandwich con due lamiere e un'anima isolante al centro: ripara dal caldo e dal freddo come il tetto di una stanza."
+    },
+    {
+      "termine": "Parete, isola, patio",
+      "spiegazione": "A parete: addossata alla facciata, con i piantoni solo davanti. A isola: autoportante su quattro piantoni, anche in mezzo al giardino. Patio: fissata a soffitto o tra le pareti, senza piantoni anteriori."
+    },
+    {
+      "termine": "Classe di vento",
+      "spiegazione": "Classe di resistenza al vento secondo la norma europea EN 13561 per tende e schermature: più il numero è alto, più la pergola resiste."
+    }
+  ],
+  "serie": [
+    {
+      "chiave": "nuvola",
+      "nome": "Nuvola",
+      "famiglia": "Tenda a pergola",
+      "fascia": 1,
+      "claim": "Ombra leggera, quando e dove la vuoi",
+      "racconto": "È domenica, il sole di giugno scalda il terrazzo. Tiri la fune e il telo scorre morbido sulle guide, raccogliendosi a onde. Sotto, il tavolo apparecchiato resta all'ombra. A fine pomeriggio la riapri e il cielo torna tutto tuo.",
+      "punti": [
+        "Telo scorrevole in tessuto acrilico o in PVC",
+        "Struttura in alluminio verniciato, leggera e pulita",
+        "Telo largo fino a 600 cm",
+        "Comando a fune di serie, motore con telecomando a richiesta",
+        "Quattro versioni: parete, isola, patio a soffitto e NL140"
+      ],
+      "dati": [
+        ["Struttura", "Alluminio verniciato, armatura di serie in bianco RAL 9010"],
+        ["Copertura", "Telo scorrevole in tessuto acrilico o PVC, che si raccoglie a onda sulle guide"],
+        ["Larghezza del telo", "Da 200 a 600 cm"],
+        ["Sporgenza", "Da 135 a 450 cm (NL140: da 150 a 450 cm)"],
+        ["Altezza massima", "270 cm (versioni a parete e isola)"],
+        ["Interasse dei traversi", "Circa 45 cm"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 1"]
+      ],
+      "installazioni": ["A parete", "A isola", "Patio con attacco a soffitto", "NL140"],
+      "colori": "Bianco RAL 9010, avorio RAL 1013, marrone RAL 8017; altri colori su richiesta.",
+      "optional": "Motore tubolare meccanico o elettronico con telecomando da 1 o 5 canali, tessuto PVC o acrilico impermeabile, tessuto Soltis, tettuccio di protezione in alluminio, guide aggiuntive.",
+      "versioni": [
+        { "nome": "A parete", "nota": "Addossata alla facciata, con piantoni anteriori" },
+        { "nome": "Isola", "nota": "Autoportante su 4 piantoni" },
+        { "nome": "Patio a soffitto", "nota": "Fissata al soffitto, senza piantoni" },
+        { "nome": "NL140", "nota": "Variante a 4 piantoni, sporgenza da 150 a 450 cm" }
+      ],
+      "idealePer": "Chi vuole ombra su terrazzi e giardini con una soluzione semplice, leggera e accessibile.",
+      "confronto": { "copertura": "Telo scorrevole", "pioggia": "Parziale: da chiudere se piove", "luce": "Aperto o chiuso", "misuraMax": "600 × 450 cm", "motore": "A richiesta" }
+    },
+    {
+      "chiave": "lucilla",
+      "nome": "Lucilla",
+      "famiglia": "Tenda a pergola con telo in PVC",
+      "fascia": 2,
+      "claim": "Il telo teso che sfida la pioggia",
+      "racconto": "Il cielo si scurisce all'improvviso, ma la grigliata non si ferma. Sopra di voi il telo in PVC è teso e l'acqua scivola di lato fino alla trave frontale, che fa da gronda. Quando torna il sole basta un tasto del radiocomando e il telo si impacchetta.",
+      "punti": [
+        "Telo in PVC ignifugo classe 2 che ripara da sole e pioggia",
+        "L'acqua scorre di lato verso la trave frontale, che fa da gronda",
+        "Motorizzata con radiocomando di serie",
+        "Grandi dimensioni: fino a 1.350 × 700 cm",
+        "Resistenza al vento classe 3"
+      ],
+      "dati": [
+        ["Struttura", "Profili in alluminio estruso, laccati con resina poliestere e trattati contro la corrosione"],
+        ["Telo", "PVC ignifugo classe 2 (gamma oscurante)"],
+        ["Timpano", "Cristal, Precontraint 302/502, Opatex o policarbonato"],
+        ["Dimensioni massime", "1.350 × 700 cm"],
+        ["Pendenza di deflusso", "Dal 10% al 15%"],
+        ["Peso", "Circa 15 kg/m²"],
+        ["Comando", "Motore con radiocomando"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 3"]
+      ],
+      "installazioni": ["A parete", "A isola", "Patio", "Patio con tiranti", "Trapezoidale a parete"],
+      "colori": "Bianco RAL 9010 e avorio RAL 1013, anche in versione soft; grigio antracite 7016 soft e marrone 8017 soft. Argento RAL 9006 e altri colori su richiesta.",
+      "optional": "Sensori vento, vento-sole, vento-pioggia e vento-sole-pioggia, tessuti alternativi (gamme oscuranti e Soltis), illuminazione a LED, gronda, tettuccio e staffa a soffitto.",
+      "versioni": [
+        { "nome": "Singola, doppia o tripla", "nota": "2 guide fino a 500 cm, 3 guide fino a 900 cm, 4 guide oltre" },
+        { "nome": "Patio con tiranti", "nota": "Tiranti al posto dei piantoni anteriori" },
+        { "nome": "Trapezoidale a parete", "nota": "Per pareti fuori squadro fino a 50 cm" }
+      ],
+      "idealePer": "Chi vuole coprire grandi terrazzi e dehors e restare all'asciutto anche quando piove.",
+      "confronto": { "copertura": "Telo in PVC impacchettabile", "pioggia": "Sì, con deflusso verso la gronda", "luce": "Aperto o chiuso", "misuraMax": "1.350 × 700 cm", "motore": "Di serie" }
+    },
+    {
+      "chiave": "panarea",
+      "nome": "Panarea",
+      "famiglia": "Tenda a pergola con telo in PVC teso",
+      "fascia": 2,
+      "claim": "Linee pulite, tetto teso, due caratteri",
+      "racconto": "Il tetto è dritto e orizzontale, come una terrazza sul mare. Quando piove la curva dei profili accompagna l'acqua dove deve andare e tu non te ne accorgi nemmeno. La sera la strip LED disegna una cornice di luce calda sopra il tavolo.",
+      "punti": [
+        "Telo in PVC teso che si impacchetta con il motore",
+        "Tetto orizzontale: l'acqua scorre grazie ai profili curvi",
+        "Due versioni: Standard fino a 5 × 7 m, Easy fino a 5 × 6 m",
+        "Chiusure laterali con zip o vetrate",
+        "Illuminazione LED con faretti o strip dimmerabile"
+      ],
+      "dati": [
+        ["Struttura", "Profili in alluminio estruso, laccati; piantoni con piede regolabile (5 cm)"],
+        ["Telo", "PVC teso, bianco oscurante o avorio oscurante; tessuti alternativi a richiesta"],
+        ["Larghezza", "Da 200 a 500 cm (passo 50 cm)"],
+        ["Sporgenza", "Standard da 160 a 700 cm · Easy da 200 a 600 cm"],
+        ["Altezza totale", "Fino a 300 cm (versioni a parete e isola)"],
+        ["Deflusso dell'acqua", "Profili frangitratta calandrati"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 3"]
+      ],
+      "installazioni": ["A parete", "A isola", "Patio"],
+      "colori": "Lucidi bianco 9010 e avorio 1013; soft 9010, 1013, 7016, 8017 e 7035; speciale corten.",
+      "optional": "Sensori vento, vento-pioggia, vento-sole e vento-sole-pioggia, tettuccio modulare in alluminio, staffa a soffitto, illuminazione LED (faretti IP54 e strip dimmerabile a luce calda 3000 K o naturale 4000 K), chiusure laterali con zip o vetrate, tessuti BlockOut, Opatex Pro e Soltis.",
+      "versioni": [
+        { "nome": "Standard", "nota": "Fino a 5 × 7 m, grondaia laterale, scarico canalizzato nei piantoni, piantoni arretrabili fino a 80 cm" },
+        { "nome": "Easy", "nota": "Fino a 5 × 6 m, più leggera (circa 10 kg/m²) e dal profilo più essenziale" }
+      ],
+      "idealePer": "Chi ama le linee pulite e vuole uno spazio da chiudere sui lati con zip o vetrate.",
+      "confronto": { "copertura": "Telo in PVC teso impacchettabile", "pioggia": "Sì, con profili curvi", "luce": "Aperto o chiuso", "misuraMax": "500 × 700 cm", "motore": "Di serie" }
+    },
+    {
+      "chiave": "tempra",
+      "nome": "Tempra",
+      "famiglia": "Pergola a pannelli coibentati",
+      "fascia": 3,
+      "claim": "Un tetto vero, che ti scalda le stagioni",
+      "racconto": "È ottobre, l'aria si è fatta fresca e le foglie cadono in giardino. Sotto Tempra il tetto pieno trattiene il tepore e ripara dall'umidità della sera. Accendi le luci nella trave centrale, prendi una coperta, e la stagione all'aperto continua.",
+      "punti": [
+        "Copertura piena a pannelli termici coibentati da 52 mm",
+        "Isola più di una veranda tradizionale (R 1,85 m²K/W)",
+        "Pannello che regge 150 kg/m²",
+        "Fino a 6 metri di sporgenza con i modelli Maxy",
+        "Luci LED integrate nella trave centrale, anche RGB"
+      ],
+      "dati": [
+        ["Copertura", "Pannelli coibentati autoportanti da 52 mm: alluminio 0,7 mm dentro e fuori, anima in polistirene estruso da 50 mm, bianco opaco"],
+        ["Isolamento", "Resistenza termica R 1,85 m²K/W"],
+        ["Portata del pannello", "150 kg/m²"],
+        ["Montanti", "Sezione 155 × 155 mm"],
+        ["Altezza", "Sottotrave 2.500 mm · totale 2.745 mm (base e 245) o 2.760 mm (Maxy)"],
+        ["Sporgenza massima", "4.500 mm (base e 245) · 6.000 mm (Maxy e Maxy 260)"],
+        ["Larghezza massima", "Da 9.846 a 10.265 mm secondo il modello"]
+      ],
+      "installazioni": ["Addossata a parete", "Autoportante"],
+      "colori": "Struttura in alluminio verniciato; pannelli bianco opaco.",
+      "optional": "Pannello termico da 55 mm con filtro acustico (R 1,90 m²K/W), strip LED bianche da 4 o 5 m, profili spot LED RGB, centralina RGB.",
+      "versioni": [
+        { "nome": "Tempra base", "nota": "Sporgenza fino a 4.500 mm, carico neve 120 kg/m²" },
+        { "nome": "Tempra 245", "nota": "Travi perimetrali e centrali 50 × 245 mm in tinta" },
+        { "nome": "Tempra Maxy", "nota": "Sporgenza fino a 6.000 mm, carico neve 150 kg/m²" },
+        { "nome": "Tempra Maxy 260", "nota": "Travi perimetrali e centrali 50 × 260 mm in tinta" }
+      ],
+      "idealePer": "Chi vuole uno spazio coperto e riparato da vivere anche in autunno e in inverno.",
+      "confronto": { "copertura": "Pannelli coibentati fissi", "pioggia": "Sì, copertura piena", "luce": "Ombra piena", "misuraMax": "10,26 × 6 m", "motore": "—" }
+    },
+    {
+      "chiave": "wawe",
+      "nome": "Wawe",
+      "famiglia": "Bioclimatica a lamelle",
+      "fascia": 3,
+      "claim": "Lamelle sottili per spazi su misura",
+      "racconto": "Il terrazzo ha un angolo storto e una vecchia struttura da rinnovare. Wawe si adatta: le lamelle sottili si orientano per filtrare il sole del pomeriggio e si chiudono quando arriva la pioggia. È una bioclimatica che entra dove le altre faticano.",
+      "punti": [
+        "Lamelle in alluminio da 85 mm orientabili da 0 a 80°",
+        "Chiusa protegge da sole e pioggia",
+        "Adatta anche a spazi fuori squadro e pergolati esistenti",
+        "Comando ad arganello o motore con radiocomando",
+        "Leggera: circa 13 kg/m²"
+      ],
+      "dati": [
+        ["Copertura", "Lamelle in alluminio verniciato da 85 mm su guide a scorrimento"],
+        ["Orientamento lamelle", "Da 0 a 80°"],
+        ["Comando", "Arganello o motore con radiocomando"],
+        ["Pendenza", "Dal 3% al 7% per il deflusso dell'acqua"],
+        ["Peso", "Circa 13 kg/m²"],
+        ["Altezza massima", "2.800 mm (struttura singola) · 2.600 mm (doppia)"],
+        ["Copertura fino a", "696 × 700 cm"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 3"]
+      ],
+      "installazioni": ["Patio su struttura esistente", "A parete, struttura singola o doppia", "Moduli affiancati"],
+      "colori": "Bianco 9010 lucido, avorio 1013 lucido.",
+      "optional": "Motorizzazione con telecomando a 1 o 5 canali, sensore pioggia, gronda frontale, tettuccio, pluviale.",
+      "versioni": [
+        { "nome": "Solo copertura (patio)", "nota": "Lamelle da posare su terrazze, pergolati, gazebo e verande" },
+        { "nome": "Con struttura", "nota": "Singola o doppia a parete, anche a moduli affiancati" }
+      ],
+      "idealePer": "Chi vuole una bioclimatica leggera su un terrazzo o un pergolato esistente, anche fuori squadro.",
+      "confronto": { "copertura": "Lamelle orientabili 0-80°", "pioggia": "Sì, da chiusa", "luce": "Regolabile", "misuraMax": "696 × 700 cm", "motore": "A richiesta" }
+    },
+    {
+      "chiave": "raincover",
+      "nome": "Rain Cover",
+      "famiglia": "Bioclimatica a lame",
+      "fascia": 3,
+      "claim": "Lame scanalate per sole e pioggia",
+      "racconto": "Nell'attico in città il sole di luglio picchia dal mattino. Le lame di Rain Cover, inclinate al punto giusto, lasciano filtrare una luce morbida e tengono fuori il caldo. Quando arriva l'acquazzone si chiudono, e la scanalatura delle lame porta via l'acqua.",
+      "punti": [
+        "Lame in alluminio da 85 mm con una scanalatura speciale",
+        "Massima schermatura dal sole, buona tenuta alla pioggia da chiusa",
+        "Lame orientabili da 0 a 80°",
+        "Grondaia compresa nella copertura",
+        "Si usa anche come parete divisoria verticale"
+      ],
+      "dati": [
+        ["Copertura", "Lame in alluminio verniciato da 85 mm, scanalate"],
+        ["Orientamento lame", "Da 0 a 80°"],
+        ["Comando", "Arganello o motore con radiocomando"],
+        ["Pendenza", "Dal 15% al 18% per il deflusso dell'acqua"],
+        ["Peso", "Circa 13 kg/m²"],
+        ["Copertura fino a", "700 × 706 cm"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 3"]
+      ],
+      "installazioni": ["Patio su struttura esistente", "A parete, struttura singola o doppia", "Moduli affiancati", "Parete divisoria verticale"],
+      "colori": "Bianco 9010 lucido, avorio 1013 lucido.",
+      "optional": "Motorizzazione con telecomando a 1 o 5 canali, sensore pioggia, tettuccio, pluviale.",
+      "versioni": [
+        { "nome": "Solo copertura (patio)", "nota": "Grondaia compresa, per giardini, attici, pergolati, gazebo e verande" },
+        { "nome": "Con struttura", "nota": "A parete con 2 o 3 piantoni secondo la larghezza, singola o doppia" }
+      ],
+      "idealePer": "Chi cerca il massimo dell'ombra su attici e giardini molto esposti al sole.",
+      "confronto": { "copertura": "Lame orientabili 0-80°", "pioggia": "Buona tenuta da chiusa", "luce": "Regolabile", "misuraMax": "700 × 706 cm", "motore": "A richiesta" }
+    },
+    {
+      "chiave": "solaria",
+      "nome": "Solaria",
+      "famiglia": "Bioclimatica a lamelle orientabili",
+      "fascia": 4,
+      "claim": "La luce giusta, a ogni ora del giorno",
+      "racconto": "Un temporale d'agosto rompe la calura del pomeriggio. Le lamelle di Solaria si chiudono e sotto restate all'asciutto, con il rumore della pioggia sopra la testa. Mezz'ora dopo le riapri e l'aria fresca entra dall'alto, mentre il giardino profuma di bagnato.",
+      "punti": [
+        "Lamelle in alluminio da 188,7 mm orientabili fino a 120°",
+        "Motore con centralina e radiocomando di serie",
+        "Resistenza al vento classe 5",
+        "Viteria in acciaio inox",
+        "Versione Star con piantoni arretrati da 20 a 100 cm"
+      ],
+      "dati": [
+        ["Copertura", "Lamelle in alluminio verniciato da 188,7 mm"],
+        ["Orientamento lamelle", "Fino a 120°"],
+        ["Comando", "Motore con centralina e radiocomando di serie"],
+        ["Peso", "Circa 35 kg/m²"],
+        ["Altezza massima", "3.000 mm"],
+        ["Modulo fino a", "410 × 517 cm; a parete con modulo affiancato fino a 720 cm di larghezza"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 5"]
+      ],
+      "installazioni": ["A parete", "A parete Star", "Patio autoportante su 4 piedi", "Patio con tiranti"],
+      "colori": "Lucidi 9010 e 1013; soft 9010, 1013, 7016 e 8017; corten.",
+      "optional": "Sensori pioggia e vento, riempimento delle lamelle in EPS, staffa per attacco a soffitto, pressopiegato per unire più strutture, piedi per altezze oltre 3 m.",
+      "versioni": [
+        { "nome": "Standard", "nota": "A parete, anche con modulo affiancato" },
+        { "nome": "Star", "nota": "A parete con piantoni arretrati da 200 a 1.000 mm" },
+        { "nome": "Patio", "nota": "Indipendente, autoportante su 4 piedi; anche con tiranti" }
+      ],
+      "idealePer": "Chi vuole regolare luce e aria con un tasto e vivere fuori anche con la pioggia.",
+      "confronto": { "copertura": "Lamelle orientabili fino a 120°", "pioggia": "Sì, da chiusa", "luce": "Regolabile", "misuraMax": "410 × 517 cm a modulo", "motore": "Di serie" }
+    },
+    {
+      "chiave": "cielo",
+      "nome": "Cielo",
+      "famiglia": "Bioclimatica a tetto retrattile",
+      "fascia": 5,
+      "claim": "Si apre, e sopra di te c'è il cielo",
+      "racconto": "Mattina di primavera, il caffè ancora caldo. Premi il telecomando e le lamelle scorrono via, si impacchettano, e sopra il tavolo della colazione resta solo l'azzurro. A mezzogiorno le inclini per un'ombra fresca e ventilata. La sera, se arriva la pioggia, il tetto si richiude e tu resti lì.",
+      "punti": [
+        "Lamelle che si impacchettano fino all'80% della sporgenza",
+        "Tre posizioni: aperta, inclinata, chiusa",
+        "Chiusa garantisce la tenuta alla pioggia",
+        "Motore elettrico e telecomando di serie",
+        "Gronda perimetrale integrata e luci LED nei profili"
+      ],
+      "dati": [
+        ["Copertura", "Lamelle in alluminio impacchettabili, rotazione di 60°, su binari dedicati"],
+        ["Movimentazione", "Motore elettrico di serie con telecomando"],
+        ["Struttura", "Alluminio verniciato: montanti 155 × 155 mm, travi perimetrali 50 × 260 mm"],
+        ["Raccolta acque", "Gronda perimetrale integrata"],
+        ["Altezza", "2.950 mm totale di serie"],
+        ["Modulo singolo", "Fino a 4.000 × 6.160 mm"],
+        ["Moduli multipli", "Fino a 12.000 × 6.160 mm (triplo) o 12.280 × 4.000 mm (doppio ruotato)"]
+      ],
+      "installazioni": ["Autoportante", "Addossata a parete", "Moduli multipli"],
+      "colori": "Verniciatura nei colori RAL.",
+      "optional": "Luci LED integrabili nella gronda o nei profili, anche a colori.",
+      "versioni": [
+        { "nome": "Singolo", "nota": "Fino a 4.000 × 6.160 mm, 4 montanti" },
+        { "nome": "Doppio", "nota": "Fino a 8.000 × 6.160 mm, 6 montanti" },
+        { "nome": "Doppio ruotato", "nota": "Fino a 12.280 × 4.000 mm, 6 montanti" },
+        { "nome": "Triplo", "nota": "Fino a 12.000 × 6.160 mm, 8 montanti" }
+      ],
+      "idealePer": "Chi vuole tutto: il riparo di un tetto e, con un tasto, il cielo aperto sopra la testa.",
+      "confronto": { "copertura": "Lamelle retrattili", "pioggia": "Sì, da chiusa", "luce": "Da ombra piena a cielo aperto", "misuraMax": "12 × 6,16 m a moduli", "motore": "Di serie" }
+    },
+    {
+      "chiave": "aurora",
+      "nome": "Aurora",
+      "famiglia": "Bioclimatica premium a lamelle orientabili",
+      "fascia": 5,
+      "claim": "Grandi lamelle, solidità senza compromessi",
+      "racconto": "La piscina brilla nella luce del tardo pomeriggio. Le grandi lamelle di Aurora ruotano lente fino a 140° e seguono il sole che scende, lasciando passare solo la luce che vuoi. Quando si alza il vento la struttura non si muove: è fatta per durare.",
+      "punti": [
+        "Lamelle in alluminio da 279 mm orientabili fino a 140°",
+        "Motore lineare con centralina e radiocomando di serie",
+        "Resistenza al vento classe 5, struttura da circa 40 kg/m²",
+        "Moduli fino a 680 cm",
+        "Si integra con le schermature verticali a zip"
+      ],
+      "dati": [
+        ["Copertura", "Lamelle in alluminio verniciato da 279 mm"],
+        ["Orientamento lamelle", "Fino a 140°"],
+        ["Comando", "Motore lineare con centralina e radiocomando di serie"],
+        ["Peso", "Circa 40 kg/m²"],
+        ["Altezza massima", "3.000 mm"],
+        ["Modulo fino a", "500 × 680 cm"],
+        ["Certificazione", "EN 13561 · resistenza al vento classe 5"]
+      ],
+      "installazioni": ["A parete", "A isola", "Patio autoportante su 4 piedi", "Moduli affiancati"],
+      "colori": "Lucidi 9010 e 1013; soft 9010, 1013, 7016 e 8017; corten.",
+      "optional": "Sensori pioggia e vento, riempimento delle lamelle in EPS, staffa per attacco a soffitto, pressopiegato per unire più strutture, piedi per altezze oltre 3 m.",
+      "versioni": [
+        { "nome": "A parete", "nota": "Anche con modulo affiancato" },
+        { "nome": "A isola", "nota": "Autoportante su 4 lati, anche con moduli affiancati" },
+        { "nome": "Patio", "nota": "Indipendente, autoportante su 4 piedi" }
+      ],
+      "idealePer": "Chi vuole il massimo in grandezza, solidità e controllo della luce, per ville e grandi giardini.",
+      "confronto": { "copertura": "Lamelle orientabili fino a 140°", "pioggia": "Sì, da chiusa", "luce": "Regolabile", "misuraMax": "500 × 680 cm a modulo", "motore": "Di serie" }
+    },
+    {
+      "chiave": "nubes",
+      "nome": "Nubes",
+      "famiglia": "Copertura All Season per pergole vetrate",
+      "fascia": 0,
+      "claim": "Il giardino d'inverno, aperto d'estate",
+      "racconto": "Fuori nevica, e dentro la tua veranda vetrata c'è la luce del giorno che entra dall'alto. A maggio fai scorrere la copertura e lo stesso spazio torna un portico aperto sul giardino. Nubes trasforma una stanza di vetro in un luogo da vivere dodici mesi l'anno.",
+      "punti": [
+        "Copertura per pergole vetrate da vivere tutto l'anno",
+        "Mob: copertura scorrevole che si apre dal 50% all'80%",
+        "Fix: copertura fissa e panoramica",
+        "TT: tetto a taglio termico per giardini d'inverno",
+        "Policarbonato, pannello sandwich o vetro stratificato"
+      ],
+      "dati": [
+        ["Struttura", "Alluminio estruso verniciato a polveri, resistente ai raggi UV; perni e staffe in acciaio inox in tinta"],
+        ["Pannelli", "Policarbonato alveolare opale 16 mm, pannello sandwich bianco opaco o vetro stratificato trasparente 44.2"],
+        ["Sporgenza", "Mob fino a 7.000 mm (apertura 80%) · Fix e TT fino a 6.000 mm"],
+        ["Larghezza", "Senza limiti (interasse piantoni 3.500 mm)"],
+        ["Resistenza al carico", "Fino a 100 kg/m² (Fix e TT)"],
+        ["Certificazione", "UNI EN 1090"],
+        ["Garanzia", "5 anni; policarbonato garantito 10 anni contro ingiallimento e grandine"]
+      ],
+      "installazioni": ["A parete", "Tra le pareti", "Su pareti", "Con parete a destra o a sinistra", "Con parete frontale"],
+      "colori": "Bianco RAL 9010, avorio RAL 1013, marrone RAL 8017, grigio antracite RAL 7016, grigio polvere RAL 7037, corten, grigio grafite.",
+      "optional": "Illuminazione LED bianca o RGB con dimmer e telecomando, tenda ombreggiante, timpani laterali, kit gronda, captatore di pioggia (versioni motorizzate), vetri satinati, opachi o a controllo solare.",
+      "versioni": [
+        { "nome": "Nubes Mob", "nota": "Copertura mobile con apertura al 50, 66, 75 o 80%, manuale con asta o motorizzata" },
+        { "nome": "Nubes Fix", "nota": "Copertura fissa e panoramica, pannelli fino a 82 mm" },
+        { "nome": "Nubes TT", "nota": "Tetto fisso a taglio termico con vetrocamera, per giardini d'inverno e dehors" }
+      ],
+      "idealePer": "Chi vuole chiudere il portico con le vetrate e viverlo in ogni stagione.",
+      "confronto": { "copertura": "Pannelli o vetro, fissa o scorrevole", "pioggia": "Sì", "luce": "Dalla luce piena all'ombra, secondo il pannello", "misuraMax": "Larghezza libera × 7 m", "motore": "A richiesta (Mob)" }
+    }
+  ]
+}

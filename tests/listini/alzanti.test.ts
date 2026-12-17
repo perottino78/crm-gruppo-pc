@@ -30,8 +30,8 @@ test("prezzi al cliente come le prove sul configuratore (vetro compreso, scarto 
   }
 });
 
-test("21 tipologie, ognuna con la sua griglia; PVC-alluminio = PVC + 10%", () => {
-  assert.equal(Object.keys(TIPOLOGIE_ALZANTI).length, 21);
+test("22 tipologie, ognuna con la sua griglia; PVC-alluminio = PVC + 10%", () => {
+  assert.equal(Object.keys(TIPOLOGIE_ALZANTI).length, 22);
   for (const t of Object.keys(TIPOLOGIE_ALZANTI)) assert.ok(righe.filter((p) => p.tipologia === t).length >= 200, t);
   assert.ok(righe.every((p) => eAlzante(p.tipologia) && TIPOLOGIE_ALZANTI[p.tipologia] && p.colore === "STANDARD" && p.prezzoBase > 0));
   for (const p of righe.filter((x) => x.tipologia.startsWith("ALZPVC_"))) {
@@ -115,6 +115,6 @@ test("schede tecniche P&C: una per materiale, file presenti, allegabili", async 
     assert.ok(existsSync(`public${s!.pdf}`) && s!.pagine.every((p) => existsSync(`public${p}`)), t);
     assert.ok(!/korus|kompany|slide|winup/i.test(s!.nome + s!.descrizione));
   }
-  assert.deepEqual([...chiavi].sort(), ["ALZANTE_ALU", "ALZANTE_PVC", "ALZANTE_PVCALU"]);
+  assert.deepEqual([...chiavi].sort(), ["ALZANTE_ALU", "ALZANTE_LEGNO", "ALZANTE_PVC", "ALZANTE_PVCALU"]);
   assert.equal(schedaCliente("ALZPVCALU_3A")!.chiave, "ALZANTE_PVCALU");
 });

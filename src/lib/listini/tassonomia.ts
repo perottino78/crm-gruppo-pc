@@ -7,6 +7,7 @@ import { articoloLatt } from "./lattoneria";
 import type { FamigliaNodo, NodoTipologia } from "@/components/SelettoreProdotto";
 import { assiSelezioneCoprifili } from "@/lib/listini/coprifili";
 import { eTapparellaVecchia } from "@/lib/listini/pracal";
+import { eLumen } from "@/lib/listini/lumen";
 import { haMisura, sottogruppoDiTipologia, labelBreveTipologia, notaInArrivo, assiSelezioneZpc, assiSelezioneUragano, assiSelezioneVerticale, assiSelezioneModelloAnte, assiSelezionePersianeBlindate, assiSelezioneKopen, assiSelezioneIsomax, assiSelezioneMinibox, assiSelezioneTapparelle, assiSelezioneWpc, assiSelezioneSeraFrangisole, assiSelezioneAccessoriTapparelle, assiSelezioneBlindati, assiSelezioneZenith, assiSelezioneRullo, assiSelezionePergola, assiSelezioneVetrata, assiSelezioneBioclimatica } from "@/lib/prodotti";
 
 // Gruppi di tende da sole che usano un tessuto Tempotest (vedi task #210): qui la
@@ -137,6 +138,8 @@ async function tassonomiaDalDatabase(brandId: string): Promise<FamigliaNodo[]> {
     if (eTapparellaVecchia(tip)) continue;
     // Segnaposto «PVC — Fenix» vuoto: Fenix ha il listino vero (Ugo 9/12/2026: «toglimi la cartella Fenix vuota»)
     if (tip === "SERRAMENTI_PVC_FENIX_PLACEHOLDER") continue;
+    // Lumen K tolto dal listino (Ugo 17/12/2026: «toglilo, per noi è già il Fenix K»): le offerte già fatte restano com'erano
+    if (eLumen(tip)) continue;
     // Angolari della lattoneria: tolti (Ugo 20/11/2026), ora c'è OUTDOOR › «Angolari in alluminio» su misura (forma, lati, bello, misure)
     if (articoloLatt(tip)?.sottogruppo === "Angolari") continue;
     const m = modelloBrandMap.get(tip);

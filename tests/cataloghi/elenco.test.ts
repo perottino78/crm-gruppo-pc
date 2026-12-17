@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { elencoCataloghi, CATALOGHI_COMPLETI } from "../../src/lib/cataloghi/elenco";
+import { elencoCataloghi, CATALOGHI_COMPLETI, fuoriElenco } from "../../src/lib/cataloghi/elenco";
 import { tutteLeSchede } from "../../src/lib/preventivi/scheda-cliente";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 test("ogni scheda compare in un gruppo, una volta sola", () => {
   const voci = elencoCataloghi().flatMap((g) => g.voci).filter((v) => !v.completo);
-  assert.equal(voci.length, tutteLeSchede().length);
+  assert.equal(voci.length, new Set(tutteLeSchede().filter((s) => !fuoriElenco(s.chiave)).map((s) => s.chiave)).size);
   assert.equal(new Set(voci.map((v) => v.chiave)).size, voci.length);
 });
 test("il catalogo tapparelle completo è in testa al gruppo Tapparelle e il file esiste", () => {
@@ -16,8 +16,41 @@ test("il catalogo tapparelle completo è in testa al gruppo Tapparelle e il file
   for (const c of CATALOGHI_COMPLETI) assert.ok(existsSync(path.join("public", c.pdf)), c.pdf);
 });
 test("la ricerca trova senza accenti e niente nome del fornitore", () => {
-  assert.ok(elencoCataloghi("zaza").flatMap((g) => g.voci).length >= 1);
+  assert.ok(elencoCataloghi("tapparelle").flatMap((g) => g.voci).length >= 1);
   assert.equal(elencoCataloghi("zzzzqq").length, 0);
   const testo = JSON.stringify(elencoCataloghi()).toLowerCase();
   assert.ok(!testo.includes("pracal"));
+});
+test("i serramenti sono solo nel catalogo unico, in testa agli Infissi; i celini restano da soli", () => {
+  const g = elencoCataloghi().find((x) => x.gruppo === "Infissi")!;
+  assert.equal(g.voci[0].chiave, "CATALOGO_SERRAMENTI");
+  assert.ok(!g.voci.some((v) => /^(OPTIMA|ZENITH|FIDRA|PLASMA|FENIX|ALZANTE_)/.test(v.chiave)));
+  assert.ok(g.voci.some((v) => v.chiave === "CELINI"));
+});
+test("catalogo serramenti: testi senza fornitori, ordine dal più accessibile, alzanti in fondo", async () => {
+  const { readFileSync } = await import("node:fs");
+  const t = readFileSync("scripts/listini/catalogo-serramenti-testi.json", "utf8");
+  assert.ok(!/korus|kompany|\bk2\b|fiber|skywood|air slide|win ?box|biemme|inversa|illumia|proart|elegant|salamander|lumen|stabyla/i.test(t));
+  const serie = JSON.parse(t).serie as { chiave: string; fascia: number }[];
+  assert.deepEqual(serie.slice(0, 3).map((s) => s.chiave), ["optima", "zenith", "fidra"]);
+  assert.ok(serie.slice(-4).every((s) => s.chiave.startsWith("alzante-")));
+  assert.ok(existsSync("public/cataloghi/catalogo-serramenti/Catalogo-serramenti-PC.pdf"));
+});
+test("catalogo pergole: in testa alle Pergole, testi senza fornitori", async () => {
+  const { readFileSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Pergole")!;
+  assert.equal(g.voci[0].chiave, "CATALOGO_PERGOLE");
+  const t = readFileSync("scripts/listini/catalogo-pergole-testi.json", "utf8");
+  assert.ok(!/stabyla|retra\b|ischia|protezioni srl|nesos|ermes|somfy|nexta|teleco\b|ondeis|lipari/i.test(t));
+  const serie = JSON.parse(t).serie as { chiave: string }[];
+  assert.equal(serie[0].chiave, "nuvola");
+  assert.equal(serie.at(-1)!.chiave, "nubes");
+});
+test("tapparelle e pergole: solo il catalogo unico, le schede sciolte restano nel prodotto", () => {
+  const t = elencoCataloghi().find((x) => x.gruppo === "Tapparelle")!;
+  assert.ok(t.voci.length >= 1 && t.voci.every((v) => v.completo));
+  assert.ok(!t.voci.some((v) => v.chiave.startsWith("TAPPARELLE_")));
+  const p = elencoCataloghi().find((x) => x.gruppo === "Pergole")!;
+  assert.ok(!p.voci.some((v) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(v.chiave)));
+  assert.ok(tutteLeSchede().some((s) => s.chiave === "TAPPARELLE_ARIEL") && tutteLeSchede().some((s) => s.chiave === "LUCILLA"));
 });

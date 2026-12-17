@@ -9,27 +9,32 @@
 export const PREFISSO_ALZ_PVC = "ALZPVC_";
 export const PREFISSO_ALZ_PVCALU = "ALZPVCALU_";
 export const PREFISSO_ALZ_ALU = "ALZALU_";
-export const VERSIONE_ALZANTI = "2026-12-10c"; // b: disegno per apertura al posto della foto della traslante; c: tipologie di vetro al m²
+// Legno-alluminio (Ugo 17/12/2026): telaio fisso minimale, legno all'interno e alluminio all'esterno. Griglia del fornitore in
+// scripts/listini/alzante_legno_griglia_listino.json, prezzo cliente da scripts/listini/calcola_alzante_legno.py (verificato sul configurator).
+export const PREFISSO_ALZ_LEGNO = "ALZLEGNO_";
+export const VERSIONE_ALZANTI = "2026-12-17"; // b: disegno per apertura al posto della foto della traslante; c: tipologie di vetro al m²; 2026-12-17: legno-alluminio
 
 /** Ricarico sul costo e sconto d'acquisto che dal prezzo al cliente ridà il costo (listino × 50%). */
 export const RICARICO_ALZANTI = 3.2;
 export const SCONTO_ACQUISTO_ALZANTI = Math.round((1 - 1 / RICARICO_ALZANTI) * 1e6) / 1e4; // 68,75%
 
-export type MaterialeAlzante = "PVC" | "PVCALU" | "ALU";
+export type MaterialeAlzante = "PVC" | "PVCALU" | "ALU" | "LEGNO";
 
 export const SOTTOGRUPPO_ALZANTI: Record<MaterialeAlzante, string> = {
   PVC: "PVC — Alzante scorrevole",
   PVCALU: "PVC Alluminio — Alzante scorrevole",
   ALU: "Alluminio — Alzante scorrevole",
+  LEGNO: "Legno-Alluminio — Alzante scorrevole",
 };
-const NOME_MATERIALE: Record<MaterialeAlzante, string> = { PVC: "PVC", PVCALU: "PVC-alluminio", ALU: "alluminio" };
-const PREFISSO: Record<MaterialeAlzante, string> = { PVC: PREFISSO_ALZ_PVC, PVCALU: PREFISSO_ALZ_PVCALU, ALU: PREFISSO_ALZ_ALU };
+const NOME_MATERIALE: Record<MaterialeAlzante, string> = { PVC: "PVC", PVCALU: "PVC-alluminio", ALU: "alluminio", LEGNO: "legno-alluminio" };
+const PREFISSO: Record<MaterialeAlzante, string> = { PVC: PREFISSO_ALZ_PVC, PVCALU: PREFISSO_ALZ_PVCALU, ALU: PREFISSO_ALZ_ALU, LEGNO: PREFISSO_ALZ_LEGNO };
 
 /** Materiale dell'alzante, o null se la tipologia non è un alzante. «ALZPVC_» non comprende «ALZPVCALU_». */
 export function materialeAlzante(tipologia: string): MaterialeAlzante | null {
   if (tipologia.startsWith(PREFISSO_ALZ_PVCALU)) return "PVCALU";
   if (tipologia.startsWith(PREFISSO_ALZ_PVC)) return "PVC";
   if (tipologia.startsWith(PREFISSO_ALZ_ALU)) return "ALU";
+  if (tipologia.startsWith(PREFISSO_ALZ_LEGNO)) return "LEGNO";
   return null;
 }
 export const eAlzante = (tipologia: string) => materialeAlzante(tipologia) !== null;
@@ -57,10 +62,11 @@ const APERTURE_ALU: Record<string, Apertura> = {
 
 export type TipologiaAlzante = Apertura & { materiale: MaterialeAlzante; apertura: string };
 
-/** Le 21 tipologie: 8 in PVC, 8 in PVC-alluminio, 5 in alluminio. */
+/** Le 22 tipologie: 8 in PVC, 8 in PVC-alluminio, 5 in alluminio, 1 in legno-alluminio (telaio minimale: l'unica del fornitore). */
 export const TIPOLOGIE_ALZANTI: Record<string, TipologiaAlzante> = Object.fromEntries([
   ...(["PVC", "PVCALU"] as const).flatMap((m) => Object.entries(APERTURE_PVC).map(([k, a]) => [`${PREFISSO[m]}${k}`, { ...a, materiale: m, apertura: k }])),
   ...Object.entries(APERTURE_ALU).map(([k, a]) => [`${PREFISSO_ALZ_ALU}${k}`, { ...a, materiale: "ALU" as const, apertura: k }]),
+  [`${PREFISSO_ALZ_LEGNO}MIN_2A_FISSA_SOGLIA`, { ...APERTURE_ALU.MIN_2A_FISSA_SOGLIA, materiale: "LEGNO" as const, apertura: "MIN_2A_FISSA_SOGLIA" }],
 ]);
 
 /** Disegno dell'alzante per materiale e apertura (Ugo 10/12/2026: «cambia immagine»). Il PVC-alluminio ha il suo disegno con la cartellina esterna. */
@@ -100,7 +106,7 @@ export function descrizioneAlzante(tipologia: string): string {
   const t = TIPOLOGIE_ALZANTI[tipologia];
   if (!t) return "";
   const mat =
-    t.materiale === "PVC" ? "in PVC" : t.materiale === "PVCALU" ? "in PVC con cartelline esterne in alluminio" : "in alluminio a taglio termico";
+    t.materiale === "PVC" ? "in PVC" : t.materiale === "PVCALU" ? "in PVC con cartelline esterne in alluminio" : t.materiale === "LEGNO" ? "in legno-alluminio (legno all'interno, alluminio a taglio termico all'esterno)" : "in alluminio a taglio termico";
   return `${t.descrizione}, ${mat}. Prezzo al cliente con vetro triplo stratificato basso emissivo e gas argon compreso.`;
 }
 
@@ -157,7 +163,8 @@ export const prezzoVetroAlzanteMq = (listino: number) => Math.round(Math.max(0, 
 /**
  * m² di vetro di un alzante, dalle misure delle lastre lette su posizioni reali del configuratore:
  * PVC (anche PVC-alluminio): ogni lastra (L/n − 117) × (H − 168); alluminio simmetrico (L/2 − 68) × (H − 134);
- * alluminio minimale (L/2 − 60) × (H − 18) + (L/2 − 60) × (H − 134). Soglia standard: lastre 29 mm più basse.
+ * alluminio minimale (L/2 − 60) × (H − 18) + (L/2 − 60) × (H − 134); legno-alluminio minimale (L/2 − 68) × (H − 152) + (L/2 − 116) × (H − 152)
+ * (lette sul configurator il 17/12/2026). Soglia standard: lastre 29 mm più basse.
  * Ogni lastra conta almeno 0,5 m².
  */
 export function areaVetroAlzante(tipologia: string, larghezzaMm: number, altezzaMm: number): number | null {
@@ -166,7 +173,8 @@ export function areaVetroAlzante(tipologia: string, larghezzaMm: number, altezza
   const lastra = (l: number, h: number) => Math.max(0.5, (Math.max(0, l) * Math.max(0, h)) / 1e6);
   const dSoglia = /SOGLIA/.test(t.apertura) ? 0 : 29;
   let a: number;
-  if (t.materiale !== "ALU") a = t.ante * lastra(larghezzaMm / t.ante - 117, altezzaMm - 168 - dSoglia);
+  if (t.materiale === "LEGNO") a = lastra(larghezzaMm / 2 - 68, altezzaMm - 152) + lastra(larghezzaMm / 2 - 116, altezzaMm - 152);
+  else if (t.materiale !== "ALU") a = t.ante * lastra(larghezzaMm / t.ante - 117, altezzaMm - 168 - dSoglia);
   else if (t.apertura.startsWith("MIN_")) a = lastra(larghezzaMm / 2 - 60, altezzaMm - 18) + lastra(larghezzaMm / 2 - 60, altezzaMm - 134);
   else a = 2 * lastra(larghezzaMm / 2 - 68, altezzaMm - 134 - dSoglia);
   return Math.round(a * 1000) / 1000;
@@ -211,6 +219,17 @@ const ALU_LEGNO = [
   "Ciliegio chiaro", "Douglas", "Castagno", "Rovere gold", "Effetto legno sublimato a campione",
 ];
 
+/** Interno in legno del legno-alluminio: tinte standard comprese, speciali e a campione +10% (configurator del fornitore, 17/12/2026). */
+const LEGNO_INTERNO: [string, number][] = [
+  ["Frassino bianco RAL 9010 zero gloss", 0], ["Frassino tabacco zero gloss", 0], ["Frassino antracite zero gloss", 0],
+  ["Frassino tinto castagno zero gloss", 0], ["Frassino tinto mogano zero gloss", 0], ["Frassino tinto noce scuro zero gloss", 0],
+  ["Frassino tinto noce scuro", 0], ["Frassino tinto ciliegio", 0], ["Frassino tinto mogano", 0],
+  ["Laccato bianco RAL 9010 poro aperto", 0], ["Laccato bianco RAL 9010 coprente", 0],
+  ["Frassino tortora zero gloss", 10], ["Frassino grigio decapè zero gloss", 10], ["Frassino tinto rovere", 10], ["Frassino tinto wengè", 10],
+  ["Frassino decapè", 10], ["Frassino tinto castagno", 10], ["Laccato avorio RAL 1013 poro aperto", 10], ["Laccato bianco neve", 10], ["Laccato grigio chiaro", 10],
+  ["Tinta legno a campione", 10],
+];
+
 /** Esterno in alluminio delle cartelline del PVC-alluminio. */
 const PVCALU_ESTERNO: [string, number][] = [
   ["Bianco 9010 texture", 0], ["Avorio 1013 texture", 0], ["Grigio 7001 texture", 0], ["Marrone 8017 texture", 0], ["Bianco 9010 opaco", 0], ["Grigio antracite 7016 texture", 0],
@@ -233,6 +252,10 @@ export function optionalAlzanti(): OptionalAlzante[] {
     ...ALU_COMPRESI.map((n) => o("ALZANTI_ALU", "Colore interno", n, 0)),
     ...ALU_LEGNO.map((n) => o("ALZANTI_ALU", "Colore interno", `${n} (effetto legno/sublimato, esterno NON effetto legno)`, 15)),
     o("ALZANTI_ALU", "Colore interno", "Effetto legno/sublimato con esterno già effetto legno (il +15% è già nell'esterno)", 0),
+    // Legno-alluminio: esterno in alluminio come l'alzante in alluminio (effetto legno e sublimati +15%), interno in legno (tinte speciali +10%)
+    ...ALU_COMPRESI.map((n) => o("ALZANTI_LEGNO", "Colore esterno (alluminio)", n, 0)),
+    ...ALU_LEGNO.map((n) => o("ALZANTI_LEGNO", "Colore esterno (alluminio)", `${n} (effetto legno/sublimato)`, 15)),
+    ...LEGNO_INTERNO.map(([n, v]) => o("ALZANTI_LEGNO", "Colore interno (legno)", n, v)),
     // Vetri: per tutti e tre i materiali, prezzo al m² di vetro calcolato sulla misura della riga
     { categoria: "Vetri", nome: "Di serie: 33.1/16/33.1 basso emissivo con argon", tipoPrezzo: "FISSO", valore: 0, unita: null, listino: "ALZANTI" },
     ...VETRI_ALZANTI.map(([nome, l]): OptionalAlzante => ({ categoria: "Vetri", nome, tipoPrezzo: "FISSO", valore: prezzoVetroAlzanteMq(l), unita: UNITA_VETRO_ALZANTE, listino: "ALZANTI" })),
@@ -248,6 +271,7 @@ export const CATALOGHI_ALZANTI: Record<MaterialeAlzante, { nome: string; url: st
   PVC: [{ nome: "Scheda tecnica alzante scorrevole in PVC", url: "/cataloghi/alzante-pvc/Alzante-pvc-scheda-tecnica.pdf" }],
   PVCALU: [{ nome: "Scheda tecnica alzante scorrevole in PVC-alluminio", url: "/cataloghi/alzante-pvcalu/Alzante-pvcalu-scheda-tecnica.pdf" }],
   ALU: [{ nome: "Scheda tecnica alzante scorrevole in alluminio", url: "/cataloghi/alzante-alu/Alzante-alu-scheda-tecnica.pdf" }],
+  LEGNO: [{ nome: "Scheda tecnica alzante scorrevole in legno-alluminio", url: "/cataloghi/alzante-legno/Alzante-legno-alluminio-scheda-tecnica.pdf" }],
 };
 export const DESCRIZIONE_SCHEDA_ALZANTI: Record<MaterialeAlzante, string> = {
   PVC:
@@ -259,4 +283,7 @@ export const DESCRIZIONE_SCHEDA_ALZANTI: Record<MaterialeAlzante, string> = {
   ALU:
     "Alzante scorrevole in alluminio a taglio termico (lega EN AW 6060 T6): telaio 166 mm, anta 74,5 mm, aria classe 4, acqua A4, vento C2, telaio simmetrico o fisso minimale. " +
     DESCRIZIONE_CLIENTE_ALZANTI.split(": ").slice(1).join(": "),
+  LEGNO:
+    "Alzante scorrevole in legno-alluminio: struttura in alluminio a taglio termico all'esterno e rivestimento in legno di frassino all'interno, telaio fisso minimale con 1 anta scorrevole e 1 fissa, soglia ribassata; " +
+    "aria classe 4, acqua 4A, vento C2. " + DESCRIZIONE_CLIENTE_ALZANTI.split(": ").slice(1).join(": "),
 };
