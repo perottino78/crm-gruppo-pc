@@ -54,3 +54,13 @@ test("tapparelle e pergole: solo il catalogo unico, le schede sciolte restano ne
   assert.ok(!p.voci.some((v) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(v.chiave)));
   assert.ok(tutteLeSchede().some((s) => s.chiave === "TAPPARELLE_ARIEL") && tutteLeSchede().some((s) => s.chiave === "LUCILLA"));
 });
+test("catalogo vetrate: unico nelle Vetrate, testi senza fornitori", async () => {
+  const { readFileSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Vetrate")!;
+  assert.equal(g.voci[0].chiave, "CATALOGO_VETRATE");
+  assert.ok(!g.voci.some((v) => ["SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM"].includes(v.chiave)));
+  assert.ok(tutteLeSchede().some((s) => s.chiave === "SCINTILLA"));
+  const t = readFileSync("scripts/listini/catalogo-vetrate-testi.json", "utf8");
+  assert.ok(!/seeglass|\bc3\b|vepa|chirenti|spagn|seesky|habitat|main door|moving door|golf/i.test(t));
+  assert.ok(existsSync("public/cataloghi/catalogo-vetrate/Catalogo-vetrate-PC.pdf"));
+});

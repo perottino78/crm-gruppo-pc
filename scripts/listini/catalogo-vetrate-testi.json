@@ -1,0 +1,265 @@
+{
+  "copertina": {
+    "titolo": "Vetrate panoramiche",
+    "sottotitolo": "Il fuori dentro casa, in ogni stagione"
+  },
+  "manifesto": {
+    "titolo": "Un vetro, e il terrazzo diventa una stanza",
+    "testo": "Il balcone che d'inverno resta chiuso, la veranda dove il vento spegne le candele, il dehors che si svuota alla prima pioggia. Una vetrata panoramica cambia tutto senza togliere niente: la vista resta quella di sempre, ma lo spazio si vive dodici mesi l'anno. Quando torna il bel tempo, le ante si spostano di lato e il terrazzo torna all'aperto."
+  },
+  "comeScegliere": [
+    { "domanda": "Deve aprirsi o restare fermo?", "risposta": "Per un sopraluce, un timpano o un lato che non si apre basta il vetro fisso. Dove si passa o si vuole aria serve una vetrata scorrevole o a pacchetto." },
+    { "domanda": "Vuoi riparo o vero isolamento?", "risposta": "Le vetrate a vetro singolo da 10 mm proteggono da vento, pioggia e polvere. Se lo spazio deve essere caldo d'inverno scegli la vetrocamera: Solco Pro Cam o Book Pro Cam." },
+    { "domanda": "Quanto spazio hai per le ante aperte?", "risposta": "Le scorrevoli si sovrappongono di lato e non invadono la stanza. Le vetrate a pacchetto e a libro si raccolgono tutte su un lato e lasciano il vano completamente libero." },
+    { "domanda": "Il soffitto regge il peso?", "risposta": "Sotto travi in legno o tettoie leggere conviene Brillante: le ante scorrono sulla guida a pavimento e il soffitto non porta il peso del vetro." },
+    { "domanda": "Chi la apre e quanto spesso?", "risposta": "In casa bastano pomo o anello. In un bar o in un ristorante, dove la porta si apre tutto il giorno, si sceglie la porta di uso continuo o una serratura con chiave." },
+    { "domanda": "Che colore hanno i tuoi serramenti?", "risposta": "I profili si fanno nei colori RAL, in finitura anodizzata o effetto legno: il consulente ti porta la mazzetta e scegliete insieme." }
+  ],
+  "sistemi": [
+    {
+      "chiave": "fisso",
+      "nome": "Fisso",
+      "tipo": "Vetro fisso",
+      "fascia": 1,
+      "claim": "Chiude dove nient'altro arriva",
+      "racconto": "Il triangolo sotto il tetto, il fianco stretto accanto alla colonna, il sopraluce sopra la vetrata. Ci sono spazi dove un'anta non ha senso: lì serve un vetro solo, su misura, che chiude e lascia passare la luce.",
+      "descrizione": "Sistema di chiusura in vetro fisso per spazi piccoli o difficili da chiudere con una vetrata apribile. Vetro stratificato di sicurezza chiaro da 8 mm in un telaio perimetrale in alluminio estruso, costruito sulla forma del vano: rettangoli, trapezi, angoli. Si abbina alle vetrate scorrevoli e a pacchetto per chiudere i tratti che non devono aprirsi.",
+      "punti": ["Vetro stratificato di sicurezza 8 mm", "Telaio perimetrale in alluminio", "Forme su misura: anche trapezi e angoli", "Si abbina alle vetrate apribili", "Un vetro per telaio o più vetri affiancati", "Misura minima 13 cm"],
+      "dati": [
+        ["Vetro", "Stratificato chiaro 8 mm (4+4 con PVB)"],
+        ["Telaio perimetrale", "Alluminio estruso, profilo 41 × 60,5 mm"],
+        ["Traverso", "Profilo 41 × 88,5 mm"],
+        ["Forme", "Rettangolari, trapezoidali, ad angolo"],
+        ["Misura minima", "13 cm"],
+        ["Colori di serie", "Lucidi 9010, 1013 · soft 9010, 1013, 7016, 7035, 8017 · Corten"]
+      ],
+      "configurazioni": [
+        { "nome": "Vetro singolo", "nota": "Ogni vetro con il proprio telaio perimetrale" },
+        { "nome": "Più vetri affiancati", "nota": "Un solo telaio per più vetri, oltre il metro lineare" },
+        { "nome": "Forme speciali", "nota": "Trapezi, timpani e angoli costruiti sulla misura del vano" }
+      ],
+      "ideale": "Sopraluce, timpani, fianchi e tratti fissi accanto a una vetrata apribile",
+      "confronto": { "apertura": "fisso", "vetro": "stratificato 8 mm", "altezza": "su misura", "isolamento": "riparo", "ideale": "sopraluce e tratti fissi" }
+    },
+    {
+      "chiave": "scintilla",
+      "nome": "Scintilla",
+      "tipo": "Vetrata scorrevole senza profili verticali",
+      "fascia": 2,
+      "claim": "Si apre in parallelo, la vista resta intera",
+      "racconto": "Una mano sul pomo, un passo di lato, e tutta la parete scorre. Le ante corrono in parallelo sui binari e si trascinano l'una con l'altra: in un attimo la sala del ristorante diventa terrazza e il soggiorno si apre sul giardino. Chiusa, è una lastra di luce senza montanti.",
+      "descrizione": "Vetrata scorrevole a vetro singolo, senza profili verticali fra le ante. Ogni anta scorre in parallelo su una guida a più vie e si raccoglie su un lato o su entrambi; aprendo o chiudendo la prima, le altre si spostano da sole grazie ai trascinatori integrati. Non invade lo spazio interno, si monta avvitando le guide a soffitto e a pavimento e si regola in pochi minuti.",
+      "punti": ["Altezza fino a 3000 mm", "Ante fino a 1100 mm di larghezza", "Cuscinetti che reggono fino a 80 kg", "Provata oltre 40.000 cicli di apertura", "Sistema anti-scavalco delle ante", "Protezione contro l'apertura forzata", "Guarnizioni fra i vetri di serie", "Regolazione delle ante fino a 5 mm"],
+      "dati": [
+        ["Vetro", "Temperato chiaro 10 mm (28 kg/m²) · 8 mm fino a 2300 mm di altezza"],
+        ["Altezza massima", "3000 mm con vetro da 10 mm"],
+        ["Larghezza", "Illimitata, ante da 800 a 1100 mm"],
+        ["Binari", "3, 4, 5 o 6 vie"],
+        ["Apertura", "Laterale fino a 6 ante, centrale fino a 12 ante"],
+        ["Profilo inferiore", "In appoggio sul pavimento o incassato"],
+        ["Colori", "Bianco di serie · tutta la gamma RAL, anodizzati, effetto legno"],
+        ["Garanzia", "3 anni · marcatura CE"]
+      ],
+      "configurazioni": [
+        { "nome": "3 vie", "nota": "Ingombro guida 72 mm", "img": "sc-3vie" },
+        { "nome": "4 vie", "nota": "Ingombro guida 93 mm", "img": "sc-4vie" },
+        { "nome": "5 vie", "nota": "Ingombro guida 114 mm", "img": "sc-5vie" },
+        { "nome": "6 vie", "nota": "Ingombro guida 135 mm", "img": "sc-6vie" }
+      ],
+      "aperture": [
+        { "nome": "Pomo semplice o doppio", "testo": "L'azionamento di serie: si impugna e si trascina. Cromo opaco o nero opaco.", "img": "sc-pomo" },
+        { "nome": "Anello", "testo": "Incasso rotondo a filo vetro, per chi vuole la massima pulizia. Inox satinato o nero opaco.", "img": "sc-anello" },
+        { "nome": "Serratura a chiave con pomo", "testo": "Chiude a chiave dall'esterno; a richiesta con la chiave nascosta. Cromo lucido o opaco.", "img": "sc-s4" },
+        { "nome": "Serratura con pomo sui due lati", "testo": "Chiave e pomo azionatore da entrambi i lati: si apre da dentro e da fuori. Cromo o nero opaco.", "img": "sc-s6" }
+      ],
+      "chiusure": [
+        { "nome": "Autoblocco", "testo": "La chiusura di serie: blocca l'anta e si apre soltanto dall'interno.", "img": "sc-autoblocco" },
+        { "nome": "Chiusura inferiore a pedale", "testo": "A richiesta: blocca l'anta a pavimento e si sblocca con un pulsante premuto col piede.", "img": "sc-chiusura-inf" },
+        { "nome": "Doppio azionamento", "testo": "Apertura da dentro e da fuori, anche con l'autoblocco.", "img": "sc-doppio" }
+      ],
+      "accessori": [
+        { "nome": "Guarnizioni fra i vetri", "testo": "Di serie: sigillano contro vento e pioggia senza togliere trasparenza.", "img": "sc-guarnizioni" },
+        { "nome": "Profilo incassato", "testo": "La guida inferiore a filo pavimento, per passare senza gradini.", "img": "sc-incassato" },
+        { "nome": "Regolazione rapida", "testo": "Ogni anta si regola fino a 5 mm con una vite: posa precisa e scorrimento perfetto.", "img": "sc-regolazione" },
+        { "nome": "Finiture dei profili", "testo": "Bianco, argento, nero, cromo opaco e tutta la gamma RAL.", "img": "sc-finiture" }
+      ],
+      "extra": { "nome": "Stile industriale", "testo": "Profili decorativi in alluminio nero opaco sui due lati del vetro, che disegnano la griglia delle vetrate d'officina: uno solo sui vetri fino a 1500 mm di altezza, due oltre. Separa gli ambienti senza togliere luce.", "img": "scintilla-industriale" },
+      "ideale": "Ristoranti, verande, terrazze e separazioni interne",
+      "confronto": { "apertura": "scorrevole in parallelo", "vetro": "temperato 10 mm", "altezza": "3000 mm", "isolamento": "riparo", "ideale": "verande, locali, separazioni" }
+    },
+    {
+      "chiave": "brillante",
+      "nome": "Brillante",
+      "tipo": "Vetrata panoramica scorrevole e a pacchetto",
+      "fascia": 3,
+      "claim": "Si raccoglie in un angolo e libera tutto",
+      "racconto": "D'inverno è una parete di vetro senza montanti; in primavera le ante scivolano una dopo l'altra, ruotano e si impacchettano in un angolo. Il balcone torna aperto, il porticato respira, e di tutta la vetrata resta un pacchetto di pochi centimetri.",
+      "descrizione": "Vetrata panoramica a vetro singolo con le ante che scorrono sulla guida inferiore e si raccolgono tutte su un lato, ruotando a pacchetto. Poiché il peso scarica a pavimento è ideale dove il soffitto non può reggerlo, come sotto tetti e travi in legno. Segue qualsiasi forma: angoli, tratti fissi, aperture verso l'interno o verso l'esterno.",
+      "punti": ["Ante che scorrono sulla guida a pavimento", "Impacchettamento totale su un lato", "Visione a 360° senza montanti", "Giri d'angolo e qualsiasi forma", "Vetro incollato al profilo con polimero adesivo", "Drenaggio dell'acqua nel profilo inferiore"],
+      "dati": [
+        ["Vetro", "Temperato chiaro 10 mm (28 kg/m²)"],
+        ["Altezza massima", "3000 mm"],
+        ["Larghezza", "Illimitata, ante da 600 a 800 mm"],
+        ["Pacchetto", "42 mm con un'anta, +33 mm per ogni anta in più (fino a 16 ante)"],
+        ["Profilo inferiore", "In appoggio, incassato o incassato anticondensa"],
+        ["Compensatori", "Superiore ±8 mm, inferiore +5 / −25 mm"],
+        ["Tenuta", "Vento classe 6 (EN 1932) · acqua classe 1A (EN 12208)"],
+        ["Garanzia", "3 anni · marcatura CE"]
+      ],
+      "configurazioni": [
+        { "nome": "Apertura laterale", "nota": "Tutte le ante su un lato" },
+        { "nome": "Doppia apertura", "nota": "Due pacchetti, uno per lato" },
+        { "nome": "Giro d'angolo", "nota": "Le ante passano l'angolo a 90° senza montante" },
+        { "nome": "Porta intermedia", "nota": "Un'anta più larga di 15 cm per entrare senza aprire tutto" }
+      ],
+      "aperture": [
+        { "nome": "Tirante con cavo", "testo": "L'azionamento di serie: piccolo, metallico, con il cavo regolabile. Quasi non si vede.", "img": "br-tirante" },
+        { "nome": "Pomo semplice o doppio", "testo": "Semplice per aprire da un lato, doppio per aprire sia da dentro sia da fuori.", "img": "br-pomo-doppio" },
+        { "nome": "Serratura a maniglia", "testo": "Maniglia con cilindro: accesso con chiave da dentro e da fuori.", "img": "br-maniglia" },
+        { "nome": "Serratura corta", "testo": "Più compatta, con chiave, per le ante più strette.", "img": "br-serratura-corta" }
+      ],
+      "chiusure": [
+        { "nome": "Chiusura superiore e inferiore", "testo": "Un secondo punto di blocco sull'anta di apertura, di serie con il pomo.", "img": "br-chiusura" },
+        { "nome": "Kit blocco ante", "testo": "Tiene ferme le ante quando la vetrata è aperta e impacchettata.", "img": "br-kitblocco" },
+        { "nome": "Porta di uso continuo", "testo": "Per bar, negozi e uffici, dove la porta si apre tutto il giorno.", "img": "br-maindoor" },
+        { "nome": "Porta scorrevole centrale", "testo": "Al centro della vetrata, si apre con la serratura come una porta normale.", "img": "br-movingdoor" }
+      ],
+      "accessori": [
+        { "nome": "Unioni a 90°", "testo": "Tappi e guarnizione ad H per chiudere l'angolo e aumentare la tenuta.", "img": "br-angolo" },
+        { "nome": "Guarnizioni fra i vetri", "testo": "In materiale resistente ai raggi UV contro aria e acqua.", "img": "br-guarnizione" },
+        { "nome": "Profili di compensazione", "testo": "Recuperano i centimetri fra soffitto e pavimento e correggono i fuori piano.", "img": "br-compensatore" },
+        { "nome": "Profili laterali", "testo": "Chiudono il passaggio d'aria ai lati e coprono le imperfezioni del muro.", "img": "br-profili-lat" }
+      ],
+      "extra": { "nome": "Il soffitto non porta il peso", "testo": "Il vetro scarica sulla guida inferiore: per questo Brillante si monta anche sotto tetti, pergolati e travi in legno che non sarebbero adatti a reggere una vetrata appesa.", "img": "brillante-giardino" },
+      "ideale": "Balconi, porticati, tettoie in legno, dehors",
+      "confronto": { "apertura": "a pacchetto su guida a terra", "vetro": "temperato 10 mm", "altezza": "3000 mm", "isolamento": "riparo", "ideale": "balconi e porticati" }
+    },
+    {
+      "chiave": "solco",
+      "nome": "Solco Pro Cam",
+      "tipo": "Vetrata scorrevole con vetrocamera",
+      "fascia": 4,
+      "claim": "Scorre come una vetrata, isola come una finestra",
+      "racconto": "Fuori è gennaio, dentro si sta in maglietta. La vetrocamera tiene il caldo come un serramento, ma le ante scorrono leggere sui binari e si raccolgono di lato senza rubare spazio. È la veranda che diventa una stanza vera, da vivere tutto l'anno.",
+      "descrizione": "Vetrata scorrevole con vetrocamera da 22 mm, per verande, porticati e grandi aperture da usare tutti i giorni. Le ante scorrono in parallelo su un binario inferiore a quattro vie e si impacchettano lateralmente; i carrelli su cuscinetti in acciaio inox rendono il movimento fluido anche con vetri grandi. Profili verticali e intermedi ermetici in alluminio, maniglia sul profilo laterale.",
+      "punti": ["Vetrocamera da 22 mm", "Binario inferiore a 4 vie con capsule inox", "Carrelli su cuscinetti in acciaio inox", "Profili verticali ermetici in alluminio", "Apertura centrale o ad angolo retto", "Profilo laterale slim a richiesta"],
+      "dati": [
+        ["Vetro", "Vetrocamera 22 mm temperato o stratificato"],
+        ["Altezza consigliata", "Fino a 3000 mm"],
+        ["Binario inferiore", "4 vie, ingombro 130 mm"],
+        ["Guida superiore", "4 vie, ingombro 140,8 mm"],
+        ["Apertura", "Laterale, centrale o ad angolo retto"],
+        ["Colori di serie", "Bianco 9016, argento satinato, grigio micaceo"]
+      ],
+      "configurazioni": [
+        { "nome": "Prima anta a sinistra o a destra", "nota": "Si sceglie guardando dall'interno" },
+        { "nome": "Apertura centrale", "nota": "Due gruppi di ante che si aprono dal centro" },
+        { "nome": "Angolo retto", "nota": "Due lati che si incontrano senza montante fisso" }
+      ],
+      "aperture": [
+        { "nome": "Maniglia sul profilo laterale", "testo": "Di serie: si impugna e si fa scorrere l'anta.", "img": "solco-esploso" },
+        { "nome": "Serratura con cilindro passante", "testo": "A richiesta, con maniglia interna ed esterna: si chiude a chiave da fuori.", "img": "solco-sezioni" }
+      ],
+      "disegni": ["solco-esploso", "solco-sezioni"],
+      "ideale": "Verande e porticati da vivere tutto l'anno",
+      "confronto": { "apertura": "scorrevole a 4 vie", "vetro": "vetrocamera 22 mm", "altezza": "3000 mm", "isolamento": "isolante", "ideale": "verande tutto l'anno" }
+    },
+    {
+      "chiave": "book",
+      "nome": "Book Pro Cam",
+      "tipo": "Vetrata a libro con vetrocamera",
+      "fascia": 5,
+      "claim": "Si apre come un libro, tiene caldo come una casa",
+      "racconto": "Le ante scorrono in fila, ruotano e si chiudono una sull'altra come le pagine di un libro: il vano resta tutto libero. Quando le richiudi, la vetrocamera basso emissiva trattiene il calore e il balcone diventa un angolo della casa, anche d'inverno.",
+      "descrizione": "Vetrata a libro con vetrocamera basso emissiva da 30 mm, per chiudere balconi, verande e porticati da usare durante tutto l'anno. Le ante scorrono in linea e si impacchettano ruotando a 110°; i profili in alluminio a taglio termico, la guarnizione in EPDM e il blocco antivento in acciaio inox riducono le dispersioni e aumentano il comfort rispetto a una vetrata senza telaio.",
+      "punti": ["Vetrocamera basso emissiva 30 mm", "Profili in alluminio a taglio termico", "Impacchettamento a libro con rotazione a 110°", "Carrelli a doppio cuscinetto maggiorato", "Peso ripartito 50% sopra e 50% sotto", "Guarnizione impermeabile in EPDM", "Blocco antivento in acciaio inox", "Salvagocce interno e scarico della condensa all'esterno"],
+      "dati": [
+        ["Vetro", "Vetrocamera 30 mm temperato o stratificato, basso emissivo"],
+        ["Profili", "Alluminio a taglio termico, spessore anta 31,5 mm"],
+        ["Guida inferiore", "Altezza 65 mm, con raccolta condensa"],
+        ["Guida superiore", "48,6 × 65 mm con spazzolini antispifferi"],
+        ["Apertura", "A libro, verso destra o sinistra"],
+        ["Pacchetto", "All'interno o all'esterno"],
+        ["Colori di serie", "Bianco 9016, argento satinato"]
+      ],
+      "configurazioni": [
+        { "nome": "Pacchetto all'interno", "nota": "Le ante aperte restano dentro la veranda" },
+        { "nome": "Pacchetto all'esterno", "nota": "Le ante aperte restano sul lato esterno" },
+        { "nome": "Apertura a destra o a sinistra", "nota": "Si sceglie guardando dall'interno" }
+      ],
+      "aperture": [
+        { "nome": "Maniglia sul profilo verticale", "testo": "Di serie, bianca: sblocca l'anta e la accompagna nella rotazione.", "img": "book-esploso" }
+      ],
+      "disegni": ["book-esploso", "book-sezioni"],
+      "ideale": "Balconi e verande da abitare d'inverno",
+      "confronto": { "apertura": "a libro, rotazione 110°", "vetro": "vetrocamera 30 mm", "altezza": "su misura", "isolamento": "il più isolante", "ideale": "balconi da vivere d'inverno" }
+    }
+  ],
+  "vetri": [
+    { "nome": "Temperato chiaro 10 mm", "testo": "Il vetro di serie delle vetrate scorrevoli e a pacchetto: cinque volte più resistente di un vetro normale, se si rompe si frantuma in piccoli pezzi non taglienti." },
+    { "nome": "Stratificato di sicurezza", "testo": "Due lastre unite da una pellicola: se si rompe resta al suo posto. È il vetro del Fisso e si sceglie anche nelle vetrocamera." },
+    { "nome": "Vetrocamera", "testo": "Due lastre con l'aria in mezzo: 22 mm in Solco Pro Cam, 30 mm basso emissivo in Book Pro Cam. Trattiene il calore e riduce la condensa." },
+    { "nome": "Extrachiaro", "testo": "Senza la sfumatura verde del vetro normale: i colori fuori restano veri, ideale davanti al mare e al verde." },
+    { "nome": "Fumé e riflettente", "testo": "Riducono la luce e il caldo del sole sulle esposizioni più calde e danno più riservatezza." },
+    { "nome": "Satinato", "testo": "Lascia passare la luce ma non lo sguardo: per bagni, separazioni e lati verso i vicini." }
+  ],
+  "finiture": {
+    "standard": [
+      { "nome": "Bianco", "hex": "#f4f4f0" },
+      { "nome": "9006 nature", "hex": "#a5a8a6" },
+      { "nome": "RAL 1013", "hex": "#e6dcc3" },
+      { "nome": "RAL 8014", "hex": "#4a3628" },
+      { "nome": "RAL 8017", "hex": "#45322e" }
+    ],
+    "opachi": [
+      { "nome": "7016 opaco", "hex": "#383e42" },
+      { "nome": "7016 ruvido", "hex": "#3d4347" },
+      { "nome": "7022 opaco", "hex": "#4b4d46" },
+      { "nome": "9011 opaco", "hex": "#1c1d20" }
+    ],
+    "anodizzati": [
+      { "nome": "Argento", "hex": "#c9cdd0" },
+      { "nome": "Inox", "hex": "#b5b3ad" }
+    ],
+    "legno": [
+      { "nome": "Rovere dorato", "hex": "#a8743c" },
+      { "nome": "Mogano", "hex": "#6b2f22" },
+      { "nome": "Noce", "hex": "#5a3a24" },
+      { "nome": "Ciliegio scuro", "hex": "#4a2418" }
+    ]
+  },
+  "porte": [
+    { "nome": "Porta vetro e alluminio", "img": "porta-alluminio", "testo": "Porta a battente che si monta su stipiti o montanti esistenti, accanto o dentro la vetrata. Telaio in alluminio a 3 o 4 lati nei colori RAL, vetro stratificato trasparente 10 mm, maniglia, serratura e cerniere in nero opaco.", "dati": ["Apertura a 90° verso l'interno o l'esterno", "Fino a 1000 × 2500 mm (3000 a richiesta)", "Maniglione antipanico a richiesta"] },
+    { "nome": "Porta tutto vetro", "img": "porta-tutto-vetro", "testo": "Porta a battente senza telaio, fissata con cerniere in acciaio in alto e in basso: la vetrata resta una superficie continua. Vetro temperato trasparente 10 mm, doppio maniglione in acciaio, serratura a pavimento.", "dati": ["Apertura a 90°, anche nei due sensi", "Fino a 1000 × 2500 mm (3000 a richiesta)", "Nessun profilo intorno al vetro"] }
+  ],
+  "ricambi": [
+    { "nome": "Guarnizione fra le ante 10 mm", "testo": "Ripristina la tenuta fra un'anta e l'altra delle vetrate scorrevoli." },
+    { "nome": "Guarnizione d'angolo con calamita", "testo": "Tiene unite le ante nel giro d'angolo e migliora la tenuta all'aria e all'acqua." },
+    { "nome": "Guarnizione trasparente ad H", "testo": "Sigilla le ante della vetrata a pacchetto senza vedersi." },
+    { "nome": "Sostituzione dell'anta", "testo": "Solo il vetro oppure l'anta completa di accessori, misurata e montata dai nostri posatori." }
+  ],
+  "manutenzione": [
+    "Pulisci il vetro con acqua e un detergente neutro, senza prodotti abrasivi.",
+    "Tieni libere guide e binari da foglie, sabbia e sassolini: una passata di aspirapolvere basta.",
+    "Ogni tanto pulisci le guarnizioni con un panno umido: restano morbide e tengono meglio.",
+    "Con le ante aperte e impacchettate usa i fermi, così il vento non le muove."
+  ],
+  "glossario": [
+    { "termine": "Vetro temperato", "spiegazione": "Vetro trattato col calore, molto più resistente; se si rompe si sbriciola in frammenti non taglienti." },
+    { "termine": "Vetro stratificato", "spiegazione": "Due lastre incollate da una pellicola: se si rompe i pezzi restano attaccati." },
+    { "termine": "Vetrocamera", "spiegazione": "Due lastre separate da un'intercapedine: isola dal freddo e dal rumore." },
+    { "termine": "Basso emissivo", "spiegazione": "Vetro con un trattamento invisibile che rimanda il calore dentro casa." },
+    { "termine": "Vie", "spiegazione": "I binari paralleli di una vetrata scorrevole: più vie, più ante possono sovrapporsi." },
+    { "termine": "Impacchettamento", "spiegazione": "Le ante aperte che si raccolgono tutte insieme su un lato." },
+    { "termine": "Autoblocco", "spiegazione": "Chiusura che blocca l'anta e si apre solo dall'interno." },
+    { "termine": "Profilo incassato", "spiegazione": "Guida inferiore montata a filo pavimento, senza gradino." },
+    { "termine": "Compensatore", "spiegazione": "Profilo regolabile che recupera le differenze di misura fra soffitto e pavimento." },
+    { "termine": "Taglio termico", "spiegazione": "Profilo in alluminio interrotto da un isolante: il freddo non passa da fuori a dentro." },
+    { "termine": "EPDM", "spiegazione": "Gomma speciale delle guarnizioni: resiste a sole, pioggia e gelo." },
+    { "termine": "RAL", "spiegazione": "La tabella dei colori usata per verniciare l'alluminio." }
+  ],
+  "chiusura": {
+    "titolo": "Vieni a toccarle con mano",
+    "testo": "Le vetrate si scelgono guardandole scorrere. Vieni in showroom a provarle, oppure veniamo noi da te: prendiamo le misure, scegliamo insieme vetro, apertura e colore e ci occupiamo della posa."
+  }
+}

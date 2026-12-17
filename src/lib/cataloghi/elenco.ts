@@ -21,6 +21,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
+    gruppo: "Vetrate", chiave: "CATALOGO_VETRATE", titolo: "Catalogo vetrate panoramiche P&C",
+    descrizione: "Tutte le vetrate in un unico catalogo da sfogliare con il cliente: Fisso, Scintilla e Brillante a vetro singolo, Solco Pro Cam e Book Pro Cam con vetrocamera, con aperture, pomoli, serrature, chiusure, configurazioni, vetri, colori, porte a vetro e ricambi.",
+    pdf: "/cataloghi/catalogo-vetrate/Catalogo-vetrate-PC.pdf", copertina: "/cataloghi/catalogo-vetrate/copertina.jpg", pagine: 26, completo: true,
+  },
+  {
     gruppo: "Tende da sole", chiave: "CATALOGO_TENDE", titolo: "Catalogo tende da sole P&C",
     descrizione: "Tutte le tende da esterno in un unico catalogo da sfogliare con il cliente: cappottine, tende a caduta, classiche, a bracci, orizzontali per pergolati, tecniche Zip, tenda veranda e tende con cassonetto, con tessuti, comandi e colori.",
     pdf: "/cataloghi/catalogo-tende/Catalogo-tende-PC.pdf", copertina: "/cataloghi/catalogo-tende/copertina.jpg", pagine: 36, completo: true,
@@ -64,7 +69,7 @@ export const SCHEDE_NASCOSTE = ["LUMENK"];
 export const NEL_CATALOGO_SERRAMENTI = (chiave: string) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|ALZANTE_)/.test(chiave);
 /** Schede di tapparelle e pergole raccolte nei loro cataloghi unici (Ugo 17/12/2026: «lasciale solo nella scheda prodotto»). */
 export const NEL_CATALOGO_TAPPARELLE_PERGOLE = (chiave: string) =>
-  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA"].includes(chiave);
+  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA", "SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM"].includes(chiave);
 /** Schede che nella pagina Cataloghi non si mostrano da sole (restano nel prodotto e allegabili alle offerte). */
 export const fuoriElenco = (chiave: string) =>
   SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave) || NEL_CATALOGO_TAPPARELLE_PERGOLE(chiave);
