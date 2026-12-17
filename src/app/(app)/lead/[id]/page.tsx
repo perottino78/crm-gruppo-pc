@@ -14,7 +14,7 @@ import { PROVENIENZE } from "@/lib/clienti/provenienza";
 import { esitoLead, assegnaVenditoreLead, riassegnaLead, aggiungiNotaLead, spostaProssimaAttivita, modificaDatiLead } from "@/app/lead-percorso-actions";
 import EsitoLead from "@/components/lead/EsitoLead";
 import BottoneConferma from "@/components/BottoneConferma";
-import { eliminaLead } from "@/app/elimina-contatti-actions";
+import { eliminaLead, leadDoppioneNelCestino } from "@/app/elimina-contatti-actions";
 import RisposteModulo from "@/components/lead/RisposteModulo";
 import { voceEsito } from "@/lib/lead/cronologia";
 
@@ -171,6 +171,10 @@ export default async function LeadDettaglio({ params, searchParams }: { params: 
                 </form>
               </details>
             )}
+            <form action={leadDoppioneNelCestino} className="pt-1">
+              <input type="hidden" name="id" value={l.id} />
+              <BottoneConferma messaggio={`«${l.nome}» è un doppione? Il lead va nel cestino (recuperabile per 30 giorni) e non resta da richiamare.`} className="text-xs font-semibold text-neutral-700 underline">🗑 È un doppione: togli il lead</BottoneConferma>
+            </form>
             {puo(u, "clienti.elimina") && (
               <form action={eliminaLead} className="pt-1">
                 <input type="hidden" name="id" value={l.id} /><input type="hidden" name="ritorno" value="/lead" />

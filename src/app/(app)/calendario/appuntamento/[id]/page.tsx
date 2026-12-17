@@ -9,7 +9,8 @@ import { nomeTipoAppuntamento, vedeTutti, STILE_TIPO } from "@/lib/calendario/ev
 import { perInput, chiaveGiorno, giornoBreve, oraRoma } from "@/lib/calendario/tempo";
 import { interventoDaSopralluogo } from "@/app/commesse-actions";
 import { TIPI_INTERVENTO } from "@/lib/pratica/interventi";
-import { esitoAppuntamento, reinviaInvito, spostaAppuntamentoRapido, spostaAppuntamentoA, rifissaDalCentralino, collegaAppuntamentoProgetto, aggiornaIndirizzoAppuntamento, rilievoEseguito } from "@/app/calendario-actions";
+import BottoneConferma from "@/components/BottoneConferma";
+import { esitoAppuntamento, reinviaInvito, spostaAppuntamentoRapido, spostaAppuntamentoA, rifissaDalCentralino, annullaDoppione, collegaAppuntamentoProgetto, aggiornaIndirizzoAppuntamento, rilievoEseguito } from "@/app/calendario-actions";
 import { numeroCommessa, STATI_COMMESSA } from "@/lib/commesse";
 import { STATI_PROGETTO_CHIUSO, linkProgetto } from "@/lib/calendario/rilievo-progetto";
 import Documenti from "@/components/documenti/Documenti";
@@ -375,6 +376,11 @@ export default async function AppuntamentoPage({ params, searchParams }: { param
                 <input type="hidden" name="id" value={a.id} /><input type="hidden" name="ritorno" value={ritorno} />
                 <input type="hidden" name="annullato" value="1" />
                 <button className="btn-3d btn-3d-red px-4 py-2 text-sm" title="L'appuntamento sparisce dal calendario e il centralino trova il task «Motiva l'annullamento»">❌ Appuntamento annullato</button>
+              </form>
+              <form action={annullaDoppione} className="flex flex-wrap items-center gap-1">
+                <input type="hidden" name="id" value={a.id} /><input type="hidden" name="ritorno" value={ritorno} />
+                <input name="note" placeholder="doppione di… (facoltativo)" className="rounded border border-neutral-300 px-2 py-1.5 text-xs" />
+                <BottoneConferma messaggio="È un doppione? L'appuntamento si annulla e il lead va nel cestino (recuperabile per 30 giorni): NON torna al centralino da richiamare. Se il cliente ha un altro appuntamento valido il lead resta su quello." className="btn-3d btn-3d-dark px-4 py-2 text-sm">🗑 È un doppione</BottoneConferma>
               </form>
             </div>
           </div>

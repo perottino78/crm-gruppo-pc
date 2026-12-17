@@ -1,8 +1,9 @@
 // Collaudo: dopo l'appuntamento il commerciale sceglie «svolto», «da rifissare dal centralino» o «lo rifisso io».
 // DATABASE_URL=postgresql://t:t@localhost:5432/crmtest node --require ./tests/collaudo/registra.cjs --import tsx tests/collaudo/dopo-appuntamento.collaudo.ts
+import { leadDoppioneNelCestino } from "../../src/app/elimina-contatti-actions";
 import { prisma } from "../../src/lib/prisma";
 import { registraEsito } from "../../src/lib/automazioni/motore";
-import { rifissaDalCentralino, spostaAppuntamentoA } from "../../src/app/calendario-actions";
+import { rifissaDalCentralino, spostaAppuntamentoA, annullaDoppione } from "../../src/app/calendario-actions";
 import { daOraRoma, perInput } from "../../src/lib/calendario/tempo";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
@@ -13,7 +14,7 @@ const fd = (o: Record<string, string>) => { const f = new FormData(); for (const
 const dove = async (p: Promise<unknown>) => { try { await p; return null; } catch (e) { const d = (e as { digest?: string }).digest ?? String(e); if (!d.includes("NEXT_REDIRECT")) throw e; return decodeURIComponent(d).replace(/\+/g, " "); } };
 
 async function main() {
-  await prisma.$executeRawUnsafe('TRUNCATE "LeadEvento","EmailLead","InvioProgrammato","Appuntamento","Lead","Cliente","Configurazione","Utente","Brand" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE "LeadEvento","EmailLead","InvioProgrammato","Appuntamento","Lead","Cliente","Configurazione","Utente","Brand","Cestino","RegistroAmministrazione" CASCADE');
   const b = await prisma.brand.create({ data: { nome: "P&C" } });
   const ugo = await prisma.utente.create({ data: { nome: "Ugo Perottino", email: "u@x.it", username: "ugo", ruolo: "AMMINISTRATORE" } });
   const cri = await prisma.utente.create({ data: { nome: "Cristina Rege", email: "c@x.it", username: "cri", ruolo: "TELEFONISTA" } });
@@ -55,6 +56,34 @@ async function main() {
   verifica(!a3b.invitaCliente, "senza spunta: niente conferma al cliente");
   await dove(spostaAppuntamentoA(fd({ id: a3.id, dataOra: nuova, invitaCliente: "on" })));
   verifica((await prisma.appuntamento.findUnique({ where: { id: a3.id } }))?.invitaCliente, "con la spunta: conferma anche al cliente");
+
+  console.log("4. Doppione in calendario: annullato e lead nel cestino, NON torna a Cristina");
+  const ld = await prisma.lead.create({ data: { nome: "Mario Doppio", telefono: "3339998888", brandId: b.id, telefonistaId: cri.id, fase: "IN_TARGET" } });
+  await registraEsito({ leadId: ld.id, esito: "APPUNTAMENTO_CASA", data: domani, venditoreId: ugo.id, indirizzo: "Via Roma 1, Torino", utenteNome: "Cristina Rege" });
+  const ad = (await prisma.lead.findUnique({ where: { id: ld.id } }))!.appuntamentoId!;
+  d = await dove(annullaDoppione(fd({ id: ad, note: "messo due volte" })));
+  verifica(d?.includes("nel cestino"), "messaggio: lead nel cestino", d);
+  verifica((await prisma.appuntamento.findUnique({ where: { id: ad } }))?.stato === "ANNULLATO", "appuntamento annullato");
+  verifica(!(await prisma.lead.findUnique({ where: { id: ld.id } })), "il lead non c'è più fra i lead (niente task a Cristina)");
+  verifica((await prisma.cestino.count({ where: { tipo: "LEAD", rifId: ld.id } })) === 1, "il lead è nel cestino (si può ripristinare)");
+  verifica((await prisma.invioProgrammato.count({ where: { leadId: ld.id, stato: "IN_ATTESA" } })) === 0, "nessuna email in coda per quel lead");
+
+  console.log("5. Doppione ma il cliente ha un altro appuntamento valido: il lead resta e passa all'altro");
+  const lk = await prisma.lead.create({ data: { nome: "Luisa Due", telefono: "3331112222", brandId: b.id, telefonistaId: cri.id, fase: "IN_TARGET" } });
+  await registraEsito({ leadId: lk.id, esito: "APPUNTAMENTO_CASA", data: domani, venditoreId: ugo.id, indirizzo: "Via Po 2, Torino", utenteNome: "Cristina Rege" });
+  const ak = (await prisma.lead.findUnique({ where: { id: lk.id } }))!.appuntamentoId!;
+  const ck = (await prisma.appuntamento.findUnique({ where: { id: ak } }))!.clienteId;
+  const altro = await prisma.appuntamento.create({ data: { clienteId: ck, utenteId: ugo.id, dataOra: domani, tipo: "COMMERCIALE" } });
+  d = await dove(annullaDoppione(fd({ id: ak })));
+  const lk2 = await prisma.lead.findUnique({ where: { id: lk.id } });
+  verifica(lk2?.appuntamentoId === altro.id && lk2.fase !== "APPUNTAMENTO_ANNULLATO", "lead tenuto, agganciato all'altro appuntamento, non torna da richiamare", { d, lk2 });
+
+  console.log("6. Dalla pagina del lead: «È un doppione» anche per la telefonista");
+  const lt = await prisma.lead.create({ data: { nome: "Gino Copia", telefono: "3330000001", brandId: b.id, telefonistaId: cri.id, fase: "APPUNTAMENTO_ANNULLATO" } });
+  g.__utente = cri;
+  d = await dove(leadDoppioneNelCestino(fd({ id: lt.id })));
+  verifica(!(await prisma.lead.findUnique({ where: { id: lt.id } })) && (await prisma.cestino.count({ where: { rifId: lt.id } })) === 1, "lead della telefonista nel cestino", d);
+  g.__utente = ugo;
 
   console.log(`\n${ok} verifiche superate, ${ko} fallite`);
   await prisma.$disconnect();

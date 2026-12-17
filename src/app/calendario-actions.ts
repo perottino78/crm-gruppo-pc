@@ -268,6 +268,30 @@ export async function rifissaDalCentralino(formData: FormData) {
   redirect(ritorno(formData, `/calendario/appuntamento/${id}`, `📞 Mandato al centralino: ${l.telefonista?.nome ?? "la telefonista"} lo trova nei «Task di oggi» dal ${quando.toLocaleString("it-IT", { timeZone: "Europe/Rome", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} per richiamare e rifissare.`));
 }
 
+/**
+ * «🗑 Doppione» (Ugo 17/12/2026): un appuntamento messo due volte in calendario non deve tornare alla telefonista da richiamare.
+ * L'appuntamento si annulla, il lead che esisteva solo per lui va nel cestino (30 giorni); se il cliente ha un altro appuntamento
+ * valido il lead resta e passa a quello. L'annullamento arriva solo all'incaricato, mai al cliente (per lui l'altro appuntamento vale).
+ */
+export async function annullaDoppione(formData: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(formData, "id");
+  if (!id) return;
+  const { annullaAppuntamentoDoppione } = await import("@/lib/lead/doppione-server");
+  const r = await annullaAppuntamentoDoppione(id, u, str(formData, "note"));
+  if (r.esito === "NON_TROVATO") redirect(ritorno(formData, "/calendario", "Appuntamento non trovato."));
+  const incaricato = await prisma.utente.findUnique({ where: { id: r.utenteId }, select: { email: true } });
+  if (incaricato?.email) await inviaInvito(`APPUNTAMENTO:${id}`, "CANCEL", { soloEmail: incaricato.email }).catch(() => null);
+  revalidatePath("/calendario");
+  revalidatePath("/lead");
+  revalidatePath(`/clienti/${r.clienteId}`);
+  const msg = r.esito === "CESTINO" ? `🗑 Doppione annullato. Il lead ${r.leadNome ?? ""} è nel cestino (si recupera per 30 giorni da Impostazioni › Registro e cestino): non torna al centralino.`
+    : r.esito === "TIENI" ? "🗑 Doppione annullato. Il lead resta perché il cliente ha un altro appuntamento in calendario: non torna al centralino."
+    : "🗑 Doppione annullato (nessun lead collegato).";
+  redirect(ritorno(formData, `/calendario/appuntamento/${id}`, msg));
+}
+
 /** Riunione interna (richiesta di Rocco): una o più persone del team, nessun cliente; l'invito parte da solo a tutti. */
 export async function creaRiunione(formData: FormData) {
   const u = await getCurrentUser();
