@@ -61,6 +61,12 @@ async function caricaArticoli() {
     });
   }
   if (righe.length) await prisma.articolo.createMany({ data: righe, skipDuplicates: true });
+  // Due articoli erano finiti in cartelle dal nome storpiato («Avvuni06kli», «Fernylargg»): quelli già creati si spostano in quella giusta (versione 2026-12-17)
+  for (const a of ARTICOLI_PRACAL) {
+    if (!["AVVUNI06KLI", "MININNARGSYD"].includes(a.codice)) continue;
+    const cId = cartelle.get(`${a.sezione}|${a.categoria}`) ?? (await cartella(a.categoria, (await cartella(a.sezione, gruppo.id, POSIZIONE_PRACAL)).id, POSIZIONE_PRACAL)).id;
+    await prisma.articolo.updateMany({ where: { codice: a.codice, NOT: { categoriaId: cId } }, data: { categoriaId: cId } });
+  }
   const creati = righe.length;
   return creati;
 }

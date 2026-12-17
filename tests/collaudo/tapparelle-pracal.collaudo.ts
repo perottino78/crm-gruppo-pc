@@ -58,6 +58,15 @@ async function main() {
   const art = await prisma.articolo.findUniqueOrThrow({ where: { codice: "PRC-MOT30SM" }, include: { categoria: { include: { padre: { include: { padre: true } } } } } });
   verifica(art.prezzoVendita === 64.8 && art.costoAcquisto === 20.25 && art.categoria?.padre?.padre?.nome === "TAPPARELLE", "articolo PRC-MOT30SM: vendita 64,80, costo 20,25, in INDOOR › TAPPARELLE › Motori e comandi", art);
 
+  // elenco «Accessori» che vede il commerciale nell'offerta (INDOOR › TAPPARELLE): tutti gli articoli, non solo i primi 150, con la sezione di appartenenza
+  const { GET: ELENCO } = await import("../../src/app/api/articoli/listino/route");
+  const { NextRequest: NR } = await import("next/server");
+  const el = await (await ELENCO(new NR("http://x/api/articoli/listino?famiglia=INDOOR&gruppo=TAPPARELLE"))).json();
+  verifica(el.articoli.length === ARTICOLI_PRACAL.length, "l'offerta elenca tutti gli accessori delle tapparelle (oltre i 150 di prima)", el.articoli.length);
+  verifica(["Accessori per tapparelle", "Motori e comandi", "Profili e stecche"].every((x) => el.articoli.some((a: { categoria?: { padre?: { nome: string } } }) => a.categoria?.padre?.nome === x)), "ogni sezione (accessori, motori e comandi, profili e stecche) è nell'elenco");
+  const nomiCartelle = new Set(el.articoli.map((a: { categoria?: { nome: string } }) => a.categoria?.nome));
+  verifica(!nomiCartelle.has("Avvuni06kli") && !nomiCartelle.has("Fernylargg"), "niente cartelle dal nome storpiato");
+
   // pulizia dei vecchi listini con la rotta admin (la chiave si imposta prima di caricare il modulo)
   process.env.SEED_SECRET = "prova";
   const { GET, POST } = await import("../../src/app/api/admin/pulisci-tapparelle/route");
