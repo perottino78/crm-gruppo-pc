@@ -83,3 +83,21 @@ export async function eliminaLead(fd: FormData) {
   revalidatePath("/clienti");
   vai(ritorno?.startsWith("/lead/") ? "/lead" : ritorno, { ok: `Lead ${l!.nome} eliminato (nel cestino per 30 giorni).` });
 }
+
+/**
+ * «🗑 È un doppione» dalla pagina del lead (Ugo 17/12/2026): la telefonista toglie un lead doppio (es. tornato da un appuntamento
+ * annullato perché doppione) senza il permesso di eliminare: va nel cestino per 30 giorni, si recupera da Impostazioni › Registro e cestino.
+ */
+export async function leadDoppioneNelCestino(fd: FormData) {
+  const u = await getCurrentUser();
+  if (!u) redirect("/login");
+  const id = str(fd, "id");
+  const ritorno = str(fd, "ritorno");
+  const l = id ? await prisma.lead.findFirst({ where: { AND: [{ id }, scopeLeadWhere(u)] }, select: { id: true, nome: true } }) : null;
+  if (!l) vai(ritorno, { errore: "Lead non trovato." });
+  const { leadNelCestino } = await import("@/lib/lead/doppione-server");
+  await leadNelCestino(l!.id, u, `segnato come doppione${str(fd, "note") ? `: ${str(fd, "note")}` : ""}`);
+  revalidatePath("/lead");
+  revalidatePath("/clienti");
+  vai("/lead", { ok: `Lead ${l!.nome} tolto come doppione (nel cestino per 30 giorni).` });
+}
