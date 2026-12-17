@@ -169,3 +169,10 @@ export function schedeDelleTipologie(tipologie: (string | null | undefined)[]): 
 export function schedeDaAllegare(righe: { tipologia?: string | null; allegaScheda: boolean }[]): SchedaCliente[] {
   return schedeDelleTipologie(righe.filter((r) => r.allegaScheda).map((r) => r.tipologia));
 }
+
+/** Tutte le schede tecniche P&C, una per chiave (per la pagina Cataloghi dei commerciali). */
+export function tutteLeSchede(): SchedaCliente[] {
+  const viste = new Map<string, SchedaCliente>();
+  for (const s of SCHEDE) if (!viste.has(s.scheda.chiave)) viste.set(s.scheda.chiave, s.scheda);
+  return [...viste.values()];
+}
