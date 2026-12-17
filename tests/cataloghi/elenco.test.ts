@@ -16,7 +16,7 @@ test("il catalogo tapparelle completo è in testa al gruppo Tapparelle e il file
   for (const c of CATALOGHI_COMPLETI) assert.ok(existsSync(path.join("public", c.pdf)), c.pdf);
 });
 test("la ricerca trova senza accenti e niente nome del fornitore", () => {
-  assert.ok(elencoCataloghi("zaza").flatMap((g) => g.voci).length >= 1);
+  assert.ok(elencoCataloghi("tapparelle").flatMap((g) => g.voci).length >= 1);
   assert.equal(elencoCataloghi("zzzzqq").length, 0);
   const testo = JSON.stringify(elencoCataloghi()).toLowerCase();
   assert.ok(!testo.includes("pracal"));
@@ -45,4 +45,12 @@ test("catalogo pergole: in testa alle Pergole, testi senza fornitori", async () 
   const serie = JSON.parse(t).serie as { chiave: string }[];
   assert.equal(serie[0].chiave, "nuvola");
   assert.equal(serie.at(-1)!.chiave, "nubes");
+});
+test("tapparelle e pergole: solo il catalogo unico, le schede sciolte restano nel prodotto", () => {
+  const t = elencoCataloghi().find((x) => x.gruppo === "Tapparelle")!;
+  assert.ok(t.voci.length >= 1 && t.voci.every((v) => v.completo));
+  assert.ok(!t.voci.some((v) => v.chiave.startsWith("TAPPARELLE_")));
+  const p = elencoCataloghi().find((x) => x.gruppo === "Pergole")!;
+  assert.ok(!p.voci.some((v) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(v.chiave)));
+  assert.ok(tutteLeSchede().some((s) => s.chiave === "TAPPARELLE_ARIEL") && tutteLeSchede().some((s) => s.chiave === "LUCILLA"));
 });

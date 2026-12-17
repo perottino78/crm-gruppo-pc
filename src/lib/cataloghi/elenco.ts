@@ -57,8 +57,12 @@ export const SCHEDE_NASCOSTE = ["LUMENK"];
 /** Schede dei serramenti raccolte nel catalogo unico (Ugo 17/12/2026: «al posto delle schede tecniche sciolte»): nei Cataloghi non compaiono
  *  più da sole. Restano allegabili alle offerte (spunta «Allega la scheda tecnica» sulla riga). */
 export const NEL_CATALOGO_SERRAMENTI = (chiave: string) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|ALZANTE_)/.test(chiave);
-/** Schede che nella pagina Cataloghi non si mostrano da sole. */
-export const fuoriElenco = (chiave: string) => SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave);
+/** Schede di tapparelle e pergole raccolte nei loro cataloghi unici (Ugo 17/12/2026: «lasciale solo nella scheda prodotto»). */
+export const NEL_CATALOGO_TAPPARELLE_PERGOLE = (chiave: string) =>
+  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(chiave);
+/** Schede che nella pagina Cataloghi non si mostrano da sole (restano nel prodotto e allegabili alle offerte). */
+export const fuoriElenco = (chiave: string) =>
+  SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave) || NEL_CATALOGO_TAPPARELLE_PERGOLE(chiave);
 
 export const titoloPulito = (nome: string) => nome.replace(/^Scheda tecnica\s+/i, "").replace(/^./, (c) => c.toUpperCase());
 
