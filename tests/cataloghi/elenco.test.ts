@@ -89,3 +89,13 @@ test("il catalogo unico delle tende interne apre le Tende per infissi e assorbe 
   assert.ok(!readdirSync("public/immagini/catalogo-tende-interne/tessuti").some((f) => /soltis|serge/i.test(f)));
   assert.ok(existsSync("public/cataloghi/catalogo-tende-interne/Catalogo-tende-interne-PC.pdf"));
 });
+
+test("catalogo zanzariere: gruppo Zanzariere tra gli INDOOR, PDF presente, niente fornitori né marchi delle reti nei testi", async () => {
+  const { readFileSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Zanzariere")!;
+  assert.equal(g.famiglia, "INDOOR");
+  assert.equal(g.voci[0].chiave, "CATALOGO_ZANZARIERE");
+  const t = readFileSync("scripts/listini/catalogo-zanzariere-testi.json", "utf8");
+  assert.ok(!/mv ?line|\bdfm\b|sharknet|squalonet|tuffscreen|petscreen|blackline|fabrinet|sunox|uragano|tecnic oscura|line screen|opatex|€/i.test(t));
+  assert.ok(existsSync("public/cataloghi/catalogo-zanzariere/Catalogo-zanzariere-PC.pdf"));
+});

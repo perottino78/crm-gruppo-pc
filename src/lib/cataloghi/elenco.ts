@@ -21,6 +21,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
+    gruppo: "Zanzariere", chiave: "CATALOGO_ZANZARIERE", titolo: "Catalogo zanzariere P&C",
+    descrizione: "Tutte le zanzariere in un unico catalogo da sfogliare con il cliente: per le finestre il pannello fisso Pratik, le verticali a molla e quelle da incasso; per porte-finestre e porte l'antivento Irene, i pannelli scorrevoli, le plissé, le laterali a rullo Bora e l'anta battente Antarex, con reti, colori, accessori, montaggio e cambio rete.",
+    pdf: "/cataloghi/catalogo-zanzariere/Catalogo-zanzariere-PC.pdf", copertina: "/cataloghi/catalogo-zanzariere/copertina.jpg", pagine: 25, completo: true,
+  },
+  {
     gruppo: "Tende per infissi", chiave: "CATALOGO_TENDE_INTERNE", titolo: "Catalogo tende interne P&C",
     descrizione: "Tutte le tende interne in un unico catalogo da sfogliare con il cliente: Rullo XS, Rullo a catena, Look In e Rullo con cassonetto, le plissé Eclypser sul vetro e Fox Garden per lucernari, con i 17 tessuti a rullo e i loro colori, i tessuti plissé, comandi, montaggio e cambio tessuto.",
     pdf: "/cataloghi/catalogo-tende-interne/Catalogo-tende-interne-PC.pdf", copertina: "/cataloghi/catalogo-tende-interne/copertina.jpg", pagine: 25, completo: true,
@@ -65,6 +70,7 @@ const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: s
   { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => ["KOPEN", "PORTEECO"].includes(c) },
   { famiglia: "INDOOR", gruppo: "Tapparelle", icona: "🎚️", chiavi: (c) => c.startsWith("TAPPARELLE_") },
   { famiglia: "INDOOR", gruppo: "Tende per infissi", icona: "🪟", chiavi: (c) => ["ECLYPSER", "FOXGARDEN"].includes(c) },
+  { famiglia: "INDOOR", gruppo: "Zanzariere", icona: "🦟", chiavi: () => false },
   { famiglia: "OUTDOOR", gruppo: "Pergole", icona: "⛱️", chiavi: (c) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(c) },
   { famiglia: "OUTDOOR", gruppo: "Tende da sole", icona: "☂️", chiavi: (c) => c === "VERANDA" },
   { famiglia: "OUTDOOR", gruppo: "Vetrate", icona: "🔲", chiavi: (c) => ["SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM"].includes(c) },

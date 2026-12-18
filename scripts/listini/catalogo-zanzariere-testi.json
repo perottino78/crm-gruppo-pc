@@ -1,0 +1,1136 @@
+{
+  "copertina": {
+    "titolo": "Zanzariere",
+    "sottotitolo": "Finestre aperte, aria fresca, nessun ospite indesiderato. Per ogni finestra e ogni porta, una zanzariera su misura."
+  },
+  "manifesto": {
+    "titolo": "L'estate si vive con le finestre aperte",
+    "testo": "Una zanzariera fatta bene non si nota: scorre leggera, resta tesa con il vento, non si inciampa sulla soglia e dura anni. Per questo la prendiamo su misura, la scegliamo con te guardando come usi ogni finestra e ogni porta, e la montiamo noi."
+  },
+  "comeScegliere": [
+    {
+      "domanda": "Finestra o porta-finestra?",
+      "risposta": "Sulle finestre lavorano bene i pannelli fissi e le verticali che salgono e scendono. Sulle porte-finestre servono sistemi che si attraversano: laterali a rullo, plissé, pannelli scorrevoli o ad anta."
+    },
+    {
+      "domanda": "Quante volte ci passi?",
+      "risposta": "Per una porta usata tutto il giorno scegli una zanzariera che si apre con una mano e si ferma dove vuoi: plissé, laterale a rullo o anta battente con molla di ritorno."
+    },
+    {
+      "domanda": "Tira spesso vento?",
+      "risposta": "Su terrazzi, piani alti e case al mare scegli i modelli antivento: la rete resta tenuta nelle guide anche con le raffiche e non esce dalla sua sede."
+    },
+    {
+      "domanda": "Ci sono bambini, anziani o animali?",
+      "risposta": "Guide a terra quasi piatte per non inciampare, catenelle con il tendicatena di sicurezza, reti antigraffio e sportellino per il gatto sull'anta battente."
+    },
+    {
+      "domanda": "Vuoi che sparisca?",
+      "risposta": "I modelli da incasso nascondono cassonetto e guide nel muro o nel cassonetto della tapparella: da dentro vedi solo la rete. Il colore si abbina al serramento."
+    },
+    {
+      "domanda": "Vuoi anche ombra o buio?",
+      "risposta": "Sulle verticali e sulle antivento, al posto della rete, puoi montare un telo filtrante o oscurante: la zanzariera diventa anche una tenda."
+    }
+  ],
+  "gruppi": [
+    {
+      "chiave": "finestre",
+      "nome": "Per le finestre",
+      "titolo": "Leggere, ordinate, quasi invisibili",
+      "racconto": "La finestra della camera aperta tutta la notte, quella della cucina mentre cucini, il bagno dopo la doccia: una zanzariera che non si vede e non si sente.",
+      "intro": "Dal pannello fisso, il più semplice, alle verticali a molla che salgono e scendono, fino ai modelli da incasso che spariscono nel muro."
+    },
+    {
+      "chiave": "porte",
+      "nome": "Per porte-finestre e porte",
+      "titolo": "Si passa senza pensarci",
+      "racconto": "Entri con le borse della spesa, i bambini corrono in giardino, il cane esce e rientra: la zanzariera della porta deve aprirsi con un gesto e non diventare un ostacolo.",
+      "intro": "Antivento per le grandi aperture, pannelli scorrevoli, plissé con la soglia bassissima, laterali a rullo con la guida a terra di 2 mm e l'anta battente che si chiude da sola."
+    }
+  ],
+  "sistemi": [
+    {
+      "chiave": "pratik",
+      "gruppo": "finestre",
+      "nome": "Pratik",
+      "fascia": 1,
+      "disegno": "fissa",
+      "claim": "Il pannello fisso, semplice e sicuro",
+      "descrizione": "Un telaio in alluminio con la rete tesa, fissato al muro o al serramento: resta sempre al suo posto e si toglie in un attimo per pulirlo o metterlo via in inverno. È la scelta giusta per le finestre che non servono come passaggio: bagni, cantine, sottotetti, ripostigli.",
+      "punti": [
+        "Il prezzo più accessibile della gamma",
+        "Si toglie e si rimette senza attrezzi",
+        "Anche magnetica, per le finestre con l'inferriata",
+        "Forme speciali: ad arco, con angoli inclinati, tonda (oblò)",
+        "Rete in fibra di serie, oppure alluminio, inox o antigraffio",
+        "Traverso doppio per i pannelli più alti"
+      ],
+      "foto": "p-pratik.jpg",
+      "dettagli": [
+        [
+          "d-pratik-giunto.jpg",
+          "Giunto a scomparsa"
+        ],
+        [
+          "d-magnetica.jpg",
+          "Versione magnetica"
+        ],
+        [
+          "d-coccinella.jpg",
+          "Fermo frontale"
+        ],
+        [
+          "d-centinata.jpg",
+          "Ad arco"
+        ],
+        [
+          "d-angolazione.jpg",
+          "Angoli inclinati"
+        ],
+        [
+          "d-oblo.jpg",
+          "Oblò tondo"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Fissaggio a muro",
+          "nota": "Attacchi a muro di serie, la versione più diffusa."
+        },
+        {
+          "nome": "Up",
+          "nota": "Profilo pensato per l'applicazione frontale sul serramento."
+        },
+        {
+          "nome": "Magnetica",
+          "nota": "Si aggancia con i magneti: perfetta dove c'è un'inferriata."
+        },
+        {
+          "nome": "Profilo maggiorato",
+          "nota": "Per le forme speciali e i pannelli più grandi."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Pannello fisso su misura"
+        ],
+        [
+          "Adatta per",
+          "Finestre e vasistas, anche con inferriata"
+        ],
+        [
+          "Telaio",
+          "Alluminio verniciato, giunti a scomparsa"
+        ],
+        [
+          "Rete",
+          "Fibra di vetro grigia di serie; alluminio, acciaio inox o antigraffio a richiesta"
+        ],
+        [
+          "Fissaggio",
+          "Attacchi a muro, magneti o fermi frontali"
+        ],
+        [
+          "Forme",
+          "Rettangolare, ad arco, angoli inclinati, oblò da 27 cm di diametro"
+        ]
+      ],
+      "confronto": {
+        "per": "Finestre",
+        "apertura": "Fissa, si toglie a mano",
+        "rete": "Fibra",
+        "ideale": "Bagni, cantine, sottotetti"
+      }
+    },
+    {
+      "chiave": "verticali",
+      "gruppo": "finestre",
+      "nome": "Verticali a molla",
+      "fascia": 1,
+      "disegno": "verticale",
+      "claim": "Sale e scende, e quando non serve sparisce nel cassonetto",
+      "descrizione": "La classica zanzariera da finestra: un piccolo cassonetto in alto, due guide laterali e una barra con la maniglia. La abbassi quando vuoi, la rialzi e la rete si riavvolge da sola, lentamente e senza rumore. Ne esistono versioni diverse per il comando, la forma del cassonetto e il modo di aprirla.",
+      "punti": [
+        "Avvolgimento a molla rallentato: la rete risale dolcemente",
+        "Apertura con una mano: si preme verso il basso e la barra si sblocca",
+        "Guide telescopiche per i vani non perfettamente in squadro",
+        "Rete con i bottoncini laterali: resta nelle guide",
+        "Molla regolabile dall'esterno con il chiavino",
+        "Al posto della rete: telo filtrante, oscurante o a strisce"
+      ],
+      "foto": "p-vera-top.jpg",
+      "dettagli": [
+        [
+          "d-vera-top.jpg",
+          "Cassonetto tondo"
+        ],
+        [
+          "d-ketty-box.jpg",
+          "Cassonetto squadrato"
+        ],
+        [
+          "d-pushup.jpg",
+          "Apertura a pressione"
+        ],
+        [
+          "d-telescopica.jpg",
+          "Testata telescopica"
+        ],
+        [
+          "d-guida-vera.jpg",
+          "Guida e barra"
+        ],
+        [
+          "d-push.jpg",
+          "Fermo della barra"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Vera",
+          "nota": "La più scelta: cassonetto tondo da 45 o 55 mm o squadrato da 40 e 50 mm; anche telescopica."
+        },
+        {
+          "nome": "Vera Top",
+          "nota": "La più curata: apertura a pressione e accessori in vista colorati."
+        },
+        {
+          "nome": "Wind",
+          "nota": "Cassonetto compatto da 32, 42 o 45 mm; versioni Smart, Fast e con cricchetto."
+        },
+        {
+          "nome": "Wind Up",
+          "nota": "Solo applicazione frontale, per i vani dove non si può montare in luce."
+        },
+        {
+          "nome": "Clik-Clak",
+          "nota": "Meccanismo a scatto, semplice e robusto."
+        },
+        {
+          "nome": "Ketty",
+          "nota": "A catenella: si ferma a qualsiasi altezza; Ketty Plus con apertura a pressione."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Rete avvolgibile a scorrimento verticale"
+        ],
+        [
+          "Adatta per",
+          "Finestre; Ketty anche porte-finestre"
+        ],
+        [
+          "Cassonetto",
+          "Tondo da 45 o 55 mm, squadrato da 40 o 50 mm, compatto da 32, 42 o 45 mm"
+        ],
+        [
+          "Comando",
+          "A molla, a scatto, a pressione, a cricchetto o a catenella con doppio comando"
+        ],
+        [
+          "Rete",
+          "Fibra di vetro grigia di serie; a strisce, telo filtrante o oscurante (uso interno)"
+        ],
+        [
+          "Sicurezza",
+          "Catenelle con tendicatena a muro, come chiedono le norme europee"
+        ]
+      ],
+      "confronto": {
+        "per": "Finestre",
+        "apertura": "Verticale a molla o catenella",
+        "rete": "Fibra",
+        "ideale": "Camere, cucine, ogni finestra di casa"
+      }
+    },
+    {
+      "chiave": "incasso",
+      "gruppo": "finestre",
+      "nome": "Da incasso",
+      "fascia": 2,
+      "disegno": "incasso",
+      "claim": "Cassonetto e guide spariscono: resta solo la rete",
+      "descrizione": "Le zanzariere da incasso si montano dentro il vano: il cassonetto si nasconde nel muro, nel controtelaio o vicino al cassonetto della tapparella, e le guide entrano nella spalletta. Da dentro casa si vede solo la rete, e quando è aperta non si vede nulla. Si prevedono quando si cambiano i serramenti o si ristruttura.",
+      "punti": [
+        "Nessun ingombro sulla finestra",
+        "Perfette con i serramenti nuovi e le tapparelle",
+        "Kit di predisposizione per le nuove costruzioni",
+        "Guide con clips: montaggio rapido e pulito",
+        "Apertura a pressione sulle versioni Smart e Top",
+        "Anche a catenella, per le finestre più alte"
+      ],
+      "foto": "s-casper.jpg",
+      "dettagli": [
+        [
+          "s-casper.jpg",
+          "Nel vano della tapparella"
+        ],
+        [
+          "s-comoda.jpg",
+          "Senza bottoncini"
+        ],
+        [
+          "s-wind-incas.jpg",
+          "Cassonetto da 42 mm"
+        ],
+        [
+          "d-ketty50.jpg",
+          "Comando a catenella"
+        ],
+        [
+          "d-catena.jpg",
+          "Catenella con fermo"
+        ],
+        [
+          "d-tendicatena.jpg",
+          "Tendicatena"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Casper",
+          "nota": "Cassonetto squadrato da 45 o 50 mm; anche a catenella e con guide per listello in legno."
+        },
+        {
+          "nome": "Casper Top",
+          "nota": "Apertura a pressione e accessori colorati."
+        },
+        {
+          "nome": "Comoda",
+          "nota": "Rete senza bottoncini e piedini regolabili; versione Smart a pressione."
+        },
+        {
+          "nome": "Wind Incas",
+          "nota": "Cassonetto da 42 o 45 mm, guide che si agganciano alle clips nel vano."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Rete avvolgibile verticale da incasso"
+        ],
+        [
+          "Adatta per",
+          "Finestre, con serramento nuovo o in ristrutturazione"
+        ],
+        [
+          "Cassonetto",
+          "Squadrato da 42, 45 o 50 mm, nascosto nel vano"
+        ],
+        [
+          "Comando",
+          "A molla, a pressione o a catenella"
+        ],
+        [
+          "Rete",
+          "Fibra di vetro grigia di serie; a strisce, telo filtrante o oscurante (uso interno)"
+        ],
+        [
+          "Predisposizione",
+          "Kit da murare per finestra e porta-finestra"
+        ]
+      ],
+      "confronto": {
+        "per": "Finestre",
+        "apertura": "Verticale, nascosta nel vano",
+        "rete": "Fibra",
+        "ideale": "Serramenti nuovi e ristrutturazioni"
+      }
+    },
+    {
+      "chiave": "irene",
+      "gruppo": "porte",
+      "nome": "Antivento Irene",
+      "fascia": 3,
+      "disegno": "antivento",
+      "claim": "Grandi aperture, vento forte, rete sempre al suo posto",
+      "descrizione": "Pensata per chi abita dove il vento non scherza: al mare, in collina, ai piani alti. I bordi della rete restano agganciati dentro le guide per tutta l'altezza, così le raffiche non la fanno uscire. Si usa sulle finestre più larghe e sulle porte-finestre, in verticale o in laterale, e nelle versioni più grandi si comanda a catena o con il motore.",
+      "punti": [
+        "La rete non esce dalle guide con il vento",
+        "Rete nera rinforzata di serie: da dentro vedi meglio fuori",
+        "Verticale o laterale, anche a due ante",
+        "Grandi dimensioni con catena o motore",
+        "Motore con telecomando e rilevamento ostacoli",
+        "Anche da incasso, nascosta nel vano"
+      ],
+      "foto": "p-irene65.jpg",
+      "dettagli": [
+        [
+          "d-irene-squ.jpg",
+          "Cassonetto squadrato"
+        ],
+        [
+          "s-irene-incas.jpg",
+          "Versione da incasso"
+        ],
+        [
+          "d-catena.jpg",
+          "Comando a catena"
+        ],
+        [
+          "d-tendicatena.jpg",
+          "Tendicatena"
+        ],
+        [
+          "d-guide.jpg",
+          "Guide e barra"
+        ],
+        [
+          "d-restyle.jpg",
+          "Testata"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Irene verticale",
+          "nota": "Per finestre e porte-finestre larghe; rete nera, a strisce, antigraffio o teli."
+        },
+        {
+          "nome": "Irene laterale",
+          "nota": "Scorre di lato come una porta; anche doppia con chiusura al centro."
+        },
+        {
+          "nome": "Irene Up e Incas 50",
+          "nota": "Applicazione frontale oppure nascosta nel vano."
+        },
+        {
+          "nome": "Irene 65 Square",
+          "nota": "Grandi vetrate: cassonetto da 65 mm, catena o motore radiocomandato."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Rete avvolgibile antivento, verticale o laterale"
+        ],
+        [
+          "Adatta per",
+          "Finestre larghe, porte-finestre, vetrate e verande"
+        ],
+        [
+          "Tenuta",
+          "Bordi della rete trattenuti nelle guide per tutta l'altezza"
+        ],
+        [
+          "Comando",
+          "Molla, catena con molla di aiuto o motore, anche a radiocomando"
+        ],
+        [
+          "Rete",
+          "Nera rinforzata di serie; a strisce, antigraffio, telo filtrante o oscurante"
+        ],
+        [
+          "Motore",
+          "Telecomando a 1, 5 o 10 canali e rilevamento ostacoli a richiesta"
+        ]
+      ],
+      "confronto": {
+        "per": "Finestre e porte",
+        "apertura": "Verticale o laterale, catena o motore",
+        "rete": "Nera rinforzata",
+        "ideale": "Mare, piani alti, grandi vetrate"
+      }
+    },
+    {
+      "chiave": "pannelli",
+      "gruppo": "porte",
+      "nome": "Pannelli scorrevoli",
+      "fascia": 2,
+      "disegno": "pannelli",
+      "claim": "Come il tuo scorrevole, ma con la rete",
+      "descrizione": "Ante con telaio in alluminio e rete tesa che scorrono su un binario, una davanti all'altra, proprio come i serramenti scorrevoli e gli alzanti. Robuste e senza molle, sono la risposta naturale per le grandi vetrate, le verande e le porte-finestre scorrevoli.",
+      "punti": [
+        "Da 2 a 4 ante, anche molto larghe",
+        "Rete in alluminio robusta, oppure inox",
+        "Profilo compensatore per muri e pavimenti fuori squadro",
+        "Maniglia incassata, che non sporge",
+        "Traversi e pannelli in policarbonato per le zone basse",
+        "Nessuna molla: dura nel tempo"
+      ],
+      "foto": "p-alba.jpg",
+      "dettagli": [
+        [
+          "p-alba.jpg",
+          "Ante affiancate"
+        ],
+        [
+          "d-antarex-profilo.jpg",
+          "Profilo dell'anta"
+        ],
+        [
+          "d-telaio-z.jpg",
+          "Telaio a Z"
+        ],
+        [
+          "d-telaio-l.jpg",
+          "Telaio a L"
+        ],
+        [
+          "d-maniglietta.jpg",
+          "Maniglietta"
+        ],
+        [
+          "d-coccinella.jpg",
+          "Fermo"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Scorri",
+          "nota": "Da 2 a 4 ante scorrevoli; anche con compensatore su 2 o su 3-4 lati."
+        },
+        {
+          "nome": "Alba",
+          "nota": "Ante fisse affiancate: chiudono le parti di vetrata e veranda dove non si passa."
+        },
+        {
+          "nome": "Libra",
+          "nota": "3 o 4 ante per le aperture più grandi, con traversi e pannelli a richiesta."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Ante con telaio e rete, su binario"
+        ],
+        [
+          "Adatta per",
+          "Porte-finestre scorrevoli, alzanti, verande"
+        ],
+        [
+          "Ante",
+          "Da 2 a 4"
+        ],
+        [
+          "Rete",
+          "Alluminio di serie; fibra o acciaio inox, antigraffio a richiesta"
+        ],
+        [
+          "Fuori squadro",
+          "Profilo compensatore su 2 o su 3-4 lati"
+        ],
+        [
+          "Accessori",
+          "Maniglia incassata, doppio traverso, pannelli in policarbonato o bachelite"
+        ]
+      ],
+      "confronto": {
+        "per": "Porte-finestre scorrevoli",
+        "apertura": "Ante scorrevoli su binario",
+        "rete": "Alluminio",
+        "ideale": "Alzanti, verande, vetrate"
+      }
+    },
+    {
+      "chiave": "plisse",
+      "gruppo": "porte",
+      "nome": "Plissé",
+      "fascia": 3,
+      "disegno": "plisse",
+      "claim": "La rete a soffietto: si ferma dove vuoi, la soglia è quasi piatta",
+      "descrizione": "Una rete pieghettata a fisarmonica che scorre di lato e si raccoglie in pochi centimetri. Non ha molle: resta ferma in qualsiasi punto, anche socchiusa per far passare il gatto. La guida a terra è così bassa che ci passa sopra un passeggino o un deambulatore. Si apre da un lato, dal centro o da entrambi i lati, e copre anche vetrate di 6 metri.",
+      "punti": [
+        "Si ferma in qualsiasi punto",
+        "Guida a terra bassissima: niente inciampi",
+        "Ingombro laterale di soli 22 mm",
+        "Apertura laterale, centrale o bilaterale",
+        "Fino a 6 metri di larghezza e 3,4 metri di altezza",
+        "Rete grigia, nera, bianca, metallizzata o antiartiglio"
+      ],
+      "foto": "plisse-balcone.jpg",
+      "dettagli": [],
+      "versioni": [
+        {
+          "nome": "Plissé 08",
+          "nota": "Apertura da un lato, la più diffusa per le porte-finestre."
+        },
+        {
+          "nome": "Apertura centrale",
+          "nota": "Due reti che si incontrano al centro."
+        },
+        {
+          "nome": "Bilaterale",
+          "nota": "Due reti indipendenti: si apre da destra, da sinistra o da tutti e due i lati."
+        },
+        {
+          "nome": "Doppia e tripla bilaterale",
+          "nota": "Più moduli affiancati per vetrate fino a 6 metri."
+        },
+        {
+          "nome": "XXL",
+          "nota": "Formato extra large a più moduli per le grandi luci."
+        },
+        {
+          "nome": "Porta plissé",
+          "nota": "In tessuto invece della rete: una porta a soffietto che fa ombra."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Rete plissettata a scorrimento laterale, senza molle"
+        ],
+        [
+          "Adatta per",
+          "Porte-finestre, vetrate, verande, anche finestre"
+        ],
+        [
+          "Ingombro",
+          "22 mm di profilo, guida a terra bassissima"
+        ],
+        [
+          "Misure",
+          "Fino a 6 m di larghezza e 3,4 m di altezza (doppia e tripla bilaterale)"
+        ],
+        [
+          "Rete",
+          "Grigia di serie; nera, bianca, metallizzata o antiartiglio"
+        ],
+        [
+          "Montaggio",
+          "Frontale a toppa oppure a incasso nel vano (45 o 70 mm)"
+        ],
+        [
+          "Finiture",
+          "Quattro finiture del profilo, dalla standard all'effetto legno"
+        ]
+      ],
+      "confronto": {
+        "per": "Porte-finestre e vetrate",
+        "apertura": "A soffietto, laterale o centrale",
+        "rete": "Grigia plissettata",
+        "ideale": "Passaggi frequenti, soglie basse, grandi luci"
+      }
+    },
+    {
+      "chiave": "bora",
+      "gruppo": "porte",
+      "nome": "Bora e Bora Top",
+      "fascia": 3,
+      "disegno": "laterale",
+      "claim": "La laterale a rullo che il vento non spettina",
+      "descrizione": "La rete si avvolge in un cassonetto verticale a lato della porta e scorre su una guida a terra spessa appena 2 millimetri: ci si passa sopra senza accorgersene. Si ferma dove vuoi, così decidi quanto aprire. Un sistema di tenuta tiene i bordi della rete nelle guide anche con il vento forte, e con l'aggancio a baionetta si toglie in pochi secondi a fine stagione.",
+      "punti": [
+        "Guida a terra di 2 mm, 1,8 mm sulla Bora Top",
+        "Si ferma in qualsiasi punto",
+        "La rete non esce dalle guide con il vento",
+        "Si toglie e si rimette a fine stagione",
+        "Una, due o fino a quattro ante",
+        "Maniglia e leva a scomparsa, accessori colorati"
+      ],
+      "foto": "p-bora.jpg",
+      "dettagli": [
+        [
+          "guida-pavimento.jpg",
+          "Guida a terra"
+        ],
+        [
+          "d-leva.jpg",
+          "Leva a scomparsa"
+        ],
+        [
+          "d-bora-cop.jpg",
+          "Cassonetto laterale"
+        ],
+        [
+          "d-bora-angolare.jpg",
+          "Versione angolare"
+        ],
+        [
+          "d-bora-sr.jpg",
+          "Senza guida superiore"
+        ],
+        [
+          "s-bora-incas.jpg",
+          "Da incasso"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Bora",
+          "nota": "Fino a 180-200 cm per anta secondo la rete; anche doppia, da incasso e angolare."
+        },
+        {
+          "nome": "Bora Top",
+          "nota": "Guida in alluminio da 1,8 mm, tenuta sopra e sotto, fino a 220 cm per anta."
+        },
+        {
+          "nome": "Bora Doppia",
+          "nota": "Due ante con chiusura al centro e paletto di bloccaggio di serie."
+        },
+        {
+          "nome": "Bora Incas",
+          "nota": "Cassonetto e guide nascosti nel vano."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Rete avvolgibile a scorrimento laterale, antivento"
+        ],
+        [
+          "Adatta per",
+          "Porte-finestre e porte di passaggio"
+        ],
+        [
+          "Guida a terra",
+          "2 mm (Bora), 1,8 mm in alluminio (Bora Top)"
+        ],
+        [
+          "Larghezza",
+          "Fino a 180-200 cm per anta (Bora), fino a 220 cm (Bora Top)"
+        ],
+        [
+          "Rete",
+          "Nera di serie; fibra di vetro grigia a richiesta"
+        ],
+        [
+          "Accessori",
+          "Maniglia girevole a scomparsa, accessori in vista bianchi, avorio, grigi o neri"
+        ]
+      ],
+      "confronto": {
+        "per": "Porte-finestre",
+        "apertura": "Laterale a rullo, si ferma dove vuoi",
+        "rete": "Nera",
+        "ideale": "Porte di passaggio, terrazzi ventosi"
+      }
+    },
+    {
+      "chiave": "antarex",
+      "gruppo": "porte",
+      "nome": "Antarex",
+      "fascia": 4,
+      "disegno": "anta",
+      "claim": "Si apre come una porta, si richiude da sola",
+      "descrizione": "Una vera porta con la rete: telaio robusto in alluminio, cerniere, chiusura magnetica e pomello. Non ha profili a terra, quindi il passaggio resta libero, ed è la più resistente all'uso di tutti i giorni. Si fa da una a quattro ante, con la molla che la richiude da sola, con l'apertura nei due sensi o con lo sportellino per il gatto.",
+      "punti": [
+        "Nessun profilo a terra",
+        "Chiusura magnetica e pomello",
+        "Molla di ritorno: si richiude da sola",
+        "Versione «saloon» che si apre nei due sensi",
+        "Sportellino per cani e gatti piccoli",
+        "Parte bassa in policarbonato o bachelite contro urti e graffi"
+      ],
+      "foto": "p-antarex.jpg",
+      "dettagli": [
+        [
+          "d-antarex-due.jpg",
+          "Due ante"
+        ],
+        [
+          "d-antarex-pannello.jpg",
+          "Pannello basso"
+        ],
+        [
+          "d-antarex-profilo.jpg",
+          "Profilo robusto"
+        ],
+        [
+          "d-telaio-z.jpg",
+          "Telaio a Z"
+        ],
+        [
+          "d-telaio-l.jpg",
+          "Telaio a L"
+        ],
+        [
+          "d-centinata.jpg",
+          "Ad arco"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Da 1 a 4 ante",
+          "nota": "Per porte singole, doppie e grandi aperture."
+        },
+        {
+          "nome": "Con molla di ritorno",
+          "nota": "L'anta torna chiusa da sola dopo il passaggio."
+        },
+        {
+          "nome": "Saloon",
+          "nota": "Cerniere che lasciano aprire l'anta nei due sensi."
+        },
+        {
+          "nome": "Forme speciali",
+          "nota": "Ad arco apribile, con sopraluce fisso, ad angolazione variabile."
+        }
+      ],
+      "dati": [
+        [
+          "Tipo",
+          "Anta battente con rete, su cerniere"
+        ],
+        [
+          "Adatta per",
+          "Porte-finestre, porte di servizio, finestre"
+        ],
+        [
+          "Ante",
+          "Da 1 a 4"
+        ],
+        [
+          "Chiusura",
+          "Magnetica con pomello; paletto di riscontro per le ante multiple"
+        ],
+        [
+          "Rete",
+          "Alluminio di serie; fibra, acciaio inox, antigraffio a richiesta"
+        ],
+        [
+          "Telaio",
+          "A Z di serie, a L a richiesta; traverso a 90 cm dalla base"
+        ]
+      ],
+      "confronto": {
+        "per": "Porte e porte-finestre",
+        "apertura": "Ad anta su cerniere",
+        "rete": "Alluminio",
+        "ideale": "Porte di servizio, animali, uso intenso"
+      }
+    }
+  ],
+  "reti": [
+    {
+      "nome": "Fibra di vetro grigia",
+      "testo": "Leggera, morbida e trasparente; non arrugginisce, va bene anche vicino al mare.",
+      "dove": "Di serie su fisse, verticali e incasso",
+      "tono": "#8b9297"
+    },
+    {
+      "nome": "Rete nera rinforzata",
+      "testo": "Più robusta e più trasparente verso fuori: il nero si vede meno del grigio.",
+      "dove": "Di serie su Bora e Irene",
+      "tono": "#2b2f33"
+    },
+    {
+      "nome": "Alluminio",
+      "testo": "Rigida e resistente, ideale per pannelli e ante. Sconsigliata vicino al mare.",
+      "dove": "Di serie su ante e pannelli",
+      "tono": "#9ea3a6"
+    },
+    {
+      "nome": "Acciaio inox",
+      "testo": "La più robusta, per l'uso più intenso. Sconsigliata dove c'è salsedine.",
+      "dove": "A richiesta",
+      "tono": "#b9bec1"
+    },
+    {
+      "nome": "Antigraffio per animali",
+      "testo": "Fili spessi e resistenti alle unghie di cani e gatti.",
+      "dove": "A richiesta su quasi tutti i modelli",
+      "tono": "#4d5357"
+    },
+    {
+      "nome": "A strisce",
+      "testo": "Alterna fasce più fitte: fa un po' d'ombra e ripara dagli sguardi.",
+      "dove": "Verticali, incasso, Irene",
+      "tono": "#6f7a80"
+    },
+    {
+      "nome": "Telo filtrante",
+      "testo": "Al posto della rete: la luce entra morbida, il calore un po' meno.",
+      "dove": "Verticali, incasso, Irene (uso interno)",
+      "tono": "#d9cbb3"
+    },
+    {
+      "nome": "Telo oscurante",
+      "testo": "Al posto della rete: buio in camera anche senza tapparella.",
+      "dove": "Verticali, incasso, Irene (uso interno)",
+      "tono": "#3d434a"
+    }
+  ],
+  "retiPlisse": [
+    "Grigia (di serie)",
+    "Nera",
+    "Bianca",
+    "Metallizzata grigia o nera",
+    "Antiartiglio"
+  ],
+  "colori": {
+    "fasce": [
+      {
+        "nome": "Tinte di cartella",
+        "testo": "I colori più richiesti, lisci o goffrati, e le tinte RAL.",
+        "colori": [
+          [
+            "Bianco",
+            "#f4f3ee"
+          ],
+          [
+            "Avorio",
+            "#ece3c8"
+          ],
+          [
+            "Grigio chiaro",
+            "#c9cbc8"
+          ],
+          [
+            "Grigio antracite",
+            "#3e4347"
+          ],
+          [
+            "Nero",
+            "#1c1d1f"
+          ],
+          [
+            "Marrone",
+            "#4a3328"
+          ],
+          [
+            "Verde",
+            "#2f4a39"
+          ],
+          [
+            "Argento",
+            "#b4b7b8"
+          ]
+        ]
+      },
+      {
+        "nome": "Tinte speciali",
+        "testo": "Effetti ossidati, sablé e finiture raffinate per i serramenti di pregio.",
+        "colori": [
+          [
+            "Bronzo",
+            "#6b5a45"
+          ],
+          [
+            "Corten",
+            "#8a4a2b"
+          ],
+          [
+            "Sablé grigio",
+            "#7c7f80"
+          ],
+          [
+            "Sablé marrone",
+            "#5b4637"
+          ],
+          [
+            "Ossidato",
+            "#4f5a5e"
+          ],
+          [
+            "Oro antico",
+            "#a48a5a"
+          ]
+        ]
+      },
+      {
+        "nome": "Effetto legno",
+        "testo": "Profili con la venatura del legno, in sintonia con serramenti e persiane.",
+        "colori": [
+          [
+            "Noce",
+            "#6b4429"
+          ],
+          [
+            "Ciliegio",
+            "#8a4a2e"
+          ],
+          [
+            "Rovere",
+            "#b48a5c"
+          ],
+          [
+            "Douglas",
+            "#a8653a"
+          ],
+          [
+            "Castagno",
+            "#5c3a22"
+          ],
+          [
+            "Rovere sbiancato",
+            "#cdb999"
+          ]
+        ]
+      }
+    ],
+    "accessori": "Su molti modelli gli accessori in vista (testate, maniglie, tappi) si scelgono in bianco, avorio, grigio o nero, abbinati al profilo."
+  },
+  "accessori": [
+    {
+      "nome": "Apertura a pressione",
+      "testo": "Si spinge la barra verso il basso e la zanzariera si sblocca: una mano sola.",
+      "file": "d-pushup.jpg"
+    },
+    {
+      "nome": "Rallentatore",
+      "testo": "La rete risale piano, senza colpi né rumore.",
+      "file": "d-vera-top.jpg"
+    },
+    {
+      "nome": "Guide telescopiche",
+      "testo": "Si allungano e recuperano i vani fuori squadro.",
+      "file": "d-telescopica.jpg"
+    },
+    {
+      "nome": "Catenella con tendicatena",
+      "testo": "Comando a catena fissato al muro: niente anelli pericolosi per i bambini.",
+      "file": "d-tendicatena.jpg"
+    },
+    {
+      "nome": "Guida a terra sottile",
+      "testo": "Circa 2 mm sulle laterali a rullo: niente inciampi.",
+      "file": "guida-pavimento.jpg"
+    },
+    {
+      "nome": "Leva a scomparsa",
+      "testo": "La maniglia rientra nel profilo e non sporge.",
+      "file": "d-leva.jpg"
+    },
+    {
+      "nome": "Spazzolino anticimice",
+      "testo": "Sulle plissé chiude anche la fessura più piccola.",
+      "file": "d-pratik-profilo.jpg"
+    },
+    {
+      "nome": "Doppio comando",
+      "testo": "La catenella si manovra da dentro e da fuori casa.",
+      "file": "d-catena.jpg"
+    },
+    {
+      "nome": "Sportellino per animali",
+      "testo": "Sull'anta battente: il gatto entra ed esce da solo.",
+      "file": "d-antarex-pannello.jpg"
+    },
+    {
+      "nome": "Motore e telecomando",
+      "testo": "Sulle antivento grandi il motore sta nel cassonetto: un tasto, anche per più zanzariere.",
+      "file": "s-irene-incas.jpg"
+    },
+    {
+      "nome": "Magneti",
+      "testo": "Il pannello fisso si aggancia senza forare, anche con l'inferriata.",
+      "file": "d-magnetica.jpg"
+    },
+    {
+      "nome": "Barra maniglia",
+      "testo": "Profilo comodo da afferrare, con spazzolino che chiude contro il davanzale.",
+      "file": "d-guida-vera.jpg"
+    }
+  ],
+  "montaggio": [
+    {
+      "nome": "In luce",
+      "testo": "Dentro il vano, tra le spallette: il modo più pulito quando c'è spazio.",
+      "file": "d-ketty50.jpg"
+    },
+    {
+      "nome": "Frontale",
+      "testo": "Davanti al vano o sul telaio del serramento, quando le spallette non bastano.",
+      "file": "p-vera-top.jpg"
+    },
+    {
+      "nome": "A incasso",
+      "testo": "Nel muro o nel cassonetto della tapparella: si vede solo la rete.",
+      "file": "s-wind-incas.jpg"
+    },
+    {
+      "nome": "Con i magneti",
+      "testo": "Il pannello fisso si aggancia al serramento o all'inferriata senza forare.",
+      "file": "d-magnetica.jpg"
+    }
+  ],
+  "misure": [
+    "Il consulente viene a casa, guarda serramenti, spallette, soglie e tapparelle e ti consiglia il modello giusto per ogni apertura.",
+    "Prende le misure al millimetro e controlla se il vano è in squadro: dove serve si usano guide telescopiche o profili compensatori.",
+    "Scegli insieme a lui rete e colore, sul campionario vero.",
+    "Ogni zanzariera viene costruita su misura e i nostri posatori la montano e ti spiegano come usarla."
+  ],
+  "cura": [
+    {
+      "nome": "Pulizia",
+      "testo": "Acqua tiepida e sapone neutro, con una spugna morbida; niente solventi né getti ad alta pressione."
+    },
+    {
+      "nome": "Mai chiusa bagnata",
+      "testo": "Se la rete o il telo si bagnano, lasciali asciugare aperti prima di riavvolgerli: eviti muffa e deformazioni."
+    },
+    {
+      "nome": "Accompagnala",
+      "testo": "Le reti avvolgibili vanno accompagnate fino in fondo, senza lasciarle tornare di colpo."
+    },
+    {
+      "nome": "D'inverno",
+      "testo": "Pannelli fissi, Bora e molte verticali si tolgono e si ripongono a fine stagione: durano di più."
+    }
+  ],
+  "cambioRete": {
+    "titolo": "La rete si rovina? Si cambia solo la rete",
+    "testo": "Un graffio del gatto, una pallonata, il sole di tanti anni: non serve buttare la zanzariera. Sulle plissé, sulle verticali e sui pannelli sostituiamo la rete e i pezzi consumati, e la zanzariera torna come nuova.",
+    "passi": [
+      "Ci mandi una foto o ci chiami: capiamo subito di che modello si tratta.",
+      "Prepariamo il kit su misura: rete nuova, cordini, profili e accessori che servono.",
+      "Il tecnico lo monta a casa tua oppure ritiriamo il telaio e lo riportiamo pronto."
+    ]
+  },
+  "glossario": [
+    {
+      "termine": "Cassonetto",
+      "spiegazione": "Il contenitore in cui si avvolge la rete delle zanzariere a rullo; può essere in vista o nascosto nel vano."
+    },
+    {
+      "termine": "Guide",
+      "spiegazione": "I profili laterali in cui scorrono i bordi della rete."
+    },
+    {
+      "termine": "Bottoncini",
+      "spiegazione": "Piccoli perni sui bordi della rete che la trattengono nelle guide."
+    },
+    {
+      "termine": "Apertura a pressione",
+      "spiegazione": "Si spinge la barra verso il basso e la zanzariera si sblocca, senza ganci da cercare."
+    },
+    {
+      "termine": "Guide telescopiche",
+      "spiegazione": "Guide che si allungano per adattarsi ai vani non perfettamente in squadro."
+    },
+    {
+      "termine": "In luce",
+      "spiegazione": "Montaggio dentro il vano della finestra, tra le due spallette."
+    },
+    {
+      "termine": "Frontale",
+      "spiegazione": "Montaggio davanti al vano o sul telaio del serramento."
+    },
+    {
+      "termine": "Incasso",
+      "spiegazione": "Montaggio nascosto nel muro o nel cassonetto: si vede solo la rete."
+    },
+    {
+      "termine": "Antivento",
+      "spiegazione": "Sistema che tiene i bordi della rete nelle guide anche con le raffiche."
+    },
+    {
+      "termine": "Plissé",
+      "spiegazione": "Rete pieghettata a soffietto che si raccoglie in pochi centimetri e si ferma dove vuoi."
+    },
+    {
+      "termine": "Compensatore",
+      "spiegazione": "Profilo che recupera le differenze di misura tra muro e pavimento fuori squadro."
+    },
+    {
+      "termine": "Tendicatena",
+      "spiegazione": "Fermo a muro che tiene tesa la catenella: protegge i bambini."
+    },
+    {
+      "termine": "Molla di ritorno",
+      "spiegazione": "Cerniera con molla che richiude da sola l'anta battente."
+    },
+    {
+      "termine": "Traverso",
+      "spiegazione": "Profilo orizzontale intermedio che irrigidisce pannelli e ante alti."
+    }
+  ],
+  "chiusura": {
+    "titolo": "Apri tutto. Respira.",
+    "testo": "Ti aspettiamo in showroom per toccare reti e colori dal vivo, oppure veniamo noi a casa tua per il sopralluogo e le misure."
+  }
+}
