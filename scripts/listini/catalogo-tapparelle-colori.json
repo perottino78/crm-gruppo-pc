@@ -1,0 +1,583 @@
+{
+ "design": {
+  "Start": [
+   [
+    "Bianco",
+    "c-bianco.jpg"
+   ],
+   [
+    "Sabbia",
+    "c-anyconv-com-a47-sabbia.jpg"
+   ],
+   [
+    "Avorio 1013",
+    "c-avorio-chiaro.jpg"
+   ]
+  ],
+  "Tinte unite": [
+   [
+    "Grigio 35",
+    "c-grigio-35.jpg"
+   ],
+   [
+    "Grigio",
+    "c-grigio.jpg"
+   ],
+   [
+    "Bianco puro",
+    "c-a92-bianco-perla.jpg"
+   ]
+  ],
+  "Superior": [
+   [
+    "Avorio RAL 1014",
+    "c-avorio.jpg"
+   ],
+   [
+    "Verde scuro",
+    "c-anyconv-com-a04-verde-scuro.jpg"
+   ],
+   [
+    "Testa di moro",
+    "c-tdm.jpg"
+   ],
+   [
+    "Rosso mattone",
+    "c-mattone.jpg"
+   ],
+   [
+    "Verde oliva",
+    "c-verde-oliva.jpg"
+   ],
+   [
+    "Beige",
+    "c-beige.jpg"
+   ],
+   [
+    "Argento",
+    "c-argento.jpg"
+   ],
+   [
+    "Verde",
+    "c-verde.jpg"
+   ],
+   [
+    "Giallo ocra",
+    "c-giallo-ocra.jpg"
+   ],
+   [
+    "Marrone",
+    "c-anyconv-com-a23-marrone.jpg"
+   ],
+   [
+    "Marrone scuro",
+    "c-marrone.jpg"
+   ],
+   [
+    "Verde pisello",
+    "c-verde-pisello.jpg"
+   ],
+   [
+    "Marrone seppia",
+    "c-marrone-seppia.jpg"
+   ],
+   [
+    "Bianco papiro",
+    "c-papiro.jpg"
+   ],
+   [
+    "Grigio antracite",
+    "c-grigio-antrac.jpg"
+   ],
+   [
+    "Grigio beige",
+    "c-g-beige.jpg"
+   ],
+   [
+    "Grigio tele",
+    "c-anyconv-com-a60-grigio-tele.jpg"
+   ],
+   [
+    "Rosso vino",
+    "c-rosso-vino.jpg"
+   ],
+   [
+    "Verde biancospino",
+    "c-verde-biancospino.jpg"
+   ],
+   [
+    "Grigio nerastro",
+    "c-anyconv-com-a68-grigio-nerastro.jpg"
+   ],
+   [
+    "Grigio argento",
+    "c-grigio-arg.jpg"
+   ],
+   [
+    "Grigio 7036",
+    "c-platino.jpg"
+   ],
+   [
+    "Grigio RAL 7037",
+    "c-anyconv-com-a76-grigio-polvere.jpg"
+   ],
+   [
+    "Avorio chiaro",
+    "c-anyconv-com-a81-avorio-chiaro.jpg"
+   ],
+   [
+    "Verde traffico",
+    "c-traffico.jpg"
+   ],
+   [
+    "Poseidonia",
+    "c-poseidonia.jpg"
+   ],
+   [
+    "Grigio agata",
+    "c-grigio-agata.jpg"
+   ],
+   [
+    "Grigio seta",
+    "c-grigio-seta.jpg"
+   ],
+   [
+    "Rosso ruggine",
+    "c-rosso-ruggine.jpg"
+   ],
+   [
+    "Rosso pomodoro",
+    "c-a92-rosso-pomodoro-e1746168945999.jpg"
+   ]
+  ],
+  "Particolari": [
+   [
+    "Blu genziana",
+    "c-blu-genziana.jpg"
+   ],
+   [
+    "Rosso porpora",
+    "c-rosso-porpora.jpg"
+   ],
+   [
+    "Grigio segnale",
+    "c-segnale.jpg"
+   ],
+   [
+    "Verde menta RAL 6029",
+    "c-verde-menta.jpg"
+   ]
+  ],
+  "Super particolari": [
+   [
+    "Nero",
+    "c-nero-1png.jpg"
+   ],
+   [
+    "Rosso vivo",
+    "c-rosso-vivo.jpg"
+   ],
+   [
+    "Bronzo chiaro",
+    "c-anyconv-com-a12-bronzo-chiaro.jpg"
+   ],
+   [
+    "Giallo",
+    "c-giallo.jpg"
+   ],
+   [
+    "Corten",
+    "c-corten.jpg"
+   ],
+   [
+    "Bronzo scuro",
+    "c-bronzo-scuro.jpg"
+   ],
+   [
+    "Carta da zucchero",
+    "c-carta-da-zucchero.jpg"
+   ],
+   [
+    "Verde acquamarina",
+    "c-verde-acquamarina.jpg"
+   ],
+   [
+    "Grigio quarzo",
+    "c-grigio-quarzo.jpg"
+   ],
+   [
+    "Salmone",
+    "c-salmone.jpg"
+   ],
+   [
+    "Alluminio grigiastro",
+    "c-a56.jpg"
+   ]
+  ],
+  "Raffaello": [
+   [
+    "Grigio Raffaello",
+    "c-anyconv-com-a19-grigio-raff.jpg"
+   ],
+   [
+    "Testa di moro Raffaello",
+    "c-tdm-raff.jpg"
+   ],
+   [
+    "Verde Raffaello",
+    "c-verde-raff.jpg"
+   ],
+   [
+    "Rosso Raffaello",
+    "c-rosso-raffaello.jpg"
+   ]
+  ],
+  "Effetto legno": [
+   [
+    "Legno chiaro",
+    "c-legno-chiaro.jpg"
+   ],
+   [
+    "Legno scuro",
+    "c-legno-scuro.jpg"
+   ],
+   [
+    "Legno ciliegio",
+    "c-legno-ciliegio.jpg"
+   ],
+   [
+    "Legno pino",
+    "c-legno-pino.jpg"
+   ],
+   [
+    "Legno castagno",
+    "c-legno-castagno.jpg"
+   ],
+   [
+    "Castano scuro",
+    "c-castano-scuro.jpg"
+   ],
+   [
+    "Pecan",
+    "c-pecan.jpg"
+   ]
+  ],
+  "Super legno": [
+   [
+    "Legno olmo",
+    "c-legno-olmo.jpg"
+   ],
+   [
+    "Legno cherry",
+    "c-cherry-1.jpg"
+   ],
+   [
+    "Legno douglas",
+    "c-douglas-1.jpg"
+   ],
+   [
+    "Legno scuro fiammato",
+    "c-scuro-fiammato.jpg"
+   ],
+   [
+    "Legno ciliegio fiammato",
+    "c-ciliegio-fiammato.jpg"
+   ],
+   [
+    "Legno sbiancato grigio",
+    "c-legno-sbiancato-grigio.jpg"
+   ],
+   [
+    "Legno rovere sbiancato",
+    "c-legno-rovere-sbiancato.jpg"
+   ],
+   [
+    "Legno chiaro fiammato",
+    "c-legno-chiaro-fiamm.jpg"
+   ],
+   [
+    "Legno rovere",
+    "c-legno-rovere.jpg"
+   ]
+  ]
+ },
+ "pvc": {
+  "Tinta unita": [
+   [
+    "Bianco",
+    "c-g01-bianco.jpg"
+   ],
+   [
+    "Avorio 1013",
+    "c-g16-avorio-1013.jpg"
+   ],
+   [
+    "Avorio 11",
+    "c-g34-avorio-11.jpg"
+   ],
+   [
+    "Avorio 711",
+    "c-g30-avorio-711.jpg"
+   ],
+   [
+    "Avorio 701",
+    "c-g02-avorio-701.jpg"
+   ],
+   [
+    "Avorio 01",
+    "c-g35-avorio-01.jpg"
+   ],
+   [
+    "Beige",
+    "c-g11-beige.jpg"
+   ],
+   [
+    "Grigio",
+    "c-g03-grigio.jpg"
+   ],
+   [
+    "Grigio 35",
+    "c-g36-grigio-35.jpg"
+   ],
+   [
+    "Verde 18",
+    "c-g18-verde-18.jpg"
+   ],
+   [
+    "Marrone 25",
+    "c-g23-marrone-25.jpg"
+   ],
+   [
+    "Ocra",
+    "c-g46-ocra.jpg"
+   ],
+   [
+    "Terracotta",
+    "c-g09-terracotta.jpg"
+   ]
+  ],
+  "Particolari": [
+   [
+    "Grigio 09",
+    "c-g37-grigio-09.jpg"
+   ],
+   [
+    "Grigio scuro",
+    "c-g15-grigio-scuro.jpg"
+   ],
+   [
+    "Blu",
+    "c-g14-blu.jpg"
+   ],
+   [
+    "Celeste",
+    "c-g14-celeste.jpg"
+   ],
+   [
+    "Verde pisello",
+    "c-g27-verde-pisello.jpg"
+   ],
+   [
+    "Acqua marina",
+    "c-g33-acqua-marina.jpg"
+   ],
+   [
+    "Verde 6005",
+    "c-g31-verde-6005.jpg"
+   ],
+   [
+    "Verde scuro",
+    "c-g04-verde-scuro.jpg"
+   ],
+   [
+    "Rosso vivo",
+    "c-g08-rosso-vivo.jpg"
+   ],
+   [
+    "Testa di moro",
+    "c-g06-tdm.jpg"
+   ],
+   [
+    "Marrone 8017",
+    "c-g25-marrone-80171.jpg"
+   ]
+  ],
+  "Legno": [
+   [
+    "Frassino",
+    "c-g23-frassino.jpg"
+   ],
+   [
+    "Legno chiaro",
+    "c-g05-legno-chiaro.jpg"
+   ],
+   [
+    "Legno ciliegio",
+    "c-legno-ciliegio-1.jpg"
+   ],
+   [
+    "Douglas",
+    "c-g25-douglas.jpg"
+   ],
+   [
+    "Legno scuro",
+    "c-g07-legno-scuro.jpg"
+   ],
+   [
+    "Legno noce",
+    "c-g21-legno-noce.jpg"
+   ],
+   [
+    "Mogano",
+    "c-g22-mogano1.jpg"
+   ]
+  ]
+ },
+ "matt": [
+  [
+   "Bianco papiro",
+   "c-papiro.jpg"
+  ],
+  [
+   "Grigio segnale",
+   "c-segnale.jpg"
+  ],
+  [
+   "Salmone",
+   "c-salmone.jpg"
+  ],
+  [
+   "Giallo ocra",
+   "c-giallo-ocra.jpg"
+  ],
+  [
+   "Marrone seppia",
+   "c-marrone-seppia.jpg"
+  ],
+  [
+   "Marrone",
+   "c-marrone.jpg"
+  ],
+  [
+   "Avorio RAL 1014",
+   "c-avorio.jpg"
+  ],
+  [
+   "Bianco",
+   "c-bianco.jpg"
+  ],
+  [
+   "Marrone medio",
+   "c-marronem.jpg"
+  ],
+  [
+   "Verde scuro",
+   "c-verde-scuro.jpg"
+  ],
+  [
+   "Grigio antracite",
+   "c-grigio-antrac.jpg"
+  ],
+  [
+   "Grigio",
+   "c-grigio.jpg"
+  ],
+  [
+   "Grigio 35",
+   "c-grigio-35.jpg"
+  ]
+ ],
+ "acciaio": {
+  "Start": [
+   [
+    "Bianco",
+    "c-bianco.jpg"
+   ],
+   [
+    "Avorio RAL 1014",
+    "c-avorio.jpg"
+   ]
+  ],
+  "Tinte unite": [
+   [
+    "Grigio 35",
+    "c-grigio-35.jpg"
+   ],
+   [
+    "Bianco",
+    "c-bianco.jpg"
+   ]
+  ],
+  "Superior": [
+   [
+    "Marrone",
+    "c-marrone.jpg"
+   ],
+   [
+    "Verde scuro",
+    "c-anyconv-com-a04-verde-scuro.jpg"
+   ],
+   [
+    "Verde scuro scuro",
+    "c-verde-scuro.jpg"
+   ],
+   [
+    "Bleu",
+    "c-bleu.jpg"
+   ],
+   [
+    "Argento",
+    "c-argento.jpg"
+   ],
+   [
+    "Avorio RAL 1014",
+    "c-avorio.jpg"
+   ],
+   [
+    "Beige",
+    "c-beige.jpg"
+   ],
+   [
+    "Giallo ocra",
+    "c-giallo-ocra.jpg"
+   ],
+   [
+    "Grigio antracite",
+    "c-grigio-antrac.jpg"
+   ],
+   [
+    "Avorio 11",
+    "c-g34-avorio-11.jpg"
+   ]
+  ],
+  "Raffaello": [
+   [
+    "Verde Raffaello",
+    "c-verde-raff.jpg"
+   ],
+   [
+    "Testa di moro Raffaello",
+    "c-tdm-raff.jpg"
+   ],
+   [
+    "Rosso Raffaello",
+    "c-rosso-raffaello.jpg"
+   ],
+   [
+    "Grigio Raffaello",
+    "c-anyconv-com-a19-grigio-raff.jpg"
+   ]
+  ],
+  "Effetto legno": [
+   [
+    "Legno castagno",
+    "c-legno-castagno.jpg"
+   ],
+   [
+    "Legno scuro",
+    "c-legno-scuro.jpg"
+   ]
+  ]
+ },
+ "classicheTotale": 72
+}

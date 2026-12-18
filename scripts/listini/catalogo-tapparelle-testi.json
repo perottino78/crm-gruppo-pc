@@ -1,0 +1,1029 @@
+{
+  "copertina": {
+    "titolo": "Tapparelle",
+    "sottotitolo": "Decidi tu quanta luce, quanta aria e quanto silenzio far entrare in casa."
+  },
+  "manifesto": {
+    "titolo": "La finestra si chiude. La casa respira.",
+    "testo": "Una tapparella non è solo buio la sera. È il fresco che resta dentro d'estate, il caldo che non scappa d'inverno, il rumore della strada che si ferma fuori, la sicurezza quando parti. Ed è anche luce: a righe sul pavimento, filtrata, regolata come vuoi tu. Per questo le scegliamo una per una, finestra per finestra."
+  },
+  "comeScegliere": [
+    {
+      "domanda": "Cerchi la soluzione più semplice ed economica?",
+      "risposta": "Il PVC: Vega per tutte le finestre di casa, Soleil quando batte il sole e serve un telo che non si deformi."
+    },
+    {
+      "domanda": "Vuoi isolare dal caldo, dal freddo e dai rumori?",
+      "risposta": "Le stecche in alluminio o acciaio coibentato, riempite di schiuma: le classiche per chi vuole sostanza, le linee di design per chi vuole anche stile."
+    },
+    {
+      "domanda": "Vuoi luce e aria anche a tapparella abbassata?",
+      "risposta": "Ariel e Aléa con le asole larghe, Panoramica con le stecche distanziate, Obliqua con le lamelle che si orientano."
+    },
+    {
+      "domanda": "Le zanzare ti tolgono il sonno?",
+      "risposta": "Zazà: i ganci microforati fanno passare aria e luce ma non gli insetti, anche con la finestra aperta."
+    },
+    {
+      "domanda": "Il condominio impone un colore?",
+      "risposta": "Bicolore: fuori il colore della facciata, dentro quello che sta bene con il tuo arredamento."
+    },
+    {
+      "domanda": "La sicurezza viene prima di tutto?",
+      "risposta": "La linea Secure in alluminio estruso e Lupin, autobloccante e certificata in Classe 4 antieffrazione."
+    }
+  ],
+  "capitoli": [
+    {
+      "chiave": "pvc",
+      "nome": "PVC",
+      "titolo": "Semplici, leggere, senza pensieri",
+      "racconto": "Il PVC è la tapparella di casa per eccellenza: leggera da alzare, silenziosa, non arrugginisce e si pulisce con un panno. Oggi è anche più robusta di un tempo.",
+      "intro": "Due famiglie: Vega, pratica e conveniente in cinque pesi del telo, e Soleil, rinforzata con fibra di vetro per le facciate più esposte al sole."
+    },
+    {
+      "chiave": "coibentate",
+      "nome": "Alluminio e acciaio coibentati",
+      "titolo": "Il comfort che non si vede",
+      "racconto": "Dentro ogni stecca c'è una schiuma isolante: d'estate trattiene il fresco, d'inverno il calore, e fra la strada e la camera da letto mette un silenzio che si sente.",
+      "intro": "Le classiche in alluminio, cinque profili per ogni misura e ogni cassonetto, e le due in acciaio per chi vuole la stecca più robusta."
+    },
+    {
+      "chiave": "design",
+      "nome": "Linee di design",
+      "titolo": "Luce, aria e colore, anche a tapparella chiusa",
+      "racconto": "Le tapparelle di nuova generazione non si limitano a fare buio: disegnano righe di luce sulle pareti, fanno passare l'aria, tengono fuori le zanzare e parlano due colori diversi.",
+      "intro": "Ariel con le asole larghe, Bicolore a due facce, Aléa compatta, Zazà antizanzara e Panoramica a stecche distanziate: tutte in alluminio coibentato, fino a 70 colori."
+    },
+    {
+      "chiave": "sicurezza",
+      "nome": "Sicurezza e frangisole",
+      "titolo": "Protezione vera, senza rinunciare alla luce",
+      "racconto": "Quando la tapparella deve proteggere davvero, servono profili pieni in alluminio estruso: non si piegano, non si sollevano, durano senza manutenzione.",
+      "intro": "La linea Secure per chi vuole una tapparella blindata, Obliqua con le lamelle orientabili come una persiana, Lupin autobloccante in Classe 4."
+    }
+  ],
+  "sistemi": [
+    {
+      "chiave": "vega",
+      "capitolo": "pvc",
+      "nome": "Vega",
+      "fascia": 1,
+      "claim": "La tapparella in PVC di tutti i giorni",
+      "descrizione": "Vega è la tapparella in PVC pratica e conveniente: leggera da manovrare, silenziosa, facile da pulire e riciclabile al 100%. Si sceglie in cinque pesi del telo, dal più leggero per le finestre piccole al più robusto per le porte-finestre, anche con il tappo laterale che tiene le stecche al loro posto.",
+      "punti": [
+        "Costi contenuti e grande praticità: la soluzione in PVC per ogni finestra di casa.",
+        "Cinque pesi del telo, da 4 a 6 kg/m², per la robustezza giusta in ogni apertura.",
+        "Tappo fermastecca o tappo laterale: le stecche non scorrono di lato.",
+        "Con il rinforzo ad H in ferro zincato il profilo resta dritto nel tempo."
+      ],
+      "foto": "p-vega.jpg",
+      "posFoto": "center 30%",
+      "dettagli": [
+        [
+          "a-tappi.jpg",
+          "Tappi fermastecca"
+        ],
+        [
+          "a-guide.jpg",
+          "Guide in alluminio"
+        ],
+        [
+          "a-spazzolino.jpg",
+          "Spazzolino nelle guide"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Telo 4 kg/m²",
+          "nota": "Il più leggero, per finestre piccole e medie."
+        },
+        {
+          "nome": "Telo 4,2 e 4,5 kg/m²",
+          "nota": "Il giusto mezzo per le finestre di casa."
+        },
+        {
+          "nome": "Telo 5 e 6 kg/m²",
+          "nota": "Per porte-finestre e aperture più larghe."
+        },
+        {
+          "nome": "Tappo laterale",
+          "nota": "Tiene ogni stecca al suo posto."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "PVC riciclabile al 100%"
+        ],
+        [
+          "Pesi del telo",
+          "4 · 4,2 · 4,5 · 5 · 6 kg/m²"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "18"
+        ],
+        [
+          "Larghezza massima",
+          "2,4 m"
+        ],
+        [
+          "Comando",
+          "Cinghia, argano o motore"
+        ]
+      ],
+      "confronto": {
+        "materiale": "PVC",
+        "luce": "Asole classiche",
+        "plus": "La più conveniente",
+        "ideale": "Tutte le finestre di casa"
+      }
+    },
+    {
+      "chiave": "soleil",
+      "capitolo": "pvc",
+      "nome": "Soleil",
+      "fascia": 1,
+      "claim": "Il PVC che il sole non deforma",
+      "descrizione": "Soleil è la tapparella in PVC rinforzata con fibra di vetro: resta dritta anche sulle facciate esposte a sud, con il sole d'agosto, il vento e la grandine. Isola bene dal caldo e dal freddo perché il PVC conduce poco il calore, e a fine vita si ricicla tutta.",
+      "punti": [
+        "PVC rinforzato con fibra di vetro: indeformabile anche con forte irraggiamento.",
+        "Resiste a sole, vento e grandine, con colori stabili nel tempo.",
+        "Buon isolamento termico e acustico: casa fresca d'estate e calda d'inverno.",
+        "A richiesta la blindatura del profilo, per un rinforzo interno in più."
+      ],
+      "foto": "p-soleil.jpg",
+      "posFoto": "center 40%",
+      "dettagli": [
+        [
+          "soleil-villa.jpg",
+          "Sulle facciate più assolate"
+        ],
+        [
+          "a-serrature.jpg",
+          "Chiusure di sicurezza"
+        ],
+        [
+          "a-rullo.jpg",
+          "Rullo in acciaio"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Soleil",
+          "nota": "PVC rinforzato con fibra di vetro."
+        },
+        {
+          "nome": "Soleil blindata",
+          "nota": "Con il rinforzo interno del profilo."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "PVC rinforzato con fibra di vetro"
+        ],
+        [
+          "Stecca",
+          "13,2 × 55 mm"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "18"
+        ],
+        [
+          "Peso del telo",
+          "circa 5 kg/m²"
+        ],
+        [
+          "Larghezza massima consigliata",
+          "2,4 m"
+        ]
+      ],
+      "confronto": {
+        "materiale": "PVC rinforzato",
+        "luce": "Asole classiche",
+        "plus": "Non si deforma al sole",
+        "ideale": "Facciate a sud e a ovest"
+      }
+    },
+    {
+      "chiave": "ariel",
+      "capitolo": "design",
+      "nome": "Ariel",
+      "fascia": 3,
+      "claim": "Asole larghe: la luce entra anche a tapparella abbassata",
+      "descrizione": "Le asole di Ariel sono larghe 16 centimetri, non i due centimetri di una tapparella tradizionale. Abbassi il telo e la stanza resta luminosa, l'aria gira, la luce si stende a righe sul pavimento. La stecca è in alluminio coibentato con schiuma ecologica: isola, non si deforma e non chiede manutenzione.",
+      "punti": [
+        "Asole da 4 × 160 mm: oltre il 60% di luce in più a telo abbassato.",
+        "L'aria circola anche con la tapparella giù: ideale in bagni, cucine e camere umide.",
+        "Alluminio coibentato: isolamento termico e acustico, nessuna manutenzione.",
+        "Media o alta densità, terminale in PVC o in alluminio, anche in finitura Matt."
+      ],
+      "foto": "ariel-soggiorno.jpg",
+      "posFoto": "center",
+      "dettagli": [
+        [
+          "ariel-esterno.jpg",
+          "Da fuori, un disegno regolare"
+        ],
+        [
+          "p-ariel.jpg",
+          "In tinta con la facciata"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Media densità",
+          "nota": "Leggera, adatta a ogni cassonetto."
+        },
+        {
+          "nome": "Alta densità",
+          "nota": "Più isolante e più robusta."
+        },
+        {
+          "nome": "Finitura Matt",
+          "nota": "Opaca, elegante, senza riflessi."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio coibentato con schiuma poliuretanica"
+        ],
+        [
+          "Stecca",
+          "12,2 × 61,7 mm"
+        ],
+        [
+          "Asole",
+          "4 × 160 mm"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "20"
+        ],
+        [
+          "Larghezza massima consigliata",
+          "4,2 m"
+        ],
+        [
+          "Colori",
+          "Fino a 70, anche Matt"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio coibentato",
+        "luce": "Asole larghe 16 cm",
+        "plus": "Più luce e più aria",
+        "ideale": "Soggiorni, camere, bagni"
+      }
+    },
+    {
+      "chiave": "bicolore",
+      "capitolo": "design",
+      "nome": "Bicolore",
+      "fascia": 3,
+      "claim": "Fuori il colore della facciata, dentro il tuo",
+      "descrizione": "In condominio il colore delle tapparelle spesso è deciso dal regolamento. Con Bicolore lo rispetti senza rinunciare al tuo: il lato esterno prende il colore della facciata, quello interno il colore che sta bene con le pareti e con l'arredamento. Due tapparelle in una, in alluminio coibentato.",
+      "punti": [
+        "Due colori distinti: uno per l'esterno, uno per l'interno.",
+        "Rispetti le regole del condominio o del centro storico senza rinunciare allo stile.",
+        "Alluminio coibentato: isolamento termico e meno rumore.",
+        "Media o alta densità della schiuma."
+      ],
+      "foto": "p-bicolore.jpg",
+      "posFoto": "center 40%",
+      "dettagli": [
+        [
+          "stecca-macro.jpg",
+          "Stecche lisce e regolari"
+        ],
+        [
+          "d-sez-densita.jpg",
+          "Media o alta densità"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Media densità",
+          "nota": "La scelta di tutti i giorni."
+        },
+        {
+          "nome": "Alta densità",
+          "nota": "Più isolamento, più robustezza."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio coibentato"
+        ],
+        [
+          "Stecca",
+          "13,5 × 62,9 mm"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "19"
+        ],
+        [
+          "Larghezza massima",
+          "4,2 m"
+        ],
+        [
+          "Colori",
+          "Uno per lato, dal campionario"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio coibentato",
+        "luce": "Asole classiche",
+        "plus": "Due colori, uno per lato",
+        "ideale": "Condomini e centri storici"
+      }
+    },
+    {
+      "chiave": "alea",
+      "capitolo": "design",
+      "nome": "Aléa",
+      "fascia": 3,
+      "claim": "Il minimo ingombro, tutta l'aria che vuoi",
+      "descrizione": "Aléa ha una stecca sottile e piatta che si avvolge in pochissimo spazio: è la risposta per i cassonetti piccoli, i monoblocchi e le ristrutturazioni dove non si può allargare nulla. Essendo compatta, sul metro quadrato porta più asole: entrano più luce e più aria anche a telo abbassato.",
+      "punti": [
+        "Stecca sottile e piatta: avvolgimento ridotto, entra anche nei cassonetti piccoli.",
+        "Asola Maxi da 4 × 160 mm nella versione Maxi: luce e ricircolo d'aria.",
+        "Si adatta anche alle guide di piccole dimensioni.",
+        "Alluminio coibentato in media o alta densità, fino a 70 colori."
+      ],
+      "foto": "alea-facciata.jpg",
+      "posFoto": "center",
+      "dettagli": [
+        [
+          "alea-stecca.jpg",
+          "La stecca piatta e sottile"
+        ],
+        [
+          "d-cass-l09.jpg",
+          "Avvolgimento compatto"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Essential",
+          "nota": "Stecca compatta, asole classiche."
+        },
+        {
+          "nome": "Maxi",
+          "nota": "Con le asole larghe da 16 cm."
+        },
+        {
+          "nome": "Screen",
+          "nota": "La terza versione, con colori dedicati."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio coibentato"
+        ],
+        [
+          "Stecca",
+          "9,2 × 34 mm"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "42"
+        ],
+        [
+          "Larghezza massima consigliata",
+          "3,5 m"
+        ],
+        [
+          "Rullo",
+          "Da 60 o da 40 mm"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio coibentato",
+        "luce": "Asola Maxi",
+        "plus": "Minimo ingombro",
+        "ideale": "Cassonetti piccoli e monoblocchi"
+      }
+    },
+    {
+      "chiave": "zaza",
+      "capitolo": "design",
+      "nome": "Zazà",
+      "fascia": 3,
+      "claim": "Aria e luce entrano, le zanzare no",
+      "descrizione": "Zazà è la tapparella antizanzara: i ganci fra una stecca e l'altra sono microforati, più alti e più resistenti di quelli tradizionali. Lasci la finestra aperta e la tapparella socchiusa: entrano il fresco della notte e un filo di luce al mattino, gli insetti restano fuori.",
+      "punti": [
+        "Ganci microforati: una barriera contro zanzare e insetti.",
+        "Aria e luce naturale passano con il telo parzialmente chiuso.",
+        "Alluminio coibentato con schiuma ecologica: ottimo isolamento termico e acustico.",
+        "Media o alta densità, anche nella finitura Matt."
+      ],
+      "foto": "p-zaza.jpg",
+      "posFoto": "center 40%",
+      "dettagli": [],
+      "box": {
+        "titolo": "Zero insetti, meno allergie",
+        "testo": "Di notte basta socchiudere la tapparella: la barriera microforata tiene fuori zanzare e insetti senza fermare l'aria. Una zanzariera in meno da montare sulle finestre dove non c'è spazio."
+      },
+      "versioni": [
+        {
+          "nome": "Media densità",
+          "nota": "Leggera, per ogni cassonetto."
+        },
+        {
+          "nome": "Alta densità",
+          "nota": "Più isolamento, più robustezza."
+        },
+        {
+          "nome": "Finitura Matt",
+          "nota": "Opaca e senza riflessi."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio coibentato con schiuma poliuretanica"
+        ],
+        [
+          "Stecca",
+          "12,2 × 61,7 mm"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "20"
+        ],
+        [
+          "Larghezza massima consigliata",
+          "4,2 m"
+        ],
+        [
+          "Colori",
+          "Fino a 70, anche Matt"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio coibentato",
+        "luce": "Ganci microforati",
+        "plus": "Antizanzara",
+        "ideale": "Camere da letto"
+      }
+    },
+    {
+      "chiave": "panoramica",
+      "capitolo": "design",
+      "nome": "Panoramica",
+      "fascia": 4,
+      "claim": "La vista resta tua, anche a tapparella abbassata",
+      "descrizione": "Panoramica è una tapparella che lavora da frangisole: fra una stecca e l'altra resta uno spazio che scegli tu, da mezzo centimetro a quasi tre. Dall'interno vedi fuori, da fuori non si vede dentro; il sole si ferma sulle stecche e la casa resta fresca. Il profilo è leggero e permette motori compatti.",
+      "punti": [
+        "Quattro distanze fra le stecche: 0,5 · 1,5 · 2,0 · 2,7 cm.",
+        "Dall'interno la vista resta aperta, da fuori si vede poco o nulla.",
+        "Ferma il calore del sole: meno condizionatore d'estate.",
+        "Profilo leggero e robusto, adatto anche alla domotica."
+      ],
+      "foto": "panoramica-sera.jpg",
+      "posFoto": "center",
+      "dettagli": [
+        [
+          "r-panoramica.jpg",
+          "Stecca coibentata leggera"
+        ],
+        [
+          "panoramica-ocra.jpg",
+          "Stecche distanziate"
+        ],
+        [
+          "p-panoramica.jpg",
+          "Righe di luce"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "0,5 cm",
+          "nota": "Quasi chiusa: privacy e penombra."
+        },
+        {
+          "nome": "1,5 e 2,0 cm",
+          "nota": "Luce filtrata e vista."
+        },
+        {
+          "nome": "2,7 cm",
+          "nota": "La più aperta: luce e aria."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio coibentato, media densità"
+        ],
+        [
+          "Stecca",
+          "11,6 × 65 mm"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "15"
+        ],
+        [
+          "Peso del telo",
+          "circa 3,3 kg/m²"
+        ],
+        [
+          "Larghezza massima",
+          "2 m"
+        ],
+        [
+          "Colori",
+          "70, anche Matt"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio coibentato",
+        "luce": "Stecche distanziate",
+        "plus": "Vista e privacy",
+        "ideale": "Soggiorni e attici"
+      }
+    },
+    {
+      "chiave": "obliqua",
+      "capitolo": "sicurezza",
+      "nome": "Obliqua",
+      "fascia": 5,
+      "claim": "Una persiana che si avvolge come una tapparella",
+      "descrizione": "Obliqua unisce il meglio di due mondi: le lamelle si orientano come in una persiana, per far entrare la luce e l'aria che vuoi e fermare il sole; quando non serve si avvolge nel cassonetto come una tapparella. Non ha meccanismi dentro le guide: si monta come un normale avvolgibile, anche in ristrutturazione.",
+      "punti": [
+        "Lamelle orientabili: regoli luce, aria e ombra, anche inclinate a 60°.",
+        "Nessun meccanismo nelle guide: si installa come una tapparella.",
+        "Alluminio estruso: non chiede manutenzione e dura nel tempo.",
+        "Più luce, più discrezione, più ventilazione di una tapparella tradizionale."
+      ],
+      "foto": "obliqua-terrazza.jpg",
+      "posFoto": "center 40%",
+      "dettagli": [
+        [
+          "r-obliqua.jpg",
+          "Lamelle orientabili"
+        ],
+        [
+          "obliqua-piscina.jpg",
+          "In facciata"
+        ],
+        [
+          "p-obliqua.jpg",
+          "Righe d'ombra"
+        ]
+      ],
+      "versioni": [
+        {
+          "nome": "Lamelle chiuse",
+          "nota": "Fa ombra e buio come una tapparella."
+        },
+        {
+          "nome": "Lamelle orientate",
+          "nota": "Luce e aria, il sole resta fuori."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio estruso"
+        ],
+        [
+          "Stecche per 1 m di altezza",
+          "18"
+        ],
+        [
+          "Interasse orientata / in tiro",
+          "54,9 / 63,5 mm"
+        ],
+        [
+          "Larghezza massima consigliata",
+          "3 m"
+        ],
+        [
+          "Cassonetto",
+          "Serve più spazio: misura luce + 20-25 cm"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio estruso",
+        "luce": "Lamelle orientabili",
+        "plus": "Frangisole e tapparella insieme",
+        "ideale": "Terrazzi e vetrate esposte"
+      }
+    },
+    {
+      "chiave": "lupin",
+      "capitolo": "sicurezza",
+      "nome": "Lupin",
+      "fascia": 5,
+      "claim": "L'avvolgibile autobloccante in Classe 4",
+      "descrizione": "Lupin è la tapparella di sicurezza in alluminio estruso: i profili si agganciano fra loro a «S» e, abbassata, la tapparella non si solleva dall'esterno. Ha superato le prove antieffrazione in Classe 4 secondo la norma UNI EN 1630. Socchiusa, la sua struttura microforata lascia passare aria e luce ma non gli insetti.",
+      "punti": [
+        "Agganci a «S» fra i profili: sistema autobloccante contro il sollevamento.",
+        "Classe 4 nelle prove antieffrazione UNI EN 1630.",
+        "Socchiusa, la superficie microforata fa passare aria e luce ma non le zanzare.",
+        "Il design di una normale tapparella: la sicurezza non si nota."
+      ],
+      "foto": "p-lupin.jpg",
+      "posFoto": "center",
+      "dettagli": [],
+      "box": {
+        "titolo": "Classe 4 antieffrazione",
+        "testo": "La certificazione secondo UNI EN 1630 è disponibile su richiesta: il consulente ti consegna la documentazione insieme all'offerta. Per una protezione completa si abbina a guide rinforzate e catenaccioli."
+      },
+      "versioni": [
+        {
+          "nome": "Lamella chiusa",
+          "nota": "Profilo pieno da 49 mm."
+        },
+        {
+          "nome": "Lamella estesa",
+          "nota": "71,5 mm con le microforature aperte."
+        }
+      ],
+      "dati": [
+        [
+          "Materiale",
+          "Alluminio estruso"
+        ],
+        [
+          "Lamella chiusa / estesa",
+          "49 / 71,5 mm"
+        ],
+        [
+          "Superficie microforata",
+          "0,078 m² per m²"
+        ],
+        [
+          "Larghezza massima consigliata",
+          "2,75 m"
+        ],
+        [
+          "Altezza massima consigliata",
+          "3 m"
+        ],
+        [
+          "Sicurezza",
+          "Classe 4 – UNI EN 1630"
+        ]
+      ],
+      "confronto": {
+        "materiale": "Alluminio estruso",
+        "luce": "Microforature",
+        "plus": "Autobloccante, Classe 4",
+        "ideale": "Piani terra e ville"
+      }
+    }
+  ],
+  "classiche": {
+    "titolo": "Cinque profili per ogni finestra e ogni cassonetto",
+    "testo": "Le classiche in alluminio coibentato sono le tapparelle che si montano da sempre nelle case italiane, oggi con schiuma ecologica e verniciature che durano. Cambia lo spessore della stecca: le più sottili si avvolgono in poco spazio, le più alte coprono aperture fino a 4,2 metri.",
+    "fascia": 2,
+    "profili": [
+      {
+        "nome": "L14",
+        "file": "r-l14.jpg",
+        "stecca": "12,5 × 63,4 mm",
+        "larghezza": "4,2 m",
+        "densita": "Media o alta",
+        "nota": "La più scelta: grandi aperture, tappo anche antivento o a scarpetta."
+      },
+      {
+        "nome": "L09",
+        "file": "r-l09.jpg",
+        "stecca": "9 × 50,9 mm",
+        "larghezza": "3,5 m",
+        "densita": "Media o alta",
+        "nota": "Compatta, entra anche nei minicassonetti; rullo da 60 o 40 mm."
+      },
+      {
+        "nome": "L08",
+        "file": "r-l08.jpg",
+        "stecca": "8 × 50 mm",
+        "larghezza": "2,5 m",
+        "densita": "Media",
+        "nota": "La più sottile: per cassonetti piccoli e rulli ridotti."
+      },
+      {
+        "nome": "L8P",
+        "file": "r-l8p.jpg",
+        "stecca": "8 × 42,8 mm",
+        "larghezza": "2,5 m",
+        "densita": "Media o alta",
+        "nota": "Stecca piatta, dal disegno pulito e moderno."
+      },
+      {
+        "nome": "L15",
+        "file": "r-l15.jpg",
+        "stecca": "12,5 × 64,9 mm",
+        "larghezza": "4,2 m",
+        "densita": "Media o alta",
+        "nota": "Per grandi aperture, anche nella finitura Matt."
+      }
+    ]
+  },
+  "acciaio": {
+    "titolo": "La stecca più robusta",
+    "testo": "L'acciaio coibentato è per chi vuole una tapparella che non teme urti, vento e grandine: stessa schiuma isolante delle tapparelle in alluminio, con una pelle più dura. Due profili, in media o alta densità.",
+    "fascia": 2,
+    "profili": [
+      {
+        "nome": "C12",
+        "file": "r-c12.jpg",
+        "stecca": "12 × 64 mm",
+        "larghezza": "4,2 m",
+        "densita": "Media o alta",
+        "nota": "Per grandi aperture: più luce, più sicurezza, più ventilazione."
+      },
+      {
+        "nome": "C09",
+        "file": "r-c09.jpg",
+        "stecca": "9 × 49,8 mm",
+        "larghezza": "3,5 m",
+        "densita": "Media o alta",
+        "nota": "Compatta, anche con la guida predisposta per la zanzariera."
+      }
+    ]
+  },
+  "secure": {
+    "titolo": "La tapparella blindata",
+    "testo": "La linea Secure è fatta di profili pieni in alluminio estruso: niente schiuma, solo metallo. Resiste alle intemperie e ai tentativi di forzatura, non chiede manutenzione ed è completamente riciclabile. Quattro profili, dalla stecca più compatta a quella da 70 mm con rostro antivento.",
+    "fascia": 4,
+    "profili": [
+      {
+        "nome": "Secure E12",
+        "file": "r-e12.jpg",
+        "stecca": "12 × 70 mm",
+        "larghezza": "4,2 m",
+        "nota": "Rullo da 70 mm e rostro antivento: per le aperture più grandi."
+      },
+      {
+        "nome": "Secure E11",
+        "file": "r-e11.jpg",
+        "stecca": "11 × 52 mm",
+        "larghezza": "4,2 m",
+        "nota": "Tappo avvitato, per grandi aperture."
+      },
+      {
+        "nome": "Secure E13",
+        "file": "r-e13.jpg",
+        "stecca": "13 × 65 mm",
+        "larghezza": "4,2 m",
+        "nota": "La stecca più spessa della linea."
+      },
+      {
+        "nome": "Secure E09",
+        "file": "r-e09.jpg",
+        "stecca": "9 × 37,2 mm",
+        "larghezza": "3,5 m",
+        "nota": "Compatta, per cassonetti più piccoli."
+      }
+    ]
+  },
+  "anatomia": {
+    "parti": [
+      {
+        "n": 1,
+        "nome": "Cassonetto",
+        "testo": "Il vano sopra la finestra dove la tapparella si avvolge. Si può isolare per non perdere calore."
+      },
+      {
+        "n": 2,
+        "nome": "Rullo",
+        "testo": "L'asse in acciaio su cui il telo si arrotola: da 40, 60 o 70 mm. Dentro può alloggiare il motore."
+      },
+      {
+        "n": 3,
+        "nome": "Telo",
+        "testo": "Le stecche agganciate una all'altra: in PVC, in alluminio o acciaio coibentato, in alluminio estruso."
+      },
+      {
+        "n": 4,
+        "nome": "Guide",
+        "testo": "I binari laterali in cui scorre il telo. Lo spazzolino interno lo rende silenzioso."
+      },
+      {
+        "n": 5,
+        "nome": "Terminale",
+        "testo": "L'ultima stecca, più rigida, che appoggia sul davanzale. Si può chiudere con il catenacciolo."
+      },
+      {
+        "n": 6,
+        "nome": "Comando",
+        "testo": "Cinghia, argano con la manovella o motore elettrico, anche con telecomando o app."
+      }
+    ],
+    "densita": "Nelle stecche coibentate la schiuma può essere a media o ad alta densità: l'alta densità pesa un po' di più, isola meglio e rende la stecca più rigida.",
+    "perche": [
+      {
+        "titolo": "Isola",
+        "testo": "Un cassonetto e un telo ben fatti tagliano le dispersioni della finestra, d'inverno e d'estate."
+      },
+      {
+        "titolo": "Protegge",
+        "testo": "Dalla grandine, dal vento, dagli sguardi e dai malintenzionati."
+      },
+      {
+        "titolo": "Dura",
+        "testo": "Alluminio e PVC non arrugginiscono e non si verniciano: basta un panno."
+      }
+    ]
+  },
+  "colori": {
+    "intro": "Le tapparelle in alluminio coibentato si scelgono fra oltre 90 colori, divisi in categorie: dalle tinte di base agli effetti legno, fino alla finitura Matt opaca. Si sceglie un colore per tutto il telo; la categoria incide sul prezzo e il consulente ti mostra la mazzetta dal vero.",
+    "nomiCategorie": {
+      "Start": "Tinte di base",
+      "Tinte unite": "Tinte unite",
+      "Superior": "Superior",
+      "Particolari": "Particolari",
+      "Super particolari": "Super particolari",
+      "Raffaello": "Raffaello · effetto materico",
+      "Effetto legno": "Effetto legno",
+      "Super legno": "Super legno",
+      "Tinta unita": "Tinte unite",
+      "Legno": "Effetto legno"
+    }
+  },
+  "comandi": [
+    {
+      "nome": "Cinghia",
+      "testo": "Il comando di sempre: semplice, economico, senza corrente. Con l'avvolgitore incassato nel muro.",
+      "file": "a-guida-cinghia.jpg"
+    },
+    {
+      "nome": "Argano con manovella",
+      "testo": "Per i teli più pesanti e le porte-finestre larghe: si alza girando l'asta, senza fatica.",
+      "file": "a-argano.jpg"
+    },
+    {
+      "nome": "Motore tubolare",
+      "testo": "Nascosto dentro il rullo, alza e abbassa con un pulsante a muro. Silenzioso, si regola una volta per sempre.",
+      "file": "a-motore.jpg"
+    }
+  ],
+  "motori": [
+    {
+      "nome": "Con pulsante",
+      "testo": "Il motore di base: pulsante a muro, fine corsa regolati in posa."
+    },
+    {
+      "nome": "Con manovra di soccorso",
+      "testo": "Se manca la corrente, la tapparella si alza a mano con l'asta."
+    },
+    {
+      "nome": "Con radiocomando",
+      "testo": "Telecomando o pulsante senza fili: anche più tapparelle insieme."
+    },
+    {
+      "nome": "Con tre fine corsa elettrici",
+      "testo": "Si regola da sola e si ferma se trova un ostacolo."
+    },
+    {
+      "nome": "Versione corta",
+      "testo": "Per le finestre strette, dove un motore normale non entra."
+    },
+    {
+      "nome": "Domotica",
+      "testo": "Orari, scenari, comando dal telefono e dalla voce, insieme a luci e clima."
+    }
+  ],
+  "accessori": [
+    {
+      "nome": "Guide in alluminio",
+      "testo": "Di tante misure, anche con la zanzariera integrata.",
+      "file": "a-guide.jpg"
+    },
+    {
+      "nome": "Invito guida",
+      "testo": "Accompagna il telo all'ingresso della guida, senza strisciare.",
+      "file": "a-invito.jpg"
+    },
+    {
+      "nome": "Spazzolino",
+      "testo": "Nelle guide: telo silenzioso, meno spifferi e polvere.",
+      "file": "a-spazzolino.jpg"
+    },
+    {
+      "nome": "Tappi e terminali",
+      "testo": "Fermano le stecche e chiudono il telo sul davanzale.",
+      "file": "a-tappi.jpg"
+    },
+    {
+      "nome": "Rullo in acciaio",
+      "testo": "Ottagonale, da 40, 60 o 70 mm, dimensionato sul telo.",
+      "file": "a-rullo.jpg"
+    },
+    {
+      "nome": "Puleggia e calotta",
+      "testo": "Reggono il rullo e trasmettono il comando.",
+      "file": "a-puleggia.jpg"
+    },
+    {
+      "nome": "Molle e ganci",
+      "testo": "Agganciano il telo al rullo e lo tengono in tiro.",
+      "file": "a-molle.jpg"
+    },
+    {
+      "nome": "Catenacciolo",
+      "testo": "Blocca il terminale nelle guide: la tapparella non si alza da fuori.",
+      "file": "a-serrature.jpg"
+    }
+  ],
+  "misure": [
+    "Il consulente misura la luce della finestra, il cassonetto e lo spazio per l'avvolgimento: è lo spazio a dire quali tapparelle si possono montare.",
+    "Insieme scegliete telo, colore e comando; se c'è il motore, il consulente lo dimensiona sul peso del telo.",
+    "La squadra P&C smonta il vecchio telo, monta il nuovo con guide e accessori, regola i fine corsa e porta via quello vecchio."
+  ],
+  "rinnovo": {
+    "titolo": "Cambiare solo il telo",
+    "testo": "Se cassonetto e guide sono buoni, spesso basta sostituire il telo: lavoro pulito, in poche ore, senza opere murarie. È anche il momento giusto per passare al motore o a un telo coibentato che isola di più."
+  },
+  "cura": [
+    {
+      "nome": "Pulizia",
+      "testo": "Acqua tiepida e un panno morbido, due volte l'anno. Niente solventi né pagliette."
+    },
+    {
+      "nome": "Guide",
+      "testo": "Una passata con l'aspirapolvere: via foglie e polvere, il telo scorre meglio."
+    },
+    {
+      "nome": "Cinghia",
+      "testo": "Se si sfilaccia va cambiata subito: è il pezzo che lavora di più."
+    },
+    {
+      "nome": "In vacanza",
+      "testo": "Tapparelle giù a metà d'estate, tutte giù d'inverno: la casa resta in equilibrio."
+    }
+  ],
+  "glossario": [
+    {
+      "termine": "Coibentata",
+      "spiegazione": "Stecca riempita di schiuma isolante: isola dal caldo, dal freddo e dai rumori."
+    },
+    {
+      "termine": "Densità",
+      "spiegazione": "Quanto è compatta la schiuma: media o alta. L'alta isola di più ed è più rigida."
+    },
+    {
+      "termine": "Alluminio estruso",
+      "spiegazione": "Profilo pieno in alluminio, senza schiuma: è quello delle tapparelle di sicurezza."
+    },
+    {
+      "termine": "Asola",
+      "spiegazione": "La fessura fra una stecca e l'altra da cui passano luce e aria."
+    },
+    {
+      "termine": "Telo",
+      "spiegazione": "L'insieme delle stecche agganciate: la tapparella vera e propria."
+    },
+    {
+      "termine": "Terminale",
+      "spiegazione": "L'ultima stecca in basso, più rigida, che appoggia sul davanzale."
+    },
+    {
+      "termine": "Cassonetto",
+      "spiegazione": "Il vano sopra la finestra dove il telo si avvolge."
+    },
+    {
+      "termine": "Diametro di avvolgimento",
+      "spiegazione": "Quanto spazio occupa il telo arrotolato: decide se una tapparella entra nel cassonetto."
+    },
+    {
+      "termine": "Rullo",
+      "spiegazione": "L'asse su cui si avvolge il telo, da 40, 60 o 70 mm."
+    },
+    {
+      "termine": "Coppia (Nm)",
+      "spiegazione": "La forza del motore: più il telo è grande e pesante, più ne serve."
+    },
+    {
+      "termine": "Manovra di soccorso",
+      "spiegazione": "Il sistema per alzare a mano una tapparella motorizzata se manca la corrente."
+    },
+    {
+      "termine": "Frangisole",
+      "spiegazione": "Schermatura che ferma il sole ma lascia passare luce e aria."
+    },
+    {
+      "termine": "Catenacciolo",
+      "spiegazione": "Chiavistello che blocca il terminale nelle guide."
+    },
+    {
+      "termine": "UNI EN 1630",
+      "spiegazione": "La norma europea delle prove antieffrazione per le chiusure: più alta è la classe, più a lungo resiste ai tentativi di forzatura."
+    }
+  ],
+  "chiusura": {
+    "titolo": "Ogni sera, la casa come la vuoi.",
+    "testo": "Vieni a toccare le stecche, a vedere i colori dal vero e a provare i comandi nel nostro showroom. Il sopralluogo e il preventivo sono il primo passo: al resto pensiamo noi."
+  }
+}

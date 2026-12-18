@@ -57,8 +57,8 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   },
   {
     gruppo: "Tapparelle", chiave: "CATALOGO_TAPPARELLE", titolo: "Catalogo tapparelle avvolgibili P&C",
-    descrizione: "Il catalogo unico di tutte le tapparelle: 20 famiglie in alluminio, acciaio, estrusi di sicurezza e PVC, campionari colori, motori con guida alla scelta, minicassonetti, guide, terminali, accessori e serrande.",
-    pdf: "/cataloghi/catalogo-tapparelle/Catalogo-tapparelle-PC.pdf", copertina: "/cataloghi/catalogo-tapparelle/copertina.jpg", pagine: 44, completo: true,
+    descrizione: "Il catalogo unico di tutte le tapparelle, dalla più semplice alla più evoluta: PVC, alluminio e acciaio coibentati, linee di design (Ariel, Bicolore, Aléa, Zazà, Panoramica), sicurezza e frangisole; colori, comandi e motori con la guida alla scelta, accessori, confronto e glossario.",
+    pdf: "/cataloghi/catalogo-tapparelle/Catalogo-tapparelle-PC.pdf", copertina: "/cataloghi/catalogo-tapparelle/copertina.jpg", pagine: 30, completo: true,
   },
 ];
 

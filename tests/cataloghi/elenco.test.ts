@@ -99,3 +99,12 @@ test("catalogo zanzariere: gruppo Zanzariere tra gli INDOOR, PDF presente, nient
   assert.ok(!/mv ?line|\bdfm\b|sharknet|squalonet|tuffscreen|petscreen|blackline|fabrinet|sunox|uragano|tecnic oscura|line screen|opatex|€/i.test(t));
   assert.ok(existsSync("public/cataloghi/catalogo-zanzariere/Catalogo-zanzariere-PC.pdf"));
 });
+
+test("catalogo tapparelle rifatto: 30 pagine e testi senza nomi del fornitore né prezzi", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const v = CATALOGHI_COMPLETI.find((c) => c.chiave === "CATALOGO_TAPPARELLE")!;
+  assert.equal(v.pagine, 30);
+  assert.ok(existsSync(`public${v.pdf}`));
+  const testi = (readFileSync("scripts/listini/catalogo-tapparelle-testi.json", "utf8") + readFileSync("scripts/listini/catalogo-tapparelle-colori.json", "utf8")).toLowerCase();
+  for (const vietato of ["pracal", "irosh", "movitec", "polla", "€"]) assert.ok(!testi.includes(vietato), vietato);
+});
