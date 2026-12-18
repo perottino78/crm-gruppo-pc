@@ -77,3 +77,15 @@ test("il catalogo unico delle porte interne apre le Porte e assorbe la scheda EC
   assert.ok(!readdirSync("public/immagini/catalogo-porte").some((f) => /isomax|mya|kiuso/i.test(f)));
   assert.ok(existsSync("public/cataloghi/catalogo-porte/Catalogo-porte-interne-PC.pdf"));
 });
+
+test("il catalogo unico delle tende interne apre le Tende per infissi e assorbe Eclypser e Fox Garden, senza nomi del fornitore", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Tende per infissi")!;
+  assert.equal(g.voci[0].chiave, "CATALOGO_TENDE_INTERNE");
+  assert.ok(!g.voci.some((v) => ["ECLYPSER", "FOXGARDEN"].includes(v.chiave)));
+  assert.ok(tutteLeSchede().some((s) => s.chiave === "ECLYPSER"));
+  const t = readFileSync("scripts/listini/catalogo-tende-interne-testi.json", "utf8");
+  assert.ok(!/emmetre|\bdfm\b|sharknet|squalonet|soltis|serge|trevira|€/i.test(t));
+  assert.ok(!readdirSync("public/immagini/catalogo-tende-interne/tessuti").some((f) => /soltis|serge/i.test(f)));
+  assert.ok(existsSync("public/cataloghi/catalogo-tende-interne/Catalogo-tende-interne-PC.pdf"));
+});

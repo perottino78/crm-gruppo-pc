@@ -21,6 +21,11 @@ export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string
 /** Cataloghi completi (più pagine, fatti da noi con le schede). */
 export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
+    gruppo: "Tende per infissi", chiave: "CATALOGO_TENDE_INTERNE", titolo: "Catalogo tende interne P&C",
+    descrizione: "Tutte le tende interne in un unico catalogo da sfogliare con il cliente: Rullo XS, Rullo a catena, Look In e Rullo con cassonetto, le plissé Eclypser sul vetro e Fox Garden per lucernari, con i 17 tessuti a rullo e i loro colori, i tessuti plissé, comandi, montaggio e cambio tessuto.",
+    pdf: "/cataloghi/catalogo-tende-interne/Catalogo-tende-interne-PC.pdf", copertina: "/cataloghi/catalogo-tende-interne/copertina.jpg", pagine: 23, completo: true,
+  },
+  {
     gruppo: "Porte", chiave: "CATALOGO_PORTE", titolo: "Catalogo porte interne P&C",
     descrizione: "Tutte le porte interne in un unico catalogo da sfogliare con il cliente: dalle Porte ECO all'effetto legno, alle laccate opache, pantografate e lucide, fino al raso muro, con i 54 modelli, le finiture, i vetri, le aperture, le misure, gli accessori e le maniglie.",
     pdf: "/cataloghi/catalogo-porte/Catalogo-porte-interne-PC.pdf", copertina: "/cataloghi/catalogo-porte/copertina.jpg", pagine: 34, completo: true,
@@ -74,7 +79,7 @@ export const SCHEDE_NASCOSTE = ["LUMENK"];
 export const NEL_CATALOGO_SERRAMENTI = (chiave: string) => /^(OPTIMA|ZENITH|FIDRA|PLASMA30|PLASMAWOOD|FENIX|FENIXTV|PLASMASLIM|PLASMASLIMK|ALZANTE_)/.test(chiave);
 /** Schede di tapparelle e pergole raccolte nei loro cataloghi unici (Ugo 17/12/2026: «lasciale solo nella scheda prodotto»). */
 export const NEL_CATALOGO_TAPPARELLE_PERGOLE = (chiave: string) =>
-  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA", "SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM", "PORTEECO"].includes(chiave);
+  chiave.startsWith("TAPPARELLE_") || ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA", "VERANDA", "SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM", "PORTEECO", "ECLYPSER", "FOXGARDEN"].includes(chiave);
 /** Schede che nella pagina Cataloghi non si mostrano da sole (restano nel prodotto e allegabili alle offerte). */
 export const fuoriElenco = (chiave: string) =>
   SCHEDE_NASCOSTE.includes(chiave) || NEL_CATALOGO_SERRAMENTI(chiave) || NEL_CATALOGO_TAPPARELLE_PERGOLE(chiave);

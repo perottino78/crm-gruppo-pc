@@ -1,0 +1,1693 @@
+{
+ "copertina": {
+  "titolo": "Tende interne",
+  "sottotitolo": "La luce giusta, in ogni stanza. Tende a rullo e plissé su misura, scelte e montate da P&C."
+ },
+ "manifesto": {
+  "titolo": "La luce si arreda",
+  "testo": "Una tenda interna decide come entra il giorno in casa: piena e calda al mattino, morbida nel pomeriggio, spenta quando serve riposare. Per questo non la vendiamo a metraggio. La misuriamo sulla tua finestra, ti mostriamo i tessuti con la tua luce e la montiamo noi, perfetta al primo colpo."
+ },
+ "comeScegliere": [
+  {
+   "domanda": "Vuoi il buio o solo meno luce?",
+   "risposta": "Per dormire scegli un tessuto oscurante; per il soggiorno un filtrante; per lavorare al computer uno screen, che toglie l'abbagliamento e lascia vedere fuori."
+  },
+  {
+   "domanda": "Puoi forare il muro?",
+   "risposta": "La Rullo XS e la Look In si montano sul serramento, anche senza forare con il supporto salva-serramento. Le plissé Eclypser si applicano direttamente sul vetro."
+  },
+  {
+   "domanda": "La finestra si apre a vasistas?",
+   "risposta": "Scegli una tenda che segue l'anta: Rullo XS, Look In o Eclypser restano ferme sul serramento e si aprono con lui."
+  },
+  {
+   "domanda": "Quanto è grande il vano?",
+   "risposta": "La Rullo XS arriva a 125 cm di larghezza, la Look In a 160 cm; la tenda a rullo a catena copre fino a 325 × 350 cm."
+  },
+  {
+   "domanda": "Vuoi nascondere il rullo?",
+   "risposta": "Il cassonetto in alluminio racchiude tubo e tessuto: pulito da vedere e protetto dalla polvere."
+  },
+  {
+   "domanda": "Hai un lucernario o un tetto in vetro?",
+   "risposta": "Fox Garden scorre in guide laterali anche in orizzontale o in pendenza, con asta di manovra o motore a radiocomando."
+  }
+ ],
+ "gruppi": [
+  {
+   "chiave": "rullo",
+   "nome": "Tende a rullo",
+   "titolo": "Un gesto, e la stanza cambia",
+   "racconto": "Il tessuto si avvolge su un tubo sottile e scende liscio, senza pieghe. È la tenda più pulita che ci sia: arreda senza farsi notare.",
+   "intro": "Quattro sistemi, dal più compatto da montare sul serramento al più completo con cassonetto. Tutti su misura, con oltre cento colori di tessuto tra oscuranti, filtranti e screen."
+  },
+  {
+   "chiave": "plisse",
+   "nome": "Tende plissé",
+   "titolo": "La luce, piega dopo piega",
+   "racconto": "Il tessuto plissettato si raccoglie in pochi centimetri e si ferma dove vuoi: in alto, in basso, a metà. Lascia entrare il cielo e chiude la vista della strada.",
+   "intro": "Eclypser si applica sul vetro e segue l'anta; Fox Garden scorre in guide sotto lucernari e giardini d'inverno, anche motorizzata."
+  }
+ ],
+ "sistemi": [
+  {
+   "chiave": "xs",
+   "gruppo": "rullo",
+   "nome": "Rullo XS",
+   "fascia": 1,
+   "claim": "La piccola che sta sul serramento",
+   "descrizione": "Un rullo da 28 mm e un comando dalle dimensioni minime: la Rullo XS si monta sul fermavetro o sull'anta e si apre con la finestra. È la soluzione più semplice e leggera per camere, bagni e cucine, con comando a catena o a molla.",
+   "punti": [
+    "Montaggio sul serramento, segue l'anta",
+    "Supporto salva-serramento: nessun foro sul telaio",
+    "Comando a catena o a molla con maniglia",
+    "Ingombro minimo, ideale su vasistas",
+    "Terminale ovale o rettangolare",
+    "Supporti bianchi o grigi"
+   ],
+   "dati": [
+    [
+     "Rullo",
+     "Alluminio estruso Ø 28 mm"
+    ],
+    [
+     "Comando",
+     "Catena (bianca, grigia, nichelata o trasparente) oppure molla rallentata"
+    ],
+    [
+     "Montaggio",
+     "Sul fermavetro (profondo almeno 15 mm), a parete o a soffitto; salva-serramento a richiesta"
+    ],
+    [
+     "Terminale",
+     "Alluminio, ovale o rettangolare, bianco o argento"
+    ],
+    [
+     "Misure",
+     "Da 50 × 100 a 125 × 200 cm"
+    ],
+    [
+     "Tessuti",
+     "Oscuranti, filtranti e screen della collezione (vedi pagine tessuti)"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "A catena",
+     "nota": "si regola a qualsiasi altezza, peso per tenere tesa la catena"
+    },
+    {
+     "nome": "A molla",
+     "nota": "si tira con la maniglia e si ferma dove vuoi"
+    }
+   ],
+   "foto": "d-xs-catena.jpg",
+   "dettagli": [
+    [
+     "x-xs-supporto.jpg",
+     "Supporto parete o soffitto"
+    ],
+    [
+     "x-xs-salvaserramento.jpg",
+     "Salva-serramento, senza fori"
+    ],
+    [
+     "x-xs-staffa-l.jpg",
+     "Staffa a L per la parete"
+    ],
+    [
+     "x-xs-terminale-ovale.jpg",
+     "Terminale ovale"
+    ],
+    [
+     "x-xs-terminale-rett.jpg",
+     "Terminale rettangolare"
+    ],
+    [
+     "x-xs-maniglia.jpg",
+     "Maniglia della versione a molla"
+    ]
+   ],
+   "confronto": {
+    "montaggio": "Serramento, parete, soffitto",
+    "comando": "Catena o molla",
+    "misure": "fino a 125 × 200 cm",
+    "ideale": "Camere, bagni, vasistas"
+   }
+  },
+  {
+   "chiave": "catena",
+   "gruppo": "rullo",
+   "nome": "Rullo a catena",
+   "fascia": 2,
+   "claim": "La classica, fino alle grandi vetrate",
+   "descrizione": "La tenda a rullo per eccellenza: tubo da 35, 43 o 56 mm scelto secondo la misura, supporti con copri-vite e catena morbida. Copre finestre, portefinestre e vetrate fino a 325 cm di larghezza e 350 di altezza, con tutti i tessuti della collezione.",
+   "punti": [
+    "Fino a 325 × 350 cm",
+    "Tubo da 35, 43 o 56 mm secondo la misura",
+    "Cover in alluminio sul rullo a richiesta",
+    "Profilo reggirullo per il montaggio rapido",
+    "Catena bianca, grigia, nera, nichelata o trasparente",
+    "Terminale bianco, argento o nero"
+   ],
+   "dati": [
+    [
+     "Rullo",
+     "Alluminio estruso Ø 35, 43 o 56 mm"
+    ],
+    [
+     "Comando",
+     "Catena con gruppo comando; peso tendicatena bianco, grigio o nero a richiesta"
+    ],
+    [
+     "Montaggio",
+     "A parete o a soffitto, supporti in acciaio con copri-vite"
+    ],
+    [
+     "Terminale",
+     "Alluminio, bianco RAL 9010, argento satinato o nero RAL 9005"
+    ],
+    [
+     "Misure",
+     "Da 50 × 100 a 325 × 350 cm"
+    ],
+    [
+     "Tessuti",
+     "Tutta la collezione: oscuranti, filtranti e screen"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Rullo a vista",
+     "nota": "tubo e supporti in vista, l'essenziale"
+    },
+    {
+     "nome": "Con cover",
+     "nota": "un profilo in alluminio copre il rullo (35 e 43 mm)"
+    }
+   ],
+   "foto": "d-catena.jpg",
+   "dettagli": [
+    [
+     "x-rullo-35.jpg",
+     "Rullo da 35 mm"
+    ],
+    [
+     "x-rullo-43.jpg",
+     "Rullo da 43 mm"
+    ],
+    [
+     "x-rullo-56.jpg",
+     "Rullo da 56 mm, per le grandi misure"
+    ],
+    [
+     "x-cover-35.jpg",
+     "Cover in alluminio"
+    ],
+    [
+     "x-supporto-alluminio.jpg",
+     "Supporto in alluminio"
+    ],
+    [
+     "x-peso-catena.jpg",
+     "Peso tendicatena"
+    ]
+   ],
+   "confronto": {
+    "montaggio": "Parete o soffitto",
+    "comando": "Catena",
+    "misure": "fino a 325 × 350 cm",
+    "ideale": "Soggiorni, vetrate, uffici"
+   }
+  },
+  {
+   "chiave": "lookin",
+   "gruppo": "rullo",
+   "nome": "Look In",
+   "fascia": 2,
+   "claim": "Dentro il serramento, con le guide",
+   "descrizione": "Nasce per il fermavetro: un cassonetto piatto sul lato del vetro e arrotondato verso la stanza, due guide in alluminio che tengono il tessuto ai lati. Niente luce che passa dai bordi, niente supporti: la tenda è tutt'uno con la finestra e si apre con lei.",
+   "punti": [
+    "Cassonetto da 33 o 42 mm sul fermavetro",
+    "Guide laterali: il tessuto non svolazza",
+    "Spazzolini nelle guide con i tessuti oscuranti",
+    "12 colori RAL per cassonetto e guide",
+    "Comando a molla con maniglia o a catenella",
+    "Versione doppia: due tende nello stesso vano"
+   ],
+   "dati": [
+    [
+     "Cassonetto",
+     "Alluminio estruso da 33 o 42 mm, testate bianche, avorio, grigie o nere"
+    ],
+    [
+     "Guide",
+     "Alluminio 23 × 22 mm, fissate al serramento con viti (o biadesivo a richiesta)"
+    ],
+    [
+     "Comando",
+     "Molla con maniglia, oppure catenella con fermacatenella"
+    ],
+    [
+     "Colori",
+     "12 colori RAL per cassonetto e guide"
+    ],
+    [
+     "Misure",
+     "Da 40 × 60 a 160 × 250 cm (catenella fino a 230 cm di altezza)"
+    ],
+    [
+     "Tessuti",
+     "Oscuranti, filtranti e screen della collezione"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "A molla",
+     "nota": "si muove con la maniglia, si ferma in ogni punto"
+    },
+    {
+     "nome": "A catenella",
+     "nota": "fermacatenella in dotazione, sicura con i bambini"
+    },
+    {
+     "nome": "Doppia",
+     "nota": "due tende nello stesso vano, per esempio oscurante e filtrante"
+    }
+   ],
+   "foto": "d-lookin-molla.jpg",
+   "dettagli": [
+    [
+     "x-li-cass-33.jpg",
+     "Cassonetto da 33 mm"
+    ],
+    [
+     "x-li-cass-42.jpg",
+     "Cassonetto da 42 mm"
+    ],
+    [
+     "x-li-guida.jpg",
+     "Terminale nella guida"
+    ],
+    [
+     "x-li-maniglia.jpg",
+     "Maniglia della versione a molla"
+    ],
+    [
+     "x-li-fermacatenella.jpg",
+     "Fermacatenella"
+    ],
+    [
+     "x-li-doppia.jpg",
+     "Look In doppia"
+    ]
+   ],
+   "confronto": {
+    "montaggio": "Fermavetro, con guide",
+    "comando": "Molla o catenella",
+    "misure": "fino a 160 × 250 cm",
+    "ideale": "Finestre a battente, vasistas"
+   }
+  },
+  {
+   "chiave": "cassonetto",
+   "gruppo": "rullo",
+   "nome": "Rullo con cassonetto",
+   "fascia": 3,
+   "claim": "Tutto nascosto, tutto in ordine",
+   "descrizione": "La tenda a rullo a catena racchiusa in un cassonetto in alluminio da 70, 85 o 90 mm. Il rullo sparisce, la polvere resta fuori e la finestra prende una linea architettonica. Il frontale si sgancia: la tenda si ispeziona senza smontare nulla.",
+   "punti": [
+    "Cassonetto da 70 o 90 mm, quadro da 85 mm a richiesta",
+    "Frontale sganciabile per l'ispezione",
+    "Bianco RAL 9010, argento satinato o nero RAL 9005",
+    "Tappi laterali in tinta",
+    "Fissaggio a soffitto o a parete",
+    "Tutti i tessuti della collezione"
+   ],
+   "dati": [
+    [
+     "Cassonetto",
+     "Alluminio estruso, tondo da 70 o 90 mm secondo il rullo, oppure quadro da 85 mm verniciato"
+    ],
+    [
+     "Colori",
+     "Bianco RAL 9010, argento satinato, nero RAL 9005 (il quadro anche grigio RAL 9006)"
+    ],
+    [
+     "Rullo",
+     "Alluminio Ø 35, 43 o 56 mm"
+    ],
+    [
+     "Comando",
+     "Catena bianca, grigia, nera, nichelata o trasparente"
+    ],
+    [
+     "Montaggio",
+     "A soffitto di serie; a parete con le staffe a richiesta"
+    ],
+    [
+     "Misure",
+     "Da 50 × 100 a 325 × 350 cm"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Cassonetto tondo",
+     "nota": "70 o 90 mm, linea morbida"
+    },
+    {
+     "nome": "Cassonetto quadro",
+     "nota": "85 mm, linea squadrata e minimale"
+    }
+   ],
+   "foto": "d-cassonetto.jpg",
+   "dettagli": [
+    [
+     "x-cass-70-soffitto.jpg",
+     "70 mm a soffitto"
+    ],
+    [
+     "x-cass-70-parete.jpg",
+     "70 mm a parete"
+    ],
+    [
+     "x-cass-90-soffitto.jpg",
+     "90 mm a soffitto"
+    ],
+    [
+     "x-cass-90-parete.jpg",
+     "90 mm parete o soffitto"
+    ],
+    [
+     "x-cass-85-soffitto.jpg",
+     "Quadro 85 mm a soffitto"
+    ],
+    [
+     "x-cass-85-parete.jpg",
+     "Quadro 85 mm con staffa a parete"
+    ]
+   ],
+   "confronto": {
+    "montaggio": "Soffitto o parete",
+    "comando": "Catena",
+    "misure": "fino a 325 × 350 cm",
+    "ideale": "Soggiorni, studi, case moderne"
+   }
+  },
+  {
+   "chiave": "eclypser",
+   "gruppo": "plisse",
+   "nome": "Eclypser",
+   "fascia": 3,
+   "claim": "La plissé che vive sul vetro",
+   "descrizione": "Si applica direttamente sul vetro con una chiusura a velcro rimovibile: nessun foro su muri o telai, e quando apri l'anta la tenda viene con lei. Profili sottilissimi in alluminio, in tanti colori anche effetto legno, e tessuti plissettati che oscurano o filtrano la luce. Prodotto in Italia.",
+   "punti": [
+    "Sul vetro, senza forare",
+    "Segue l'anta quando apri",
+    "Profili sottili (guida 21 × 30 mm)",
+    "Si ferma in ogni punto",
+    "Profili in oltre 30 colori, anche effetto legno",
+    "Notte e giorno: due tessuti in una tenda"
+   ],
+   "dati": [
+    [
+     "Applicazione",
+     "Direttamente sul vetro, chiusura rimovibile a velcro"
+    ],
+    [
+     "Movimento",
+     "Verticale, laterale o notte e giorno verticale"
+    ],
+    [
+     "Comando",
+     "Manuale con maniglia; asta di manovra da 30, 60, 90 o 120 cm a richiesta"
+    ],
+    [
+     "Tessuti",
+     "Blackout a nido d'ape (anche ignifugo), filtranti Pantheon, Unico e Poliscreen"
+    ],
+    [
+     "Misure",
+     "Verticale da 17 × 17 a 160 × 270 cm (filtranti fino a 290); laterale fino a 200 × 300 cm"
+    ],
+    [
+     "Profili",
+     "Colori standard, Standard Plus, Michelangelo, effetto legno"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Verticale",
+     "nota": "scorre dall'alto in basso e viceversa: la più versatile",
+     "foto": "ecl-verticale.jpg"
+    },
+    {
+     "nome": "Laterale",
+     "nota": "scorre da un lato all'altro: per vetri alti e stretti e portefinestre",
+     "foto": "ecl-laterale.jpg"
+    },
+    {
+     "nome": "Notte e giorno",
+     "nota": "blackout per la notte e filtrante per il giorno nella stessa tenda",
+     "foto": "ecl-ufficio.jpg"
+    }
+   ],
+   "foto": "ecl-porta.jpg",
+   "confronto": {
+    "montaggio": "Sul vetro",
+    "comando": "Maniglia o asta",
+    "misure": "fino a 160 × 270 cm (laterale 200 × 300)",
+    "ideale": "Portefinestre, vasistas, scorrevoli"
+   }
+  },
+  {
+   "chiave": "foxgarden",
+   "gruppo": "plisse",
+   "nome": "Fox Garden",
+   "fascia": 4,
+   "claim": "La luce dall'alto, sotto controllo",
+   "descrizione": "Pensata per lucernari, finestre da tetto e giardini d'inverno: il tessuto plissettato scorre in guide laterali e lavora in orizzontale o in pendenza. Si manovra con l'asta da 120 cm compresa, oppure con il motore e il radiocomando: anche dove non arrivi, basta un tasto.",
+   "punti": [
+    "Per lucernari, tetti in vetro, verande",
+    "Lavora in orizzontale e in pendenza",
+    "Manuale con asta da 120 cm compresa",
+    "Motorizzata con radiocomando, a rete o a batteria",
+    "Notte e giorno con oscurante, filtrante o rete",
+    "Kit di montaggio a viti compreso"
+   ],
+   "dati": [
+    [
+     "Installazione",
+     "Lucernari, finestre da tetto, giardini d'inverno; non adatta alla posa verticale"
+    ],
+    [
+     "Comando",
+     "Manuale con asta da 120 cm; motorizzata con radiocomando mono o multicanale"
+    ],
+    [
+     "Tessuti",
+     "Oscurante a nido d'ape (anche ignifugo), filtranti Pantheon e Poliscreen, rete zanzariera"
+    ],
+    [
+     "Misure manuale",
+     "Oscurante fino a 150 × 270 cm; filtrante e rete fino a 120 × 290 cm; larghezza minima 35 cm"
+    ],
+    [
+     "Misure motorizzata",
+     "Larghezza fino a 150 cm (120 notte e giorno), guide da 50 a 290 cm"
+    ],
+    [
+     "Profili",
+     "Come Eclypser; motorizzata bianco, avorio, marrone, grigio o argento"
+    ]
+   ],
+   "versioni": [
+    {
+     "nome": "Manuale",
+     "nota": "oscurante, filtrante o rete, con l'asta di manovra"
+    },
+    {
+     "nome": "Manuale notte e giorno",
+     "nota": "oscurante con filtrante o rete nella stessa tenda"
+    },
+    {
+     "nome": "Motorizzata",
+     "nota": "con cassonetto e radiocomando, anche notte e giorno"
+    }
+   ],
+   "foto": "d-fox.jpg",
+   "confronto": {
+    "montaggio": "Lucernario, in guide",
+    "comando": "Asta o motore",
+    "misure": "fino a 150 × 270 cm (filtrante 120 × 290)",
+    "ideale": "Lucernari, mansarde, verande"
+   }
+  }
+ ],
+ "luce": [
+  {
+   "nome": "Oscuranti",
+   "testo": "Fermano la luce: la stanza diventa buia anche a mezzogiorno. Per camere da letto, camerette, sale TV.",
+   "chiave": "oscurante"
+  },
+  {
+   "nome": "Filtranti",
+   "testo": "Lasciano passare una luce morbida e diffusa, ma non la vista. Per soggiorni, cucine, bagni.",
+   "chiave": "filtrante"
+  },
+  {
+   "nome": "Screen",
+   "testo": "Tessuti tecnici a trama aperta: tolgono calore e abbagliamento e lasciano vedere fuori. Per studi, uffici, grandi vetrate.",
+   "chiave": "screen"
+  }
+ ],
+ "tessuti": [
+  {
+   "chiave": "PRESTIGEBO",
+   "nome": "Prestige B.O.",
+   "tipo": "oscurante",
+   "testo": "Il buio pieno con la mano morbida di un tessuto: fuori una spalmatura che ferma la luce, dentro una trama elegante che arreda.",
+   "dati": "Poliestere ignifugo permanente · 280–340 g/m² · ignifugo classe 1 · luce trasmessa 0%",
+   "sistemi": [
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/prestigebo-1.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/prestigebo-2.jpg"
+    },
+    {
+     "colore": "Marrone chiaro",
+     "file": "tessuti/prestigebo-3.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/prestigebo-4.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/prestigebo-5.jpg"
+    },
+    {
+     "colore": "Nero",
+     "file": "tessuti/prestigebo-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "ORCHIDEA",
+   "nome": "Orchidea",
+   "tipo": "oscurante",
+   "testo": "Oscurante leggero e liscio, nei toni del ghiaccio e della sabbia: perfetto per la camera da letto che vuole restare luminosa nei colori.",
+   "dati": "100% poliestere · 330 g/m² · ignifugo classe 1",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco ghiaccio",
+     "file": "tessuti/orchidea-1.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/orchidea-2.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/orchidea-3.jpg"
+    },
+    {
+     "colore": "Sabbia",
+     "file": "tessuti/orchidea-4.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "GIRASOLE",
+   "nome": "Girasole",
+   "tipo": "oscurante",
+   "testo": "Il più ricco di colori tra gli oscuranti, dal bianco al blu notte al vinaccia. Fibra di vetro e PVC: stabile, piatto, facile da pulire.",
+   "dati": "Fibra di vetro e PVC · 407 g/m² · ignifugo classe 1",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/girasole-1.jpg"
+    },
+    {
+     "colore": "Avorio",
+     "file": "tessuti/girasole-2.jpg"
+    },
+    {
+     "colore": "Daino",
+     "file": "tessuti/girasole-3.jpg"
+    },
+    {
+     "colore": "Sabbia",
+     "file": "tessuti/girasole-4.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/girasole-5.jpg"
+    },
+    {
+     "colore": "Grigio scuro",
+     "file": "tessuti/girasole-6.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/girasole-7.jpg"
+    },
+    {
+     "colore": "Nero",
+     "file": "tessuti/girasole-8.jpg"
+    },
+    {
+     "colore": "Azzurro",
+     "file": "tessuti/girasole-9.jpg"
+    },
+    {
+     "colore": "Blu",
+     "file": "tessuti/girasole-10.jpg"
+    },
+    {
+     "colore": "Verde scuro",
+     "file": "tessuti/girasole-11.jpg"
+    },
+    {
+     "colore": "Vinaccia",
+     "file": "tessuti/girasole-12.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "IRIS",
+   "nome": "Iris",
+   "tipo": "oscurante",
+   "testo": "Corposo e pieno, fa il buio con decisione: la scelta per chi lavora di notte e dorme di giorno, o per la sala proiezioni di casa.",
+   "dati": "100% poliestere · 430 g/m² · ignifugo classe 1",
+   "sistemi": [
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/iris-1.jpg"
+    },
+    {
+     "colore": "Avorio",
+     "file": "tessuti/iris-2.jpg"
+    },
+    {
+     "colore": "Daino",
+     "file": "tessuti/iris-3.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/iris-4.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/iris-5.jpg"
+    },
+    {
+     "colore": "Nero",
+     "file": "tessuti/iris-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "LIBERTYBO",
+   "nome": "Liberty B.O.",
+   "tipo": "oscurante",
+   "testo": "Tredici colori pieni, dal giallo al rosso: l'oscurante che non rinuncia alla personalità, ideale nelle camerette.",
+   "dati": "100% poliestere · 240–305 g/m² · non ignifugo",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/libertybo-1.jpg"
+    },
+    {
+     "colore": "Avorio",
+     "file": "tessuti/libertybo-2.jpg"
+    },
+    {
+     "colore": "Daino",
+     "file": "tessuti/libertybo-3.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/libertybo-4.jpg"
+    },
+    {
+     "colore": "Marrone",
+     "file": "tessuti/libertybo-5.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/libertybo-6.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/libertybo-7.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/libertybo-8.jpg"
+    },
+    {
+     "colore": "Giallo",
+     "file": "tessuti/libertybo-9.jpg"
+    },
+    {
+     "colore": "Arancione",
+     "file": "tessuti/libertybo-10.jpg"
+    },
+    {
+     "colore": "Verde",
+     "file": "tessuti/libertybo-11.jpg"
+    },
+    {
+     "colore": "Blu",
+     "file": "tessuti/libertybo-12.jpg"
+    },
+    {
+     "colore": "Rosso",
+     "file": "tessuti/libertybo-13.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "PRESTIGE",
+   "nome": "Prestige",
+   "tipo": "filtrante",
+   "testo": "La versione filtrante del Prestige: stessa trama raffinata, la luce entra morbida e la stanza resta riservata.",
+   "dati": "Poliestere ignifugo permanente · 160 g/m² · ignifugo classe 1 · apertura 3%",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/prestige-1.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/prestige-2.jpg"
+    },
+    {
+     "colore": "Marrone chiaro",
+     "file": "tessuti/prestige-3.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/prestige-4.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/prestige-5.jpg"
+    },
+    {
+     "colore": "Nero",
+     "file": "tessuti/prestige-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "PRIMULA",
+   "nome": "Primula",
+   "tipo": "filtrante",
+   "testo": "Quattordici colori per giocare con la luce: dai neutri di casa ai toni vivaci. Una tela semplice che addolcisce il sole.",
+   "dati": "100% poliestere · 215 g/m² · ignifugo classe 1",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/primula-1.jpg"
+    },
+    {
+     "colore": "Avorio",
+     "file": "tessuti/primula-2.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/primula-3.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/primula-4.jpg"
+    },
+    {
+     "colore": "Cioccolato",
+     "file": "tessuti/primula-5.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/primula-6.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/primula-7.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/primula-8.jpg"
+    },
+    {
+     "colore": "Nero",
+     "file": "tessuti/primula-9.jpg"
+    },
+    {
+     "colore": "Giallo",
+     "file": "tessuti/primula-10.jpg"
+    },
+    {
+     "colore": "Arancione",
+     "file": "tessuti/primula-11.jpg"
+    },
+    {
+     "colore": "Rosso",
+     "file": "tessuti/primula-12.jpg"
+    },
+    {
+     "colore": "Verde",
+     "file": "tessuti/primula-13.jpg"
+    },
+    {
+     "colore": "Blu",
+     "file": "tessuti/primula-14.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "TULIPANO",
+   "nome": "Tulipano",
+   "tipo": "filtrante",
+   "testo": "Il filtrante dai colori più intensi, quindici tinte dal celeste al vinaccia. Grande larghezza, ideale per vetrate ampie.",
+   "dati": "Poliestere · 265 g/m² · ignifugo classe 1",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/tulipano-1.jpg"
+    },
+    {
+     "colore": "Avorio",
+     "file": "tessuti/tulipano-2.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/tulipano-3.jpg"
+    },
+    {
+     "colore": "Marrone chiaro",
+     "file": "tessuti/tulipano-4.jpg"
+    },
+    {
+     "colore": "Marrone scuro",
+     "file": "tessuti/tulipano-5.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/tulipano-6.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/tulipano-7.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/tulipano-8.jpg"
+    },
+    {
+     "colore": "Rosso",
+     "file": "tessuti/tulipano-9.jpg"
+    },
+    {
+     "colore": "Vinaccia",
+     "file": "tessuti/tulipano-10.jpg"
+    },
+    {
+     "colore": "Giallo",
+     "file": "tessuti/tulipano-11.jpg"
+    },
+    {
+     "colore": "Verde",
+     "file": "tessuti/tulipano-12.jpg"
+    },
+    {
+     "colore": "Celeste",
+     "file": "tessuti/tulipano-13.jpg"
+    },
+    {
+     "colore": "Azzurro",
+     "file": "tessuti/tulipano-14.jpg"
+    },
+    {
+     "colore": "Blu",
+     "file": "tessuti/tulipano-15.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "CONFORT",
+   "nome": "Confort",
+   "tipo": "filtrante",
+   "testo": "Toni naturali e una trama che si vede: filtra la luce con calore, come una tenda di lino.",
+   "dati": "Poliestere ignifugo permanente · 250 g/m² · ignifugo classe 1 · apertura 2%",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Sabbia",
+     "file": "tessuti/confort-1.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/confort-2.jpg"
+    },
+    {
+     "colore": "Marrone chiaro",
+     "file": "tessuti/confort-3.jpg"
+    },
+    {
+     "colore": "Testa di moro",
+     "file": "tessuti/confort-4.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/confort-5.jpg"
+    },
+    {
+     "colore": "Grigio scuro",
+     "file": "tessuti/confort-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "SILENZIO",
+   "nome": "Silenzio",
+   "tipo": "filtrante",
+   "testo": "Una trama rigata leggera che vibra con la luce del pomeriggio: elegante nei soggiorni e negli studi.",
+   "dati": "Poliestere ignifugo permanente · 155 g/m² · ignifugo classe 1 · apertura 1%",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/silenzio-1.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/silenzio-2.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/silenzio-3.jpg"
+    },
+    {
+     "colore": "Testa di Moro",
+     "file": "tessuti/silenzio-4.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/silenzio-5.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/silenzio-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "MICROTEX",
+   "nome": "Microtex",
+   "tipo": "screen",
+   "testo": "Tessuto tecnico a trama fitta: toglie l'abbagliamento dallo schermo e lascia vedere fuori. Il preferito per gli uffici in casa.",
+   "dati": "Poliestere e PVC · 420 g/m² · ignifugo classe 1 · apertura 1%",
+   "sistemi": [
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco naturale",
+     "file": "tessuti/microtex-1.jpg"
+    },
+    {
+     "colore": "Avorio/Bianco",
+     "file": "tessuti/microtex-2.jpg"
+    },
+    {
+     "colore": "Grigio/Bianco",
+     "file": "tessuti/microtex-3.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/microtex-4.jpg"
+    },
+    {
+     "colore": "Nero",
+     "file": "tessuti/microtex-5.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "TEXNET",
+   "nome": "Texnet",
+   "tipo": "screen",
+   "testo": "Robusto e stabile, con una trama regolare che ripara dal calore e dal riverbero senza spegnere la stanza.",
+   "dati": "PVC e poliestere · 420 g/m² · ignifugo classe 1",
+   "sistemi": [
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/texnet-1.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/texnet-2.jpg"
+    },
+    {
+     "colore": "Marrone scuro",
+     "file": "tessuti/texnet-3.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/texnet-4.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/texnet-5.jpg"
+    },
+    {
+     "colore": "Grigio / Nero",
+     "file": "tessuti/texnet-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "FUTURO",
+   "nome": "Futuro",
+   "tipo": "screen",
+   "testo": "Il tessuto green della collezione: nasce al 100% da bottiglie di plastica riciclata. Filtra il sole e fa bene al pianeta.",
+   "dati": "100% fibra da bottiglie riciclate · 223 g/m² · ignifugo classe 1 · apertura 3%",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/futuro-1.jpg"
+    },
+    {
+     "colore": "Grigio chiaro",
+     "file": "tessuti/futuro-2.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/futuro-3.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/futuro-4.jpg"
+    },
+    {
+     "colore": "Marrone",
+     "file": "tessuti/futuro-5.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "NATTE",
+   "nome": "Nattè",
+   "tipo": "screen",
+   "testo": "Trama a canestro, più aperta: si vede fuori con nitidezza e la casa resta fresca. Nei bicolori dà profondità alla finestra.",
+   "dati": "Poliestere e PVC · 385 g/m² · ignifugo classe 1 · apertura 5%",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco ottico",
+     "file": "tessuti/natte-1.jpg"
+    },
+    {
+     "colore": "Bianco naturale",
+     "file": "tessuti/natte-2.jpg"
+    },
+    {
+     "colore": "Bianco/Avorio",
+     "file": "tessuti/natte-3.jpg"
+    },
+    {
+     "colore": "Marrone/Nero",
+     "file": "tessuti/natte-4.jpg"
+    },
+    {
+     "colore": "Grigio/Bianco",
+     "file": "tessuti/natte-5.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/natte-6.jpg"
+    },
+    {
+     "colore": "Grigio/Nero",
+     "file": "tessuti/natte-7.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "SCREEN99",
+   "nome": "Screen 99",
+   "tipo": "screen",
+   "testo": "Microforato tecnico di alta gamma: blocca gran parte del calore del sole e lascia la vista libera. Dodici tinte, dai neutri ai verdi pastello.",
+   "dati": "Poliestere spalmato PVC · 290 g/m² · ignifugo classe 1 · apertura 3%",
+   "sistemi": [
+    "XS",
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/screen99-1.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/screen99-2.jpg"
+    },
+    {
+     "colore": "Canapa",
+     "file": "tessuti/screen99-3.jpg"
+    },
+    {
+     "colore": "Sabbia",
+     "file": "tessuti/screen99-4.jpg"
+    },
+    {
+     "colore": "Tortora",
+     "file": "tessuti/screen99-5.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/screen99-6.jpg"
+    },
+    {
+     "colore": "Alluminio",
+     "file": "tessuti/screen99-7.jpg"
+    },
+    {
+     "colore": "Grigio scuro",
+     "file": "tessuti/screen99-8.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/screen99-9.jpg"
+    },
+    {
+     "colore": "Giallo",
+     "file": "tessuti/screen99-10.jpg"
+    },
+    {
+     "colore": "Verde pastello",
+     "file": "tessuti/screen99-11.jpg"
+    },
+    {
+     "colore": "Verde acqua",
+     "file": "tessuti/screen99-12.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "SCREEN92",
+   "nome": "Screen 92",
+   "tipo": "screen",
+   "testo": "Microforato più aperto, nato per resistere anche all'esterno: luce abbondante e calore sotto controllo sulle grandi vetrate.",
+   "dati": "Poliestere spalmato PVC · tessuto tecnico da esterno",
+   "sistemi": [
+    "Catena",
+    "Cassonetto",
+    "Look In"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/screen92-1.jpg"
+    },
+    {
+     "colore": "Avorio",
+     "file": "tessuti/screen92-2.jpg"
+    },
+    {
+     "colore": "Sabbia",
+     "file": "tessuti/screen92-3.jpg"
+    },
+    {
+     "colore": "Bronzo",
+     "file": "tessuti/screen92-4.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/screen92-5.jpg"
+    },
+    {
+     "colore": "Antracite",
+     "file": "tessuti/screen92-6.jpg"
+    }
+   ]
+  },
+  {
+   "chiave": "SCREENTEC",
+   "nome": "Screen Tec",
+   "tipo": "screen",
+   "testo": "Tessuto tecnico da esterno usato dentro casa: il massimo della resistenza per verande, vetrate esposte e giardini d'inverno.",
+   "dati": "Poliestere spalmato PVC · tessuto tecnico da esterno",
+   "sistemi": [
+    "Catena",
+    "Cassonetto"
+   ],
+   "colori": [
+    {
+     "colore": "Bianco",
+     "file": "tessuti/screentec-1.jpg"
+    },
+    {
+     "colore": "Beige",
+     "file": "tessuti/screentec-2.jpg"
+    },
+    {
+     "colore": "Sabbia",
+     "file": "tessuti/screentec-3.jpg"
+    },
+    {
+     "colore": "Marrone",
+     "file": "tessuti/screentec-4.jpg"
+    },
+    {
+     "colore": "Grigio/Bianco",
+     "file": "tessuti/screentec-5.jpg"
+    },
+    {
+     "colore": "Grigio",
+     "file": "tessuti/screentec-6.jpg"
+    },
+    {
+     "colore": "Antracite/Bianco",
+     "file": "tessuti/screentec-7.jpg"
+    },
+    {
+     "colore": "Nero/Grigio",
+     "file": "tessuti/screentec-8.jpg"
+    }
+   ]
+  }
+ ],
+ "plisse": [
+  {
+   "nome": "Blackout nido d'ape",
+   "testo": "Oscurante a celle d'aria da 20 mm, bicolore con il retro bianco: fa buio e isola. Anche ignifugo, in bianco.",
+   "colori": [
+    {
+     "nome": "Bianco",
+     "hex": "#f6f5f1"
+    },
+    {
+     "nome": "Avorio",
+     "hex": "#ece2c8"
+    },
+    {
+     "nome": "Marrone",
+     "hex": "#6b4a33"
+    },
+    {
+     "nome": "Nero",
+     "hex": "#1f1f1f"
+    }
+   ]
+  },
+  {
+   "nome": "Pantheon",
+   "testo": "Filtrante plissé da 15 mm: luce morbida e riservatezza.",
+   "colori": [
+    {
+     "nome": "Bianco",
+     "hex": "#f8f8f4"
+    },
+    {
+     "nome": "Avorio",
+     "hex": "#efe7d2"
+    },
+    {
+     "nome": "Sabbia",
+     "hex": "#d8c7a6"
+    },
+    {
+     "nome": "Arancione",
+     "hex": "#e08a3c"
+    },
+    {
+     "nome": "Grigio chiaro",
+     "hex": "#c9c9c6"
+    },
+    {
+     "nome": "Grigio scuro",
+     "hex": "#5d5f62"
+    }
+   ]
+  },
+  {
+   "nome": "Unico",
+   "testo": "Filtrante plissé da 20 mm, il più ricco di colori (solo Eclypser).",
+   "colori": [
+    {
+     "nome": "Bianco ottico",
+     "hex": "#fbfbfb"
+    },
+    {
+     "nome": "Crema",
+     "hex": "#efe5cc"
+    },
+    {
+     "nome": "Tortora",
+     "hex": "#a89b8a"
+    },
+    {
+     "nome": "Marrone",
+     "hex": "#6a4c37"
+    },
+    {
+     "nome": "Azzurro",
+     "hex": "#9cc0d8"
+    },
+    {
+     "nome": "Grigio chiaro",
+     "hex": "#c4c5c3"
+    },
+    {
+     "nome": "Grigio scuro",
+     "hex": "#55585b"
+    }
+   ]
+  },
+  {
+   "nome": "Poliscreen",
+   "testo": "Tessuto tecnico plissé da 15 mm: ripara dal calore e lascia la vista.",
+   "colori": [
+    {
+     "nome": "Bianco",
+     "hex": "#f7f7f4"
+    },
+    {
+     "nome": "Panna",
+     "hex": "#f1ead6"
+    },
+    {
+     "nome": "Beige",
+     "hex": "#d9c9a8"
+    },
+    {
+     "nome": "Tortora",
+     "hex": "#a49686"
+    },
+    {
+     "nome": "Grigio chiaro",
+     "hex": "#c7c8c6"
+    },
+    {
+     "nome": "Grigio scuro",
+     "hex": "#5b5d60"
+    }
+   ]
+  },
+  {
+   "nome": "Rete zanzariera",
+   "testo": "Solo Fox Garden: aria sì, insetti no. Anche antiartiglio.",
+   "colori": [
+    {
+     "nome": "Bianco",
+     "hex": "#eeeeee"
+    },
+    {
+     "nome": "Grigio",
+     "hex": "#9a9b9d"
+    },
+    {
+     "nome": "Nero",
+     "hex": "#2a2a2a"
+    },
+    {
+     "nome": "Grigio metallizzato",
+     "hex": "#8d9196"
+    },
+    {
+     "nome": "Nero metallizzato",
+     "hex": "#3a3c40"
+    }
+   ]
+  }
+ ],
+ "profiliPlisse": [
+  {
+   "nome": "Standard",
+   "colori": [
+    {
+     "nome": "Bianco RAL 9010",
+     "hex": "#f4f2ea"
+    },
+    {
+     "nome": "Avorio RAL 1013",
+     "hex": "#e9e0c9"
+    },
+    {
+     "nome": "Bianco crema RAL 9001",
+     "hex": "#efe9dc"
+    },
+    {
+     "nome": "Grigio RAL 7035",
+     "hex": "#c5c7c4"
+    },
+    {
+     "nome": "Verde RAL 6005",
+     "hex": "#1f3a2e"
+    },
+    {
+     "nome": "Marrone RAL 8017",
+     "hex": "#45322e"
+    }
+   ]
+  },
+  {
+   "nome": "Standard Plus",
+   "colori": [
+    {
+     "nome": "Nero RAL 9005",
+     "hex": "#141414"
+    },
+    {
+     "nome": "Antracite RAL 7016",
+     "hex": "#383e42"
+    },
+    {
+     "nome": "Argento",
+     "hex": "#b8babb"
+    },
+    {
+     "nome": "Bronzo",
+     "hex": "#6d5a45"
+    },
+    {
+     "nome": "Ferro micaceo",
+     "hex": "#4a4a48"
+    }
+   ]
+  },
+  {
+   "nome": "Effetto legno",
+   "colori": [
+    {
+     "nome": "Rovere",
+     "hex": "linear-gradient(100deg,#b88a55,#9c7041 40%,#c29462)"
+    },
+    {
+     "nome": "Noce",
+     "hex": "linear-gradient(100deg,#6e4a2e,#5a3a22 40%,#7a5435)"
+    },
+    {
+     "nome": "Ciliegio",
+     "hex": "linear-gradient(100deg,#9a4f33,#7f3f27 40%,#a85c3d)"
+    },
+    {
+     "nome": "Douglas",
+     "hex": "linear-gradient(100deg,#c08a5a,#a87344 40%,#c99665)"
+    }
+   ]
+  }
+ ],
+ "comandi": [
+  {
+   "nome": "Catena",
+   "testo": "Gira la catena e la tenda sale o scende, fermandosi esattamente dove vuoi. In bianco, grigio, nero, nichelata o trasparente; il peso tendicatena la tiene in ordine."
+  },
+  {
+   "nome": "Molla",
+   "testo": "Tiri la maniglia e la tenda scende; un piccolo strappo e risale da sola, rallentata. Nessuna catena che pende."
+  },
+  {
+   "nome": "Catenella con fermo",
+   "testo": "Sulla Look In: la catenella si aggancia al fermacatenella a parete, lontano dalla portata dei bambini."
+  },
+  {
+   "nome": "Maniglia e asta",
+   "testo": "Le plissé si muovono a mano dalla maniglia; per i vetri alti un'asta di manovra da 30 a 120 cm."
+  },
+  {
+   "nome": "Motore a radiocomando",
+   "testo": "Su Fox Garden: un tasto e il lucernario si chiude. Alimentazione a rete o a batteria ricaricabile."
+  },
+  {
+   "nome": "Sicurezza bambini",
+   "testo": "Catena con giunto che si apre se tirata con forza, fermacatenella a parete e peso tendicatena: accorgimenti semplici per una casa a misura di bambino."
+  }
+ ],
+ "coloriRullo": [
+  {
+   "nome": "Bianco RAL 9010",
+   "hex": "#f4f2ea"
+  },
+  {
+   "nome": "Argento satinato",
+   "hex": "linear-gradient(135deg,#d9dbdc,#a9acae 55%,#cfd1d2)"
+  },
+  {
+   "nome": "Nero RAL 9005",
+   "hex": "#141414"
+  }
+ ],
+ "montaggio": [
+  {
+   "nome": "Sul fermavetro",
+   "testo": "Rullo XS e Look In si fissano sul serramento e si aprono con l'anta. Serve un fermavetro profondo almeno 15 mm.",
+   "file": "x-xs-supporto.jpg"
+  },
+  {
+   "nome": "Senza forare",
+   "testo": "Il supporto salva-serramento si aggancia sopra l'anta apribile: la tenda c'è, i fori no.",
+   "file": "x-xs-salvaserramento.jpg"
+  },
+  {
+   "nome": "A parete o a soffitto",
+   "testo": "Le tende a catena e con cassonetto si montano sopra il vano o nel soffitto, anche davanti al cassonetto della tapparella.",
+   "file": "x-cass-90-parete.jpg"
+  },
+  {
+   "nome": "Sul vetro",
+   "testo": "Eclypser si applica direttamente sulla lastra con una chiusura a velcro rimovibile: il telaio resta intatto.",
+   "file": "ecl-colori.jpg"
+  }
+ ],
+ "misure": [
+  "Veniamo a casa tua: misuriamo noi ogni vano, al millimetro, e controlliamo spessore del fermavetro, apertura dell'anta e maniglie.",
+  "Ti portiamo i campionari: scegli tessuto e colore con la luce vera della tua stanza.",
+  "Montiamo noi: tende in piano, comandi dalla parte giusta, tutto pulito e in ordine prima di andare via."
+ ],
+ "cambioTessuto": {
+  "titolo": "Il tessuto si cambia, la tenda resta",
+  "testo": "Il tessuto è sbiadito, si è macchiato o vuoi semplicemente un colore nuovo? Se la meccanica è in buono stato non serve buttare la tenda: tagliamo su misura un tessuto nuovo della collezione e lo montiamo sul tuo rullo.",
+  "passi": [
+   "Controlliamo la tenda e prendiamo le misure del tessuto",
+   "Scegli il nuovo tessuto tra oscuranti, filtranti e screen",
+   "Lo tagliamo su misura, fino a 325 × 350 cm",
+   "Lo montiamo sul rullo che hai già"
+  ]
+ },
+ "glossario": [
+  {
+   "termine": "Oscurante",
+   "spiegazione": "Tessuto che non lascia passare la luce: la stanza resta buia anche di giorno."
+  },
+  {
+   "termine": "Filtrante",
+   "spiegazione": "Tessuto che lascia passare una luce morbida e diffusa, senza far vedere dentro."
+  },
+  {
+   "termine": "Screen",
+   "spiegazione": "Tessuto tecnico a trama aperta: toglie calore e abbagliamento e lascia vedere fuori."
+  },
+  {
+   "termine": "Fattore di apertura",
+   "spiegazione": "La percentuale di «fori» della trama: più è alta, più si vede fuori e più luce entra."
+  },
+  {
+   "termine": "Ignifugo classe 1",
+   "spiegazione": "Tessuto che non propaga la fiamma: richiesto in uffici, negozi e locali pubblici."
+  },
+  {
+   "termine": "Fermavetro",
+   "spiegazione": "Il listello del serramento che tiene il vetro: è lì che si montano Rullo XS e Look In."
+  },
+  {
+   "termine": "Cassonetto",
+   "spiegazione": "Il profilo in alluminio che racchiude il rullo e il tessuto avvolto."
+  },
+  {
+   "termine": "Terminale",
+   "spiegazione": "Il profilo in fondo al tessuto: lo tiene teso e dà la presa."
+  },
+  {
+   "termine": "Plissé",
+   "spiegazione": "Tessuto pieghettato che si raccoglie a fisarmonica in pochi centimetri."
+  },
+  {
+   "termine": "Nido d'ape",
+   "spiegazione": "Plissé a doppio strato con celle d'aria: oscura e isola dal caldo e dal freddo."
+  },
+  {
+   "termine": "Notte e giorno",
+   "spiegazione": "Due tessuti nella stessa tenda: uno oscurante e uno filtrante, da usare secondo l'ora."
+  },
+  {
+   "termine": "Salva-serramento",
+   "spiegazione": "Supporto che si aggancia all'anta senza forare il telaio."
+  }
+ ],
+ "chiusura": {
+  "titolo": "Vieni a scegliere la tua luce",
+  "testo": "Un consulente P&C viene a casa, misura le finestre e ti mostra i tessuti con la luce vera delle tue stanze. Poi pensiamo noi a tutto, fino all'ultima vite."
+ }
+}
