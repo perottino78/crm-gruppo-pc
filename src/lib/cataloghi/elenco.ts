@@ -23,7 +23,7 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   {
     gruppo: "Tende per infissi", chiave: "CATALOGO_TENDE_INTERNE", titolo: "Catalogo tende interne P&C",
     descrizione: "Tutte le tende interne in un unico catalogo da sfogliare con il cliente: Rullo XS, Rullo a catena, Look In e Rullo con cassonetto, le plissé Eclypser sul vetro e Fox Garden per lucernari, con i 17 tessuti a rullo e i loro colori, i tessuti plissé, comandi, montaggio e cambio tessuto.",
-    pdf: "/cataloghi/catalogo-tende-interne/Catalogo-tende-interne-PC.pdf", copertina: "/cataloghi/catalogo-tende-interne/copertina.jpg", pagine: 23, completo: true,
+    pdf: "/cataloghi/catalogo-tende-interne/Catalogo-tende-interne-PC.pdf", copertina: "/cataloghi/catalogo-tende-interne/copertina.jpg", pagine: 25, completo: true,
   },
   {
     gruppo: "Porte", chiave: "CATALOGO_PORTE", titolo: "Catalogo porte interne P&C",

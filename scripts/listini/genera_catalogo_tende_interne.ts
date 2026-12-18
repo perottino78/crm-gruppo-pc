@@ -14,6 +14,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { LOGO_PC } from "../../src/lib/ordini/logo-pc";
 import { esc, PIEDE_PC } from "./tapparelle-pagina";
+import { DISEGNI } from "./tende-interne-disegni";
 
 const require = createRequire(import.meta.url);
 const radice = path.resolve(import.meta.dirname, "../..");
@@ -454,18 +455,53 @@ async function retro(): Promise<string> {
 </div>`, { classe: "vivo", senzaPiede: true });
 }
 
+
+/** Testi brevi «dove si monta» per i disegni di applicazione. */
+const APPLICAZIONE: Record<string, { dove: string; testo: string; libero: string }> = {
+  xs: { dove: "Sull'anta, dentro il serramento", testo: "Il rullo si fissa sul fermavetro di ogni anta: quando apri o metti a vasistas, la tenda resta al suo posto e si muove con la finestra.", libero: "Ogni anta ha la sua tenda: puoi chiuderne una e lasciare l'altra aperta." },
+  catena: { dove: "Sul muro, sopra la finestra", testo: "Il rullo si monta a parete o a soffitto sopra il vano e il tessuto scende davanti a tutta la finestra, telaio compreso.", libero: "Copre anche le fessure ai lati: la scelta per il buio vero e per le grandi vetrate." },
+  lookin: { dove: "Sul fermavetro, con le guide", testo: "Un cassonetto piatto sull'anta e due guide sottili ai lati del vetro: il tessuto scorre tenuto ai bordi, la luce non filtra dai lati.", libero: "Ideale sulle finestre che si aprono spesso: tutto resta sull'anta, ordinato." },
+  cassonetto: { dove: "Sotto il soffitto o sul muro, tutto nascosto", testo: "Il rullo sta dentro un cassonetto in alluminio: da sotto si vede solo una linea pulita, come un profilo architettonico.", libero: "Il tessuto avvolto resta protetto dalla polvere e dal sole." },
+  eclypser: { dove: "Direttamente sul vetro", testo: "La plissé si applica sulla lastra con una chiusura a velcro: nessun foro, e quando apri l'anta viene con lei.", libero: "Si ferma dove vuoi: chiudi solo la parte bassa e lasci entrare il cielo." },
+  foxgarden: { dove: "Sotto il lucernario o il tetto in vetro", testo: "Il tessuto plissettato scorre in due guide laterali e lavora in pendenza o in orizzontale, dove una tenda normale cadrebbe.", libero: "Si manovra con l'asta da 120 cm o con il motore a radiocomando." },
+};
+function dovesiMonta(gruppo: "rullo" | "plisse"): string {
+  const acc = ACCENTO[gruppo];
+  const chiavi = gruppo === "rullo" ? ["xs", "catena", "lookin", "cassonetto"] : ["eclypser", "foxgarden"];
+  const cella = (k: string) => {
+    const a = APPLICAZIONE[k], s = SIS(k), d = DISEGNI[k];
+    return `<div class="ap"><div class="apt"><b>${T(s.nome)}</b><span>${T(a.dove)}</span></div>
+<div class="apd"><div class="apf">${d.fronte()}<em>Vista dalla stanza</em></div><div class="aps">${d.sezione()}<em>Vista di lato</em></div></div>
+<p>${T(a.testo)}</p><p class="apl">${T(a.libero)}</p></div>`;
+  };
+  const sc = `.dm-${gruppo}`;
+  const css = `<style>${sc} .aps-g { display: grid; grid-template-columns: ${gruppo === "rullo" ? "1fr 1fr" : "1fr"}; gap: 4mm 6mm; margin-top: 4mm }
+${sc} .ap { border-top: 1.2mm solid var(--acc); padding-top: 2mm } ${sc} .apt b { font-size: 13pt; color: ${INCHIOSTRO}; margin-right: 2mm } ${sc} .apt span { display: ${gruppo === "rullo" ? "block" : "inline"}; font-size: 8pt; font-weight: 700; color: var(--acc); text-transform: uppercase; letter-spacing: .8px; margin-top: .4mm }
+${sc} .apd { display: flex; gap: 2.4mm; margin-top: 1.8mm; align-items: flex-start } ${sc} .apd svg { display: block; width: 100%; height: auto; border-radius: 1.6mm }
+${sc} .apf { flex: 1.5 } ${sc} .aps { flex: 1 } ${sc} .apd em { display: block; font-style: normal; font-size: 6.6pt; color: #8a8f95; margin-top: .6mm; text-align: center; letter-spacing: .4px; text-transform: uppercase }
+${sc} .ap p { font-size: ${gruppo === "rullo" ? "8.6pt" : "10pt"}; color: #3a3f45; line-height: 1.38; margin-top: 1.4mm } ${sc} .ap .apl { color: var(--acc); font-weight: 600; margin-top: .6mm }
+${gruppo === "plisse" ? `${sc} .ap { display: grid; grid-template-columns: 1.7fr 1fr; gap: 0 5mm; align-content: start } ${sc} .ap .apt { grid-column: span 2 } ${sc} .ap .apd { grid-row: span 2 }` : ""}</style>`;
+  return pagina(`${css}<div class="occhiello">Dove si monta</div><h1 style="margin-top:1.5mm">${gruppo === "rullo" ? "Quattro tende a rullo, quattro modi di stare alla finestra" : "Sul vetro o sotto il tetto: dove lavora la plissé"}</h1>
+<p style="margin-top:2mm;color:#4a4f55">${gruppo === "rullo" ? "La stessa finestra vista dalla stanza e di lato: così vedi subito dove sta la tenda, che cosa copre e che cosa resta libero." : "Eclypser vive sul vetro della finestra, Fox Garden sotto il lucernario: due plissé, due posti diversi."}</p>
+<div class="dm-${gruppo}"><div class="aps-g">${chiavi.map(cella).join("")}</div></div>
+<p class="nota">Disegni indicativi. Il consulente sceglie con te il montaggio giusto al sopralluogo, guardando il serramento, il muro e lo spazio sopra la finestra.</p>`,
+  { testa: testa(`${gruppo === "rullo" ? "Tende a rullo" : "Tende plissé"} · <b>Dove si monta</b>`), stile: `--acc:${acc}` });
+}
+
 // ---------- assemblaggio ----------
 async function main() {
   // 1 copertina, 2 manifesto, 3 come scegliere, 4 apertura rullo, 5-8 rullo, 9 apertura plissé, 10 Eclypser, 11 galleria, 12 Fox Garden,
   // 13 tessuti plissé, 14 tessuti a rullo, 15-17 oscuranti/filtranti/screen, 18 comandi, 19 montaggio, 20 cambio tessuto, 21 confronto, 22 glossario, 23 retro
-  const pag: Record<string, number> = { xs: 5, catena: 6, lookin: 7, cassonetto: 8, eclypser: 10, foxgarden: 12, tessuti: 14, comandi: 18, servizi: 19, confronto: 21 };
+  const pag: Record<string, number> = { xs: 6, catena: 7, lookin: 8, cassonetto: 9, eclypser: 12, foxgarden: 14, tessuti: 16, comandi: 20, servizi: 21, confronto: 23 };
   const html: string[] = [];
   html.push(await copertina());
   html.push(await manifesto(pag));
   html.push(scegliere(pag));
   html.push(await apertura("rullo", 1, "soggiorno.jpg", "center 35%"));
+  html.push(dovesiMonta("rullo"));
   for (const s of GRUPPI[0].sistemi) html.push(await sistemaRullo(s));
   html.push(await apertura("plisse", 2, "ecl-porta.jpg", "center 38%"));
+  html.push(dovesiMonta("plisse"));
   html.push(await eclypser());
   html.push(await galleriaPlisse());
   html.push(await foxGarden());
@@ -480,7 +516,7 @@ async function main() {
   html.push(confronto());
   html.push(glossario());
   html.push(await retro());
-  if (numero !== 23) throw new Error(`numerazione: ${numero} pagine, attese 23`);
+  if (numero !== 25) throw new Error(`numerazione: ${numero} pagine, attese 25`);
 
   const documento = `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Catalogo tende interne P&amp;C</title><style>${CSS}</style></head><body>${html.join("")}</body></html>`;
   const { chromium } = require("playwright");
