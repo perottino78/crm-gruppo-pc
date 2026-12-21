@@ -1,0 +1,193 @@
+{
+  "copertina": { "titolo": "Porte blindate", "sottotitolo": "La sicurezza che si vede. Un ingresso che parla di te, un nucleo d'acciaio che protegge chi ami." },
+  "manifesto": { "titolo": "Prima di tutto, la porta di casa.", "testo": "È la prima cosa che vede chi arriva e l'ultima che chiudi uscendo. Una porta blindata P&C protegge senza farsi notare: dentro c'è l'acciaio, fuori il tuo gusto. Scegli la classe di sicurezza, il pannello che ti somiglia e le rifiniture che fanno la differenza: al resto pensiamo noi, dal sopralluogo alla posa." },
+  "comeScegliere": [
+    { "titolo": "Quanta sicurezza ti serve?", "testo": "Classe 3 è lo standard per l'abitazione. Classe 4 è per chi vive in zone più esposte o vuole il massimo ritardo all'effrazione." },
+    { "titolo": "Una anta o due?", "testo": "Fino a circa 100 cm di luce basta un'anta. Per ingressi larghi o d'impatto, la versione a due ante, con anta secondaria bloccata da chiavistelli." },
+    { "titolo": "Come deve sembrare?", "testo": "Pannello esterno e pannello interno si scelgono separatamente: puoi avere un ingresso moderno fuori e un legno caldo dentro." },
+    { "titolo": "Quanta luce vuoi?", "testo": "Sopraluce e fianchi luce vetrati portano luce all'ingresso, con vetri antisfondamento." },
+    { "titolo": "Che misure ha il vano?", "testo": "Le misure standard coprono la maggior parte dei casi. Per tutto il resto esiste il fuori misura, rilevato da noi." },
+    { "titolo": "Come ti piace aprirla?", "testo": "Maniglieria, lettore e comandi di apertura si scelgono alla fine: dalla chiave classica alla serratura che si apre con un gesto." }
+  ],
+  "indice": [["Classe 3", 4], ["Classe 4", 5], ["Due ante", 6], ["Su richiesta", 7], ["Pannelli esterni", 8], ["Pannelli interni", 13], ["Vetri e luce", 14], ["Maniglie e sicurezza", 15], ["Telai e controtelai", 16], ["Com'è fatta", 17], ["Prestazioni", 18], ["A confronto", 19], ["Glossario", 20]],
+  "famiglie": [
+    {
+      "chiave": "classe3", "foto": "classe3.jpg", "pos": "center 40%", "tipo": "Porta blindata · Una anta", "nome": "Classe 3", "claim": "Lo standard della sicurezza di casa.",
+      "racconto": "Una porta che dopo anni fa ancora lo stesso rumore sordo e sicuro quando la chiudi. Struttura in acciaio, rostri fissi, serratura di sicurezza con cilindro europeo: tutto ciò che serve per vivere tranquilli, senza rinunciare a un ingresso curato.",
+      "descrizione": "Anta blindata a battente con cerniere a vista, telaio in acciaio zincato e struttura interna a omega. Resistenza all'effrazione in classe 3, trasmittanza termica Uw 1,4 W/m²K e abbattimento acustico di 34 dB.",
+      "punti": ["Resistenza all'effrazione in classe 3", "Isolamento termico Uw 1,4 W/m²K", "Isolamento acustico fino a 34 dB", "Sei rostri fissi e chiavistelli in acciaio", "Misure standard 80, 85 e 90 × 210 e 220 cm", "Fuori misura da 50 a 110 × 180 a 250 cm"],
+      "dati": [["Classe di sicurezza", "3"], ["Trasmittanza Uw", "1,4 W/m²K"], ["Isolamento acustico", "34 dB"], ["Larghezze standard", "80 · 85 · 90 cm"], ["Altezze standard", "210 · 220 cm"], ["Spessore anta", "circa 7 cm"]]
+    },
+    {
+      "chiave": "classe4", "foto": "classe4.jpg", "pos": "center 35%", "tipo": "Porta blindata · Una anta", "nome": "Classe 4", "claim": "Il massimo ritardo all'effrazione.",
+      "racconto": "Per chi non vuole lasciare nulla al caso: più acciaio, più punti di chiusura, più tempo guadagnato. La stessa eleganza dell'ingresso di casa, con un cuore ancora più robusto.",
+      "descrizione": "Struttura rinforzata con sei omega e doppio strato di lamiera, rostri e chiavistelli maggiorati, resistenza all'effrazione in classe 4. L'isolamento termico arriva a Uw 1,45 W/m²K e può migliorare di circa 0,3 con l'imbottitura isolante speciale.",
+      "punti": ["Resistenza all'effrazione in classe 4", "Struttura rinforzata a sei omega", "Isolamento acustico fino a 35 dB", "Opzione isolante ad alte prestazioni", "Defender antitrapano e antistrappo", "Pannelli interni ed esterni a scelta"],
+      "dati": [["Classe di sicurezza", "4"], ["Trasmittanza Uw", "1,45 W/m²K"], ["Isolamento acustico", "35 dB"], ["Omega di rinforzo", "6"], ["Rostri fissi", "6"], ["Cilindro", "anti-bumping"]]
+    },
+    {
+      "chiave": "dueante", "foto": "due-ante.jpg", "pos": "center 45%", "tipo": "Porta blindata · Due ante", "nome": "Due ante", "claim": "Quando l'ingresso deve farsi notare.",
+      "racconto": "Due battenti per un ingresso importante: ville, portoni, vani larghi. L'anta principale si apre come sempre, la secondaria si libera solo quando serve, bloccata in alto e in basso da chiavistelli in acciaio.",
+      "descrizione": "Versione a doppio battente in classe 3, con Uw 1,29 W/m²K e abbattimento acustico di 36 dB. Disponibile con ante uguali (simmetrica) o con anta principale più larga della secondaria.",
+      "punti": ["Classe 3 con doppio battente", "Isolamento termico Uw 1,29 W/m²K", "Isolamento acustico fino a 36 dB", "Ante simmetriche o asimmetriche", "Chiavistelli superiore e inferiore sull'anta fissa", "Ideale per ingressi larghi e di rappresentanza"],
+      "dati": [["Classe di sicurezza", "3"], ["Trasmittanza Uw", "1,29 W/m²K"], ["Isolamento acustico", "36 dB"], ["Configurazioni", "simmetrica · asimmetrica"], ["Chiusura anta secondaria", "chiavistelli in acciaio"], ["Pannelli", "esterni e interni a scelta"]]
+    }
+  ],
+  "surichiesta": {
+    "titolo": "Su richiesta, per esigenze particolari",
+    "intro": "Oltre alle versioni di serie, sono disponibili soluzioni pensate per progetti specifici. Si studiano con il consulente, dopo il sopralluogo.",
+    "voci": [
+      { "foto": "scomparsa.jpg", "nome": "Cerniere a scomparsa", "testo": "Il battente si chiude a filo e le cerniere spariscono: l'anta pulita, senza elementi in vista. Disponibile in classe 3 e in classe 4, con trasmittanza fino a 1,30 e 1,45 W/m²K e isolamento acustico di 34 e 35 dB." },
+      { "foto": "nero.jpg", "nome": "Taglio termico", "testo": "Il telaio con taglio termico porta la trasmittanza fino a 0,8 W/m²K: la scelta per le case in classe energetica alta e per le zone più fredde." },
+      { "foto": "fuoco.jpg", "nome": "Taglio fuoco", "testo": "Porte certificate EI2 30, 60 o 90 per hotel, condomini e luoghi aperti al pubblico, con isolamento acustico fino a 42 dB e misure standard 80, 85 e 90 × 210 cm." }
+    ],
+    "nota": "Tutte le soluzioni su richiesta si definiscono con un sopralluogo gratuito."
+  },
+  "esterni": {
+    "titolo": "Il pannello esterno, il volto della tua casa",
+    "intro": "Il pannello è ciò che si vede: si sceglie separatamente da quello interno e si abbina allo stile della facciata. Tre grandi famiglie, tutte rivestite in modo da resistere a pioggia, sole e sbalzi di temperatura.",
+    "famiglie": [
+      { "nome": "Pantografati 15 mm", "testo": "Pannello spesso 15 mm con disegni fresati: dalle linee moderne alle geometrie raffinate, in tanti colori e finiture." },
+      { "nome": "Reno 12 mm", "testo": "In MDF idrofugo da 12 mm: classici, dogati, moderni e contemporanei, anche con disegno esclusivo su richiesta." },
+      { "nome": "Etern-all", "testo": "In alluminio: leggero, resistente, indifferente al tempo. Quattro serie per un ingresso che resta bello nel tempo." }
+    ]
+  },
+  "pantografati": {
+    "titolo": "Pantografati 15 mm",
+    "intro": "Il disegno è inciso nel pannello: giochi di luce e profondità che cambiano nell'arco della giornata. Ogni collezione ha il suo carattere.",
+    "voci": [
+      ["diamante", "Diamante", "Geometrie sfaccettate che catturano la luce."],
+      ["fast", "Fast", "Linee essenziali e pulite, per un ingresso contemporaneo."],
+      ["skipper", "Skipper", "Righe orizzontali che allargano e ritmano la facciata."],
+      ["listen", "Listen", "Un disegno morbido, quasi sussurrato."],
+      ["pais", "Pais", "Un classico rivisitato, caldo e accogliente."],
+      ["cargo", "Cargo", "Carattere deciso, ispirato ai materiali industriali."],
+      ["map", "Map", "Disegni che ricordano una mappa, per un ingresso unico."],
+      ["vela", "Vela", "Forme ampie e rotonde, ritmo leggero."],
+      ["urban", "Urban", "Cornici in legno massello, per un taglio urbano e di carattere."],
+      ["radiant", "Radiant", "Raggi che si aprono dal centro del pannello."],
+      ["design", "Design", "Il pannello più libero, per chi vuole un ingresso d'autore."],
+      ["blackdekor", "Black Dekor", "Fondo scuro profondo, decori ton sur ton."]
+    ],
+    "nota": "Foto indicative: colore, finitura e disegno si scelgono con il consulente su campioni reali."
+  },
+  "reno": {
+    "titolo": "Reno 12 mm",
+    "intro": "Il pannello in MDF idrofugo da 12 mm è la scelta classica: tanti disegni, tutti con lavorazioni a rilievo. Si dividono in quattro gruppi.",
+    "gruppi": [["Classici", "Cornici e riquadri tradizionali."], ["Dogati", "Doghe verticali o orizzontali."], ["Moderni", "Linee semplici e pulite."], ["Contemporanei", "Geometrie più ricercate."]],
+    "nota": "Disegni esclusivi su richiesta: porta il tuo disegno, lo realizziamo."
+  },
+  "eternall": {
+    "titolo": "Etern-all, l'alluminio che dura",
+    "intro": "Il pannello in alluminio non teme sole, pioggia e salsedine: pochissima manutenzione, grande stabilità e un aspetto che resta come il primo giorno. Quattro serie, dalla più lineare alla più scolpita.",
+    "serie": [
+      ["plana", "Plana", "Superfici lisce, pulite, essenziali."],
+      ["inserti", "Inserti", "Inserti decorativi su superficie liscia."],
+      ["trend", "Trend", "Disegni di tendenza, per un ingresso attuale."],
+      ["bugnati", "Bugnati", "Rilievi a bugnato, ricchi di carattere."]
+    ],
+    "nota": "Le tavole mostrano le tipologie disponibili; il colore si sceglie fra le tinte del campionario."
+  },
+  "interni": {
+    "titolo": "Il pannello interno, il lato che vivi ogni giorno",
+    "intro": "All'interno la porta deve entrare in armonia con le tue porte e con l'arredo. Per questo il pannello interno si sceglie a parte, in tanti materiali.",
+    "voci": [
+      ["basic", "Basic 6 mm", "Impiallacciati, laminatini, Matrix e MDF laccati: la gamma più completa, in tante tinte."],
+      ["tred", "Tre.D", "Pannello tridimensionale, per un interno scenografico."]
+    ],
+    "nota": "Basic Line, la variante con inserti, permette di personalizzare ancora di più l'interno."
+  },
+  "vetri": {
+    "titolo": "Più luce all'ingresso",
+    "intro": "Sopraluce e fianchi luce trasformano l'ingresso: più luce naturale, più respiro, più eleganza. Sempre con vetri di sicurezza.",
+    "voci": [
+      { "nome": "Sopraluce", "testo": "Il vetro sopra la porta, per portare luce nell'ingresso senza rinunciare alla sicurezza." },
+      { "nome": "Fianchi luce", "testo": "Uno o due vetrate laterali, della stessa altezza della porta, per un ingresso ampio e luminoso." },
+      { "nome": "Vetro antisfondamento", "testo": "Vetri stratificati di sicurezza, per resistere ai tentativi di effrazione." },
+      { "nome": "Fuori misura", "testo": "Se il vano non è standard, la porta si realizza su misura, con pannelli e vetri adeguati." }
+    ],
+    "foto": "scura-notte.jpg"
+  },
+  "sicurezza": {
+    "titolo": "Maniglie, serrature e dettagli",
+    "intro": "I dettagli sono ciò che tocchi ogni giorno. Qui si sceglie come apri e come chiudi.",
+    "voci": [
+      { "nome": "Serratura di sicurezza", "testo": "Serratura a cilindro europeo anti-bumping, con chiavistelli Ø18 mm in acciaio e sei rostri fissi." },
+      { "nome": "Defender", "testo": "Il rivestimento della serratura è antitrapano e antistrappo: impedisce di forare o strappare il cilindro." },
+      { "nome": "Maniglieria", "testo": "Maniglie e pomoli in varie finiture, da abbinare allo stile dell'ingresso e delle porte interne." },
+      { "nome": "Serrature motorizzate", "testo": "Su richiesta, serrature elettroniche con apertura da telefono, tastiera o lettore biometrico, per entrare senza chiavi." },
+      { "nome": "Spioncino grandangolare", "testo": "Per guardare fuori in sicurezza con un campo visivo ampio." },
+      { "nome": "Guarnizioni e paraspifferi", "testo": "Tre guarnizioni sul perimetro e un paraspifferi mobile contro aria, polvere e rumori." }
+    ],
+    "foto": "pannello-macro.jpg"
+  },
+  "telai": {
+    "titolo": "Telaio e controtelaio",
+    "intro": "Il controtelaio è la parte che si fissa al muro e sostiene tutta la porta: si sceglie in base al tipo di vano.",
+    "controtelai": [
+      ["Standard", "Per vani rifiniti nei modi più comuni."],
+      ["Genovese", "Con cornice per coprire il bordo del muro."],
+      ["Francese", "Per un aspetto raffinato, con cornice a doppia sporgenza."],
+      ["Filo intonaco", "Si annulla a filo con il muro intonacato."]
+    ],
+    "colori": [["Nero", "#222"], ["Alluminio", "#b4b7bb"], ["Brunitech", "#5b5047"], ["Bianco", "#f1efe9"], ["Perla", "#d9d4c6"]],
+    "nota": "Il telaio è disponibile in cinque finiture, per accordarsi con pannello e serramenti.",
+    "foto": "legno-ingresso.jpg"
+  },
+  "costruzione": {
+    "titolo": "Com'è fatta una porta blindata P&C",
+    "punti": [
+      { "nome": "Un foglio d'acciaio, cinque omega", "testo": "Il foglio di lamiera zincata è irrigidito da cinque profili a omega (sei in classe 4): la struttura che dà rigidezza e resistenza." },
+      { "nome": "Sei rostri fissi", "testo": "Sul lato cerniere, sei rostri fissi in acciaio che si incastrano nel telaio e impediscono lo scardinamento." },
+      { "nome": "Chiavistelli in acciaio", "testo": "Chiavistelli Ø18 mm che si agganciano al telaio nei punti chiave, controllati dalla serratura." },
+      { "nome": "Cerniere regolabili", "testo": "Cerniere in acciaio della classe più alta, collaudate per 200.000 cicli di apertura, pari a circa trent'anni di uso." },
+      { "nome": "Tre guarnizioni", "testo": "Tre guarnizioni perimetrali e un paraspifferi mobile: isolano da freddo, rumore e polvere." },
+      { "nome": "Cilindro anti-bumping", "testo": "Cilindro europeo che resiste alle tecniche di apertura più diffuse, con difesa antitrapano e antistrappo." }
+    ],
+    "foto": "piscina.jpg"
+  },
+  "prestazioni": {
+    "titolo": "Prestazioni e certificazioni",
+    "intro": "Ogni porta è provata e certificata. Questi sono i valori delle versioni principali.",
+    "righe": [
+      ["Versione", "Classe", "Uw W/m²K", "Acustico dB"],
+      ["Classe 3, una anta", "3", "1,4", "34"],
+      ["Classe 4, una anta", "4", "1,45", "35"],
+      ["Due ante", "3", "1,29", "36"],
+      ["Cerniere a scomparsa, classe 3", "3", "1,30", "34"],
+      ["Cerniere a scomparsa, classe 4", "4", "1,45", "35"],
+      ["Taglio termico", "3", "0,8", "—"],
+      ["Taglio fuoco EI2 30 / 60 / 90", "—", "2,00 / 1,60", "42 / 40"]
+    ],
+    "nota": "Valori di laboratorio sulla porta standard. Pannelli, vetri e finiture possono variare i risultati: il dato definitivo è quello della conferma d'ordine."
+  },
+  "confronto": {
+    "titolo": "Le versioni a confronto",
+    "colonne": ["Classe 3", "Classe 4", "Due ante"],
+    "righe": [
+      ["Resistenza all'effrazione", "Classe 3", "Classe 4", "Classe 3"],
+      ["Isolamento termico (Uw)", "1,4", "1,45", "1,29"],
+      ["Isolamento acustico", "34 dB", "35 dB", "36 dB"],
+      ["Numero di ante", "1", "1", "2"],
+      ["Omega di rinforzo", "5", "6", "5"],
+      ["Misure standard", "80 · 85 · 90", "80 · 85 · 90", "su misura"],
+      ["Pannello esterno e interno a scelta", "sì", "sì", "sì"],
+      ["Sopraluce e fianchi luce", "sì", "sì", "sì"]
+    ]
+  },
+  "glossario": [
+    { "termine": "Classe di sicurezza", "spiegazione": "Misura la resistenza all'effrazione: la classe 3 resiste a lungo ai tentativi con attrezzi, la classe 4 ancora di più." },
+    { "termine": "Uw", "spiegazione": "Trasmittanza termica della porta: più è bassa, meno calore si disperde." },
+    { "termine": "dB", "spiegazione": "Decibel, la misura dell'isolamento acustico: più è alto, meno rumore passa." },
+    { "termine": "Rostri", "spiegazione": "Perni fissi in acciaio sul lato cerniere che si incastrano nel telaio e impediscono lo scardinamento." },
+    { "termine": "Chiavistelli", "spiegazione": "Aste in acciaio che escono dall'anta e si agganciano al telaio quando giri la chiave." },
+    { "termine": "Omega", "spiegazione": "Profili a omega saldati dentro l'anta: danno rigidezza alla struttura." },
+    { "termine": "Defender", "spiegazione": "Protezione della serratura contro trapano e strappo del cilindro." },
+    { "termine": "Controtelaio", "spiegazione": "Telaio che si fissa al muro e su cui si monta la porta." },
+    { "termine": "Sopraluce", "spiegazione": "Vetro fisso sopra la porta." },
+    { "termine": "Fianco luce", "spiegazione": "Vetro fisso a lato della porta." },
+    { "termine": "Pantografato", "spiegazione": "Pannello inciso con una fresa che scolpisce il disegno nel materiale." },
+    { "termine": "Taglio termico", "spiegazione": "Interruzione fra interno ed esterno del telaio per ridurre le dispersioni di calore." }
+  ],
+  "chiusura": { "titolo": "Il primo passo: un sopralluogo.", "testo": "Vieni a trovarci o chiedi un appuntamento: ti mostriamo i campioni, ti consigliamo la classe giusta e misuriamo il vano. Poi pensiamo noi a tutto, fino alla posa." }
+}
