@@ -108,3 +108,13 @@ test("catalogo tapparelle rifatto: 30 pagine e testi senza nomi del fornitore n�
   const testi = (readFileSync("scripts/listini/catalogo-tapparelle-testi.json", "utf8") + readFileSync("scripts/listini/catalogo-tapparelle-colori.json", "utf8")).toLowerCase();
   for (const vietato of ["pracal", "irosh", "movitec", "polla", "€"]) assert.ok(!testi.includes(vietato), vietato);
 });
+
+test("il catalogo unico delle porte blindate è fra le Porte, senza nomi del fornitore né di marche", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Porte")!;
+  assert.ok(g.voci.some((v) => v.chiave === "CATALOGO_BLINDATI"));
+  const t = readFileSync("scripts/listini/catalogo-blindati-testi.json", "utf8");
+  assert.ok(!/alias|iseo|colombo|pell[eē]gri|slalom|steel|vega plus|magma|€/i.test(t));
+  assert.ok(!readdirSync("public/immagini/catalogo-blindati").some((f) => /alias|iseo/i.test(f)));
+  assert.ok(existsSync("public/cataloghi/catalogo-blindati/Catalogo-blindati-PC.pdf"));
+});

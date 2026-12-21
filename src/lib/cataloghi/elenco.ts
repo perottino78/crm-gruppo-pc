@@ -36,6 +36,11 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
     pdf: "/cataloghi/catalogo-porte/Catalogo-porte-interne-PC.pdf", copertina: "/cataloghi/catalogo-porte/copertina.jpg", pagine: 34, completo: true,
   },
   {
+    gruppo: "Porte", chiave: "CATALOGO_BLINDATI", titolo: "Catalogo porte blindate P&C",
+    descrizione: "Tutte le porte blindate in un unico catalogo da sfogliare con il cliente: Classe 3, Classe 4 e due ante, le soluzioni su richiesta (cerniere a scomparsa, taglio termico, taglio fuoco), i pannelli esterni (pantografati, Reno, Etern-all) e interni, i vetri, le serrature, i controtelai, le prestazioni e il confronto.",
+    pdf: "/cataloghi/catalogo-blindati/Catalogo-blindati-PC.pdf", copertina: "/cataloghi/catalogo-blindati/copertina.jpg", pagine: 21, completo: true,
+  },
+  {
     gruppo: "Vetrate", chiave: "CATALOGO_VETRATE", titolo: "Catalogo vetrate panoramiche P&C",
     descrizione: "Tutte le vetrate in un unico catalogo da sfogliare con il cliente: Fisso, Scintilla e Brillante a vetro singolo, Solco Pro Cam e Book Pro Cam con vetrocamera, con aperture, pomoli, serrature, chiusure, configurazioni, vetri, colori, porte a vetro e ricambi.",
     pdf: "/cataloghi/catalogo-vetrate/Catalogo-vetrate-PC.pdf", copertina: "/cataloghi/catalogo-vetrate/copertina.jpg", pagine: 26, completo: true,
