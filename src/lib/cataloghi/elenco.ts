@@ -41,6 +41,11 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
     pdf: "/cataloghi/catalogo-blindati/Catalogo-blindati-PC.pdf", copertina: "/cataloghi/catalogo-blindati/copertina.jpg", pagine: 21, completo: true,
   },
   {
+    gruppo: "Persiane", chiave: "CATALOGO_PERSIANE", titolo: "Catalogo persiane in alluminio P&C",
+    descrizione: "Tutte le persiane in alluminio in un unico catalogo da sfogliare con il cliente: Persiana 50 e Persiana 45 (a telaio, a cardini, telaio rustico), Nuova Genova, la scorrevole Diana e lo scurone Crono, con le lamelle, le applicazioni, ante e forme, i colori, la verniciatura con 30 anni di garanzia e il confronto.",
+    pdf: "/cataloghi/catalogo-persiane/Catalogo-persiane-PC.pdf", copertina: "/cataloghi/catalogo-persiane/copertina.jpg", pagine: 17, completo: true,
+  },
+  {
     gruppo: "Inferriate", chiave: "CATALOGO_INFERRIATE", titolo: "Catalogo inferriate P&C",
     descrizione: "Tutte le inferriate in un unico catalogo da sfogliare con il cliente: le quattro collezioni di disegni (Trend, Storica, Liberty, Luxury, 33 modelli), le costruzioni, i sistemi di apertura (Cardine, Dual, Dual Jolly, Sbalzo, Pivot, scorrevoli), le grate fisse e spanciate, le forme del vano, la sicurezza, i colori e le certificazioni.",
     pdf: "/cataloghi/catalogo-inferriate/Catalogo-inferriate-PC.pdf", copertina: "/cataloghi/catalogo-inferriate/copertina.jpg", pagine: 23, completo: true,
@@ -80,6 +85,7 @@ const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: s
   { famiglia: "INDOOR", gruppo: "Porte", icona: "🚪", chiavi: (c) => ["KOPEN", "PORTEECO"].includes(c) },
   { famiglia: "INDOOR", gruppo: "Tapparelle", icona: "🎚️", chiavi: (c) => c.startsWith("TAPPARELLE_") },
   { famiglia: "INDOOR", gruppo: "Tende per infissi", icona: "🪟", chiavi: (c) => ["ECLYPSER", "FOXGARDEN"].includes(c) },
+  { famiglia: "INDOOR", gruppo: "Persiane", icona: "🏠", chiavi: () => false },
   { famiglia: "INDOOR", gruppo: "Zanzariere", icona: "🦟", chiavi: () => false },
   { famiglia: "OUTDOOR", gruppo: "Inferriate", icona: "🔒", chiavi: () => false },
   { famiglia: "OUTDOOR", gruppo: "Pergole", icona: "⛱️", chiavi: (c) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(c) },
