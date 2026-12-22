@@ -118,3 +118,13 @@ test("il catalogo unico delle porte blindate è fra le Porte, senza nomi del for
   assert.ok(!readdirSync("public/immagini/catalogo-blindati").some((f) => /alias|iseo/i.test(f)));
   assert.ok(existsSync("public/cataloghi/catalogo-blindati/Catalogo-blindati-PC.pdf"));
 });
+
+test("catalogo inferriate: nel gruppo Inferriate, senza nomi del fornitore né prezzi", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Inferriate");
+  assert.ok(g && g.voci.some((v) => v.chiave === "CATALOGO_INFERRIATE"));
+  const t = readFileSync("scripts/listini/catalogo-inferriate-testi.json", "utf8");
+  assert.ok(!/proart|pro art|iseo|one-block|alladin|triplex|place n try|€/i.test(t));
+  assert.ok(!readdirSync("public/immagini/catalogo-inferriate").some((f: string) => /proart|iseo/i.test(f)));
+  assert.ok(existsSync("public/cataloghi/catalogo-inferriate/Catalogo-inferriate-PC.pdf"));
+});

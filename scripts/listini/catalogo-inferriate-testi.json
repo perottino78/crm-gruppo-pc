@@ -1,0 +1,527 @@
+{
+  "copertina": {
+    "titolo": "Inferriate",
+    "sottotitolo": "Sicurezza che si apre come una finestra: grate in acciaio pieno, saldate una a una, per casa tua."
+  },
+  "manifesto": {
+    "titolo": "Proteggere senza chiudersi.",
+    "testo": "Una grata non deve far sentire in gabbia: deve far dormire tranquilli. Le nostre inferriate sono in acciaio pieno, saldate tra loro e verniciate per durare, ma si aprono come un infisso, si abbinano a persiane, tapparelle e zanzariere e hanno un disegno che entra nello stile della casa. Scegli il disegno, scegli come si apre: al resto pensiamo noi, dal sopralluogo alla posa."
+  },
+  "comeScegliere": [
+    {
+      "titolo": "Cosa c'è fuori dalla finestra?",
+      "testo": "Tapparella, persiana o scuro alla vicentina cambiano il sistema di apertura giusto: è la prima domanda del sopralluogo."
+    },
+    {
+      "titolo": "Che stile ha la casa?",
+      "testo": "Moderna, rustica, d'epoca o di rappresentanza: quattro collezioni di disegni, dal più essenziale al più decorato."
+    },
+    {
+      "titolo": "Si deve aprire?",
+      "testo": "Per i vani da usare ogni giorno (porte-finestre, finestre da pulire) si scelgono le grate apribili. Dove non serve, le grate fisse."
+    },
+    {
+      "titolo": "Che forma ha il vano?",
+      "testo": "Rettangolare, a trapezio, ad arco ribassato o a tutto sesto: la grata si costruisce sulla misura e sulla forma."
+    },
+    {
+      "titolo": "Zanzariera e persiane?",
+      "testo": "Molte grate si abbinano a zanzariere e lasciano libere le persiane: va detto subito, per scegliere lo spessore giusto."
+    },
+    {
+      "titolo": "Che colore vuoi?",
+      "testo": "Dai grigi e dai verdi più discreti al bianco o al nero, fino ai colori particolari: la verniciatura è sempre a polvere, per esterno."
+    }
+  ],
+  "indice": [
+    [
+      "Le quattro collezioni",
+      4
+    ],
+    [
+      "Trend",
+      5
+    ],
+    [
+      "Storica",
+      6
+    ],
+    [
+      "Liberty",
+      8
+    ],
+    [
+      "Luxury",
+      9
+    ],
+    [
+      "Come sono costruite",
+      10
+    ],
+    [
+      "Come si aprono",
+      11
+    ],
+    [
+      "Cardine",
+      12
+    ],
+    [
+      "Dual e Dual Jolly",
+      13
+    ],
+    [
+      "Sbalzo",
+      14
+    ],
+    [
+      "Pivot",
+      15
+    ],
+    [
+      "Scorrevoli",
+      16
+    ],
+    [
+      "Fisse, spanciate e forme",
+      17
+    ],
+    [
+      "Sicurezza",
+      18
+    ],
+    [
+      "Colori",
+      19
+    ],
+    [
+      "Certificazioni e norme",
+      20
+    ],
+    [
+      "A confronto",
+      21
+    ],
+    [
+      "Glossario",
+      22
+    ]
+  ],
+  "collezioni": [
+    {
+      "nome": "Trend",
+      "claim": "La sicurezza minimalista.",
+      "testo": "Righe verticali, orizzontali e qualche diagonale: disegni puliti per case moderne, con saldature su linea quadrata e ingombri contenuti.",
+      "foto": "casa-moderna.jpg",
+      "modelli": 5,
+      "pagina": 5
+    },
+    {
+      "nome": "Storica",
+      "claim": "Semplicità funzionale, forme collaudate.",
+      "testo": "I disegni più richiesti: tondi, quadri e moduli base, con qualche linea evergreen. La scelta razionale per edifici residenziali e commerciali.",
+      "foto": "casale.jpg",
+      "modelli": 18,
+      "pagina": 6
+    },
+    {
+      "nome": "Liberty",
+      "claim": "Leggerezza e arredo, con un tocco vintage.",
+      "testo": "Decori di ispirazione Liberty, in ferro battuto, che accompagnano l'eleganza delle facciate d'epoca senza appesantirle.",
+      "foto": "liberty-facciata.jpg",
+      "modelli": 6,
+      "pagina": 8
+    },
+    {
+      "nome": "Luxury",
+      "claim": "Tradizione, decoro e identità.",
+      "testo": "Disegni importanti e lavorazioni artigianali per contesti storici e ambienti dal gusto classico, in una meccanica moderna.",
+      "foto": "rete-terrazza.jpg",
+      "modelli": 4,
+      "pagina": 9
+    }
+  ],
+  "trend": {
+    "intro": "Pensata per ambienti moderni, la collezione Trend è fatta di righe e forme pulite: un'estetica architettonica, rigorosa e contemporanea. È la scelta di chi vuole sicurezza, eleganza e linearità."
+  },
+  "storica": {
+    "intro": "La collezione Storica comprende i modelli più diffusi e richiesti: geometrie semplici, solidità, efficienza costruttiva. Dove la funzione viene prima della forma."
+  },
+  "liberty": {
+    "intro": "Decori sovrapposti e ferri battuti che richiamano lo stile Liberty: leggerezza, arredo e un tocco vintage, per chi vuole una grata che sembri un ornamento."
+  },
+  "luxury": {
+    "intro": "Pensata per contesti storici e ambienti classici: disegni importanti, a volte con fascette, a forte contenuto artigianale, inseriti nella meccanica evoluta delle nostre grate apribili."
+  },
+  "varianti": {
+    "titolo": "Come sono costruite",
+    "intro": "Tutti gli elementi dei disegni sono in acciaio pieno, saldati tra loro: una struttura unica, solida e durevole. Ogni disegno ha le sue varianti di costruzione, indicate con una lettera, e si abbina a tutti i sistemi di apertura.",
+    "lettere": [
+      [
+        "T",
+        "Tondo Ø 16 mm",
+        "Il barrotto tondo, con la saldatura a nodo."
+      ],
+      [
+        "Q",
+        "Quadro 14 × 14 mm",
+        "Il barrotto quadro, pulito e deciso."
+      ],
+      [
+        "W",
+        "Tondo Ø 16 mm",
+        "Tondo con saldatura a vista di tipo diverso."
+      ],
+      [
+        "K",
+        "Quadro 14 × 14 mm + piatto",
+        "Quadro con traversi in piatto."
+      ]
+    ],
+    "optional": [
+      [
+        "+BA",
+        "Borchia alternata",
+        "Borchie decorative alternate sui montanti."
+      ],
+      [
+        "+BL",
+        "Borchia in linea",
+        "Borchie decorative allineate."
+      ]
+    ],
+    "dotazioni": [
+      "Fondo zincante e verniciatura a polvere poliestere per esterno",
+      "Serratura a 2 o 3 punti di chiusura, corsa 25 mm",
+      "Mezzo cilindro europeo a chiave piatta, tutti i cilindri con la stessa chiave",
+      "Tasselli in nylon con vite torx e tappi copri-viti",
+      "Imballo con paraspigoli e manuale di installazione",
+      "Su misura: replichiamo anche un disegno che ci porti come campione"
+    ]
+  },
+  "sistemi": {
+    "intro": "Il sistema di apertura si sceglie in base a ciò che c'è già fuori dalla finestra. Due profili: Classic, con il rostro antistrappo, ed Elegant, a profilo chiuso. Entrambi certificati in classe 3 secondo la norma UNI EN 1627.",
+    "elenco": [
+      [
+        "Cardine",
+        "Classic",
+        "Per finestre con tapparella o avvolgibile: la grata si apre verso l'esterno, in linea con la facciata.",
+        "cardine.jpg"
+      ],
+      [
+        "Dual",
+        "Classic",
+        "Doppia apertura per finestre con persiane: servono circa 4 cm tra le ante e l'infisso.",
+        "dual.jpg"
+      ],
+      [
+        "Dual Jolly",
+        "Classic",
+        "Doppia apertura per finestre con scuri alla vicentina o alla padovana.",
+        "jolly.jpg"
+      ],
+      [
+        "Sbalzo",
+        "Classic",
+        "Il sistema rototraslante: le ante ruotano di 180° e scavalcano le persiane.",
+        "sbalzo.jpg"
+      ],
+      [
+        "Pivot",
+        "Elegant",
+        "Con telaio sagomato, per tapparelle e cappotto esterno; fino a quattro ante.",
+        "pivot.jpg"
+      ],
+      [
+        "Scorrevoli",
+        "Elegant",
+        "Grata scorrevole a scomparsa nel muro, esterna alla parete o dentro il telaio.",
+        "slide-inbox.jpg"
+      ]
+    ]
+  },
+  "cardine": {
+    "titolo": "Cardine",
+    "claim": "La grata intelligente per gli infissi con gli avvolgibili.",
+    "testo": "Nei contesti urbani sono frequenti tapparelle e avvolgibili esterni: la soluzione ideale è l'apertura verso l'esterno, con la grata installata in linea con la superficie del muro. Il telaio perimetrale sagomato ricopre in parte lo spigolo del muro e dà un allineamento perfetto. Può essere realizzata anche con apertura verso l'interno.",
+    "punti": [
+      "Cardini saldati, con rotazione su cuscinetti a sfera in acciaio",
+      "Puntale autocentrante da 20 mm, corsa 25 mm",
+      "Rostro antistrappo e nodo centrale a ingombro ridotto",
+      "Serratura con cilindro europeo a 2 o 3 punti",
+      "Telaio sagomato nelle varie misure",
+      "Possibilità di chiave di cantiere",
+      "Da 1 a 4 ante: a libro, a pacchetto"
+    ],
+    "foto": [
+      "cardine.jpg",
+      "cardine2.jpg",
+      "cardine-dettaglio.jpg"
+    ]
+  },
+  "dual": {
+    "titolo": "Dual e Dual Jolly",
+    "claim": "La doppia apertura per persiane e scuri.",
+    "testo": "Quando fuori ci sono persiane o altri elementi che impediscono l'apertura completa verso l'esterno, la soluzione è il sistema Dual: bastano circa 4 cm tra le ante dello scuro e l'infisso interno. Per i serramenti con oscuranti ad ante Jolly, tipici dell'architettura vicentina e padovana, il Dual Jolly aggiunge una doppia articolazione esterna: la grata si integra senza rinunciare a comodità e sicurezza.",
+    "punti": [
+      "Apertura iniziale verso l'interno, poi verso l'esterno",
+      "Telaio tubolare e nodo centrale ridotto",
+      "Abbinabile a zanzariera plissettata (spessore massimo grata + zanzariera: 60 mm)",
+      "Puntale autocentrante da 20 mm",
+      "Serratura con cilindro europeo a 2 o 3 punti",
+      "Dual a 2 e 3 ante; Dual Jolly a 1 coppia di ante"
+    ],
+    "foto": [
+      "dual.jpg",
+      "dual-persiane.jpg",
+      "jolly.jpg",
+      "jolly-rosso.jpg"
+    ]
+  },
+  "sbalzo": {
+    "titolo": "Sbalzo",
+    "claim": "Il sistema rototraslante, evoluto e brevettato.",
+    "testo": "Una vera evoluzione rispetto ai sistemi di apertura tradizionali: le ante ruotano liberamente fino a 180°, sia verso l'interno sia verso l'esterno. Come il Dual permette di accedere facilmente alle persiane, ma con una libertà in più: le ante scavalcano completamente le imposte e liberano tutto il vano della finestra.",
+    "punti": [
+      "Rotazione fino a 180°, verso l'interno e verso l'esterno",
+      "Montante rotante e rostro dello sbalzo",
+      "Leve del sistema brevettato",
+      "Abbinabile a zanzariera plissettata",
+      "Da 1 a 4 ante, anche a libro",
+      "Nodo centrale ridotto e design pulito"
+    ],
+    "foto": [
+      "sbalzo.jpg",
+      "sbalzo2.jpg"
+    ]
+  },
+  "pivot": {
+    "titolo": "Pivot",
+    "claim": "Per gli infissi con gli avvolgibili, abbinabile a zanzariere magnetiche.",
+    "testo": "Come la grata a cardine, la Pivot è ideale in presenza di tapparelle: il telaio sagomato permette ancoraggi anche dove i monoblocchi lasciano spazio al cappotto esterno. Nelle case con chiusure perimetrali si abbina alle zanzariere a pannelli magnetici: grata e zanzariera si muovono insieme. Si realizza fino a quattro ante (due per lato), per garantire sicurezza anche ai vani più grandi.",
+    "punti": [
+      "Profilo Elegant a «C» 45/10 mm: nodo unico, senza rostri",
+      "Puntale regolabile Ø 18 mm, corsa 25 mm",
+      "Cardini saldati su cuscinetti a sfera",
+      "Telaio sagomato nelle varie misure",
+      "A spingere, a pacchetto o a libro",
+      "Abbinabile a zanzariera a pannelli magnetici"
+    ],
+    "foto": [
+      "pivot.jpg",
+      "pivot2.jpg"
+    ]
+  },
+  "slide": {
+    "titolo": "Scorrevoli",
+    "claim": "Quando le ante non possono aprirsi.",
+    "testo": "Tre soluzioni a scorrimento, tutte con profilo Elegant e disponibili in tutti i disegni delle quattro collezioni.",
+    "voci": [
+      {
+        "nome": "Slide InBox",
+        "testo": "Scorrevole a scomparsa dentro il muro: la grata si nasconde in un cassonetto in acciaio pre-murato e si ritrova a filo con la facciata. Con guida a pavimento.",
+        "foto": "slide-inbox.jpg"
+      },
+      {
+        "nome": "Slide OutWall",
+        "testo": "Scorrevole esterna al muro, per quando non è possibile l'incasso: la grata corre davanti alla parete su guide in alto e in basso.",
+        "foto": "slide-outwall.jpg"
+      },
+      {
+        "nome": "Slide InFrame",
+        "testo": "Scorrevole dentro il telaio, per finestre e porte-finestre scorrevoli: più ante scorrono parallele all'infisso, con un'anta fissa.",
+        "foto": "slide-inframe.jpg"
+      }
+    ]
+  },
+  "fisse": {
+    "titolo": "Fisse, spanciate e forme",
+    "intro": "Le grate fisse sono un classico delle architetture storiche. Si costruiscono su misura, anche spanciate, e si montano con tre tipi di telaio. Qualunque sia la forma del vano, la grata la segue.",
+    "telai": [
+      [
+        "Telaio sagomato",
+        "Profondità 60, 90, 120 o 150 mm, con aletta esterna fissa da 30 mm; piedini con espansore da 10 a 100 mm."
+      ],
+      [
+        "Telaio tubolare 30 × 30 mm",
+        "Con espansori, per un montaggio pulito e regolabile."
+      ],
+      [
+        "Cornice in piatto 30 × 8 mm",
+        "Con piedini, grani regolabili e ghiera di finitura."
+      ]
+    ],
+    "spanciati": "Le grate spanciate si fanno in tre versioni (A, B e C) con spanciature su misura; i fianchi sono riempiti con ricci. Solo i disegni con il simbolo SP possono essere forniti spanciati.",
+    "forme": "Rettangolo, trapezio, arco ribassato e arco a tutto sesto."
+  },
+  "sicurezza": {
+    "titolo": "La sicurezza si vede, e si fa notare poco",
+    "intro": "Nelle nostre grate la sicurezza è nei dettagli costruttivi, non in un accessorio aggiunto dopo.",
+    "voci": [
+      {
+        "nome": "Nodo unico",
+        "testo": "Nel profilo Elegant telaio e ante si uniscono in un corpo unico: il nodo centrale ha una doppia sezione in acciaio da 30/10 e 15/10, per una sezione complessiva di 45/10. Nessun rostro da aggiungere: la sicurezza è già nel disegno."
+      },
+      {
+        "nome": "Rostro antistrappo",
+        "testo": "Nel profilo Classic il rostro antistrappo e il nodo centrale ridotto bloccano l'anta anche in caso di taglio delle cerniere."
+      },
+      {
+        "nome": "Quarto lato",
+        "testo": "Il profilo inferiore da 30 mm chiude la parte bassa del vano e dà una battuta strutturale a terra: impedisce l'accesso diretto al perno di chiusura."
+      },
+      {
+        "nome": "Cardini su cuscinetto",
+        "testo": "Le ante ruotano su cuscinetti a sfera integrati nel telaio: movimento fluido e silenzioso, anche dopo anni."
+      },
+      {
+        "nome": "Cilindro e chiave",
+        "testo": "Cilindro europeo con tutte le chiavi unificate, anche a chiave di cantiere, disattivata a fine lavori. Su richiesta, cilindro intero anti-trapano con borchie saldate per le grate che fanno da porta d'ingresso."
+      },
+      {
+        "nome": "Verniciatura a tre fasi",
+        "testo": "Sabbiatura, metallizzazione a zinco e doppia verniciatura a forno con polveri poliestere: resistenza certificata in nebbia salina per oltre 1000 ore e 5 anni di garanzia alla corrosione."
+      }
+    ]
+  },
+  "colori": {
+    "titolo": "Colori",
+    "intro": "La verniciatura è a polvere poliestere per esterno, su fondo zincante. Colori raggrinzati RAL, colori particolari e finiture sablé.",
+    "nota": "I colori in pagina sono indicativi: fai riferimento alla mazzetta colori che ti mostrerà il consulente."
+  },
+  "norme": {
+    "titolo": "Certificazioni e norme",
+    "voci": [
+      {
+        "nome": "Classe 3",
+        "testo": "Tutti i sistemi sono certificati in classe 3 secondo la norma europea UNI EN 1627, con prove di un istituto di certificazione indipendente."
+      },
+      {
+        "nome": "Norme assicurative",
+        "testo": "Le grate rispettano le tabelle assicurative ANIA nella versione più performante, la clausola 24 B."
+      },
+      {
+        "nome": "Spazio fra le barre",
+        "testo": "Forma rettangolare: luci rettangolari entro 900 cm², con lato minore non superiore a 18 cm. Forma non rettangolare: superficie non superiore a 400 cm²."
+      },
+      {
+        "nome": "Verniciatura certificata",
+        "testo": "Testata alle nebbie saline: oltre 1000 ore, con 5 anni di garanzia alla corrosione."
+      }
+    ]
+  },
+  "confronto": {
+    "titolo": "I sistemi a confronto",
+    "colonne": [
+      "Cardine",
+      "Dual / Jolly",
+      "Sbalzo",
+      "Pivot",
+      "Scorrevoli"
+    ],
+    "righe": [
+      [
+        "Profilo",
+        "Classic",
+        "Classic",
+        "Classic",
+        "Elegant",
+        "Elegant"
+      ],
+      [
+        "Per finestre con",
+        "Tapparelle",
+        "Persiane / scuri",
+        "Persiane",
+        "Tapparelle e cappotto",
+        "Dove le ante non si aprono"
+      ],
+      [
+        "Ante",
+        "1–4",
+        "2–3 / 1 coppia",
+        "1–4",
+        "Fino a 4",
+        "1–2 + fisso"
+      ],
+      [
+        "Classe di sicurezza",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "Zanzariera plissettata",
+        "sì",
+        "sì",
+        "sì",
+        "magnetica",
+        "su richiesta"
+      ],
+      [
+        "Antistrappo",
+        "rostro",
+        "rostro",
+        "rostro",
+        "nodo unico",
+        "nodo unico"
+      ]
+    ]
+  },
+  "glossario": [
+    {
+      "termine": "Classe 3",
+      "spiegazione": "Livello di resistenza all'effrazione secondo la norma UNI EN 1627: la grata resiste ai tentativi con attrezzi manuali."
+    },
+    {
+      "termine": "Profilo Classic",
+      "spiegazione": "Costruzione con rostro antistrappo e puntale autocentrante da 20 mm."
+    },
+    {
+      "termine": "Profilo Elegant",
+      "spiegazione": "Costruzione a profilo chiuso a «C» 45/10 mm, con nodo unico e puntale regolabile da 18 mm."
+    },
+    {
+      "termine": "Nodo centrale",
+      "spiegazione": "Il punto dove le due ante si incontrano: il più delicato della grata, per questo rinforzato."
+    },
+    {
+      "termine": "Quarto lato",
+      "spiegazione": "Il profilo in basso che chiude il vano e dà battuta alle ante."
+    },
+    {
+      "termine": "Spanciata",
+      "spiegazione": "Grata con il pancione verso l'esterno, tipica delle architetture storiche."
+    },
+    {
+      "termine": "Borchia",
+      "spiegazione": "Elemento decorativo in acciaio sui montanti, alternato (BA) o in linea (BL)."
+    },
+    {
+      "termine": "Chiave di cantiere",
+      "spiegazione": "Chiave provvisoria usata durante i lavori, poi disattivata dalla chiave definitiva."
+    },
+    {
+      "termine": "Rototraslante",
+      "spiegazione": "Apertura che unisce rotazione e traslazione: le ante ruotano e scorrono verso l'esterno."
+    },
+    {
+      "termine": "Nebbia salina",
+      "spiegazione": "Prova di laboratorio che misura la resistenza alla corrosione."
+    },
+    {
+      "termine": "Zanzariera plissettata",
+      "spiegazione": "Rete a pieghe, abbinabile alle grate con spessore massimo di 60 mm."
+    },
+    {
+      "termine": "Tubolare",
+      "spiegazione": "Profilo in acciaio cavo, leggero e rigido, usato per i telai."
+    }
+  ],
+  "chiusura": {
+    "titolo": "Il primo passo: un sopralluogo.",
+    "testo": "Vieni a trovarci o chiedi un appuntamento: guardiamo le tue finestre, ti consigliamo il sistema di apertura giusto e prendiamo le misure. Poi pensiamo noi a tutto, fino alla posa."
+  }
+}
