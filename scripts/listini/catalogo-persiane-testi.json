@@ -1,0 +1,512 @@
+{
+  "copertina": {
+    "titolo": "Persiane in alluminio",
+    "sottotitolo": "Il fascino della persiana di una volta, senza la manutenzione di una volta."
+  },
+  "manifesto": {
+    "titolo": "La facciata che resta bella.",
+    "testo": "La persiana è la prima cosa che si vede di una casa: ne cambia il carattere, protegge dal sole e dalla luce, dà intimità. In alluminio ha l'aspetto delle persiane di sempre, ma non si piega, non marcisce e non va riverniciata ogni stagione. Lamelle fisse o orientabili, battenti, scorrevoli o scuroni: scegli il modello giusto per la tua facciata, il colore che ti piace, e per la verniciatura hai 30 anni di garanzia."
+  },
+  "indice": [
+    [
+      "La gamma",
+      4
+    ],
+    [
+      "Persiana 50",
+      5
+    ],
+    [
+      "Persiana 45",
+      6
+    ],
+    [
+      "Nuova Genova",
+      7
+    ],
+    [
+      "Diana",
+      8
+    ],
+    [
+      "Crono",
+      9
+    ],
+    [
+      "Le lamelle",
+      10
+    ],
+    [
+      "Come si montano",
+      11
+    ],
+    [
+      "Ante, misure e forme",
+      12
+    ],
+    [
+      "Colori e finiture",
+      13
+    ],
+    [
+      "Una verniciatura che dura",
+      14
+    ],
+    [
+      "A confronto",
+      15
+    ],
+    [
+      "Glossario",
+      16
+    ]
+  ],
+  "comeScegliere": [
+    {
+      "titolo": "Che facciata hai?",
+      "testo": "Moderna, rustica, di pietra o d'epoca: il modello e il tipo di telaio cambiano il carattere della casa."
+    },
+    {
+      "titolo": "Come vuoi che si apra?",
+      "testo": "Battente classico, scorrevole davanti al muro quando non c'è spazio per aprire le ante, oppure scuroni per il buio totale."
+    },
+    {
+      "titolo": "Vuoi regolare la luce?",
+      "testo": "Lamelle fisse come le persiane di una volta, orientabili per dosare luce e aria, doga verticale per il buio."
+    },
+    {
+      "titolo": "Che spessore preferisci?",
+      "testo": "Anta da 50 mm per un aspetto robusto e importante, da 45 mm per una linea più leggera."
+    },
+    {
+      "titolo": "Serramento nuovo o già murato?",
+      "testo": "Con telaio sul muro, con cardini murati dove c'erano già le vecchie persiane, o con telaio rustico sottile."
+    },
+    {
+      "titolo": "Che colore e finitura?",
+      "testo": "Tinte standard, RAL, effetto legno, finitura goffrata opaca: la verniciatura è garantita 30 anni."
+    }
+  ],
+  "gamma": {
+    "titolo": "Cinque famiglie, dieci modelli",
+    "intro": "Tutte le persiane sono in alluminio con trattamento anticorrosivo di serie e verniciatura garantita 30 anni. Cambiano la sezione del profilo, il modo di aprirsi e il tipo di installazione.",
+    "voci": [
+      {
+        "nome": "Persiana 50",
+        "testo": "Anta da 50 mm: solida, elegante, importante. Con telaio, a cardini murati o con telaio rustico.",
+        "foto": "p50-telaio.jpg",
+        "pagina": 5
+      },
+      {
+        "nome": "Persiana 45",
+        "testo": "Anta da 45 mm: linea più leggera. Con telaio sottile, a cardini murati o con telaio rustico.",
+        "foto": "p45-cardini-q.jpg",
+        "pagina": 6
+      },
+      {
+        "nome": "Nuova Genova",
+        "testo": "La persiana genovese con lamelle fisse e sportello per far passare aria e luce.",
+        "foto": "genova-q.jpg",
+        "pagina": 7
+      },
+      {
+        "nome": "Diana",
+        "testo": "La persiana scorrevole davanti al muro, su carrelli, per le facciate moderne e urbane.",
+        "foto": "diana-q.jpg",
+        "pagina": 8
+      },
+      {
+        "nome": "Crono",
+        "testo": "Lo scurone a doghe verticali: buio o luce, niente vie di mezzo. Con o senza telaio rustico.",
+        "foto": "crono-q.jpg",
+        "pagina": 9
+      }
+    ]
+  },
+  "modelli": {
+    "p50": {
+      "titolo": "Persiana 50",
+      "claim": "Profilo anta da 50 mm: solido, elegante, esclusivo.",
+      "testo": "La gamma con l'anta più importante. È una persiana battente con sormonto semplice all'interno e all'esterno, e si sceglie in tre installazioni. Disponibile con lamella classica fissa, orientabile a goccia, storica, fiorentina, piacentina o doga verticale; anche in versione con sicurezza.",
+      "versioni": [
+        {
+          "nome": "A telaio",
+          "testo": "Telaio perimetrale: la scelta per tutti gli ambienti, si abbina a ogni facciata.",
+          "foto": "s50-telaio.jpg"
+        },
+        {
+          "nome": "A cardini",
+          "testo": "Cardini murati: ideale per il recupero di architetture storiche.",
+          "foto": "s50-cardini.jpg"
+        },
+        {
+          "nome": "Telaio rustico",
+          "testo": "Telaio più sottile, anche ultrasottile in versione «Ghost»: per gli ambienti rustici.",
+          "foto": "s50-rustico.jpg"
+        }
+      ],
+      "foto": [
+        "p50-telaio.jpg",
+        "p50-cardini.jpg",
+        "p50-rustico.jpg"
+      ]
+    },
+    "p45": {
+      "titolo": "Persiana 45",
+      "claim": "Linea più leggera, con l'anta da 45 mm.",
+      "testo": "Per chi cerca una persiana più sottile e discreta, facile da abbinare a ogni facciata. Si sceglie con lamella classica fissa, orientabile a goccia o doga verticale.",
+      "versioni": [
+        {
+          "nome": "A telaio",
+          "testo": "Telaio slim, per tutti gli ambienti.",
+          "foto": "s45-telaio.jpg"
+        },
+        {
+          "nome": "A cardini",
+          "testo": "Cardini murati, dove ci sono le vecchie persiane.",
+          "foto": "s45-cardini.jpg"
+        },
+        {
+          "nome": "Telaio rustico",
+          "testo": "Quadro rustico, con lamella fissa o orientabile.",
+          "foto": "s45-rustico.jpg"
+        }
+      ],
+      "foto": [
+        "p45-cardini.jpg",
+        "mood-dione.jpg"
+      ]
+    },
+    "genova": {
+      "titolo": "Nuova Genova",
+      "claim": "La persiana genovese, con lo sportello.",
+      "testo": "Persiana di tipo genovese con sportello a lamelle fisse classiche, che permette un agevole passaggio di aria e luce senza aprire tutta l'anta. Profilo anta da 45 mm. Ideale per il recupero di architetture storiche.",
+      "punti": [
+        "Sportello per aria e luce",
+        "Lamelle fisse classiche",
+        "Profilo anta da 45 mm",
+        "Da 1 a 4 ante, da 1 a 3 fasce",
+        "Ante simmetriche, asimmetriche, fuorisquadro e centinate"
+      ],
+      "foto": [
+        "genova.jpg",
+        "genova-q.jpg"
+      ]
+    },
+    "diana": {
+      "titolo": "Diana",
+      "claim": "La persiana scorrevole davanti al muro.",
+      "testo": "Quando non c'è spazio per aprire le ante, o la facciata è moderna e pulita, la Diana scorre su carrelli posti nella parte alta dell'anta, davanti alla parete. Profilo da 45 mm, a lamella fissa o orientabile a goccia.",
+      "punti": [
+        "Scorrevole esterna al muro",
+        "Movimento su carrelli superiori",
+        "Lamella fissa o orientabile a goccia",
+        "Profilo anta da 45 mm",
+        "Da 1 a 4 ante, da 1 a 3 fasce"
+      ],
+      "foto": [
+        "diana.jpg",
+        "diana-q.jpg"
+      ]
+    },
+    "crono": {
+      "titolo": "Crono",
+      "claim": "Lo scurone: buio o luce totale.",
+      "testo": "Il classico scurone a doghe verticali allineate, che non lascia passare né luce né aria: per chi cerca il buio completo e per le case di stile rustico. Si sceglie senza telaio, con cerniere rustiche, oppure con telaio rustico.",
+      "punti": [
+        "Doghe verticali",
+        "Con cerniere o con telaio rustico",
+        "Buio e privacy totali",
+        "Da 1 a 4 ante, da 1 a 3 fasce",
+        "Ante simmetriche, asimmetriche, fuorisquadro e centinate"
+      ],
+      "foto": [
+        "crono.jpg",
+        "crono-rustico.jpg",
+        "crono-q.jpg"
+      ]
+    }
+  },
+  "lamelle": {
+    "titolo": "Le lamelle",
+    "intro": "Sei lamelle, per sei modi di vivere la luce. Non tutte sono disponibili su ogni modello: il consulente ti dice quali.",
+    "voci": [
+      {
+        "nome": "Classica",
+        "testo": "Lamelle fisse: ha l'estetica delle tradizionali persiane in legno. Aria e luce passano verso l'esterno e non si regolano."
+      },
+      {
+        "nome": "Orientabile a goccia",
+        "testo": "Le lamelle si inclinano: dosi la luce di ogni momento senza aprire la persiana."
+      },
+      {
+        "nome": "Storica",
+        "testo": "Lamelle romboidali fisse inclinate, tipiche dei palazzi storici: ideale per le ristrutturazioni."
+      },
+      {
+        "nome": "Fiorentina",
+        "testo": "Variante di lamella dal disegno tradizionale fiorentino, per le facciate di carattere."
+      },
+      {
+        "nome": "Piacentina",
+        "testo": "Variante di lamella dal disegno tradizionale piacentino, dall'aspetto classico."
+      },
+      {
+        "nome": "Doga verticale",
+        "testo": "Lo scurone: doghe verticali allineate che non fanno passare né luce né aria."
+      }
+    ]
+  },
+  "applicazioni": {
+    "titolo": "Come si montano",
+    "intro": "Ogni persiana si monta in modo diverso a seconda del muro e dell'infisso. Qui le sezioni tecniche delle applicazioni più comuni (misure in mm): al sopralluogo il consulente sceglie quella giusta.",
+    "voci": [
+      [
+        "Con telaio — tipo D",
+        "t-d.jpg"
+      ],
+      [
+        "Con telaio — tipo J",
+        "t-j.jpg"
+      ],
+      [
+        "Con telaio — tipo O",
+        "t-o.jpg"
+      ],
+      [
+        "Con telaio — tipo S",
+        "t-s.jpg"
+      ],
+      [
+        "A cardini murati — tipo E",
+        "c-e.jpg"
+      ],
+      [
+        "A cardini murati — tipo G",
+        "c-g.jpg"
+      ],
+      [
+        "Telaio rustico — tipo A",
+        "r-a.jpg"
+      ],
+      [
+        "Telaio rustico — tipo H",
+        "r-h.jpg"
+      ]
+    ],
+    "nota": "Aria di montaggio consigliata: da 3 a 6 mm a seconda dell'applicazione."
+  },
+  "misure": {
+    "titolo": "Ante, misure e forme",
+    "intro": "La persiana si fa su misura: da una a quattro ante, da una a tre fasce in altezza, anche per vani che non sono perfettamente rettangolari.",
+    "ante": [
+      "Un'anta",
+      "Due ante",
+      "Tre ante",
+      "Quattro ante"
+    ],
+    "fasce": [
+      "Una fascia",
+      "Due fasce",
+      "Tre fasce"
+    ],
+    "speciali": [
+      [
+        "Ante simmetriche",
+        "Le ante hanno la stessa larghezza."
+      ],
+      [
+        "Ante asimmetriche",
+        "Le ante hanno larghezze diverse, per seguire le aperture dell'infisso."
+      ],
+      [
+        "Fuorisquadro",
+        "Per vani che non sono perfettamente squadrati: la persiana segue la forma."
+      ],
+      [
+        "Centinate",
+        "Per finestre con l'arco: la persiana è sagomata."
+      ]
+    ]
+  },
+  "colori": {
+    "titolo": "Colori e finiture",
+    "intro": "Finiture standard, RAL, effetto legno, metallizzate e goffrate opache: la gamma è ampia. Le tinte della pagina sono indicative, la mazzetta vera te la mostra il consulente.",
+    "gruppi": [
+      {
+        "nome": "Tinte lisce",
+        "voci": [
+          "bianco:Bianco",
+          "avorio:Avorio",
+          "grigio-chiaro:Grigio chiaro",
+          "tortora:Tortora",
+          "antracite:Antracite",
+          "grigio-grafite:Grafite",
+          "blu-notte:Blu notte",
+          "marrone:Marrone",
+          "marrone-caldo:Marrone caldo",
+          "testa-di-moro:Testa di moro",
+          "verde-scuro:Verde scuro",
+          "verde-abete:Verde abete",
+          "verde-bosco:Verde bosco",
+          "bordeaux:Bordeaux"
+        ]
+      },
+      {
+        "nome": "Effetto legno",
+        "voci": [
+          "rovere-dorato:Rovere dorato",
+          "rovere-scuro:Rovere scuro",
+          "douglas:Douglas",
+          "ciliegio:Ciliegio",
+          "mogano:Mogano",
+          "noce:Noce",
+          "noce-scuro:Noce scuro"
+        ]
+      },
+      {
+        "nome": "Metallizzata",
+        "voci": [
+          "pietra:Pietra"
+        ]
+      }
+    ],
+    "texture": "Su alcune tinte c'è anche la finitura goffrata opaca «texture»: nasconde le piccole imperfezioni, dà un aspetto più caldo di una finitura liscia della stessa tonalità e richiede meno manutenzione."
+  },
+  "verniciatura": {
+    "titolo": "Una verniciatura che dura",
+    "intro": "Il punto debole di una persiana è la vernice. Qui è la parte più curata.",
+    "voci": [
+      {
+        "nome": "30 anni di garanzia",
+        "testo": "Tutte le persiane in alluminio sono garantite 30 anni contro degrado della verniciatura, sfogliature e scolorimento."
+      },
+      {
+        "nome": "Anticorrosivo di serie",
+        "testo": "Prima della verniciatura il profilo riceve un trattamento di decapaggio che protegge dalla corrosione e fa aderire meglio la vernice. È di serie, senza sovrapprezzo, e conta soprattutto vicino al mare, in città e nelle zone industriali."
+      },
+      {
+        "nome": "Vernici che riflettono il calore",
+        "testo": "Sulle tinte standard la vernice contiene pigmenti che riflettono gli infrarossi: la persiana si scalda meno e lascia entrare meno calore. Da prove di laboratorio, un verde riflette il 21,4% della radiazione solare contro il 5,6% di una finitura equivalente normale; stime dell'ENEA indicano un risparmio sulla climatizzazione dal 4 al 6%."
+      },
+      {
+        "nome": "Alluminio, non si deforma",
+        "testo": "Non marcisce, non si imbarca e non va riverniciato ogni due anni come il legno."
+      }
+    ]
+  },
+  "confronto": {
+    "titolo": "I modelli a confronto",
+    "colonne": [
+      "Persiana 50",
+      "Persiana 45",
+      "Nuova Genova",
+      "Diana",
+      "Crono"
+    ],
+    "righe": [
+      [
+        "Anta",
+        "50 mm",
+        "45 mm",
+        "45 mm",
+        "45 mm",
+        "Doghe verticali"
+      ],
+      [
+        "Apertura",
+        "Battente",
+        "Battente",
+        "Battente con sportello",
+        "Scorrevole",
+        "Battente"
+      ],
+      [
+        "Installazione",
+        "Telaio, cardini, telaio rustico",
+        "Telaio, cardini, telaio rustico",
+        "Telaio",
+        "Esterno muro, carrelli",
+        "Cerniere o telaio rustico"
+      ],
+      [
+        "Lamella",
+        "Sei tipi",
+        "Fissa, goccia, doga",
+        "Fissa",
+        "Fissa o goccia",
+        "Doga verticale"
+      ],
+      [
+        "Per",
+        "Ogni facciata",
+        "Ogni facciata",
+        "Edifici storici",
+        "Facciate moderne",
+        "Buio totale, rustico"
+      ],
+      [
+        "Garanzia vernice",
+        "30 anni",
+        "30 anni",
+        "30 anni",
+        "30 anni",
+        "30 anni"
+      ]
+    ]
+  },
+  "glossario": [
+    {
+      "termine": "Anta",
+      "spiegazione": "Ogni singolo battente della persiana."
+    },
+    {
+      "termine": "Fascia",
+      "spiegazione": "Ogni elemento in altezza, quando la persiana è divisa in più parti."
+    },
+    {
+      "termine": "Lamella a goccia",
+      "spiegazione": "Lamella orientabile dal profilo a goccia: si inclina per regolare luce e aria."
+    },
+    {
+      "termine": "Doga verticale",
+      "spiegazione": "Doghe allineate in verticale: lo scurone, senza passaggio di luce."
+    },
+    {
+      "termine": "Cardini murati",
+      "spiegazione": "Cerniere ancorate direttamente nel muro, senza telaio: tipico del recupero di vecchie persiane."
+    },
+    {
+      "termine": "Telaio rustico",
+      "spiegazione": "Telaio sottile e più discreto, di aspetto tradizionale."
+    },
+    {
+      "termine": "Sormonto",
+      "spiegazione": "La sovrapposizione fra le ante che chiude la fessura al centro."
+    },
+    {
+      "termine": "Fuorisquadro",
+      "spiegazione": "Vano non perfettamente squadrato: la persiana è sagomata di conseguenza."
+    },
+    {
+      "termine": "Centinata",
+      "spiegazione": "Persiana per una finestra con l'arco."
+    },
+    {
+      "termine": "Decapaggio",
+      "spiegazione": "Pulizia chimica della superficie dell'alluminio prima della verniciatura."
+    },
+    {
+      "termine": "Texture",
+      "spiegazione": "Finitura goffrata opaca, più calda al tatto e alla vista di una vernice liscia."
+    },
+    {
+      "termine": "RAL",
+      "spiegazione": "Codice internazionale che identifica un colore."
+    }
+  ],
+  "chiusura": {
+    "titolo": "Il primo passo: un sopralluogo.",
+    "testo": "Vieni a trovarci o chiedi un appuntamento: guardiamo la tua facciata, ti consigliamo il modello e il colore e prendiamo le misure. Poi pensiamo noi a tutto, fino alla posa."
+  }
+}

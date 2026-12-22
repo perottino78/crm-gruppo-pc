@@ -128,3 +128,13 @@ test("catalogo inferriate: nel gruppo Inferriate, senza nomi del fornitore né p
   assert.ok(!readdirSync("public/immagini/catalogo-inferriate").some((f: string) => /proart|iseo/i.test(f)));
   assert.ok(existsSync("public/cataloghi/catalogo-inferriate/Catalogo-inferriate-PC.pdf"));
 });
+
+test("catalogo persiane: nel gruppo Persiane, senza nomi del fornitore né prezzi", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Persiane");
+  assert.ok(g && g.voci.some((v) => v.chiave === "CATALOGO_PERSIANE"));
+  const t = readFileSync("scripts/listini/catalogo-persiane-testi.json", "utf8");
+  assert.ok(!/oskura|osk ?\d|korus|kompany|seaside|termo-?k|qualicoat|kromoss|giordano|€/i.test(t));
+  assert.ok(!readdirSync("public/immagini/catalogo-persiane").some((f: string) => /oskura|korus/i.test(f)));
+  assert.ok(existsSync("public/cataloghi/catalogo-persiane/Catalogo-persiane-PC.pdf"));
+});
