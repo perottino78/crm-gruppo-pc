@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { elencoCataloghi, CATALOGHI_COMPLETI, fuoriElenco } from "../../src/lib/cataloghi/elenco";
+import { elencoCataloghi, CATALOGHI_COMPLETI, fuoriElenco, vociPosizionate } from "../../src/lib/cataloghi/elenco";
+import { puo, permessiDi } from "../../src/lib/permessi/catalogo";
 import { tutteLeSchede } from "../../src/lib/preventivi/scheda-cliente";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -122,6 +123,7 @@ test("il catalogo unico delle porte blindate è fra le Porte, senza nomi del for
 test("catalogo inferriate: nel gruppo Inferriate, senza nomi del fornitore né prezzi", async () => {
   const { readFileSync, readdirSync } = await import("node:fs");
   const g = elencoCataloghi().find((x) => x.gruppo === "Inferriate");
+  assert.equal(g?.famiglia, "INDOOR"); // Ugo 24/12/2026: le inferriate stanno in Indoor
   assert.ok(g && g.voci.some((v) => v.chiave === "CATALOGO_INFERRIATE"));
   const t = readFileSync("scripts/listini/catalogo-inferriate-testi.json", "utf8");
   assert.ok(!/proart|pro art|iseo|one-block|alladin|triplex|place n try|€/i.test(t));
@@ -137,4 +139,50 @@ test("catalogo persiane: nel gruppo Persiane, senza nomi del fornitore né prezz
   assert.ok(!/oskura|osk ?\d|korus|kompany|seaside|termo-?k|qualicoat|kromoss|giordano|€/i.test(t));
   assert.ok(!readdirSync("public/immagini/catalogo-persiane").some((f: string) => /oskura|korus/i.test(f)));
   assert.ok(existsSync("public/cataloghi/catalogo-persiane/Catalogo-persiane-PC.pdf"));
+});
+
+const trova = (gruppi: ReturnType<typeof elencoCataloghi>, chiave: string) => gruppi.find((g) => g.voci.some((v) => v.chiave === chiave));
+
+test("gestione cataloghi: un catalogo integrato si sposta in un altro gruppo, anche nuovo", () => {
+  const base = trova(elencoCataloghi(), "CATALOGO_PERGOLE");
+  assert.equal(base?.famiglia, "OUTDOOR");
+  const spostato = trova(elencoCataloghi("", { modifiche: { CATALOGO_PERGOLE: { famiglia: "INDOOR", gruppo: "Giardino" } } }), "CATALOGO_PERGOLE");
+  assert.deepEqual([spostato?.famiglia, spostato?.gruppo], ["INDOOR", "Giardino"]);
+  // il gruppo di partenza non resta vuoto in elenco e le altre voci non si muovono
+  assert.equal(trova(elencoCataloghi("", { modifiche: { CATALOGO_PERGOLE: { gruppo: "Giardino" } } }), "CATALOGO_TENDE")?.gruppo, "Tende da sole");
+});
+
+test("gestione cataloghi: un catalogo integrato si nasconde e si rimette", () => {
+  const nascosto = elencoCataloghi("", { modifiche: { CATALOGO_PERSIANE: { nascosto: true } } });
+  assert.equal(trova(nascosto, "CATALOGO_PERSIANE"), undefined);
+  assert.ok(trova(elencoCataloghi("", { modifiche: { CATALOGO_PERSIANE: { nascosto: true } }, mostraNascosti: true }), "CATALOGO_PERSIANE"));
+  assert.ok(vociPosizionate({ modifiche: { CATALOGO_PERSIANE: { nascosto: true } } }).find((v) => v.chiave === "CATALOGO_PERSIANE")?.nascosto);
+  assert.ok(trova(elencoCataloghi("", { modifiche: { CATALOGO_PERSIANE: { nascosto: false } } }), "CATALOGO_PERSIANE"));
+});
+
+test("gestione cataloghi: un catalogo caricato compare nel suo gruppo, con i link pubblici", () => {
+  const caricati = [
+    { id: "abc", titolo: "Catalogo piscine P&C", descrizione: "Piscine", famiglia: "OUTDOOR", gruppo: "Piscine", pagine: 12, haCopertina: true },
+    { id: "def", titolo: "Catalogo ombrelloni", descrizione: "", famiglia: "OUTDOOR", gruppo: "Pergole", pagine: 4, haCopertina: false },
+  ];
+  const g = elencoCataloghi("", { caricati });
+  const piscine = g.find((x) => x.gruppo === "Piscine");
+  assert.deepEqual([piscine?.famiglia, piscine?.voci.length], ["OUTDOOR", 1]);
+  assert.equal(piscine?.voci[0].pdf, "/api/cataloghi/file/abc");
+  assert.equal(piscine?.voci[0].copertina, "/api/cataloghi/copertina/abc");
+  assert.equal(piscine?.voci[0].origine, "CARICATO");
+  // in un gruppo che esiste già finisce insieme agli altri cataloghi completi
+  const pergole = g.find((x) => x.gruppo === "Pergole" && x.famiglia === "OUTDOOR");
+  assert.ok(pergole?.voci.some((v) => v.chiave === "CARICATO:def" && v.copertina === null));
+  assert.ok(pergole?.voci.some((v) => v.chiave === "CATALOGO_PERGOLE"));
+  // la ricerca vale anche per i caricati
+  assert.equal(elencoCataloghi("piscine", { caricati }).flatMap((x) => x.voci).some((v) => v.chiave === "CARICATO:abc"), true);
+});
+
+test("gestione cataloghi: la pagina di gestione è solo di amministratore e marketing", () => {
+  assert.ok(puo({ ruolo: "AMMINISTRATORE" }, "cataloghi.gestisci"));
+  assert.ok(puo({ ruolo: "MARKETING" }, "cataloghi.gestisci"));
+  assert.ok(puo({ ruolo: "TELEFONISTA", ufficio: "MARKETING" }, "cataloghi.gestisci"));
+  for (const ruolo of ["COMMERCIALE", "TELEFONISTA", "AMMINISTRATIVO", "TECNICO", "POSATORE"]) assert.equal(puo({ ruolo }, "cataloghi.gestisci"), false, ruolo);
+  assert.ok(permessiDi({ ruolo: "COMMERCIALE" }).has("cataloghi")); // consultare i cataloghi resta di tutti
 });

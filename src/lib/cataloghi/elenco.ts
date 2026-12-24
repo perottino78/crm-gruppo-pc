@@ -15,6 +15,8 @@ export type VoceCatalogo = {
   pagine: number;
   /** catalogo completo di una famiglia (in evidenza) */
   completo?: boolean;
+  /** INTEGRATO = fatto da noi e dentro il CRM; CARICATO = PDF messo dalla pagina «Gestisci cataloghi» */
+  origine?: "INTEGRATO" | "CARICATO";
 };
 export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string; voci: VoceCatalogo[] };
 
@@ -86,8 +88,8 @@ const GRUPPI: { famiglia: Famiglia; gruppo: string; icona: string; chiavi: (c: s
   { famiglia: "INDOOR", gruppo: "Tapparelle", icona: "🎚️", chiavi: (c) => c.startsWith("TAPPARELLE_") },
   { famiglia: "INDOOR", gruppo: "Tende per infissi", icona: "🪟", chiavi: (c) => ["ECLYPSER", "FOXGARDEN"].includes(c) },
   { famiglia: "INDOOR", gruppo: "Persiane", icona: "🏠", chiavi: () => false },
+  { famiglia: "INDOOR", gruppo: "Inferriate", icona: "🔒", chiavi: () => false },
   { famiglia: "INDOOR", gruppo: "Zanzariere", icona: "🦟", chiavi: () => false },
-  { famiglia: "OUTDOOR", gruppo: "Inferriate", icona: "🔒", chiavi: () => false },
   { famiglia: "OUTDOOR", gruppo: "Pergole", icona: "⛱️", chiavi: (c) => ["LUCILLA", "NUVOLA", "PANAREA", "TEMPRA", "RETRA"].includes(c) },
   { famiglia: "OUTDOOR", gruppo: "Tende da sole", icona: "☂️", chiavi: (c) => c === "VERANDA" },
   { famiglia: "OUTDOOR", gruppo: "Vetrate", icona: "🔲", chiavi: (c) => ["SCINTILLA", "BRILLANTE", "BOOKPROCAM", "SOLCOPROCAM"].includes(c) },
@@ -113,18 +115,60 @@ function daScheda(s: SchedaCliente): VoceCatalogo {
   return { chiave: s.chiave, titolo: titoloPulito(s.nome), descrizione: s.descrizione, pdf: s.pdf, copertina: s.pagine[0] ?? null, pagine: s.pagine.length };
 }
 
-/** Tutti i cataloghi, per gruppo, con i cataloghi completi in testa a ogni gruppo; ricerca facoltativa (tutte le parole, senza accenti). */
-export function elencoCataloghi(ricerca = ""): GruppoCatalogo[] {
-  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Spostamenti e nascondimenti scelti dalla pagina «Gestisci cataloghi» sui cataloghi integrati (chiave = chiave del catalogo o della scheda). */
+export type Modifiche = Record<string, { famiglia?: Famiglia; gruppo?: string; nascosto?: boolean }>;
+/** Un catalogo caricato a mano (il PDF sta nel database, si apre da /api/cataloghi/file/<id>). */
+export type CatalogoCaricatoVoce = { id: string; titolo: string; descrizione: string; famiglia: string; gruppo: string; pagine: number; haCopertina: boolean };
+export type OpzioniElenco = { modifiche?: Modifiche; caricati?: CatalogoCaricatoVoce[]; mostraNascosti?: boolean };
+export type VocePosizionata = VoceCatalogo & { famiglia: Famiglia; gruppo: string; nascosto: boolean };
+
+export const eFamiglia = (x: unknown): x is Famiglia => x === "INDOOR" || x === "OUTDOOR";
+export const percorsoCatalogoCaricato = (id: string) => `/api/cataloghi/file/${id}`;
+export const percorsoCopertinaCaricata = (id: string) => `/api/cataloghi/copertina/${id}`;
+
+const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Ogni catalogo con la sua posizione (di partenza o scelta dalla gestione), compresi quelli nascosti. */
+export function vociPosizionate(opz: OpzioniElenco = {}): VocePosizionata[] {
+  const mod = opz.modifiche ?? {};
+  const schede = tutteLeSchede().filter((s) => !fuoriElenco(s.chiave));
+  const dove = (chiave: string, famiglia: Famiglia, gruppo: string) => {
+    const m = mod[chiave];
+    return { famiglia: m?.famiglia && eFamiglia(m.famiglia) ? m.famiglia : famiglia, gruppo: m?.gruppo?.trim() || gruppo, nascosto: !!m?.nascosto };
+  };
+  const out: VocePosizionata[] = [];
+  const usate = new Set<string>();
+  for (const c of CATALOGHI_COMPLETI) {
+    const g = GRUPPI.find((x) => x.gruppo === c.gruppo);
+    const { gruppo: _g, ...voce } = c;
+    out.push({ ...voce, origine: "INTEGRATO", ...dove(c.chiave, g?.famiglia ?? "OUTDOOR", c.gruppo) });
+  }
+  for (const g of GRUPPI) for (const s of schede.filter((x) => g.chiavi(x.chiave))) { usate.add(s.chiave); out.push({ ...daScheda(s), origine: "INTEGRATO", ...dove(s.chiave, g.famiglia, g.gruppo) }); }
+  for (const s of schede.filter((x) => !usate.has(x.chiave))) out.push({ ...daScheda(s), origine: "INTEGRATO", ...dove(s.chiave, "OUTDOOR", "Altri prodotti") });
+  for (const c of opz.caricati ?? []) {
+    out.push({
+      chiave: `CARICATO:${c.id}`, titolo: c.titolo, descrizione: c.descrizione, pdf: percorsoCatalogoCaricato(c.id),
+      copertina: c.haCopertina ? percorsoCopertinaCaricata(c.id) : null, pagine: c.pagine, completo: true, origine: "CARICATO",
+      famiglia: eFamiglia(c.famiglia) ? c.famiglia : "INDOOR", gruppo: c.gruppo, nascosto: false,
+    });
+  }
+  return out;
+}
+
+/** Tutti i cataloghi, per gruppo, con i cataloghi completi in testa a ogni gruppo; ricerca facoltativa (tutte le parole, senza accenti).
+ *  Con `modifiche` e `caricati` tiene conto di quanto fatto dalla pagina «Gestisci cataloghi». */
+export function elencoCataloghi(ricerca = "", opz: OpzioniElenco = {}): GruppoCatalogo[] {
   const parole = norm(ricerca).split(/\s+/).filter(Boolean);
   const ok = (v: VoceCatalogo) => { const t = norm(`${v.titolo} ${v.descrizione}`); return parole.every((p) => t.includes(p)); };
-  const schede = tutteLeSchede().filter((s) => !fuoriElenco(s.chiave));
-  const gruppi: GruppoCatalogo[] = GRUPPI.map((g) => ({
-    famiglia: g.famiglia, gruppo: g.gruppo, icona: g.icona,
-    voci: [...CATALOGHI_COMPLETI.filter((c) => c.gruppo === g.gruppo), ...schede.filter((s) => g.chiavi(s.chiave)).map(daScheda)].filter(ok),
-  }));
-  const usate = new Set(GRUPPI.flatMap((g) => schede.filter((s) => g.chiavi(s.chiave)).map((s) => s.chiave)));
-  const altre = schede.filter((s) => !usate.has(s.chiave)).map(daScheda).filter(ok);
-  if (altre.length) gruppi.push({ famiglia: "OUTDOOR", gruppo: "Altri prodotti", icona: "📦", voci: altre });
+  const tutte = vociPosizionate(opz).filter((v) => (opz.mostraNascosti || !v.nascosto) && ok(v));
+  const gruppi: GruppoCatalogo[] = [];
+  const cerca = (famiglia: Famiglia, gruppo: string) => gruppi.find((g) => g.famiglia === famiglia && g.gruppo === gruppo);
+  // prima i gruppi di sempre, nel loro ordine, poi quelli nuovi (in ordine alfabetico) in fondo alla loro famiglia
+  for (const g of GRUPPI) gruppi.push({ famiglia: g.famiglia, gruppo: g.gruppo, icona: g.icona, voci: [] });
+  const nuovi = [...new Set(tutte.filter((v) => !cerca(v.famiglia, v.gruppo)).map((v) => `${v.famiglia}|${v.gruppo}`))].sort((a, b) => a.localeCompare(b, "it"));
+  for (const n of nuovi) { const [famiglia, gruppo] = n.split("|"); gruppi.push({ famiglia: famiglia as Famiglia, gruppo, icona: gruppo === "Altri prodotti" ? "📦" : "📚", voci: [] }); }
+  for (const v of tutte) cerca(v.famiglia, v.gruppo)?.voci.push(v);
+  // in ogni gruppo: prima i cataloghi completi, poi le schede; a pari merito resta l'ordine di partenza
+  for (const g of gruppi) g.voci = [...g.voci.filter((v) => v.completo), ...g.voci.filter((v) => !v.completo)];
   return gruppi.filter((g) => g.voci.length > 0);
 }
