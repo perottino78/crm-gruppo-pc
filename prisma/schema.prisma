@@ -423,6 +423,27 @@ model Prodotto {
   @@unique([brandId, tipologia, colore, altezzaMm, larghezzaMm])
 }
 
+// Cataloghi PDF caricati dal marketing (pagina Cataloghi › Gestisci): il PDF sta qui e si apre dal link pubblico /api/cataloghi/file/<id>.
+// Il PDF arriva a pezzi (limite di 4,5 MB per richiesta di Vercel): `parti` conta i pezzi ricevuti, `pronto` si accende a caricamento finito.
+model CatalogoCaricato {
+  id             String   @id @default(cuid())
+  titolo         String
+  descrizione    String   @default("")
+  famiglia       String   @default("INDOOR")
+  gruppo         String
+  pagine         Int      @default(0)
+  dimensione     Int      @default(0)
+  parti          Int      @default(0)
+  pronto         Boolean  @default(false)
+  pdf            Bytes
+  copertina      Bytes?
+  copertinaMime  String?
+  caricatoDaNome String?
+  createdAt      DateTime @default(now())
+
+  @@index([pronto, famiglia, gruppo])
+}
+
 model Configurazione {
   id     String @id @default(cuid())
   chiave String @unique

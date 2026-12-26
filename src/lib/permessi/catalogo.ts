@@ -12,7 +12,7 @@ export const AREE: { area: string; voci: [Permesso, string][] }[] = [
   { area: "Calendario", voci: [["calendario", "Calendario"], ["calendario.tutti", "Vede e organizza il calendario di tutti"], ["calendario.nextcloud", "Collegare i calendari Nextcloud"], ["calendario.google", "Collegare Google Calendar"]] },
   { area: "Ordini e magazzino", voci: [["ordini", "Ordini ai fornitori"], ["magazzino", "Magazzino"]] },
   { area: "Lavori e assistenza", voci: [["lavori", "Lavori e squadre"], ["assistenza", "Assistenza"]] },
-  { area: "Prodotti", voci: [["prodotti", "Prodotti e listini (consultare)"], ["cataloghi", "Cataloghi e schede tecniche P&C (consultare e mandare ai clienti)"], ["articoli", "Articoli dei fornitori"], ["listini.modifica", "Caricare listini e articoli, applicare aumenti"]] },
+  { area: "Prodotti", voci: [["prodotti", "Prodotti e listini (consultare)"], ["cataloghi", "Cataloghi e schede tecniche P&C (consultare e mandare ai clienti)"], ["cataloghi.gestisci", "Gestire i cataloghi: caricare nuovi PDF, spostarli, cancellarli"], ["articoli", "Articoli dei fornitori"], ["listini.modifica", "Caricare listini e articoli, applicare aumenti"]] },
   { area: "Marketing", voci: [["marketing", "Pagina Marketing"], ["campagne", "Campagne email"], ["automazioni", "Email automatiche e loro testi"], ["pubblicita", "Lead da pubblicità e pagine di atterraggio"]] },
   { area: "Amministrazione", voci: [["amministrazione", "Amministrazione: banche, fatture, scadenze"], ["fatturazione", "Fatturazione: emettere fatture e DDT di uscita"], ["report", "Report: fatturato, margini, cassa"], ["provvigioni", "Provvigioni: controllare i contratti, inserire e liquidare le provvigioni"]] },
   { area: "Team", voci: [["team", "Team e performance"], ["utenti.crea", "Aggiungere nuovi colleghi"], ["firme", "Firme email di tutti i colleghi"], ["comunicazioni", "Comunicazioni interne al team (email e task)"], ["archivio", "Archivio file"], ["registro", "Registro «chi ha fatto cosa» e cestino (ripristinare ciò che è stato eliminato)"], ["database", "Consumo del database: costi, budget e avvisi"], ["backup", "Backup sul NAS dell'ufficio: chiave e controllo"], ["kit.regole", "Raccolta punti kit: regole, premi e annullare una consegna"]] },
@@ -27,7 +27,7 @@ export const VISIBILITA: { chiave: Visibilita; nome: string; spiega: string }[] 
 ];
 
 const BASE: Permesso[] = ["lead", "clienti", "clienti.esporta", "preventivi", "commesse", "task", "calendario", "lavori", "assistenza", "prodotti", "cataloghi", "team", "archivio"];
-const MARKETING: Permesso[] = ["marketing", "campagne", "automazioni", "pubblicita", "listini.modifica", "utenti.crea", "firme", "comunicazioni", "clienti.elimina", "lead.importa"];
+const MARKETING: Permesso[] = ["marketing", "campagne", "automazioni", "pubblicita", "listini.modifica", "utenti.crea", "firme", "comunicazioni", "clienti.elimina", "lead.importa", "cataloghi.gestisci"];
 
 /** I permessi di ogni ruolo come erano prima dei profili (nessuno perde accessi quando arrivano i profili). */
 export function permessiPredefiniti(ruolo: string, ufficio?: string | null): Permesso[] {
@@ -84,7 +84,7 @@ export function visibilitaDi(u: ConPermessi | null | undefined): Visibilita {
 /** Pagina → permesso che serve per aprirla (il più specifico vince). */
 const PAGINE: [string, Permesso][] = [
   ["/lead/importa", "lead.importa"], ["/impostazioni/automazioni", "automazioni"], ["/impostazioni/registro", "registro"], ["/impostazioni/database", "database"], ["/impostazioni/backup", "backup"], ["/impostazioni/lead", "pubblicita"], ["/marketing/email", "automazioni"],
-  ["/prodotti/aumenti", "listini.modifica"], ["/catalogo-prodotti", "cataloghi"], ["/prodotti/articoli", "articoli"], ["/prodotti", "prodotti"],
+  ["/prodotti/aumenti", "listini.modifica"], ["/catalogo-prodotti/gestisci", "cataloghi.gestisci"], ["/catalogo-prodotti", "cataloghi"], ["/prodotti/articoli", "articoli"], ["/prodotti", "prodotti"],
   ["/lead", "lead"], ["/clienti", "clienti"], ["/preventivi", "preventivi"], ["/contratti", "preventivi"], ["/progetti", "preventivi"], ["/kit", "commesse"], ["/commesse", "commesse"], ["/task", "task"],
   ["/calendario", "calendario"], ["/ordini-fornitori", "ordini"], ["/magazzino", "magazzino"], ["/lavori", "lavori"],
   ["/assistenza", "assistenza"], ["/marketing", "marketing"], ["/campagne", "campagne"], ["/amministrazione", "amministrazione"], ["/fatturazione", "fatturazione"],

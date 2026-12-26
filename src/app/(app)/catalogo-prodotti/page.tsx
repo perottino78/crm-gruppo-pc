@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { puo } from "@/lib/permessi/catalogo";
 import { elencoCataloghi } from "@/lib/cataloghi/elenco";
+import { opzioniElenco } from "@/lib/cataloghi/server";
 import CopiaLinkCatalogo from "@/components/CopiaLinkCatalogo";
 
 export default async function CatalogoProdotti({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -11,12 +12,16 @@ export default async function CatalogoProdotti({ searchParams }: { searchParams:
   if (!u) redirect("/login");
   if (!puo(u, "cataloghi")) redirect("/");
   const { q = "" } = await searchParams;
-  const gruppi = elencoCataloghi(q);
+  const gruppi = elencoCataloghi(q, await opzioniElenco());
+  const gestisce = puo(u, "cataloghi.gestisci");
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-900">📚 Cataloghi e schede tecniche</h1>
-        <p className="mt-1 text-sm text-neutral-600">Tutti con il logo e i dati di P&amp;C. Si aprono, si scaricano e si mandano al cliente con il link.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-neutral-900">📚 Cataloghi e schede tecniche</h1>
+          <p className="mt-1 text-sm text-neutral-600">Tutti con il logo e i dati di P&amp;C. Si aprono, si scaricano e si mandano al cliente con il link.</p>
+        </div>
+        {gestisce && <a href="/catalogo-prodotti/gestisci" className="btn-3d btn-3d-purple text-sm">⚙️ Gestisci cataloghi</a>}
       </div>
       <form className="flex gap-2" action="/catalogo-prodotti">
         <input name="q" defaultValue={q} placeholder="Cerca un prodotto (es. pergola, Lupin, vetrata…)" className="w-full max-w-md rounded border border-neutral-300 px-3 py-2 text-sm" />
