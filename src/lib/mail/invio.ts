@@ -7,7 +7,7 @@
 import nodemailer from "nodemailer";
 import { createHash } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { casellaAziendale, casellaPersonale, indirizzoDi, spiegaErrore, type Casella } from "./caselle";
+import { casellaAziendale, casellaPersonale, erroreDiCasella, indirizzoDi, spiegaErrore, type Casella } from "./caselle";
 import { capisciErrore, alternative, chiaveTentativo, consiglio, usaSsl } from "./diagnosi";
 import { servizioInvio } from "./servizio";
 import { MITTENTE_AUTOMATICO, conNomeMittente } from "./mittente";
@@ -121,8 +121,9 @@ export async function inviaMail(m: MailDaInviare): Promise<EsitoMail> {
           if (u.smtpErrore) await prisma.utente.update({ where: { id: m.daUtenteId }, data: { smtpErrore: null, smtpVerificataIl: new Date() } }).catch(() => {});
           return { inviata: true, da: personale.utente };
         } catch (e) {
-          // la sua casella non va (password cambiata?): lo segniamo nel profilo e si passa a quella aziendale
-          await prisma.utente.update({ where: { id: m.daUtenteId }, data: { smtpErrore: spiegaErrore((e as Error).message) } }).catch(() => {});
+          // si passa a quella aziendale. La casella si segna come «non funziona» solo se è lei il problema (password cambiata, server
+          // irraggiungibile): un singolo messaggio rifiutato (spam, indirizzo del cliente sbagliato) non la rompe
+          if (erroreDiCasella(e)) await prisma.utente.update({ where: { id: m.daUtenteId }, data: { smtpErrore: spiegaErrore((e as Error).message) } }).catch(() => {});
         }
       }
       if (u?.email) rispondiA = rispondiA || u.email; // le risposte del cliente arrivano comunque a lui

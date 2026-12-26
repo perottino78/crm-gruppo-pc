@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cifra, decifra, casellaAziendale, casellaPersonale, indirizzoDi, spiegaErrore, portaValida } from "../../src/lib/mail/caselle";
+import { cifra, decifra, casellaAziendale, casellaPersonale, indirizzoDi, spiegaErrore, portaValida, erroreDiCasella } from "../../src/lib/mail/caselle";
 
 test("la password si cifra e si decifra, mai in chiaro", () => {
   const c = cifra("Segreta!23");
@@ -38,4 +38,15 @@ test("piccoli aiuti", () => {
   assert.equal(portaValida("abc"), null);
   assert.equal(spiegaErrore("Invalid login: 535 Incorrect authentication data"), "email o password della casella non corrette");
   assert.match(spiegaErrore("getaddrinfo ENOTFOUND mail.x.it"), /non trovato/);
+});
+
+test("una email rifiutata non rompe la casella; password e connessione sì", () => {
+  const err = (code: string, message: string) => Object.assign(new Error(message), { code });
+  assert.equal(erroreDiCasella(err("EMESSAGE", "Message failed: 554 5.7.1 Spam message rejected")), false);
+  assert.equal(erroreDiCasella(err("EENVELOPE", "Can't send mail - all recipients were rejected: 550 5.1.1 User unknown")), false);
+  assert.equal(erroreDiCasella(new Error("Message failed: 554 5.7.1 Spam message rejected")), false);
+  assert.equal(erroreDiCasella(err("EAUTH", "Invalid login: 535 Incorrect authentication data")), true);
+  assert.equal(erroreDiCasella(err("ETIMEDOUT", "Connection timeout")), true);
+  assert.equal(erroreDiCasella(new Error("getaddrinfo ENOTFOUND mail.x.it")), true);
+  assert.equal(erroreDiCasella(new Error("self signed certificate")), true);
 });

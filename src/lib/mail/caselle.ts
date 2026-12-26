@@ -88,3 +88,17 @@ export function spiegaErrore(msg: string): string {
   if (/sender|from|553|550/.test(m)) return "il server non permette di spedire con questo mittente";
   return msg.slice(0, 160);
 }
+
+/** Il problema è della CASELLA (password sbagliata, server irraggiungibile, connessione sicura) e non di un singolo messaggio?
+ *  Un'email rifiutata dal server (spam, indirizzo del cliente inesistente, allegato troppo grande) non vuol dire che la casella sia rotta:
+ *  Ugo 27/12/2026, «554 5.7.1 Spam message rejected» segnava la casella come «non funziona» ma la password era giusta. */
+export function erroreDiCasella(e: unknown): boolean {
+  const err = e as { code?: string; message?: string } | null | undefined;
+  const codice = String(err?.code ?? "");
+  if (["EAUTH", "ECONNECTION", "ETIMEDOUT", "ESOCKET", "EDNS", "ETLS", "ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "EHOSTUNREACH"].includes(codice)) return true;
+  if (["EMESSAGE", "EENVELOPE", "EPROTOCOL", "ESTREAM"].includes(codice)) return false;
+  // senza codice si guarda il testo: i rifiuti di un messaggio (spam, destinatario, mittente) non rompono la casella
+  const m = String(err?.message ?? "").toLowerCase();
+  if (/spam|rejected|recipient|mailbox unavailable|too large|policy|blocked|blacklist|reputation/.test(m)) return false;
+  return /auth|535|534|credentials|password|login|enotfound|getaddrinfo|timeout|timed out|econnrefused|econnreset|certificate|self signed|tls|ssl/.test(m);
+}
