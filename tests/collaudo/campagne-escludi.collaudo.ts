@@ -34,6 +34,7 @@ const smtp = net.createServer((s) => {
 import { prisma } from "../../src/lib/prisma";
 import { eseguiCampagne } from "../../src/lib/campagne/motore";
 import { creaCampagna, salvaCampagna, inviaCampagna, duplicaCampagna } from "../../src/app/campagne-actions";
+import { collegaServizioFinto } from "./servizio-finto";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -47,6 +48,7 @@ async function main() {
   await new Promise<void>((r) => smtp.listen(2536, r));
   Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2536", SMTP_USER: "crm@gruppopec.com", SMTP_PASS: "x" });
   await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","CampagnaVariante","Campagna","Lead","Cliente","Configurazione","Utente","Brand" CASCADE');
+  await collegaServizioFinto(2536);
   const pc = await prisma.brand.create({ data: { nome: "P&C" } });
   const rocco = await prisma.utente.create({ data: { nome: "Rocco Zaccaro", email: "rocco@x.it", username: "rocco", ruolo: "MARKETING" } });
   for (let i = 0; i < 10; i++) await prisma.cliente.create({ data: { nome: `Cliente ${i}`, brandId: pc.id, email: `c${i}@x.it`, statoLead: i < 6 ? "Caldo" : "Freddo" } });
@@ -88,4 +90,4 @@ async function main() {
   await prisma.$disconnect();
   if (ko) process.exit(1);
 }
-main().catch(async (e) => { console.error(e); await prisma.$disconnect(); process.exit(1); });
+main().then(() => process.exit(0), async (e) => { console.error(e); await prisma.$disconnect(); process.exit(1); });

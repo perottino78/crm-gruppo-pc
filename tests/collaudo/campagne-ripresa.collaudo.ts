@@ -32,6 +32,7 @@ const smtp = net.createServer((s) => {
 
 import { prisma } from "../../src/lib/prisma";
 import { eseguiCampagne } from "../../src/lib/campagne/motore";
+import { collegaServizioFinto } from "./servizio-finto";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -41,6 +42,7 @@ async function main() {
   await new Promise<void>((r) => smtp.listen(2534, r));
   Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2534", SMTP_USER: "crm@gruppopec.com", SMTP_PASS: "x" });
   await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna","Lead","Cliente","Configurazione","Utente","Brand" CASCADE');
+  await collegaServizioFinto(2534);
   const b = await prisma.brand.create({ data: { nome: "P&C" } });
   const cl = await Promise.all([1, 2, 3, 4].map((i) => prisma.cliente.create({ data: { nome: `Cliente ${i}`, email: `c${i}@esempio.it`, brandId: b.id } })));
   const c = await prisma.campagna.create({ data: { nome: "Pergole", oggetto: "Ciao {nome}", testo: "Ciao {nome},\n\nproposta.\n\nGruppo P&C", marchi: ["P&C"], stato: "IN_INVIO" } });
@@ -92,6 +94,7 @@ async function main() {
   // coda fra campagne (Ugo 16/12/2026): B aspetta A; quando A ha finito B si prepara da sola e manda ogni giorno fino al tetto
   posta.length = 0;
   await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna","Configurazione" CASCADE');
+  await collegaServizioFinto(2534);
   await prisma.configurazione.create({ data: { chiave: "campagne_limite_giorno", valore: "2" } });
   const A = await prisma.campagna.create({ data: { nome: "A", oggetto: "A {nome}", testo: "Ciao {nome}", marchi: ["P&C"], stato: "IN_INVIO" } });
   const B = await prisma.campagna.create({ data: { nome: "B", oggetto: "B {nome}", testo: "Ciao {nome}", marchi: ["P&C"], stato: "IN_CODA", dopoCampagnaId: A.id } });

@@ -31,7 +31,7 @@ export async function mailConfigurata(): Promise<boolean> {
   return !!(await postaAziendale());
 }
 
-/** Si può spedire una campagna? (servizio di invio o, se manca, la posta aziendale) */
+/** C'è una posta con cui lavorare (avvisi, rimbalzi, code)? Le email delle campagne però partono SOLO dal servizio di invio (vedi `inviaMail`). */
 export async function invioMassivoPossibile(): Promise<boolean> {
   return !!(await servizioInvio()) || !!(await postaAziendale());
 }
@@ -104,10 +104,9 @@ export async function inviaMail(m: MailDaInviare): Promise<EsitoMail> {
     //    è proprio l'invio massivo dall'hosting che è stato bloccato.
     if (m.servizio) {
       const s = await servizioInvio();
-      if (s) {
-        await spedisci(s, m, a, m.da || s.mittente, m.rispondiA);
-        return { inviata: true, da: indirizzoDi(m.da) ?? s.utente };
-      }
+      if (!s) return { inviata: false, motivo: "servizio di invio (Brevo) non collegato o chiave non leggibile: le campagne non partono dalla posta aziendale" };
+      await spedisci(s, m, a, m.da || s.mittente, m.rispondiA);
+      return { inviata: true, da: indirizzoDi(m.da) ?? s.utente };
     }
     const aziendale = await postaAziendale();
     // 1. dalla casella personale di chi manda

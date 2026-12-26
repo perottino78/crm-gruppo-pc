@@ -37,6 +37,7 @@ import { salvaCampagna } from "../../src/app/campagne-actions";
 import { salvaZona } from "../../src/app/permessi-actions";
 import { GET as traccia } from "../../src/app/api/traccia/[codice]/route";
 import { codiceFirmato } from "../../src/lib/mail/tracciamento";
+import { collegaServizioFinto } from "./servizio-finto";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -52,6 +53,7 @@ async function main() {
   await new Promise<void>((r) => smtp.listen(2533, r));
   Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2533", SMTP_USER: "crm@gruppopec.com", SMTP_PASS: "x" });
   await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna","Lead","Cliente","Configurazione","ZonaCommerciale","Utente","Brand" CASCADE');
+  await collegaServizioFinto(2533);
   const brand = await prisma.brand.create({ data: { nome: "P&C" } });
   const ugo = await prisma.utente.create({ data: { nome: "Ugo", email: "ugo@x.it", username: "ugo", ruolo: "AMMINISTRATORE" } });
   const rocco = await prisma.utente.create({ data: { nome: "Rocco", email: "marketing@x.it", username: "mpec", ruolo: "MARKETING" } });

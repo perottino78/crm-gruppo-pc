@@ -34,6 +34,7 @@ const smtp = net.createServer((s) => {
 import { prisma } from "../../src/lib/prisma";
 import { accodaCampagna, eseguiCampagne, contaDestinatari, filtriDi } from "../../src/lib/campagne/motore";
 import { controllaRimbalzi, ultimoEsitoRimbalzi } from "../../src/lib/mail/rimbalzi-server";
+import { collegaServizioFinto } from "./servizio-finto";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -50,6 +51,7 @@ async function main() {
   await new Promise<void>((r) => smtp.listen(2535, r));
   Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2535", SMTP_USER: "crm@gruppopec.com", SMTP_PASS: "x" });
   await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna","Lead","Cliente","Configurazione","Utente","Brand" CASCADE');
+  await collegaServizioFinto(2535);
   const brand = await prisma.brand.create({ data: { nome: "P&C" } });
   const cl = (nome: string, email: string) => prisma.cliente.create({ data: { nome, email, brandId: brand.id } });
   const mario = await cl("Mario", "mario.rossii@gmail.com");
@@ -63,7 +65,7 @@ async function main() {
   verifica(e1.inviate === 3 && posta.length === 3, "3 email partite", e1);
   const pm = posta.find((p) => p.a[0] === "mario.rossii@gmail.com")!;
   const codMario = /X-CRM-Invio: (c-[\w-]+)/i.exec(pm.dati)?.[1];
-  verifica(!!codMario && pm.da === "crm@gruppopec.com", "intestazione X-CRM-Invio e mittente della busta = casella aziendale", { codMario, busta: pm.da });
+  verifica(!!codMario && pm.da === "promozionale@gruppopec.com", "intestazione X-CRM-Invio; la busta resta al servizio di invio (i rimbalzi li raccoglie Brevo)", { codMario, busta: pm.da });
 
   console.log("2. Arrivano i rimbalzi: indirizzo inesistente (con codice) e casella piena (senza codice)");
   rimbalzo(101, "mario.rossii@gmail.com", codMario!);
