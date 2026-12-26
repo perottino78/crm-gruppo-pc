@@ -208,6 +208,8 @@ export async function eseguiCampagne(opz: { adesso?: () => Date; max?: number; e
   // 3. Un blocco di invii in coda (il resto al prossimo controllo: la posta non viene intasata). Con il servizio di invio
   //    (Brevo) il blocco è grande e si ferma dopo 40 secondi (il controllo ha 60 secondi); con la posta aziendale 40 email.
   const servizio = !!(await servizioInvio());
+  // le campagne partono SOLO da Brevo, mai dalla posta aziendale (Ugo 26/12/2026): senza servizio collegato (o con la chiave non leggibile) restano in coda
+  if (!servizio) return { ...r, motivo: "servizio di invio (Brevo) non collegato: le campagne partono solo da lì, mai dalla posta aziendale" };
   // invii presi da un controllo interrotto a metà (tempo scaduto, server spento): restavano «in corso» per sempre e la
   // campagna non finiva mai. Dopo 10 minuti tornano in coda; dopo 3 tentativi interrotti restano «non inviati».
   const scaduto = new Date(ora().getTime() - 10 * 60_000);

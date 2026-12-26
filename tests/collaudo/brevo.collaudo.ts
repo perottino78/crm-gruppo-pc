@@ -79,12 +79,13 @@ async function main() {
   const ugo = await prisma.utente.create({ data: { nome: "Ugo Perottino", email: "ugo@gruppopec.com", username: "ugo", ruolo: "AMMINISTRATORE" } });
   g.__utente = ugo;
 
-  console.log("1. Senza Brevo: tutto come prima (posta aziendale, 40 per volta)");
+  console.log("1. Senza Brevo le campagne NON partono dalla posta aziendale (Ugo 26/12/2026)");
   await campagna("prima", [], 45);
   let r = await eseguiCampagne();
-  verifica(r.inviate === 40 && aziendale.length === 40 && brevo.length === 0, "40 email dalla posta aziendale", r);
-  await eseguiCampagne();
-  aziendale.length = 0;
+  verifica(r.inviate === 0 && aziendale.length === 0 && brevo.length === 0 && !!r.motivo?.includes("Brevo"), "niente email dalla posta aziendale, avviso chiaro", r);
+  const incoda = await prisma.campagnaInvio.count({ where: { stato: "IN_ATTESA" } });
+  verifica(incoda === 45, "tutti gli invii restano in coda (non falliscono)", incoda);
+  await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna" CASCADE');
 
   console.log("2. Collegare Brevo");
   chiaveSbagliata = true;

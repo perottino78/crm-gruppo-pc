@@ -33,6 +33,8 @@ const smtp = net.createServer((s) => {
 import { prisma } from "../../src/lib/prisma";
 import { accodaCampagna, eseguiCampagne, inviaProva, contaDestinatari, filtriDi, firmaCliente, disiscriviCliente, CHIAVE_PROMEMORIA_GIORNI, CHIAVE_PROMEMORIA_A } from "../../src/lib/campagne/motore";
 import { daOraRoma } from "../../src/lib/calendario/tempo";
+import { collegaServizioFinto } from "./servizio-finto";
+import { scollegaServizio } from "../../src/lib/mail/servizio";
 
 if (!process.env.DATABASE_URL?.includes("localhost")) throw new Error("Solo su database locale di prova!");
 let ok = 0, ko = 0;
@@ -52,6 +54,7 @@ async function main() {
   await new Promise<void>((r) => smtp.listen(2531, r));
   Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2531", SMTP_USER: "crm@gruppopec.com", SMTP_PASS: "x" });
   await prisma.$executeRawUnsafe('TRUNCATE "CampagnaInvio","Campagna","Lead","Cliente","Configurazione","Utente","Brand" CASCADE');
+  await collegaServizioFinto(2531);
   const pc = await prisma.brand.create({ data: { nome: "P&C" } });
   const sol = await prisma.brand.create({ data: { nome: "Solaris" } });
   const ugo = await prisma.utente.create({ data: { nome: "Ugo Perottino", email: "ugo@x.it", username: "ugo", ruolo: "AMMINISTRATORE" } });
@@ -76,9 +79,11 @@ async function main() {
 
   console.log("2. Senza posta configurata non parte nulla (e non dà errori)");
   const smtpHost = process.env.SMTP_HOST; delete process.env.SMTP_HOST;
+  await scollegaServizio();
   const r0 = await esegui();
   verifica(r0.motivo && r0.inviate === 0, "motivo: posta non configurata", r0);
   process.env.SMTP_HOST = smtpHost;
+  await collegaServizioFinto(2531);
 
   console.log("3. Prova");
   posta.length = 0;
@@ -101,7 +106,7 @@ async function main() {
   const mAnna = posta.find((m) => m.a[0] === "anna@b.it")!;
   verifica(oggetto(mAnna.dati) === "Anna, la pompa di calore con lo sconto", "oggetto con il nome proprio", oggetto(mAnna.dati));
   verifica(corpo(mAnna.dati).includes(`/api/disiscrizione?c=${anna.id}&t=${firmaCliente(anna.id)}`), "link per disiscriversi firmato");
-  verifica(/From: .*promozionale@gruppopec\.com/i.test(mAnna.dati), "mittente promozionale@");
+  verifica(/From: .*promozionale@gruppopec\.com/i.test(mAnna.dati), "mittente promozionale@", /^From:.*$/im.exec(mAnna.dati)?.[0]);
   verifica((await prisma.campagna.findUniqueOrThrow({ where: { id: c.id } })).stato === "INVIATA", "campagna segnata come inviata");
   verifica(await accodaCampagna(c.id, orologio) === 0, "rinvio: chi l'ha già ricevuta non la riceve due volte");
   await esegui();
