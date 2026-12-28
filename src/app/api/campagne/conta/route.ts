@@ -2,7 +2,7 @@
 // «inserisco tutto ma il numero rimane identico»). Sola lettura: non cambia nulla.
 import { getCurrentUser } from "@/lib/auth";
 import { puoFareCampagne } from "@/app/campagne-actions";
-import { contaDestinatari, filtriCampagna } from "@/lib/campagne/motore";
+import { contaDestinatari, contaPerConsenso, filtriCampagna } from "@/lib/campagne/motore";
 import { SITUAZIONI } from "@/lib/campagne/regole";
 import { PROVINCE } from "@/lib/geo/province";
 import { daOraRoma } from "@/lib/calendario/tempo";
@@ -30,5 +30,6 @@ export async function POST(req: Request) {
     offerteAl: str("offerteAl") ? daOraRoma(`${str("offerteAl")}T23:59`) : null,
     escludiCampagne: lista("escludiCampagne").slice(0, 50),
   });
-  return Response.json(await contaDestinatari(f));
+  const [conti, perConsenso] = await Promise.all([contaDestinatari(f), contaPerConsenso(f)]);
+  return Response.json({ ...conti, perConsenso });
 }

@@ -75,6 +75,12 @@ export async function contaDestinatari(f: FiltriCampagna) {
   return { totale, raggiungibili, disiscritti, rimbalzati, senzaEmail: Math.max(0, totale - raggiungibiliTutti - disiscritti) };
 }
 
+/** Quanti si raggiungono con gli altri filtri uguali, divisi per consenso al marketing (Ugo 28/12/2026: «con consenso · senza»). */
+export async function contaPerConsenso(f: FiltriCampagna): Promise<{ con: number; senza: number }> {
+  const [con, senza] = await Promise.all([contaDestinatari({ ...f, consenso: "CON" }), contaDestinatari({ ...f, consenso: "SENZA" })]);
+  return { con: con.raggiungibili, senza: senza.raggiungibili };
+}
+
 /** Mette in coda i destinatari della campagna (chi l'ha già ricevuta non la riceve di nuovo). Ritorna quanti nuovi. */
 export async function accodaCampagna(campagnaId: string, adesso = new Date()): Promise<number> {
   const c = await prisma.campagna.findUniqueOrThrow({ where: { id: campagnaId } });

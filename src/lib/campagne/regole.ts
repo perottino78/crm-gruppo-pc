@@ -134,3 +134,7 @@ export function invioRimasti(limite: number | null | undefined, inviatiOggi: num
   if (!limite || limite <= 0) return Infinity;
   return Math.max(0, Math.floor(limite) - inviatiOggi);
 }
+
+/** «Con questi filtri: N con consenso · N senza consenso» (riquadro 🔒 della campagna, Ugo 28/12/2026). */
+export const testoConsenso = (x: { con: number; senza: number }) =>
+  `Con questi filtri: ${x.con.toLocaleString("it-IT")} con consenso · ${x.senza.toLocaleString("it-IT")} senza consenso (raggiungibili via email).`;
