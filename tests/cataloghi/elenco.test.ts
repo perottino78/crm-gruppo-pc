@@ -186,3 +186,13 @@ test("gestione cataloghi: la pagina di gestione è solo di amministratore e mark
   for (const ruolo of ["COMMERCIALE", "TELEFONISTA", "AMMINISTRATIVO", "TECNICO", "POSATORE"]) assert.equal(puo({ ruolo }, "cataloghi.gestisci"), false, ruolo);
   assert.ok(permessiDi({ ruolo: "COMMERCIALE" }).has("cataloghi")); // consultare i cataloghi resta di tutti
 });
+
+test("catalogo portoncini d'ingresso: fra le Porte, senza nome del produttore, dei suoi sistemi né prezzi", async () => {
+  const { readFileSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Porte")!;
+  const v = g.voci.find((x) => x.chiave === "CATALOGO_PORTONCINI")!;
+  assert.equal(v.pagine, 25);
+  assert.ok(existsSync(`public${v.pdf}`));
+  const t = readFileSync("scripts/listini/genera_catalogo_portoncini.ts", "utf8");
+  assert.ok(!/kopen|kds|aielli|kromoss|nsatellite|\bKP\b|€/i.test(t));
+});

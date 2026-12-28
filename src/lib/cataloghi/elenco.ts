@@ -43,6 +43,11 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
     pdf: "/cataloghi/catalogo-blindati/Catalogo-blindati-PC.pdf", copertina: "/cataloghi/catalogo-blindati/copertina.jpg", pagine: 21, completo: true,
   },
   {
+    gruppo: "Porte", chiave: "CATALOGO_PORTONCINI", titolo: "Catalogo portoncini d'ingresso P&C",
+    descrizione: "Tutti i portoncini d'ingresso in alluminio in un unico catalogo da sfogliare con il cliente: Sistema 100 e Sistema 90, cerniere a scomparsa e bilico, misure, sicurezza RC2-RC4, controllo accessi con impronta e smartphone, le dieci linee di design (Effect, Form, Materika, Vitrum, Lumière, Style, Pure, Classic, Frame, Natural), finiture, vetri, maniglioni e accessori.",
+    pdf: "/cataloghi/catalogo-portoncini/Catalogo-portoncini-PC.pdf", copertina: "/cataloghi/catalogo-portoncini/copertina.jpg", pagine: 25, completo: true,
+  },
+  {
     gruppo: "Persiane", chiave: "CATALOGO_PERSIANE", titolo: "Catalogo persiane in alluminio P&C",
     descrizione: "Tutte le persiane in alluminio in un unico catalogo da sfogliare con il cliente: Persiana 50 e Persiana 45 (a telaio, a cardini, telaio rustico), Nuova Genova, la scorrevole Diana e lo scurone Crono, con le lamelle, le applicazioni, ante e forme, i colori, la verniciatura con 30 anni di garanzia e il confronto.",
     pdf: "/cataloghi/catalogo-persiane/Catalogo-persiane-PC.pdf", copertina: "/cataloghi/catalogo-persiane/copertina.jpg", pagine: 17, completo: true,
