@@ -48,6 +48,11 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
     pdf: "/cataloghi/catalogo-portoncini/Catalogo-portoncini-PC.pdf", copertina: "/cataloghi/catalogo-portoncini/copertina.jpg", pagine: 25, completo: true,
   },
   {
+    gruppo: "Pavimenti", chiave: "CATALOGO_PAVIMENTI_GALLEGGIANTI", titolo: "Catalogo pavimenti galleggianti P&C",
+    descrizione: "I pavimenti galleggianti per esterni in un unico catalogo da sfogliare con il cliente: gres porcellanato da 20 mm antiscivolo R11 posato a secco su piedini regolabili, dati tecnici, formati 60×60, 90×90 e 30×120, le nove collezioni con colori e pezzi speciali (square border, gradone, bordo e griglia piscina), posa e manutenzione.",
+    pdf: "/cataloghi/catalogo-pavimenti-galleggianti/Catalogo-pavimenti-galleggianti-PC.pdf", copertina: "/cataloghi/catalogo-pavimenti-galleggianti/copertina.jpg", pagine: 20, completo: true,
+  },
+  {
     gruppo: "Persiane", chiave: "CATALOGO_PERSIANE", titolo: "Catalogo persiane in alluminio P&C",
     descrizione: "Tutte le persiane in alluminio in un unico catalogo da sfogliare con il cliente: Persiana 50 e Persiana 45 (a telaio, a cardini, telaio rustico), Nuova Genova, la scorrevole Diana e lo scurone Crono, con le lamelle, le applicazioni, ante e forme, i colori, la verniciatura con 30 anni di garanzia e il confronto.",
     pdf: "/cataloghi/catalogo-persiane/Catalogo-persiane-PC.pdf", copertina: "/cataloghi/catalogo-persiane/copertina.jpg", pagine: 17, completo: true,
