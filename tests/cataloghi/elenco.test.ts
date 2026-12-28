@@ -196,3 +196,13 @@ test("catalogo portoncini d'ingresso: fra le Porte, senza nome del produttore, d
   const t = readFileSync("scripts/listini/genera_catalogo_portoncini.ts", "utf8");
   assert.ok(!/kopen|kds|aielli|kromoss|nsatellite|\bKP\b|€/i.test(t));
 });
+
+test("catalogo pavimenti galleggianti: fra i Pavimenti, senza nome del produttore né prezzi", async () => {
+  const { readFileSync } = await import("node:fs");
+  const g = elencoCataloghi().find((x) => x.gruppo === "Pavimenti")!;
+  const v = g.voci.find((x) => x.chiave === "CATALOGO_PAVIMENTI_GALLEGGIANTI")!;
+  assert.equal(v.pagine, 20);
+  assert.ok(existsSync(`public${v.pdf}`));
+  const t = readFileSync("scripts/listini/genera_catalogo_pavimenti_galleggianti.ts", "utf8");
+  assert.ok(!/faenza|ceramica la|€/i.test(t));
+});
