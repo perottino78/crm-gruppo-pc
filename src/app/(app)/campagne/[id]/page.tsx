@@ -7,8 +7,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { chiaveGiorno } from "@/lib/calendario/tempo";
 import { salvaCampagna, completaProvince, provaCampagna, inviaCampagna, duplicaCampagna, eliminaCampagna, puoFareCampagne, rinominaCampagna, impostaAbTest, programmaCampagna, annullaProgrammazione, mettiInCoda, annullaCoda } from "@/app/campagne-actions";
 import { STATI_CHE_BLOCCANO } from "@/lib/campagne/coda";
-import { contaDestinatari, filtriCampagna, emailCampagna, contenutoDi } from "@/lib/campagne/motore";
-import { CATEGORIE, SENZA_STATO, SITUAZIONI, STATI_RICEVUTA, giorniAllaScadenza, testoGiorni, whereRaggiungibile } from "@/lib/campagne/regole";
+import { contaDestinatari, contaPerConsenso, filtriCampagna, emailCampagna, contenutoDi } from "@/lib/campagne/motore";
+import { CATEGORIE, SENZA_STATO, SITUAZIONI, STATI_RICEVUTA, giorniAllaScadenza, testoConsenso, testoGiorni, whereRaggiungibile } from "@/lib/campagne/regole";
 import { PROVINCE } from "@/lib/geo/province";
 import { siglaDaTesto, provinciaDaComune, normalizza } from "@/lib/geo/localita";
 import ScegliLuoghi from "@/components/campagne/ScegliLuoghi";
@@ -32,12 +32,13 @@ export default async function CampagnaPage({ params, searchParams }: { params: P
   const p = await searchParams;
   const c = await prisma.campagna.findUnique({ where: { id }, include: { varianti: { orderBy: { posizione: "asc" }, include: { _count: { select: { invii: true } } } }, invii: { select: { id: true, clienteId: true, email: true, stato: true, motivo: true, inviataIl: true, apertaIl: true, aperture: true, clicIl: true, clic: true, varianteId: true }, orderBy: [{ clicIl: { sort: "desc", nulls: "last" } }, { apertaIl: { sort: "desc", nulls: "last" } }, { inviataIl: "desc" }] } } });
   if (!c) notFound();
-  const [brand, perStato, perProvenienza, commerciali, conti, telefoniste, richiamati, altreCampagne, perProvincia, perComune] = await Promise.all([
+  const [brand, perStato, perProvenienza, commerciali, conti, contiConsenso, telefoniste, richiamati, altreCampagne, perProvincia, perComune] = await Promise.all([
     prisma.brand.findMany({ orderBy: { nome: "asc" }, select: { nome: true } }),
     prisma.cliente.groupBy({ by: ["statoLead"], _count: { _all: true }, orderBy: { _count: { statoLead: "desc" } } }),
     prisma.cliente.groupBy({ by: ["origine"], _count: { _all: true }, orderBy: { _count: { origine: "desc" } } }),
     prisma.utente.findMany({ where: { clientiResponsabile: { some: {} } }, select: { id: true, nome: true }, orderBy: { nome: "asc" } }),
     filtriCampagna(c).then(contaDestinatari),
+    filtriCampagna(c).then(contaPerConsenso),
     prisma.utente.findMany({ where: { stato: "ATTIVO", OR: [{ ruolo: "TELEFONISTA" }, { ruolo: "MARKETING" }] }, select: { id: true, nome: true }, orderBy: { nome: "asc" } }),
     prisma.leadEvento.count({ where: { tipo: "campagna.clic", testo: { contains: `campagna «${c.nome}»` } } }),
     // campagne già partite (o in partenza) da poter escludere: chi le ha ricevute non riceve questa
@@ -127,6 +128,7 @@ export default async function CampagnaPage({ params, searchParams }: { params: P
               <label className={casella(c.consenso === "CON")}><input type="radio" name="consenso" value="CON" defaultChecked={c.consenso === "CON"} />solo chi ha dato il consenso</label>
               <label className={casella(c.consenso === "SENZA")}><input type="radio" name="consenso" value="SENZA" defaultChecked={c.consenso === "SENZA"} />solo chi non l&apos;ha dato</label>
             </div>
+            <p id="consenso-conti" className="text-xs font-semibold text-emerald-900">{testoConsenso(contiConsenso)}</p>
             <p className="text-[11px] text-neutral-600">Per le promozioni a chi non ha mai comprato scegli «solo chi ha dato il consenso». «Solo chi non l&apos;ha dato» serve per la campagna informativa sulla privacy.</p>
           </div>
           <div className="rounded border border-orange-200 bg-orange-50/60 p-3 space-y-2">

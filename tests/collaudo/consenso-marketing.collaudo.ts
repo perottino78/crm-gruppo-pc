@@ -2,7 +2,7 @@
 // DATABASE_URL=postgresql://t:t@localhost:5432/crmtest node --require ./tests/collaudo/registra.cjs --import tsx tests/collaudo/consenso-marketing.collaudo.ts
 import { prisma } from "../../src/lib/prisma";
 import { registraConsenso, haConsenso, linkConsensoCliente, linkInformativa, firmaConsenso } from "../../src/lib/privacy/consensi";
-import { emailCampagna } from "../../src/lib/campagne/motore";
+import { emailCampagna, contaPerConsenso, filtriCampagna } from "../../src/lib/campagne/motore";
 import { whereCampagna } from "../../src/lib/campagne/regole";
 import { bloccoDaTesto, INFORMATIVA_PREDEFINITA } from "../../src/lib/privacy/testi";
 
@@ -51,6 +51,10 @@ async function main() {
   const nSenza = await prisma.cliente.count({ where: whereCampagna({ ...base, consenso: "SENZA" }) });
   const tutti = await prisma.cliente.count({ where: whereCampagna(base) });
   verifica(nCon >= 1 && nCon + nSenza === tutti, "filtro consenso: con + senza = tutti", { nCon, nSenza, tutti });
+  const f = await filtriCampagna({ ...base, provenienza: null, commercialeId: null, provincia: null, situazione: null, offerteDal: null, offerteAl: null, consenso: null });
+  const pc = await contaPerConsenso(f);
+  const pcSenzaF = await contaPerConsenso({ ...f, consenso: "CON" });
+  verifica(pc.con >= 0 && pc.senza >= 0 && pc.con + pc.senza <= tutti && pcSenzaF.con === pc.con && pcSenzaF.senza === pc.senza, "«N con consenso · N senza»: indipendente dalla scelta salvata", { pc, pcSenzaF, tutti });
   verifica(bloccoDaTesto(INFORMATIVA_PREDEFINITA).length > 3, "informativa di partenza leggibile a blocchi");
   await prisma.consensoMarketing.deleteMany({}); await prisma.lead.delete({ where: { id: lead.id } }); await prisma.cliente.delete({ where: { id: cl.id } });
   console.log(`\n${ok} ok, ${ko} falliti`);

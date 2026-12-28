@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { testoConsenso } from "@/lib/campagne/regole";
 
-type Conti = { totale: number; raggiungibili: number; disiscritti: number; rimbalzati: number; senzaEmail: number };
+type Conti = { totale: number; raggiungibili: number; disiscritti: number; rimbalzati: number; senzaEmail: number; perConsenso?: { con: number; senza: number } };
 
 // I campi del modulo che decidono chi riceve la campagna
 const CAMPI = ["marchi", "stati", "categorie", "provenienza", "commercialeId", "provincia", "province", "comuni", "situazione", "consenso", "offerteDal", "offerteAl", "escludiCampagne"];
@@ -40,7 +41,12 @@ export default function ConteggioLive({ id, iniziale, situazioni }: { id: string
       const mio = ++tentativo;
       try {
         const r = await fetch(`/api/campagne/conta?id=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: firma });
-        if (r.ok && mio === tentativo) setC(await r.json());
+        if (r.ok && mio === tentativo) {
+          const nuovo: Conti = await r.json();
+          setC(nuovo);
+          const el = document.getElementById("consenso-conti");
+          if (el && nuovo.perConsenso) el.textContent = testoConsenso(nuovo.perConsenso);
+        }
       } catch { /* si riprova alla prossima modifica */ }
       if (mio === tentativo) setCarico(false);
     }, 1000);
