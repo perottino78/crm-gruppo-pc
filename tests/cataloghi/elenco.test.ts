@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { elencoCataloghi, CATALOGHI_COMPLETI, fuoriElenco, vociPosizionate } from "../../src/lib/cataloghi/elenco";
+import { elencoCataloghi, CATALOGHI_COMPLETI, CATALOGHI_MARCHI, MARCHI, GRUPPO_GENERALE, fuoriElenco, vociPosizionate } from "../../src/lib/cataloghi/elenco";
 import { puo, permessiDi } from "../../src/lib/permessi/catalogo";
 import { tutteLeSchede } from "../../src/lib/preventivi/scheda-cliente";
 import { existsSync } from "node:fs";
@@ -205,4 +205,37 @@ test("catalogo pavimenti galleggianti: fra i Pavimenti, senza nome del produttor
   assert.ok(existsSync(`public${v.pdf}`));
   const t = readFileSync("scripts/listini/genera_catalogo_pavimenti_galleggianti.ts", "utf8");
   assert.ok(!/faenza|ceramica la|€/i.test(t));
+});
+
+test("tre cataloghi per marchio: ognuno ha il suo file, il suo gruppo e niente prezzi né produttori", async () => {
+  const { readFileSync } = await import("node:fs");
+  assert.deepEqual(CATALOGHI_MARCHI.map((c) => c.marchio).sort(), ["PURAFONTE", "SOLARIS"]);
+  for (const c of CATALOGHI_MARCHI) {
+    assert.ok(existsSync(`public${c.pdf}`), c.pdf);
+    assert.ok(existsSync(`public${c.copertina}`), c.copertina!);
+    const g = elencoCataloghi("", { marchio: c.marchio }).find((x) => x.gruppo === GRUPPO_GENERALE)!;
+    assert.ok(g.voci.some((v) => v.chiave === c.chiave));
+  }
+  for (const f of ["purafonte", "solaris"]) {
+    const t = readFileSync(`scripts/listini/genera_catalogo_${f}.ts`, "utf8");
+    assert.ok(!/bewee|clik soda|stealth|hisense|vds|€\s*\d/i.test(t.replace(/Marchio di P&C/g, "")), f);
+  }
+});
+
+test("la pagina mostra un marchio alla volta: Purafonte e Solaris non finiscono fra i prodotti P&C", () => {
+  const pec = elencoCataloghi("").flatMap((g) => g.voci).map((v) => v.chiave);
+  assert.ok(pec.includes("CATALOGO_SERRAMENTI") && !pec.includes("CATALOGO_PURAFONTE") && !pec.includes("CATALOGO_SOLARIS"));
+  for (const m of MARCHI.filter((x) => x.chiave !== "PEC")) {
+    const voci = elencoCataloghi("", { marchio: m.chiave }).flatMap((g) => g.voci);
+    assert.equal(voci.length, 1);
+  }
+  assert.ok(elencoCataloghi("", { marchio: "TUTTI" }).flatMap((g) => g.voci).length > pec.length);
+});
+
+test("permessi per marchio: chi ha solo cataloghi.solaris apre la pagina ma non vede P&C", () => {
+  const u = { ruolo: "COMMERCIALE", profiloId: "p1", permessi: ["cataloghi.solaris"] } as never;
+  assert.ok(puo(u, "cataloghi") && puo(u, "cataloghi.solaris"));
+  assert.ok(!puo(u, "cataloghi.pec") && !puo(u, "cataloghi.purafonte"));
+  const base = { ruolo: "COMMERCIALE" } as never;
+  assert.ok(puo(base, "cataloghi.pec") && puo(base, "cataloghi.purafonte") && puo(base, "cataloghi.solaris"));
 });

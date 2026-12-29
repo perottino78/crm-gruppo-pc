@@ -63,7 +63,7 @@ export default async function GestisciCataloghi({ searchParams }: { searchParams
   const { ok, errore } = await searchParams;
   const opz = await opzioniElenco();
   const tutti = vociPosizionate(opz);
-  const visibili = elencoCataloghi("", opz);
+  const visibili = elencoCataloghi("", { ...opz, marchio: "TUTTI" });
   const nascosti = tutti.filter((v) => v.nascosto);
   const gruppi = [...new Set(tutti.map((v) => v.gruppo))].sort((a, b) => a.localeCompare(b, "it"));
   return (
@@ -88,7 +88,7 @@ export default async function GestisciCataloghi({ searchParams }: { searchParams
               <section key={g.gruppo} className="space-y-2">
                 <h3 className="text-base font-bold text-neutral-900">{g.icona} {g.gruppo} <span className="text-sm font-normal text-neutral-500">({g.voci.length})</span></h3>
                 <div className="grid gap-2 lg:grid-cols-2">
-                  {g.voci.map((v) => <Riga key={v.chiave} v={{ ...v, famiglia: g.famiglia, gruppo: g.gruppo, nascosto: false }} gruppi={gruppi} />)}
+                  {g.voci.map((v) => <Riga key={v.chiave} v={{ ...v, famiglia: g.famiglia, gruppo: g.gruppo, nascosto: false, marchio: v.marchio ?? "PEC" }} gruppi={gruppi} />)}
                 </div>
               </section>
             ))}
