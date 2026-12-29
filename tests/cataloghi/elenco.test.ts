@@ -209,14 +209,14 @@ test("catalogo pavimenti galleggianti: fra i Pavimenti, senza nome del produttor
 
 test("tre cataloghi per marchio: ognuno ha il suo file, il suo gruppo e niente prezzi né produttori", async () => {
   const { readFileSync } = await import("node:fs");
-  assert.deepEqual(CATALOGHI_MARCHI.map((c) => c.marchio).sort(), ["PEC", "PURAFONTE", "SOLARIS"]);
+  assert.deepEqual(CATALOGHI_MARCHI.map((c) => c.marchio).sort(), ["PURAFONTE", "SOLARIS"]);
   for (const c of CATALOGHI_MARCHI) {
     assert.ok(existsSync(`public${c.pdf}`), c.pdf);
     assert.ok(existsSync(`public${c.copertina}`), c.copertina!);
     const g = elencoCataloghi("", { marchio: c.marchio }).find((x) => x.gruppo === GRUPPO_GENERALE)!;
     assert.ok(g.voci.some((v) => v.chiave === c.chiave));
   }
-  for (const f of ["purafonte", "solaris", "pec_generale"]) {
+  for (const f of ["purafonte", "solaris"]) {
     const t = readFileSync(`scripts/listini/genera_catalogo_${f}.ts`, "utf8");
     assert.ok(!/bewee|clik soda|stealth|hisense|vds|€\s*\d/i.test(t.replace(/Marchio di P&C/g, "")), f);
   }
@@ -224,7 +224,7 @@ test("tre cataloghi per marchio: ognuno ha il suo file, il suo gruppo e niente p
 
 test("la pagina mostra un marchio alla volta: Purafonte e Solaris non finiscono fra i prodotti P&C", () => {
   const pec = elencoCataloghi("").flatMap((g) => g.voci).map((v) => v.chiave);
-  assert.ok(pec.includes("CATALOGO_PEC_GENERALE") && !pec.includes("CATALOGO_PURAFONTE") && !pec.includes("CATALOGO_SOLARIS"));
+  assert.ok(pec.includes("CATALOGO_SERRAMENTI") && !pec.includes("CATALOGO_PURAFONTE") && !pec.includes("CATALOGO_SOLARIS"));
   for (const m of MARCHI.filter((x) => x.chiave !== "PEC")) {
     const voci = elencoCataloghi("", { marchio: m.chiave }).flatMap((g) => g.voci);
     assert.equal(voci.length, 1);

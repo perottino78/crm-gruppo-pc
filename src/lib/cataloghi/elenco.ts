@@ -104,9 +104,6 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
 
 /** Cataloghi generali dei tre marchi (uno per marchio, in cima alla loro pagina). */
 export const CATALOGHI_MARCHI: (VoceCatalogo & { marchio: Marchio })[] = [
-  { marchio: "PEC", chiave: "CATALOGO_PEC_GENERALE", titolo: "Catalogo generale P&C", completo: true, pagine: 9,
-    descrizione: "Tutta la gamma P&C in 9 pagine: indice ragionato dei 13 cataloghi di dettaglio per famiglia (infissi e porte, schermature e sicurezza, pergole e tende, vetrate e pavimenti), il Gruppo e come lavoriamo. Senza prezzi.",
-    pdf: "/cataloghi/catalogo-pec/Catalogo-PC-generale.pdf", copertina: "/cataloghi/catalogo-pec/copertina.jpg" },
   { marchio: "SOLARIS", chiave: "CATALOGO_SOLARIS", titolo: "Catalogo Solaris", completo: true, pagine: 17,
     descrizione: "Tutta la gamma Solaris in 17 pagine: pacchetti fotovoltaici, pannelli, inverter, batterie di accumulo, pergola fotovoltaica, pompe di calore, climatizzatori, incentivi, comunità energetiche e noleggio operativo. Senza prezzi.",
     pdf: "/cataloghi/catalogo-solaris/Catalogo-Solaris.pdf", copertina: "/cataloghi/catalogo-solaris/copertina.jpg" },
