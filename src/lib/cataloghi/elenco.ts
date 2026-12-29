@@ -5,6 +5,17 @@ import { tutteLeSchede, type SchedaCliente } from "../preventivi/scheda-cliente"
 /** Pagine del catalogo serramenti (si aggiorna quando si rigenera il PDF). */
 const PAGINE_CATALOGO_SERRAMENTI = 29;
 
+/** I tre marchi con il loro catalogo: ognuno ha il suo permesso (Ugo 29/12/2026: «ogni catalogo lo può leggere il commerciale con i permessi diversi»). */
+export type Marchio = "PEC" | "PURAFONTE" | "SOLARIS";
+export const MARCHI: { chiave: Marchio; nome: string; icona: string; permesso: string }[] = [
+  { chiave: "PEC", nome: "P&C", icona: "🏠", permesso: "cataloghi.pec" },
+  { chiave: "PURAFONTE", nome: "Purafonte", icona: "💧", permesso: "cataloghi.purafonte" },
+  { chiave: "SOLARIS", nome: "Solaris", icona: "☀️", permesso: "cataloghi.solaris" },
+];
+export const eMarchio = (x: unknown): x is Marchio => x === "PEC" || x === "PURAFONTE" || x === "SOLARIS";
+/** Gruppo dei cataloghi generali (uno per marchio): in cima alla pagina, fuori da Indoor e Outdoor. */
+export const GRUPPO_GENERALE = "Catalogo generale";
+
 export type VoceCatalogo = {
   chiave: string;
   titolo: string;
@@ -17,6 +28,8 @@ export type VoceCatalogo = {
   completo?: boolean;
   /** INTEGRATO = fatto da noi e dentro il CRM; CARICATO = PDF messo dalla pagina «Gestisci cataloghi» */
   origine?: "INTEGRATO" | "CARICATO";
+  /** di quale marchio è (di serie P&C) */
+  marchio?: Marchio;
 };
 export type GruppoCatalogo = { famiglia: Famiglia; gruppo: string; icona: string; voci: VoceCatalogo[] };
 
@@ -89,6 +102,19 @@ export const CATALOGHI_COMPLETI: (VoceCatalogo & { gruppo: string })[] = [
   },
 ];
 
+/** Cataloghi generali dei tre marchi (uno per marchio, in cima alla loro pagina). */
+export const CATALOGHI_MARCHI: (VoceCatalogo & { marchio: Marchio })[] = [
+  { marchio: "PEC", chiave: "CATALOGO_PEC_GENERALE", titolo: "Catalogo generale P&C", completo: true, pagine: 9,
+    descrizione: "Tutta la gamma P&C in 9 pagine: indice ragionato dei 13 cataloghi di dettaglio per famiglia (infissi e porte, schermature e sicurezza, pergole e tende, vetrate e pavimenti), il Gruppo e come lavoriamo. Senza prezzi.",
+    pdf: "/cataloghi/catalogo-pec/Catalogo-PC-generale.pdf", copertina: "/cataloghi/catalogo-pec/copertina.jpg" },
+  { marchio: "SOLARIS", chiave: "CATALOGO_SOLARIS", titolo: "Catalogo Solaris", completo: true, pagine: 17,
+    descrizione: "Tutta la gamma Solaris in 17 pagine: pacchetti fotovoltaici, pannelli, inverter, batterie di accumulo, pergola fotovoltaica, pompe di calore, climatizzatori, incentivi, comunità energetiche e noleggio operativo. Senza prezzi.",
+    pdf: "/cataloghi/catalogo-solaris/Catalogo-Solaris.pdf", copertina: "/cataloghi/catalogo-solaris/copertina.jpg" },
+  { marchio: "PURAFONTE", chiave: "CATALOGO_PURAFONTE", titolo: "Catalogo Purafonte", completo: true, pagine: 18,
+    descrizione: "Tutta la gamma Purafonte in 18 pagine: frigogasatori sotto e sopra lavello, sistemi di filtrazione, rubinetti e miscelatori, intelligenza Eco-Logic, casa smart, installazione e manutenzione. Senza prezzi.",
+    pdf: "/cataloghi/catalogo-purafonte/Catalogo-Purafonte.pdf", copertina: "/cataloghi/catalogo-purafonte/copertina.jpg" },
+];
+
 export type Famiglia = "INDOOR" | "OUTDOOR";
 // Stessa struttura del sito gruppopec.com (Catalogo › Prodotti Indoor / Prodotti Outdoor) e del listino delle offerte: una linea unica,
 // poi le categorie del sito nello stesso ordine. Le categorie senza schede (Inferriate, Persiane, Zanzariere, Piscine) compaiono da sole quando arrivano.
@@ -129,8 +155,8 @@ function daScheda(s: SchedaCliente): VoceCatalogo {
 export type Modifiche = Record<string, { famiglia?: Famiglia; gruppo?: string; nascosto?: boolean }>;
 /** Un catalogo caricato a mano (il PDF sta nel database, si apre da /api/cataloghi/file/<id>). */
 export type CatalogoCaricatoVoce = { id: string; titolo: string; descrizione: string; famiglia: string; gruppo: string; pagine: number; haCopertina: boolean };
-export type OpzioniElenco = { modifiche?: Modifiche; caricati?: CatalogoCaricatoVoce[]; mostraNascosti?: boolean };
-export type VocePosizionata = VoceCatalogo & { famiglia: Famiglia; gruppo: string; nascosto: boolean };
+export type OpzioniElenco = { modifiche?: Modifiche; caricati?: CatalogoCaricatoVoce[]; mostraNascosti?: boolean; /** quale marchio mostrare (di serie P&C; «TUTTI» per la gestione) */ marchio?: Marchio | "TUTTI" };
+export type VocePosizionata = VoceCatalogo & { famiglia: Famiglia; gruppo: string; nascosto: boolean; marchio: Marchio };
 
 export const eFamiglia = (x: unknown): x is Famiglia => x === "INDOOR" || x === "OUTDOOR";
 export const percorsoCatalogoCaricato = (id: string) => `/api/cataloghi/file/${id}`;
@@ -151,17 +177,18 @@ export function vociPosizionate(opz: OpzioniElenco = {}): VocePosizionata[] {
   for (const c of CATALOGHI_COMPLETI) {
     const g = GRUPPI.find((x) => x.gruppo === c.gruppo);
     const { gruppo: _g, ...voce } = c;
-    out.push({ ...voce, origine: "INTEGRATO", ...dove(c.chiave, g?.famiglia ?? "OUTDOOR", c.gruppo) });
+    out.push({ ...voce, origine: "INTEGRATO", marchio: "PEC", ...dove(c.chiave, g?.famiglia ?? "OUTDOOR", c.gruppo) });
   }
-  for (const g of GRUPPI) for (const s of schede.filter((x) => g.chiavi(x.chiave))) { usate.add(s.chiave); out.push({ ...daScheda(s), origine: "INTEGRATO", ...dove(s.chiave, g.famiglia, g.gruppo) }); }
-  for (const s of schede.filter((x) => !usate.has(x.chiave))) out.push({ ...daScheda(s), origine: "INTEGRATO", ...dove(s.chiave, "OUTDOOR", "Altri prodotti") });
+  for (const g of GRUPPI) for (const s of schede.filter((x) => g.chiavi(x.chiave))) { usate.add(s.chiave); out.push({ ...daScheda(s), origine: "INTEGRATO", marchio: "PEC", ...dove(s.chiave, g.famiglia, g.gruppo) }); }
+  for (const s of schede.filter((x) => !usate.has(x.chiave))) out.push({ ...daScheda(s), origine: "INTEGRATO", marchio: "PEC", ...dove(s.chiave, "OUTDOOR", "Altri prodotti") });
   for (const c of opz.caricati ?? []) {
     out.push({
       chiave: `CARICATO:${c.id}`, titolo: c.titolo, descrizione: c.descrizione, pdf: percorsoCatalogoCaricato(c.id),
       copertina: c.haCopertina ? percorsoCopertinaCaricata(c.id) : null, pagine: c.pagine, completo: true, origine: "CARICATO",
-      famiglia: eFamiglia(c.famiglia) ? c.famiglia : "INDOOR", gruppo: c.gruppo, nascosto: false,
+      famiglia: eFamiglia(c.famiglia) ? c.famiglia : "INDOOR", gruppo: c.gruppo, nascosto: false, marchio: "PEC",
     });
   }
+  for (const c of CATALOGHI_MARCHI) out.push({ ...c, origine: "INTEGRATO", completo: true, ...dove(c.chiave, "INDOOR", GRUPPO_GENERALE) });
   return out;
 }
 
@@ -170,7 +197,8 @@ export function vociPosizionate(opz: OpzioniElenco = {}): VocePosizionata[] {
 export function elencoCataloghi(ricerca = "", opz: OpzioniElenco = {}): GruppoCatalogo[] {
   const parole = norm(ricerca).split(/\s+/).filter(Boolean);
   const ok = (v: VoceCatalogo) => { const t = norm(`${v.titolo} ${v.descrizione}`); return parole.every((p) => t.includes(p)); };
-  const tutte = vociPosizionate(opz).filter((v) => (opz.mostraNascosti || !v.nascosto) && ok(v));
+  const marchio = opz.marchio ?? "PEC";
+  const tutte = vociPosizionate(opz).filter((v) => (marchio === "TUTTI" || v.marchio === marchio) && (opz.mostraNascosti || !v.nascosto) && ok(v));
   const gruppi: GruppoCatalogo[] = [];
   const cerca = (famiglia: Famiglia, gruppo: string) => gruppi.find((g) => g.famiglia === famiglia && g.gruppo === gruppo);
   // prima i gruppi di sempre, nel loro ordine, poi quelli nuovi (in ordine alfabetico) in fondo alla loro famiglia
