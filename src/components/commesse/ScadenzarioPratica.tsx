@@ -15,7 +15,7 @@ const ORDINE: Record<string, number> = { COMMESSA_ACCONTO: 0, COMMESSA_SALDO: 99
 const ordineDi = (o: string) => ORDINE[o] ?? (o.startsWith("COMMESSA_RATA_") ? Number(o.replace("COMMESSA_RATA_", "")) || 50 : 60);
 const inp = "border border-neutral-300 rounded px-2 py-1 text-sm bg-white";
 
-export default async function ScadenzarioPratica({ commessaId, ritorno, puoRegistrare, puoAggiungere }: { commessaId: string; ritorno: string; puoRegistrare: boolean; puoAggiungere: boolean }) {
+export default async function ScadenzarioPratica({ commessaId, ritorno, puoRegistrare, puoAggiungere, avviso }: { commessaId: string; ritorno: string; puoRegistrare: boolean; puoAggiungere: boolean; avviso?: string }) {
   const idFatture = (await prisma.fatturaVendita.findMany({ where: { commessaId }, select: { id: true } })).map((f) => f.id);
   const [scadenze, conti] = await Promise.all([
     prisma.scadenza.findMany({
@@ -34,6 +34,7 @@ export default async function ScadenzarioPratica({ commessaId, ritorno, puoRegis
   return (
     <details id="scadenzario" className="card-fase scroll-mt-4" style={{ "--fase": "#7c3aed" } as React.CSSProperties} open={nonPagate > 0 || righe.length === 0}>
       <summary className="cursor-pointer list-none">
+        {avviso && <p className="mb-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">{avviso}</p>}
         <h2 className="mb-1">
           📅 Scadenzario del cliente{" "}
           <span className="text-sm font-normal text-neutral-600">

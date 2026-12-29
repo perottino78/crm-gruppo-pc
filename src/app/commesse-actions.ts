@@ -348,7 +348,8 @@ export async function modificaImportoRata(formData: FormData) {
   if (!c) return;
   const altre = await prisma.scadenza.findMany({ where: { commessaId: id, tipo: "INCASSO", stato: { not: "ANNULLATA" }, id: { not: s.id }, origine: { not: "COMMESSA_SALDO" } }, select: { importo: true } });
   const resto = Math.round((c.totaleVendita - nuovo - altre.reduce((t, x) => t + x.importo, 0)) * 100) / 100;
-  if (resto < 0.005 && !c.saldoIncassato) return vai(`Con ${nuovo.toFixed(2)} € il saldo risulterebbe a zero o negativo (totale pratica ${c.totaleVendita.toFixed(2)} €).`);
+  // a zero va bene (pratica tutta finanziata: una sola rata, il saldo sparisce); sotto zero no
+  if (resto < -0.004 && !c.saldoIncassato) return vai(`Con ${nuovo.toFixed(2)} € le rate supererebbero il totale della pratica (${c.totaleVendita.toFixed(2)} €).`);
   const prima = s.importo;
   if (s.origine === "COMMESSA_ACCONTO") {
     const co = await prisma.commessa.findUnique({ where: { id }, select: { accontoIncassato: true, accontoImportoIncassato: true } });

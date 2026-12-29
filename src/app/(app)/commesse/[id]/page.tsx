@@ -396,7 +396,7 @@ export default async function CommessaPage({ params, searchParams }: { params: P
         <a href="#documenti" className="btn-3d btn-3d-outline text-sm px-4 py-2">📎 Documenti</a>
       </div>
       {/* SCADENZARIO DEL CLIENTE: sempre visibile (Debora 26/11/2026), aperto se c'è da incassare */}
-      <ScadenzarioPratica commessaId={c.id} ritorno={`/commesse/${c.id}#scadenzario`} puoRegistrare={puoFinanziamento} puoAggiungere={puoFinanziamento && !finanz} />
+      <ScadenzarioPratica commessaId={c.id} ritorno={`/commesse/${c.id}#scadenzario`} puoRegistrare={puoFinanziamento} puoAggiungere={puoFinanziamento && !finanz} avviso={avvisoRilievo} />
 
       {/* CONTRATTO E CONFERMA ORDINE */}
       <div className={`mb-4 rounded-xl border-2 px-4 py-3 flex flex-wrap items-center gap-3 ${c.preventivo.confermatoIl ? "border-green-300 bg-green-50" : "border-amber-400 bg-amber-50"}`}>

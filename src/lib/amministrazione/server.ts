@@ -81,6 +81,8 @@ export function residuoMovimento(m: { importo: number; abbinamenti: { importo: n
  * - Se l'incasso è già segnato nella commessa (prima della prima nota), la scadenza risulta saldata
  *   "a mano" con l'importo registrato in commessa.
  */
+const NOTA_SALDO_COPERTO = "Saldo a zero: importo già coperto dalle altre rate";
+
 export async function sincronizzaScadenzeCommesse(soloCommessa?: string): Promise<number> {
   const [commesse, esistenti] = await Promise.all([
     // le pratiche prese da BConsole incassano dalle fatture BConsole agganciate: niente rate automatiche
@@ -120,6 +122,19 @@ export async function sincronizzaScadenzeCommesse(soloCommessa?: string): Promis
       },
     ].filter(Boolean) as { origine: string; descrizione: string; importo: number; data: Date | null; incassato: boolean; incassatoImporto: number }[];
 
+    // saldo a zero (es. pratica tutta finanziata, acconto = totale): la rata di saldo non serve più; torna da sola se il saldo risale
+    const rigaSaldo = mappa.get(`${c.id}|COMMESSA_SALDO`);
+    if (rigaSaldo && !annullata) {
+      const toccataS = rigaSaldo.abbinamenti.length > 0 || rigaSaldo.pagatoManuale > 0 || rigaSaldo.ritenuta > 0;
+      if (saldo <= 0 && !toccataS && rigaSaldo.stato !== "ANNULLATA") {
+        await prisma.scadenza.update({ where: { id: rigaSaldo.id }, data: { stato: "ANNULLATA", note: NOTA_SALDO_COPERTO } });
+        modifiche++;
+      } else if (saldo > 0 && rigaSaldo.stato === "ANNULLATA" && rigaSaldo.note === NOTA_SALDO_COPERTO) {
+        await prisma.scadenza.update({ where: { id: rigaSaldo.id }, data: { stato: "APERTA", note: null, importo: saldo } });
+        await ricalcolaScadenza(rigaSaldo.id);
+        modifiche++;
+      }
+    }
     for (const v of voci) {
       const s = mappa.get(`${c.id}|${v.origine}`);
       if (!s) {
