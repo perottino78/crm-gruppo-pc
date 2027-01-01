@@ -9,7 +9,8 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "test:meta": "tsx --test tests/meta/*.test.ts",
-    "test:amministrazione": "tsx --test tests/amministrazione/*.test.ts"
+    "test:amministrazione": "tsx --test tests/amministrazione/*.test.ts",
+    "test:chiusura": "tsx --test tests/chiusura/*.test.ts"
   },
   "dependencies": {
     "@marketto/belfiore-connector-embedded": "^1.2.1",
