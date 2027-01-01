@@ -3,10 +3,13 @@
 import type { DocumentoBC, RataBC } from "@/lib/amministrazione/bconsole";
 import type { DocumentoBCIn } from "@/lib/clienti/documenti-bconsole";
 import type { ProgettoIn } from "@/lib/report/progetti";
+import type { AnagraficaBConsole } from "@/lib/clienti/bconsole";
+import type { MovimentoBC } from "@/lib/amministrazione/primanota-bconsole";
 
 export type RigaBC = Record<string, unknown>;
 
 export const CATEGORIE = [
+  ["anagrafiche", "Anagrafiche (lead e clienti)"],
   ["fatture", "Fatture di vendita"],
   ["acquisti", "Fatture d'acquisto"],
   ["progetti", "Progetti"],
@@ -15,6 +18,7 @@ export const CATEGORIE = [
   ["ddt", "DDT di uscita"],
   ["ordiniFornitori", "Ordini fornitori"],
   ["opportunita", "Opportunità"],
+  ["primanota", "Prima nota"],
 ] as const;
 export type Categoria = (typeof CATEGORIE)[number][0];
 
@@ -100,4 +104,28 @@ export function documento(categoria: Tipo, x: RigaBC): DocumentoBCIn {
       return { ...comuni, id: `OPP|${testo(x.idpvt)}`, tipo: "OPPORTUNITA", numero: testo(x.num_opt_esteso), data: dataIso(x.dat), tel: testo(x.tel) || null, cell: testo(x.cell) || null,
         agente: testo(x.venditore) || null, riferimento: testo(x.rif) || testo(x.dsc_opt) || null, stato: testo(x.stadesc) || null, imponibile: numero(x.imp) };
   }
+}
+
+export function anagrafica(x: RigaBC): AnagraficaBConsole {
+  return {
+    idAna: testo(x.idana), categoria: testo(x.cliente) === "1" ? "Cliente" : testo(x.account) === "1" ? "Account" : "Lead",
+    creatoIl: testo(x.inserimento), creatoOra: testo(x.inserimento_time), ragioneSociale: testo(x.ragsoc), referente: testo(x.referente),
+    indirizzo: testo(x.indirizzo), cap: testo(x.cap), comune: testo(x.comune), provincia: testo(x.provincia), regione: testo(x.regione), nazione: testo(x.nazione),
+    telefono: testo(x.telefono), cellulare: testo(x.cellulare), altroTelefono: testo(x.altro_tel), email: testo(x.email), altraEmail: testo(x.email2), pec: testo(x.pec),
+    piva: testo(x.piva), codiceFiscale: testo(x.cf), origine: testo(x.origine), settore: testo(x.settore), stato: testo(x.stato), venditore: testo(x.venditore),
+    tag: testo(x.tag).split("\n").map((t) => t.trim()).filter(Boolean), note: testo(x.note) || testo(x.descrizione),
+  };
+}
+
+/** Riga di prima nota → movimento: entrata positiva, uscita negativa; si abbinano solo fatture (non ordini o provvigioni). */
+export function movimento(x: RigaBC): MovimentoBC {
+  const tipoDoc = testo(x.tipodocumento);
+  const tipo = tipoDoc === "fat" ? "VENDITA" : tipoDoc === "fatfrn" ? "ACQUISTO" : null;
+  const coppie = (v: unknown) => (Array.isArray(v) ? (v as unknown[][]) : []);
+  return {
+    bcId: testo(x.id), data: testo(x.dataPagamento), dataValuta: dataIso(x.dataValuta), banca: testo(x.banca),
+    importo: numero(numero(x.impinc) - numero(x.imppag)), descrizione: testo(x.dscpag), note: testo(x.note) || null,
+    anagrafica: coppie(x.arrAnagrafiche).map((a) => testo(a[2])).filter(Boolean).join(", ") || null, tipo: testo(x.tipodoc),
+    fatture: tipo ? coppie(x.arrFatture).map((f) => ({ bcId: testo(f[0]), numero: testo(f[1]), tipo })) : [],
+  };
 }
