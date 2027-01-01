@@ -18,6 +18,7 @@ export default async function AmministrazioneLayout({ children }: { children: Re
     <div className="max-w-7xl">
       <div className="flex items-center justify-between mb-4 print:hidden">
         <h1 className="text-2xl font-bold text-neutral-900">Amministrazione</h1>
+        {utente?.ruolo === "AMMINISTRATORE" && <Link href="/amministrazione/chiusura-bconsole" className="text-blue-800 underline text-sm">📦 Chiusura annuale da BConsole</Link>}
       </div>
       <TabAmministrazione />
       {children}
