@@ -4,7 +4,9 @@ import { importaVenditaBC, importaAcquistoBC, esitoVuoto } from "@/lib/amministr
 import { importaDocumentiBC } from "@/lib/clienti/documenti-bconsole";
 import { importaProgettiBC } from "@/lib/report/progetti";
 import { registra } from "@/lib/amministrazione/server";
-import { CATEGORIE, documento, fatturaAcquisto, fatturaVendita, progetto, type Categoria, type RigaBC } from "@/lib/chiusura/converti";
+import { importaPrimaNotaBC } from "@/lib/amministrazione/primanota-bconsole";
+import { importaAnagraficheBC } from "@/lib/clienti/importa-anagrafiche";
+import { CATEGORIE, anagrafica, movimento, documento, fatturaAcquisto, fatturaVendita, progetto, type Categoria, type RigaBC } from "@/lib/chiusura/converti";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -34,7 +36,9 @@ export async function POST(req: NextRequest) {
       }
     }
     esito = e;
-  } else if (categoria === "progetti") esito = await importaProgettiBC(righe.map(progetto), prova);
+  } else if (categoria === "anagrafiche") esito = await importaAnagraficheBC(righe.map(anagrafica), prova);
+  else if (categoria === "primanota") esito = { ...(await importaPrimaNotaBC(righe.map(movimento), prova)) };
+  else if (categoria === "progetti") esito = await importaProgettiBC(righe.map(progetto), prova);
   else esito = await importaDocumentiBC(righe.map((x) => documento(categoria, x)), prova);
 
   if (!prova) await registra("Importazione", null, "Chiusura annuale BConsole", `${nome}: ${righe.length} righe`, u.nome);

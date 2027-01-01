@@ -9,6 +9,8 @@ type Riga = { categoria: string; totale: number; fatte: number; conteggi: Record
 const ETICHETTE: Record<string, string> = {
   nuove: "nuove", nuovi: "nuovi", invariate: "già presenti", doppie: "già presenti (caricate a mano o da XML)", aggiornate: "da aggiornare", aggiornati: "già presenti",
   scartate: "scartate", scartati: "scartati", senzaCliente: "senza cliente collegato", conCliente: "collegati a un cliente",
+  creati: "nuovi", completati: "da completare", invariati: "già presenti", doppioniUniti: "doppioni uniti",
+  riconosciuti: "già in ONE (estratto conto o a mano)", giaImportati: "già importati", nonInEstratto: "saltati perché non nell'estratto conto", primaDelSaldo: "prima del saldo iniziale", meseChiuso: "in mesi chiusi", senzaConto: "senza conto", abbinati: "abbinati a fatture", fattureNonTrovate: "fatture non trovate",
   rateSaldate: "rate saldate", rateAperte: "rate aperte", fornitoriCreati: "fornitori creati",
 };
 
@@ -40,6 +42,7 @@ export default function CaricaChiusura() {
     try {
       for (const [categoria, nome] of CATEGORIE) {
         const elenco = dati.dati[categoria] ?? [];
+        if (!elenco.length) continue;
         const riga: Riga = { categoria: nome, totale: elenco.length, fatte: 0, conteggi: {}, avvisi: [] };
         tutte.push(riga);
         // blocchi piccoli: le fatture fanno più scritture ciascuna

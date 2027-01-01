@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dataIso, documento, fatturaAcquisto, fatturaVendita } from "../../src/lib/chiusura/converti";
+import { movimento, dataIso, documento, fatturaAcquisto, fatturaVendita } from "../../src/lib/chiusura/converti";
 import { soloPieni } from "../../src/lib/clienti/documenti-bconsole";
 
 test("date di BConsole", () => {
@@ -28,4 +28,11 @@ test("DDT e ordine fornitore", () => {
 
 test("ai rilanci un valore vuoto non cancella quello presente", () => {
   assert.deepEqual(soloPieni({ numero: "1", totale: 0, righe: [], clienteId: null, stato: "Aperto" }), { numero: "1", stato: "Aperto" });
+});
+
+test("movimento di prima nota: segno e fatture", () => {
+  const m = movimento({ id: "1", dataPagamento: "2026-12-30", impinc: 0, imppag: 488, tipodocumento: "fatfrn", arrFatture: [["10", "5/2026"]] });
+  assert.equal(m.importo, -488);
+  assert.deepEqual(m.fatture, [{ bcId: "10", numero: "5/2026", tipo: "ACQUISTO" }]);
+  assert.deepEqual(movimento({ id: "2", impinc: 10, tipodocumento: "orf", arrFatture: [["1", "x"]] }).fatture, []);
 });
