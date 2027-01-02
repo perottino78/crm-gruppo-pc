@@ -9,6 +9,7 @@ import type { MovimentoBC } from "@/lib/amministrazione/primanota-bconsole";
 export type RigaBC = Record<string, unknown>;
 
 export const CATEGORIE = [
+  ["fornitori", "Fornitori"],
   ["anagrafiche", "Anagrafiche (lead e clienti)"],
   ["fatture", "Fatture di vendita"],
   ["acquisti", "Fatture d'acquisto"],
