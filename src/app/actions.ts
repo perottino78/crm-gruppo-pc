@@ -1822,6 +1822,19 @@ export async function aggiornaSolarisRuolo(formData: FormData) {
   confermaUtente(utenteId, "solaris", solarisRuolo ? `Solaris Studio attivato per ${u.nome} come ${solarisRuolo}.` : `Solaris Studio disattivato per ${u.nome}.`);
 }
 
+/** Marchi di cui una persona vede listini con i prezzi e cataloghi (nessuno spuntato = tutti quelli permessi dal profilo). */
+export async function aggiornaListiniMarchi(formData: FormData) {
+  const utente = await getCurrentUser();
+  if (!isAmministratore(utente)) return;
+  const utenteId = str(formData, "utenteId");
+  if (!utenteId) return;
+  const validi = new Set((await prisma.brand.findMany({ select: { nome: true } })).map((b) => b.nome));
+  const marchi = formData.getAll("marchi").map(String).filter((n) => validi.has(n));
+  const u = await prisma.utente.update({ where: { id: utenteId }, data: { listiniMarchi: marchi }, select: { nome: true } });
+  revalidatePath("/impostazioni");
+  confermaUtente(utenteId, "listini", marchi.length ? `${u.nome} vede listini e cataloghi solo di: ${marchi.join(", ")}.` : `${u.nome} vede listini e cataloghi di tutti i marchi.`);
+}
+
 export async function importaSolarisInPreventivo(formData: FormData) {
   const progettoId = str(formData, "progettoId");
   const utente = await getCurrentUser();

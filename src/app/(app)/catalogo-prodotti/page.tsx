@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { puo } from "@/lib/permessi/catalogo";
+import { puoVedereCatalogo } from "@/lib/permessi/listini";
 import { elencoCataloghi, eMarchio, GRUPPO_GENERALE, MARCHI, type VoceCatalogo } from "@/lib/cataloghi/elenco";
 import { opzioniElenco } from "@/lib/cataloghi/server";
 import CopiaLinkCatalogo from "@/components/CopiaLinkCatalogo";
@@ -14,7 +15,7 @@ export default async function CatalogoProdotti({ searchParams }: { searchParams:
   if (!puo(u, "cataloghi")) redirect("/");
   const { q = "", m = "" } = await searchParams;
   // ogni marchio ha il suo permesso: ognuno vede nella tendina solo i cataloghi che può leggere
-  const consentiti = MARCHI.filter((x) => puo(u, x.permesso));
+  const consentiti = MARCHI.filter((x) => puoVedereCatalogo(u, x.chiave));
   if (!consentiti.length) redirect("/");
   const scelto = consentiti.find((x) => x.chiave === (eMarchio(m) ? m : "")) ?? consentiti[0];
   const gruppi = elencoCataloghi(q, { ...(await opzioniElenco()), marchio: scelto.chiave });

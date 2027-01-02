@@ -46,7 +46,7 @@ export function visibilitaPredefinita(ruolo: string): Visibilita {
   return ruolo === "AMMINISTRATORE" || ruolo === "MARKETING" ? "TUTTI" : "PROPRI";
 }
 
-export type ConPermessi = { ruolo?: string | null; ufficio?: string | null; permessi?: string[] | null; profiloId?: string | null; visibilita?: string | null };
+export type ConPermessi = { listiniMarchi?: string[] | null; ruolo?: string | null; ufficio?: string | null; permessi?: string[] | null; profiloId?: string | null; visibilita?: string | null };
 
 /** Permessi effettivi: quelli del profilo assegnato, altrimenti quelli predefiniti del ruolo. */
 export function permessiDi(u: ConPermessi | null | undefined): Set<Permesso> {
