@@ -5,6 +5,8 @@ import { importaDocumentiBC } from "@/lib/clienti/documenti-bconsole";
 import { importaProgettiBC } from "@/lib/report/progetti";
 import { registra } from "@/lib/amministrazione/server";
 import { importaPrimaNotaBC } from "@/lib/amministrazione/primanota-bconsole";
+import { importaFornitoriBC } from "@/lib/fornitori/importa";
+import type { FornitoreBConsole } from "@/lib/fornitori/bconsole";
 import { importaAnagraficheBC } from "@/lib/clienti/importa-anagrafiche";
 import { CATEGORIE, anagrafica, movimento, documento, fatturaAcquisto, fatturaVendita, progetto, type Categoria, type RigaBC } from "@/lib/chiusura/converti";
 
@@ -36,7 +38,8 @@ export async function POST(req: NextRequest) {
       }
     }
     esito = e;
-  } else if (categoria === "anagrafiche") esito = await importaAnagraficheBC(righe.map(anagrafica), prova);
+  } else if (categoria === "fornitori") esito = await importaFornitoriBC(righe as unknown as FornitoreBConsole[], prova);
+  else if (categoria === "anagrafiche") esito = await importaAnagraficheBC(righe.map(anagrafica), prova);
   else if (categoria === "primanota") esito = { ...(await importaPrimaNotaBC(righe.map(movimento), prova)) };
   else if (categoria === "progetti") esito = await importaProgettiBC(righe.map(progetto), prova);
   else esito = await importaDocumentiBC(righe.map((x) => documento(categoria, x)), prova);
