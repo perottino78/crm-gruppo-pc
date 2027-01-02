@@ -26,3 +26,16 @@ test("profili salvati prima, con «prodotti» e nessun marchio, vedono tutto; se
   const senza = { ruolo: "COMMERCIALE", profiloId: "x", permessi: ["clienti"] };
   assert.ok(!permessiDi(senza).has("listini.solaris"));
 });
+
+test("marchi scelti per la persona: valgono per listini e cataloghi, l'amministratore non ha limiti", async () => {
+  const { puoVedereCatalogo } = await import("../../src/lib/permessi/listini");
+  const visconti = { ruolo: "COMMERCIALE", listiniMarchi: ["Solaris"] };
+  assert.ok(puoVedereListino(visconti, "Solaris") && puoVedereCatalogo(visconti, "SOLARIS"));
+  assert.ok(!puoVedereListino(visconti, "P&C") && !puoVedereCatalogo(visconti, "PEC"));
+  assert.ok(!puoVedereListino(visconti, "Purafonte") && !puoVedereCatalogo(visconti, "PURAFONTE"));
+  const tutti = { ruolo: "COMMERCIALE", listiniMarchi: [] as string[] };
+  assert.ok(puoVedereListino(tutti, "Purafonte") && puoVedereCatalogo(tutti, "PEC"));
+  const altro = { ruolo: "COMMERCIALE", listiniMarchi: ["Work & Services"] };
+  assert.ok(puoVedereListino(altro, "P&C") && !puoVedereListino(altro, "Solaris"));
+  assert.ok(puoVedereListino({ ruolo: "AMMINISTRATORE", listiniMarchi: ["Solaris"] }, "Purafonte"));
+});

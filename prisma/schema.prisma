@@ -54,6 +54,8 @@ model Utente {
   ufficio                String?
   // Accesso Solaris Studio: null=nessun accesso, COMMERCIALE=solo propri clienti (no costi acquisto), TECNICO=tutti i progetti (no prezzi)
   solarisRuolo           String?
+  // Marchi di cui vede listini con i prezzi e cataloghi (nomi dei marchi: P&C, Solaris, Purafonte…): vuoto = tutti quelli che il profilo permette
+  listiniMarchi          String[]          @default([])
   // Se true, al login successivo l'utente deve impostare una nuova password (es. dopo un reset
   // amministratore con password temporanea).
   mustChangePassword     Boolean           @default(true)

@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { puo } from "@/lib/permessi/catalogo";
 import { prisma } from "@/lib/prisma";
-import { aggiornaConfigurazione, creaUtente, adminResetPassword, adminAggiornaTelefonoUtente, aggiornaSolarisRuolo } from "@/app/actions";
+import { aggiornaConfigurazione, creaUtente, adminResetPassword, adminAggiornaTelefonoUtente, aggiornaSolarisRuolo, aggiornaListiniMarchi } from "@/app/actions";
 import Link from "next/link";
 import { BRANDS } from "@/lib/brands";
 import { getCurrentUser, isAmministratore } from "@/lib/auth";
@@ -362,6 +362,20 @@ export default async function ImpostazioniPage({ searchParams }: { searchParams:
                   <span className={`pb-1.5 text-[11px] font-bold ${u.solarisRuolo ? "text-emerald-700" : "text-neutral-500"}`}>{u.solarisRuolo ? `✅ Attivato: ${u.solarisRuolo}` : "non attivo"}</span>
                 </form>
                 {sp.utente === u.id && sp.campo === "solaris" && sp.ok && <p className="text-xs font-semibold text-emerald-700">✅ {sp.ok}</p>}
+                <form action={aggiornaListiniMarchi} className="flex flex-wrap items-end gap-3">
+                  <input type="hidden" name="utenteId" value={u.id} />
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] text-neutral-600">Listini con i prezzi e cataloghi che vede (nessuna spunta = tutti)</label>
+                    <div className="flex flex-wrap gap-3 text-xs">
+                      {brands.map((b) => (
+                        <label key={b.id} className="flex items-center gap-1"><input type="checkbox" name="marchi" value={b.nome} defaultChecked={u.listiniMarchi.includes(b.nome)} /> {b.nome}</label>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="btn-3d btn-3d-outline text-[11px] px-3 py-1.5">Salva listini</button>
+                  <span className={`pb-1.5 text-[11px] font-bold ${u.listiniMarchi.length ? "text-emerald-700" : "text-neutral-500"}`}>{u.listiniMarchi.length ? `✅ Solo: ${u.listiniMarchi.join(", ")}` : "tutti i marchi"}</span>
+                </form>
+                {sp.utente === u.id && sp.campo === "listini" && sp.ok && <p className="text-xs font-semibold text-emerald-700">✅ {sp.ok}</p>}
                 </div>
               </details>
             ))}
