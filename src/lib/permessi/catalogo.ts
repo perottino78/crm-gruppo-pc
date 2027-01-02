@@ -12,7 +12,7 @@ export const AREE: { area: string; voci: [Permesso, string][] }[] = [
   { area: "Calendario", voci: [["calendario", "Calendario"], ["calendario.tutti", "Vede e organizza il calendario di tutti"], ["calendario.nextcloud", "Collegare i calendari Nextcloud"], ["calendario.google", "Collegare Google Calendar"]] },
   { area: "Ordini e magazzino", voci: [["ordini", "Ordini ai fornitori"], ["magazzino", "Magazzino"]] },
   { area: "Lavori e assistenza", voci: [["lavori", "Lavori e squadre"], ["assistenza", "Assistenza"]] },
-  { area: "Prodotti", voci: [["prodotti", "Prodotti e listini (consultare)"], ["cataloghi", "Pagina Cataloghi (aprirla)"], ["cataloghi.pec", "Cataloghi e schede tecniche P&C (consultare e mandare ai clienti)"], ["cataloghi.purafonte", "Cataloghi Purafonte (consultare e mandare ai clienti)"], ["cataloghi.solaris", "Cataloghi Solaris (consultare e mandare ai clienti)"], ["cataloghi.gestisci", "Gestire i cataloghi: caricare nuovi PDF, spostarli, cancellarli"], ["articoli", "Articoli dei fornitori"], ["listini.modifica", "Caricare listini e articoli, applicare aumenti"]] },
+  { area: "Prodotti", voci: [["prodotti", "Prodotti e listini (consultare)"], ["listini.pec", "Listini P&C (prezzi: consultare)"], ["listini.purafonte", "Listini Purafonte (prezzi: consultare)"], ["listini.solaris", "Listini Solaris (prezzi: consultare)"], ["cataloghi", "Pagina Cataloghi (aprirla)"], ["cataloghi.pec", "Cataloghi e schede tecniche P&C (consultare e mandare ai clienti)"], ["cataloghi.purafonte", "Cataloghi Purafonte (consultare e mandare ai clienti)"], ["cataloghi.solaris", "Cataloghi Solaris (consultare e mandare ai clienti)"], ["cataloghi.gestisci", "Gestire i cataloghi: caricare nuovi PDF, spostarli, cancellarli"], ["articoli", "Articoli dei fornitori"], ["listini.modifica", "Caricare listini e articoli, applicare aumenti"]] },
   { area: "Marketing", voci: [["marketing", "Pagina Marketing"], ["campagne", "Campagne email"], ["automazioni", "Email automatiche e loro testi"], ["pubblicita", "Lead da pubblicità e pagine di atterraggio"]] },
   { area: "Amministrazione", voci: [["amministrazione", "Amministrazione: banche, fatture, scadenze"], ["fatturazione", "Fatturazione: emettere fatture e DDT di uscita"], ["report", "Report: fatturato, margini, cassa"], ["provvigioni", "Provvigioni: controllare i contratti, inserire e liquidare le provvigioni"]] },
   { area: "Team", voci: [["team", "Team e performance"], ["utenti.crea", "Aggiungere nuovi colleghi"], ["firme", "Firme email di tutti i colleghi"], ["comunicazioni", "Comunicazioni interne al team (email e task)"], ["archivio", "Archivio file"], ["registro", "Registro «chi ha fatto cosa» e cestino (ripristinare ciò che è stato eliminato)"], ["database", "Consumo del database: costi, budget e avvisi"], ["backup", "Backup sul NAS dell'ufficio: chiave e controllo"], ["kit.regole", "Raccolta punti kit: regole, premi e annullare una consegna"]] },
@@ -26,7 +26,7 @@ export const VISIBILITA: { chiave: Visibilita; nome: string; spiega: string }[] 
   { chiave: "TUTTI", nome: "Tutto", spiega: "tutti i clienti, offerte e lead" },
 ];
 
-const BASE: Permesso[] = ["lead", "clienti", "clienti.esporta", "preventivi", "commesse", "task", "calendario", "lavori", "assistenza", "prodotti", "cataloghi", "cataloghi.pec", "cataloghi.purafonte", "cataloghi.solaris", "team", "archivio"];
+const BASE: Permesso[] = ["lead", "clienti", "clienti.esporta", "preventivi", "commesse", "task", "calendario", "lavori", "assistenza", "prodotti", "listini.pec", "listini.purafonte", "listini.solaris", "cataloghi", "cataloghi.pec", "cataloghi.purafonte", "cataloghi.solaris", "team", "archivio"];
 const MARKETING: Permesso[] = ["marketing", "campagne", "automazioni", "pubblicita", "listini.modifica", "utenti.crea", "firme", "comunicazioni", "clienti.elimina", "lead.importa", "cataloghi.gestisci"];
 
 /** I permessi di ogni ruolo come erano prima dei profili (nessuno perde accessi quando arrivano i profili). */
@@ -60,6 +60,8 @@ export function permessiDi(u: ConPermessi | null | undefined): Set<Permesso> {
   // un catalogo per marchio (P&C, Purafonte, Solaris): chi ne ha uno apre la pagina; i profili di prima, con «cataloghi» e nessun marchio, vedono quelli P&C
   if (["cataloghi.pec", "cataloghi.purafonte", "cataloghi.solaris"].some((x) => s.has(x))) s.add("cataloghi");
   else if (s.has("cataloghi")) s.add("cataloghi.pec");
+  // listini con i prezzi per marchio: i profili salvati prima, con «prodotti» e nessun marchio, continuano a vedere tutti i listini
+  if (s.has("prodotti") && !["listini.pec", "listini.purafonte", "listini.solaris"].some((x) => s.has(x))) { s.add("listini.pec"); s.add("listini.purafonte"); s.add("listini.solaris"); }
   return s;
 }
 

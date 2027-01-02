@@ -7,6 +7,7 @@ import { salvaModelloProdotto, salvaPrezzoProdotto } from "@/app/actions";
 import { listinoDiTipologia, haMisura } from "@/lib/prodotti";
 import { getCurrentUser } from "@/lib/auth";
 import { puo } from "@/lib/permessi/catalogo";
+import { puoVedereListino } from "@/lib/permessi/listini";
 import { aggiungiComponenteKit, eliminaComponenteKit } from "@/app/kit-actions";
 import { CALCOLI_KIT, labelCalcolo } from "@/lib/listini/kit";
 import { PREFISSO_SERVIZI } from "@/lib/provvigioni/servizi";
@@ -25,6 +26,8 @@ export default async function ModelloProdottoPage({
 
   const primoProdotto = await prisma.prodotto.findFirst({ where: { tipologia }, include: { brand: true } });
   if (!primoProdotto) notFound();
+  // listino di un marchio che il profilo non può vedere: come se non esistesse
+  if (!puoVedereListino(await getCurrentUser(), primoProdotto.brand.nome)) notFound();
 
   const [varianti, modello] = await Promise.all([
     prisma.prodotto.count({ where: { tipologia } }),

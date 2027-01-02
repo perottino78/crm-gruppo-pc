@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BRANDS } from "@/lib/brands";
 
-export default function BrandSwitcher({ active = "Tutti" }: { active?: string }) {
+export default function BrandSwitcher({ active = "Tutti", consentiti }: { active?: string; consentiti?: string[] }) {
   const pill = (nome: string, primary: string, primarySoft: string) => {
     const isActive = active === nome;
     return (
@@ -24,7 +24,7 @@ export default function BrandSwitcher({ active = "Tutti" }: { active?: string })
   return (
     <div className="flex gap-2 flex-wrap">
       {pill("Tutti", "#404040", "#f5f5f5")}
-      {BRANDS.map((b) => pill(b.nome, b.primary, b.primarySoft))}
+      {BRANDS.filter((b) => !consentiti || consentiti.includes(b.nome)).map((b) => pill(b.nome, b.primary, b.primarySoft))}
     </div>
   );
 }
