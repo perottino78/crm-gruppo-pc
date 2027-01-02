@@ -5,6 +5,7 @@ import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { puoVedereListino } from "@/lib/permessi/listini";
 import { corrisponde } from "@/lib/ordini/costi-materiale";
 import { labelBreveTipologia, unitaMisura } from "@/lib/prodotti";
 
@@ -32,9 +33,11 @@ export async function GET(req: NextRequest) {
   await assicuraColoriCompsfusi(); // colori MV Living sui profili, piantoni, agganci e piastre (una volta sola)
   const q = (req.nextUrl.searchParams.get("q") ?? "").trim();
   const tip = req.nextUrl.searchParams.get("tipologia"), brand = req.nextUrl.searchParams.get("brandId");
+  // listini per marchio: solo quelli che il profilo può vedere
+  const marchiVisibili = new Set((await prisma.brand.findMany({ select: { id: true, nome: true } })).filter((b) => puoVedereListino(utente, b.nome)).map((b) => b.id));
   if (tip && brand) {
     // un prodotto scelto dall'albero del listino: colori e se è a misura
-    const m = await prisma.modelloProdotto.findFirst({ where: { brandId: brand, tipologia: tip }, select: { brandId: true, tipologia: true, gruppo: true, fornitoreId: true } });
+    const m = !marchiVisibili.has(brand) ? null : await prisma.modelloProdotto.findFirst({ where: { brandId: brand, tipologia: tip }, select: { brandId: true, tipologia: true, gruppo: true, fornitoreId: true } });
     if (!m) return NextResponse.json({ risultati: [] });
     const righe = await prisma.prodotto.findMany({ where: { brandId: m.brandId, tipologia: m.tipologia }, distinct: ["colore"], select: { colore: true }, take: 80 });
     const griglia = (await prisma.prodotto.count({ where: { brandId: m.brandId, tipologia: m.tipologia, OR: [{ larghezzaMm: { gt: 0 } }, { altezzaMm: { gt: 0 } }] } })) > 0;
@@ -61,6 +64,7 @@ export async function GET(req: NextRequest) {
   const brandPratica = req.nextUrl.searchParams.get("brandId");
   const purafonte = await prisma.brand.findFirst({ where: { nome: { equals: "Purafonte", mode: "insensitive" } }, select: { id: true } });
   const modelli = (await prisma.modelloProdotto.findMany({ select: { brandId: true, tipologia: true, gruppo: true, famiglia: true, fornitoreId: true } }))
+    .filter((m) => marchiVisibili.has(m.brandId))
     .filter((m) => !purafonte || (brandPratica === purafonte.id ? m.brandId === purafonte.id : m.brandId !== purafonte.id));
   const trovati = modelli
     .map((m) => ({ ...m, label: labelBreveTipologia(m.tipologia) || m.tipologia }))

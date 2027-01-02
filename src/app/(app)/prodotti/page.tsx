@@ -5,6 +5,8 @@ import Link from "next/link";
 import BrandSwitcher from "@/components/BrandSwitcher";
 import { unitaMisura, haMisura } from "@/lib/prodotti";
 import { trovaFasciaPrezzo } from "@/lib/prezzoPerMisura";
+import { getCurrentUser } from "@/lib/auth";
+import { puoVedereListino } from "@/lib/permessi/listini";
 
 export default async function ProdottiPage({
   searchParams,
@@ -20,10 +22,14 @@ export default async function ProdottiPage({
   }>;
 }) {
   const { brand, q, famiglia, gruppo, calcTipologia, calcLarghezza, calcAltezza } = await searchParams;
-  const brandFiltro = brand && brand !== "Tutti" ? { brand: { nome: brand } } : {};
+  // listini per marchio: si vedono solo i marchi consentiti dal profilo (Impostazioni › Ruoli)
+  const utente = await getCurrentUser();
+  const consentiti = (await prisma.brand.findMany({ select: { nome: true } })).map((b) => b.nome).filter((n) => puoVedereListino(utente, n));
+  const brandScelto = brand && brand !== "Tutti" && consentiti.includes(brand) ? brand : null;
+  const brandFiltro = brandScelto ? { brand: { nome: brandScelto } } : { brand: { nome: { in: consentiti } } };
 
   const modelli = await prisma.modelloProdotto.findMany({
-    where: brand && brand !== "Tutti" ? { brand: { nome: brand } } : {},
+    where: brandFiltro,
   });
   const modelloMap = new Map(modelli.map((m) => [m.tipologia, m]));
 
@@ -90,15 +96,15 @@ export default async function ProdottiPage({
   const iconaFamiglia = (f: string) => (f === "INDOOR" ? "🏠" : f === "OUTDOOR" ? "🌤️" : "📦");
 
   const totaleCombinazioni = modelliRiga.reduce((s, r) => s + r.varianti, 0);
-  const totaleModelli = await prisma.prodotto.groupBy({ by: ["tipologia"], _count: { _all: true } });
+  const totaleModelli = await prisma.prodotto.groupBy({ by: ["tipologia"], where: brandFiltro, _count: { _all: true } });
 
   let calcRisultato: { prezzo: number; larghezzaFascia: number; altezzaFascia: number; unit: string } | null = null;
   let calcErrore: string | null = null;
   if (calcTipologia && calcLarghezza && calcAltezza) {
-    if (!brand || brand === "Tutti") {
+    if (!brandScelto) {
       calcErrore = "Seleziona prima un'azienda (in alto) per calcolare un prezzo.";
     } else {
-      const brandRow = await prisma.brand.findUnique({ where: { nome: brand } });
+      const brandRow = await prisma.brand.findUnique({ where: { nome: brandScelto } });
       const larghezzaNum = parseFloat(calcLarghezza.replace(",", "."));
       const altezzaNum = parseFloat(calcAltezza.replace(",", "."));
       if (brandRow && Number.isFinite(larghezzaNum) && Number.isFinite(altezzaNum)) {
@@ -132,7 +138,7 @@ export default async function ProdottiPage({
           <a href="/prodotti/aumenti" className="text-blue-800 underline font-medium">📈 Aumenti listini (applica la percentuale del fornitore)</a>
           <a href="/prodotti/correzioni" className="text-blue-800 underline font-medium">✏️ Correggi un refuso nei listini</a>
         </div>
-        <BrandSwitcher active={brand ?? "Tutti"} />
+        <BrandSwitcher active={brandScelto ?? "Tutti"} consentiti={consentiti} />
       </div>
 
       <div className="bg-white rounded-lg border border-neutral-200 p-4 mb-6">

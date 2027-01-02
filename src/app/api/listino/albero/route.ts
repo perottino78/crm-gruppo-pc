@@ -22,6 +22,8 @@ import { assicuraImmaginiPersiane } from "@/lib/listini/immagini-persiane-server
 import { assicuraImmaginiTapparelle } from "@/lib/listini/immagini-tapparelle-server";
 import { assicuraPurafonte } from "@/lib/listini/purafonte-server";
 import { tassonomiaListino } from "@/lib/listini/tassonomia";
+import { prisma } from "@/lib/prisma";
+import { puoVedereListino } from "@/lib/permessi/listini";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +32,12 @@ export type VoceLeggera = { value: string; label: string; /** le due tendine (Ug
 export type AlberoLeggero = { nome: string; gruppi: { nome: string; voci: VoceLeggera[]; sottogruppi: { nome: string; voci: VoceLeggera[] }[] }[] }[];
 
 export async function GET(req: NextRequest) {
-  if (!(await getCurrentUser())) return NextResponse.json({ errore: "Non autorizzato" }, { status: 401 });
+  const utente = await getCurrentUser();
+  if (!utente) return NextResponse.json({ errore: "Non autorizzato" }, { status: 401 });
   const brandId = req.nextUrl.searchParams.get("brandId");
   if (!brandId) return NextResponse.json({ albero: [] });
+  const marchio = await prisma.brand.findUnique({ where: { id: brandId }, select: { nome: true } });
+  if (marchio && !puoVedereListino(utente, marchio.nome)) return NextResponse.json({ albero: [] });
   await assicuraCoprifili();
   await assicuraVeranda();
   await Promise.all([assicuraCambiTeli(), assicuraEclypserFoxGarden(), assicuraCelini(), assicuraPorteEco(), assicuraRetra(), assicuraFenix(), assicuraLumen(), assicuraPlasma30Wood(), assicuraPlasma30Slim(), assicuraAlzanti(), assicuraScuretti(), assicuraPurafonte(), assicuraPracal()]);
